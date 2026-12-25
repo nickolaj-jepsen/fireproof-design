@@ -13,7 +13,7 @@ export default contract({
   attributes: {
     popovertarget: {
       values: "text",
-      about: "The id of the menu. On the button that opens it, and on each item that closes it.",
+      about: "The id of the menu. On the button that opens it.",
     },
     "aria-disabled": {
       values: ["true"],
