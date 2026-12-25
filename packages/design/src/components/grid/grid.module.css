@@ -1,0 +1,92 @@
+/* More space between the rows than inside a tile, so a name belongs to the picture above it. */
+.root {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--fp-grid-min, 16rem)), 1fr));
+  gap: var(--fp-space-6) var(--fp-space-5);
+  font-size: var(--fp-size-ui);
+  line-height: var(--fp-line-ui);
+  color: var(--fp-text-soft);
+}
+
+.tile {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+
+  /* What can be clicked on its own stays above the link that covers the tile. */
+  & :is(a, button, input, label, select, summary):not(.name, label *) {
+    position: relative;
+    z-index: 2;
+  }
+}
+
+.picture {
+  aspect-ratio: var(--fp-grid-ratio, 3 / 2);
+  margin-block-end: var(--fp-space-2);
+  border: var(--fp-hair) solid var(--fp-rule);
+  border-radius: var(--fp-radius-control);
+  background: var(--fp-bg);
+  overflow: clip;
+
+  & :is(img, svg, video) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .root[data-fit="contain"] & {
+    padding: var(--fp-space-3);
+
+    & :is(img, svg, video) {
+      object-fit: contain;
+    }
+  }
+}
+
+.name {
+  justify-self: start;
+  overflow-wrap: anywhere;
+  color: var(--fp-text-strong);
+  font-weight: var(--fp-weight-strong);
+
+  &:any-link {
+    text-decoration-line: underline;
+    text-decoration-color: transparent;
+    text-decoration-thickness: var(--fp-hair);
+    text-underline-offset: 0.25em;
+    transition: text-decoration-color var(--fp-fade);
+  }
+  /* The whole tile is the target, and the link still reads as the name alone. */
+  &:any-link::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+  }
+  &:any-link:focus-visible {
+    outline: none;
+
+    &::after {
+      outline: var(--fp-mark) solid var(--fp-focus);
+      outline-offset: var(--fp-mark);
+    }
+  }
+}
+.tile:hover > .name:any-link {
+  text-decoration-color: var(--fp-text-soft);
+}
+
+.text {
+  text-wrap: pretty;
+}
+
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--fp-space-4);
+  font-family: var(--fp-mono);
+  font-size: var(--fp-size-label);
+  font-variant-ligatures: none;
+  font-variant-numeric: tabular-nums;
+  line-height: var(--fp-line-label);
+}

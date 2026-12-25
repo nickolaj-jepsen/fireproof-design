@@ -16,36 +16,92 @@
   grid-template-columns: subgrid;
   align-items: baseline;
   align-content: center;
+  grid-auto-rows: minmax(var(--fp-line-ui), auto);
   min-height: var(--fp-row);
-  /* A little less than half of what is left: serif and mono on one baseline take a pixel more than a line,
-     and the row should still be as tall as every other. */
-  padding-block: calc((var(--fp-row) - var(--fp-line-ui)) / 2 - var(--fp-hair))
-    calc((var(--fp-row) - var(--fp-line-ui)) / 2 - 2 * var(--fp-hair));
+  padding-block: calc((var(--fp-row) - var(--fp-line-ui)) / 2)
+    calc((var(--fp-row) - var(--fp-line-ui)) / 2 - var(--fp-hair));
   border-block-end: var(--fp-hair) solid var(--fp-rule);
+  isolation: isolate;
+
+  /* The one that is open beside the list. The fill reaches past the words, which keep their edge. */
+  &:has(> .name[aria-current]:not([aria-current="false"])) {
+    &::before {
+      content: "";
+      position: absolute;
+      z-index: -1;
+      /* Over the hairlines above and below, which are not as wide. */
+      inset: calc(-1 * var(--fp-hair)) calc(-1 * var(--fp-reach));
+      border-inline-start: calc(var(--fp-mark) + var(--fp-hair)) solid var(--fp-accent-ink);
+      border-radius: var(--fp-radius-control);
+      background: var(--fp-bg-fill);
+
+      @media (forced-colors: active) {
+        border-color: Highlight;
+      }
+    }
+    /* The line above the first row belongs to what is above the list. */
+    &:first-child::before {
+      inset-block-start: 0;
+    }
+    & > .end {
+      color: var(--fp-text-soft);
+    }
+  }
+
+  /* Serif and mono on one baseline take a pixel more than a line. The mono gives it, so that every row is a
+     whole number of lines. */
+  & > :is(.end, code, [class~="fp-state"]) {
+    line-height: calc(var(--fp-line-ui) - 2 * var(--fp-hair));
+  }
+
+  /* With nothing beside it, a name has the whole row. */
+  & > .name:only-child {
+    grid-column: 1 / -1;
+  }
 
   /* What can be clicked on its own stays above the link that covers the row. */
-  & :is(a, button, input, label, select):not(.name) {
+  & :is(a, button, input, label, select, summary):not(.name, label *) {
     position: relative;
-    z-index: 1;
+    z-index: 2;
   }
   /* A control is taller than a line of text. It must not make the row taller than its neighbors. */
   & > :is(a, button):not(.name) {
     margin-block: calc((var(--fp-line-ui) - var(--fp-control)) / 2);
   }
 
-  /* Narrow: the name and the last cell share the first line, and the rest goes under the name. */
-  @container (max-width: 34rem) {
-    grid-template-columns: minmax(0, 1fr) auto;
+  /* Narrow: the name and the last cell share the first line, and the rest goes under the name. Words need that
+     sooner than a state and a date, which are short. */
+  &:has(> .text) {
+    @container (max-width: 34rem) {
+      grid-template-columns: minmax(0, 1fr) auto;
 
-    & > :not(.name) {
-      grid-column: 1 / -1;
-      justify-self: start;
+      & > :not(.name) {
+        grid-column: 1 / -1;
+        justify-self: start;
+      }
+      & > .end,
+      &:not(:has(> .end)) > :last-child:not(.name, .text) {
+        grid-column: 2;
+        grid-row: 1;
+        justify-self: end;
+      }
     }
-    & > .end,
-    &:not(:has(> .end)) > :last-child:not(.name, .text) {
-      grid-column: 2;
-      grid-row: 1;
-      justify-self: end;
+  }
+  /* A name and a state fit side by side, and the states then keep one edge to start from. */
+  &:not(:has(> .text)):has(> :is(.end, :nth-child(3))) {
+    @container (max-width: 24rem) {
+      grid-template-columns: minmax(0, 1fr) auto;
+
+      & > :not(.name) {
+        grid-column: 1 / -1;
+        justify-self: start;
+      }
+      & > .end,
+      &:not(:has(> .end)) > :last-child:not(.name) {
+        grid-column: 2;
+        grid-row: 1;
+        justify-self: end;
+      }
     }
   }
 }
@@ -54,9 +110,14 @@
   overflow-wrap: anywhere;
   color: var(--fp-text-strong);
   font-weight: var(--fp-weight-strong);
-  text-decoration: underline var(--fp-hair) transparent;
-  text-underline-offset: 0.25em;
-  transition: text-decoration-color var(--fp-fade);
+
+  &:any-link {
+    text-decoration-line: underline;
+    text-decoration-color: transparent;
+    text-decoration-thickness: var(--fp-hair);
+    text-underline-offset: 0.25em;
+    transition: text-decoration-color var(--fp-fade);
+  }
 
   /* A name that is typed: a file, a package, a command. */
   &:is(code) {
@@ -69,12 +130,16 @@
     content: "";
     position: absolute;
     inset: 0;
+    z-index: 1;
   }
   &:any-link:focus-visible {
     outline: none;
 
+    /* On the edge of the fill. On the words it would cut through the first letter. */
     &::after {
+      inset-inline: calc(-1 * var(--fp-reach));
       outline: var(--fp-mark) solid var(--fp-focus);
+      outline-offset: calc(-1 * var(--fp-mark));
     }
   }
 }

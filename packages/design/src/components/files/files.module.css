@@ -1,0 +1,84 @@
+/* Rows, lines and the link over a whole row come from list. Here is what files add. */
+.root {
+  /* An icon and the space after it. The files in a folder start under its name. */
+  --_step: calc(var(--fp-icon) + var(--fp-space-2));
+  --fp-list-columns: minmax(0, 1fr) auto;
+}
+
+/* Under .root, because these are the names of list with something more. */
+.root :is(.name, .title) {
+  padding-inline-start: calc(var(--_depth, 0) * var(--_step) + var(--_mark, 0px));
+  font-family: var(--fp-mono);
+  font-size: var(--fp-size-label);
+  font-variant-ligatures: none;
+  font-weight: var(--fp-weight-name);
+  line-height: calc(var(--fp-line-ui) - 2 * var(--fp-hair));
+}
+.root .title {
+  color: var(--fp-text-soft);
+  font-weight: var(--fp-weight-text);
+}
+
+/* The icons tell files and folders apart. In a list without folders they would all be the same, so there are none. */
+.root:has(.inside) {
+  --_mark: var(--_step);
+
+  & :is(.name, .title)::before {
+    content: "";
+    display: inline-block;
+    width: var(--fp-icon);
+    height: var(--fp-icon);
+    margin-inline: calc(-1 * var(--_step)) var(--fp-space-2);
+    vertical-align: -0.15em;
+    background: var(--fp-text-quiet);
+    mask: icon("file") center / contain no-repeat;
+
+    @media (forced-colors: active) {
+      forced-color-adjust: none;
+      background: CanvasText;
+    }
+  }
+  & .title::before {
+    mask-image: icon("folder");
+  }
+}
+
+.folder,
+.inside {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+}
+/* Only the names are indented. The rows keep their full width, so every line starts at the same edge. */
+.inside {
+  --_depth: 1;
+
+  & .inside {
+    --_depth: 2;
+
+    & .inside {
+      --_depth: 3;
+
+      & .inside {
+        --_depth: 4;
+      }
+    }
+  }
+}
+
+.end {
+  display: flex;
+  align-items: baseline;
+  justify-content: end;
+  gap: var(--fp-space-4);
+
+  /* A button is taller than a line of text, and the row stays as tall as one without. */
+  & > :is(a, button) {
+    align-self: center;
+    margin-block: calc((var(--fp-line-ui) - var(--fp-control)) / 2);
+  }
+  /* Icons stand close, and the last one is at the edge, not the space around it. */
+  & > [data-variant="icon"] {
+    margin-inline-end: calc((var(--fp-icon) - var(--fp-control)) / 2);
+  }
+}

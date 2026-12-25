@@ -1,0 +1,60 @@
+.root {
+  color: var(--fp-text-soft);
+  font-size: var(--fp-size-ui);
+  line-height: var(--fp-line-ui);
+}
+
+/* As wide as the picture and no wider: a picture is never drawn larger than it is. */
+.frame {
+  position: relative;
+  display: block;
+  width: fit-content;
+  max-width: 100%;
+  border-radius: var(--fp-radius-control);
+  overflow: clip;
+
+  /* The line lies on the picture. Around it, it would make the picture 2px smaller and blur a screenshot. */
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border: var(--fp-hair) solid var(--fp-rule);
+    border-radius: inherit;
+    pointer-events: none;
+    transition: border-color var(--fp-fade);
+  }
+  &:any-link:hover::after {
+    border-color: var(--fp-text-soft);
+  }
+
+  /* Rounder than the line by a hair, so that no dark pixel of a picture shows outside it. Square stays square. */
+  & > * {
+    display: block;
+    max-width: 100%;
+    border-radius: calc(var(--fp-radius-control) + min(var(--fp-radius-control), var(--fp-hair)));
+  }
+  /* Its width and height are known before it loads, so what is below it stays where it is. */
+  & img {
+    max-height: var(--fp-plate-height, none);
+    object-fit: contain;
+  }
+}
+
+.root[data-ground] > .frame {
+  display: grid;
+  justify-items: center;
+  width: auto;
+  padding: var(--fp-space-4);
+}
+.root[data-ground="raised"] > .frame {
+  background: var(--fp-bg-raised);
+}
+
+.caption {
+  max-width: var(--fp-measure);
+  margin-block-start: var(--fp-space-2);
+  text-wrap: pretty;
+}
+.credit {
+  color: var(--fp-text-quiet);
+}

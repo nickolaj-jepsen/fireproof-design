@@ -1,0 +1,39 @@
+.root {
+  color: var(--fp-text-strong);
+  text-decoration-line: underline;
+  text-decoration-color: var(--fp-rule-control);
+  text-decoration-thickness: var(--fp-hair);
+  text-underline-offset: 0.2em;
+  transition:
+    color var(--fp-fade),
+    text-decoration-color var(--fp-fade);
+
+  &:hover {
+    text-decoration-color: currentColor;
+  }
+
+  &[data-variant="quiet"] {
+    color: var(--fp-text);
+    text-decoration-color: transparent;
+
+    &:hover {
+      color: var(--fp-text-strong);
+      text-decoration-color: currentColor;
+    }
+  }
+
+  /* An inline box with a word joiner in it, and not an inline-block: a line can break before one of those,
+     which would leave the icon alone on the next line. */
+  &[rel~="external"]::after {
+    content: "\2060";
+    margin-inline-start: 0.2em;
+    padding-inline-start: 0.8em;
+    background: currentColor;
+    mask: icon("external") center / 0.8em 0.8em no-repeat;
+
+    @media (forced-colors: active) {
+      forced-color-adjust: none;
+      background: LinkText;
+    }
+  }
+}

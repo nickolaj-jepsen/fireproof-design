@@ -6,14 +6,15 @@ export default contract({
   title: "Icon",
   group: "content",
   summary: "Draws a small sign beside a word.",
-  element: "span",
+  element: "span, empty",
   attributes: {
     "data-icon": { prop: "name", values: Object.keys(icons), about: "Which drawing." },
   },
   properties: {
-    "--fp-icon": "Its size.",
-    "--fp-icon-shape":
-      "A drawing of your own, as a url() to an SVG. Only its shape counts, not its colors.",
+    "--fp-icon": { prop: "size", about: "How large it is. 1rem unless set." },
+    "--fp-icon-shape": {
+      about: "A drawing of your own, as a url() to an SVG. Only its shape counts, not its colors.",
+    },
   },
   react: ["Icon"],
 });

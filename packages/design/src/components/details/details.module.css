@@ -1,0 +1,83 @@
+.root {
+  font-size: var(--fp-size-ui);
+  line-height: var(--fp-line-ui);
+
+  /* Between them, not around them. */
+  & + & {
+    margin-block-start: 0;
+    border-block-start: var(--fp-hair) solid var(--fp-rule);
+  }
+  /* On its own the chevron stands by the words. Among others they line up at the end. */
+  &:is(& + &, :has(+ &)) > .summary {
+    justify-content: space-between;
+  }
+  /* The hairline takes its pixel from the row. */
+  & + & > .summary {
+    min-height: calc(var(--fp-row) - var(--fp-hair));
+    padding-block-start: calc((var(--fp-row) - var(--fp-line-ui)) / 2 - var(--fp-hair));
+  }
+}
+
+.summary {
+  display: flex;
+  gap: var(--fp-space-2);
+  min-height: var(--fp-row);
+  padding-block: calc((var(--fp-row) - var(--fp-line-ui)) / 2);
+  color: var(--fp-text-strong);
+  font-weight: var(--fp-weight-strong);
+  text-decoration-line: underline;
+  text-decoration-color: transparent;
+  text-decoration-thickness: var(--fp-hair);
+  text-underline-offset: 0.25em;
+  cursor: pointer;
+  transition: text-decoration-color var(--fp-fade);
+
+  &::-webkit-details-marker {
+    display: none;
+  }
+
+  /* After the words, so that they start on the same edge as the text around them. */
+  &::after {
+    content: "";
+    flex: none;
+    width: var(--fp-icon);
+    height: var(--fp-line-ui);
+    background: var(--fp-text-soft);
+    mask: icon("chevron-down") center / var(--fp-icon) no-repeat;
+
+    @media (forced-colors: active) {
+      forced-color-adjust: none;
+      background: CanvasText;
+    }
+  }
+  /* Turned over at once: it says how things stand, and has nothing to act out. */
+  .root[open] > &::after {
+    scale: 1 -1;
+  }
+
+  &:hover {
+    text-decoration-color: var(--fp-text-soft);
+
+    &::after {
+      background: var(--fp-text-strong);
+    }
+  }
+}
+
+.body {
+  padding-block-end: var(--fp-space-4);
+  text-wrap: pretty;
+
+  /* A list ends in a hairline of its own. It lies on the one of the next summary, so there are never two. */
+  &:has(> [role="list"]:last-child) {
+    margin-block-end: calc(-1 * var(--fp-hair));
+    padding-block-end: 0;
+  }
+}
+/* Without weight, so that a block with a margin of its own keeps it. */
+:where(.body > * + *) {
+  margin-block-start: var(--fp-space-4);
+}
+:where(.body > p + p) {
+  margin-block-start: var(--fp-space-2);
+}

@@ -1,0 +1,286 @@
+.root {
+  --_prose-gap: var(--fp-space-4);
+  --_prose-step: var(--fp-space-2);
+  --_prose-part: var(--fp-space-6);
+  --_prose-section: var(--fp-space-8);
+  --_prose-h2: var(--fp-size-h2);
+  --_prose-h2-line: var(--fp-line-h2);
+  --_prose-h3: var(--fp-size-h3);
+  --_prose-h3-line: var(--fp-line-h3);
+
+  max-width: var(--fp-measure);
+  font-size: var(--fp-size-prose);
+  line-height: var(--fp-line-prose);
+  text-wrap: pretty;
+
+  &[data-size="small"] {
+    --_prose-gap: var(--fp-space-3);
+    --_prose-step: var(--fp-space-1);
+    --_prose-part: var(--fp-space-5);
+    --_prose-section: var(--fp-space-6);
+    --_prose-h2: var(--fp-size-h3);
+    --_prose-h2-line: var(--fp-line-ui);
+    --_prose-h3: var(--fp-size-ui);
+    --_prose-h3-line: var(--fp-line-ui);
+
+    font-size: var(--fp-size-ui);
+    line-height: var(--fp-line-ui);
+  }
+}
+
+/* The one gap. What needs more or less of it is at the end of this file. */
+:where(.root) > :where(* + *) {
+  margin-block-start: var(--_prose-gap);
+}
+
+/* The plain elements: neither a component nor inside one. Only this line says so, and :where() keeps all of it
+   weaker than a single class. The second half is for prose in a component in prose, such as a tab. */
+:where(
+  .root :not([class*="fp-"], .root [class*="fp-"] *),
+  .root .root :not([class*="fp-"], .root .root [class*="fp-"] *)
+) {
+  /* ---- Headings */
+  &:where(h1, h2, h3, h4, h5, h6) {
+    color: var(--fp-text-strong);
+    font-weight: var(--fp-weight-strong);
+    text-wrap: balance;
+  }
+  &:where(h1) {
+    font-size: var(--fp-size-h1);
+    line-height: var(--fp-line-h1);
+  }
+  &:where(h2) {
+    font-size: var(--_prose-h2);
+    line-height: var(--_prose-h2-line);
+  }
+  &:where(h3) {
+    font-size: var(--_prose-h3);
+    line-height: var(--_prose-h3-line);
+  }
+  &:where(h4, h5, h6) {
+    color: var(--fp-text-soft);
+  }
+
+  /* ---- Lists. The dash is a marker, because Safari no longer says "list" for list-style: none. */
+  &:where(ul, ol) {
+    padding-inline-start: 1.25em;
+  }
+  /* The spaces after the dash are as wide as it takes to put it on the edge of the text around the list. */
+  &:where(ul) {
+    list-style-type: "–\2002\2005";
+  }
+  &:where(ol) {
+    list-style-type: decimal;
+  }
+  &:where(li)::marker {
+    color: var(--fp-text-soft);
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* ---- Task lists. The box takes the place of the marker. */
+  &:where(li:has(> input[type="checkbox"], > :is(p, label) > input[type="checkbox"])) {
+    position: relative;
+    list-style-type: none;
+  }
+  &:where(li input[type="checkbox"]) {
+    position: absolute;
+    inset-block-start: calc((1lh - 0.8em) / 2);
+    inset-inline-start: -1.25em;
+    width: 0.8em;
+    height: 0.8em;
+    border: var(--fp-hair) solid var(--fp-rule-control);
+    border-radius: calc(var(--fp-radius-control) / 2);
+    background: none;
+    appearance: none;
+  }
+  &:where(li input[type="checkbox"]:checked) {
+    border: 0;
+    border-radius: 0;
+    background: var(--fp-text-soft);
+    mask: icon("mark-done") center / contain no-repeat;
+
+    @media (forced-colors: active) {
+      forced-color-adjust: none;
+      background: CanvasText;
+    }
+  }
+
+  /* ---- Quotes and breaks */
+  &:where(blockquote) {
+    padding-inline-start: calc(var(--fp-space-4) - var(--fp-hair));
+    border-inline-start: var(--fp-hair) solid var(--fp-rule-control);
+    color: var(--fp-text-soft);
+  }
+  &:where(hr) {
+    margin-block-end: 0;
+    margin-inline: 0;
+    border: 0;
+    border-block-start: var(--fp-hair) solid var(--fp-rule);
+  }
+
+  /* ---- Links, as the link component draws them */
+  &:where(a:any-link) {
+    color: var(--fp-text-strong);
+    text-decoration-line: underline;
+    text-decoration-color: var(--fp-rule-control);
+    text-decoration-thickness: var(--fp-hair);
+    text-underline-offset: 0.2em;
+    transition: text-decoration-color var(--fp-fade);
+  }
+  &:where(a:any-link:hover) {
+    text-decoration-color: currentColor;
+  }
+
+  /* ---- What is typed */
+  &:where(kbd) {
+    padding-inline: 0.35em;
+    border: var(--fp-hair) solid var(--fp-rule-control);
+    border-radius: var(--fp-radius-control);
+  }
+  &:where(pre) {
+    overflow-x: auto;
+    padding: calc(var(--fp-space-3) - var(--fp-hair)) calc(var(--fp-space-4) - var(--fp-hair));
+    border: var(--fp-hair) solid var(--fp-rule);
+    border-radius: var(--fp-radius-control);
+    background: var(--fp-bg);
+    color: var(--fp-code-text);
+    font-size: var(--fp-size-code);
+    line-height: var(--fp-line-code);
+    tab-size: 2;
+  }
+  /* A raised number must not push the lines apart. */
+  &:where(sup, sub) {
+    font-size: 0.75em;
+    line-height: 0;
+  }
+
+  /* ---- Pictures. The line lies on the picture: a border would make it 2px smaller and blur a screenshot. */
+  &:where(img, video) {
+    border-radius: var(--fp-radius-control);
+    outline: var(--fp-hair) solid var(--fp-rule);
+    outline-offset: calc(-1 * var(--fp-hair));
+  }
+  &:where(figcaption) {
+    color: var(--fp-text-soft);
+    font-size: var(--fp-size-ui);
+    line-height: var(--fp-line-ui);
+  }
+
+  /* ---- Tables, as the table component draws them */
+  &:where(table) {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: var(--fp-size-ui);
+    line-height: var(--fp-line-ui);
+
+    /* Nothing around it can scroll, so on a phone the table does it itself. */
+    @media (max-width: 40rem) {
+      display: block;
+      overflow-x: auto;
+    }
+  }
+  /* A block does not stretch its rows, so one column takes what is left and the lines reach the shared edge. */
+  &:where(tr > :nth-last-child(2)) {
+    @media (max-width: 40rem) {
+      width: 99%;
+    }
+  }
+  &:where(caption) {
+    padding-block-end: var(--fp-space-2);
+    color: var(--fp-text-strong);
+    font-weight: var(--fp-weight-strong);
+    text-align: start;
+  }
+  &:where(th, td) {
+    height: var(--fp-row);
+    padding-block: calc((var(--fp-row) - var(--fp-line-ui)) / 2)
+      calc((var(--fp-row) - var(--fp-line-ui)) / 2 - var(--fp-hair));
+    padding-inline: 0 var(--fp-space-5);
+    border-block-end: var(--fp-hair) solid var(--fp-rule);
+    vertical-align: baseline;
+  }
+  &:where(thead th) {
+    border-block-end-color: var(--fp-rule-strong);
+    color: var(--fp-text-soft);
+    font-weight: var(--fp-weight-text);
+    vertical-align: bottom;
+  }
+  &:where(th:not([align])) {
+    text-align: start;
+  }
+  &:where(tr > :last-child) {
+    padding-inline-end: 0;
+  }
+  &:where(tbody tr > :first-child) {
+    color: var(--fp-text-strong);
+    font-weight: var(--fp-weight-strong);
+  }
+  &:where(td[align="right"]) {
+    font-family: var(--fp-mono);
+    font-size: var(--fp-size-label);
+    font-variant-ligatures: none;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  &:where(td[align="right"], :is(th, td) code) {
+    line-height: calc(var(--fp-line-ui) - 2 * var(--fp-hair));
+  }
+
+  /* ---- Terms, and what opens */
+  &:where(dt) {
+    color: var(--fp-text-strong);
+    font-weight: var(--fp-weight-strong);
+  }
+  &:where(summary) {
+    list-style: none;
+    color: var(--fp-text-strong);
+    font-weight: var(--fp-weight-strong);
+    cursor: pointer;
+  }
+  &:where(summary)::after {
+    content: "";
+    display: inline-block;
+    width: var(--fp-icon);
+    height: var(--fp-icon);
+    margin-inline-start: var(--fp-space-2);
+    background: var(--fp-text-soft);
+    mask: icon("chevron-down") center / contain no-repeat;
+    vertical-align: middle;
+
+    @media (forced-colors: active) {
+      forced-color-adjust: none;
+      background: CanvasText;
+    }
+  }
+  &:where(details[open] > summary)::after {
+    scale: 1 -1;
+  }
+
+  /* ---- Space: the same gap inside what holds text, more above a heading and less below it. */
+  &:where(blockquote, details, section) > :where(* + *) {
+    margin-block-start: var(--_prose-gap);
+  }
+  &:where(dd + dt, dl > div + div) {
+    margin-block-start: var(--_prose-gap);
+  }
+  &:where(li + li, li > :is(ul, ol, pre)),
+  &:where(li > p) + :where(*) {
+    margin-block-start: var(--_prose-step);
+  }
+  &:where(* + figcaption) {
+    margin-block-start: var(--fp-space-2);
+  }
+  &:where(* + :is(h3, h4, h5, h6, hr)),
+  &:where(hr) + :where(*) {
+    margin-block-start: var(--_prose-part);
+  }
+  &:where(:not(hr) + h2) {
+    margin-block-start: var(--_prose-section);
+    padding-block-start: calc(var(--fp-space-5) - var(--fp-hair));
+    border-block-start: var(--fp-hair) solid var(--fp-rule);
+  }
+  &:where(h1, h2, h3, h4, h5, h6) + :where(*) {
+    margin-block-start: var(--_prose-step);
+  }
+}

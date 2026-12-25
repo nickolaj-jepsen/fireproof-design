@@ -2,18 +2,36 @@
   position: relative;
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
+  align-items: baseline;
   gap: 0 var(--fp-space-4);
   padding-block: var(--fp-space-2);
   font-size: var(--fp-size-ui);
   line-height: var(--fp-line-ui);
   color: var(--fp-text-soft);
+  isolation: isolate;
+
+  /* The one that is open beside the list. The fill reaches past the words, which keep their edge. */
+  &:has(> .name[aria-current]:not([aria-current="false"]))::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    /* Over the hairlines above and below, which are not as wide. */
+    inset: calc(-1 * var(--fp-hair)) calc(-1 * var(--fp-reach));
+    border-inline-start: calc(var(--fp-mark) + var(--fp-hair)) solid var(--fp-accent-ink);
+    border-radius: var(--fp-radius-control);
+    background: var(--fp-bg-fill);
+
+    @media (forced-colors: active) {
+      border-color: Highlight;
+    }
+  }
 
   & > * {
     grid-column: 1;
   }
-  & :is(a, button, input, label, select):not(.name) {
+  & :is(a, button, input, label, select, summary):not(.name, label *) {
     position: relative;
-    z-index: 1;
+    z-index: 2;
   }
 
   &[data-variant="card"] {
@@ -25,6 +43,12 @@
     &:has(> .name:any-link):hover {
       background: var(--fp-bg-fill);
     }
+    /* In a panel it goes as far out as the fill of a current row. As wide as the panel, its corners would cut into
+       the edge. */
+    [data-surface="panels"] & {
+      padding-inline: var(--fp-reach);
+      border-radius: var(--fp-radius-control);
+    }
   }
 }
 
@@ -34,22 +58,34 @@
   font-size: var(--fp-size-h3);
   font-weight: var(--fp-weight-strong);
   line-height: var(--fp-line-h3);
-  text-decoration: underline var(--fp-hair) transparent;
-  text-underline-offset: 0.2em;
-  transition: text-decoration-color var(--fp-fade);
+
+  &:any-link {
+    text-decoration-line: underline;
+    text-decoration-color: transparent;
+    text-decoration-thickness: var(--fp-hair);
+    text-underline-offset: 0.2em;
+    transition: text-decoration-color var(--fp-fade);
+  }
 
   &:any-link::after {
     content: "";
     position: absolute;
     inset: 0;
+    z-index: 1;
   }
   &:any-link:focus-visible {
     outline: none;
 
+    /* On the edge of the fill. On the words it would cut through the first letter. */
     &::after {
+      inset-inline: calc(-1 * var(--fp-reach));
       outline: var(--fp-mark) solid var(--fp-focus);
+      outline-offset: calc(-1 * var(--fp-mark));
     }
   }
+}
+.root[data-variant="card"] > .name:any-link:focus-visible::after {
+  inset-inline: 0;
 }
 .root:hover > .name:any-link {
   text-decoration-color: var(--fp-text-soft);
@@ -60,7 +96,7 @@
 }
 
 /* Short facts, side by side. A shared minimum width lines them up from one item to the next. */
-.details {
+.meta {
   display: flex;
   flex-wrap: wrap;
   gap: 0 var(--fp-space-4);
@@ -71,24 +107,50 @@
   line-height: var(--fp-line-label);
 
   & > * {
-    min-width: var(--fp-item-detail, auto);
+    min-width: var(--fp-item-meta, auto);
+  }
+  /* Three of them don't fit side by side with that width in a narrow place, and one line is worth more. */
+  &:has(> :nth-child(3)) > * {
+    @container (max-width: 28rem) {
+      min-width: 0;
+    }
   }
 }
 
 .actions {
   display: flex;
   gap: var(--fp-space-4);
-  align-items: center;
+  align-items: baseline;
   grid-column: 2;
   grid-row: 1;
+  /* A control is taller than the name. It must not make the item taller than its neighbors. */
+  margin-block: calc((var(--fp-line-h3) - var(--fp-control)) / 2 - var(--fp-space-1));
+
+  & > [data-variant="icon"] {
+    align-self: center;
+  }
+  /* Two or more would leave no room for the name, so in a narrow place they go under it. */
+  &:has(> :nth-child(2)) {
+    @container (max-width: 34rem) {
+      flex-wrap: wrap;
+      grid-column: 1 / -1;
+      grid-row: auto;
+      margin-block: 0;
+    }
+  }
 }
 
 .list {
+  container-type: inline-size;
   display: grid;
 
   /* The text in a card stays on the edge of the text around the list. */
   &:has(> [data-variant="card"]) {
     gap: var(--fp-space-1);
     margin-inline: calc(-1 * var(--fp-space-4));
+
+    [data-surface="panels"] & {
+      margin-inline: calc(-1 * var(--fp-reach));
+    }
   }
 }

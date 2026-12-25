@@ -1,0 +1,31 @@
+import { contract } from "../../contract.ts";
+
+export default contract({
+  name: "facts",
+  title: "Facts",
+  group: "content",
+  summary: "Lists what is known about one thing, a label and a value at a time.",
+  element:
+    "dl, with a div around each dt and its dd. A few values in one dd are a ul with role=list",
+  attributes: {
+    "data-layout": {
+      prop: "layout",
+      values: ["row", "stack"],
+      default: "row",
+      about:
+        "`stack` puts the label over the value, for a rail. `row` does the same by itself where it is narrow.",
+    },
+    "data-mono": {
+      prop: "mono",
+      values: "boolean",
+      about: "On a dd whose value is typed, counted or copied: a version, a size, a date.",
+    },
+  },
+  properties: {
+    "--fp-facts-label": {
+      prop: "labelWidth",
+      about: "How wide the label is beside the value. 10rem unless set.",
+    },
+  },
+  react: ["Facts", "Fact"],
+});

@@ -1,0 +1,82 @@
+import { examples } from "../../contract.ts";
+import { Link } from "../link/link.tsx";
+import { State } from "../state/state.tsx";
+import { Fact, Facts } from "./facts.tsx";
+
+export default examples([
+  {
+    name: "On a page",
+    about:
+      "Values that are counted or copied are set in mono. Where it is narrow, the label goes over the value.",
+    react: (
+      <Facts>
+        <Fact label="Size" mono>
+          180 × 42 × 24 mm
+        </Fact>
+        <Fact label="Print time" mono>
+          2h 40m
+        </Fact>
+        <Fact label="Material">
+          PETG, or PLA for anywhere warm and dry.{" "}
+          <Link href="#test-piece">Print the test piece</Link> to see which one holds your bags.
+        </Fact>
+        <Fact label="State">
+          <State state="warning">Not yet printed</State>
+        </Fact>
+        <Fact label="Updated" mono>
+          <time dateTime="2026-11-30">2026-11-30</time>
+        </Fact>
+      </Facts>
+    ),
+    html: `<dl class="fp-facts">
+  <div><dt>Size</dt><dd data-mono>180 × 42 × 24 mm</dd></div>
+  <div><dt>Print time</dt><dd data-mono>2h 40m</dd></div>
+  <div><dt>Material</dt><dd>PETG, or PLA for anywhere warm and dry. <a class="fp-link" href="#test-piece">Print the test piece</a> to see which one holds your bags.</dd></div>
+  <div><dt>State</dt><dd><span class="fp-state" data-state="warning">Not yet printed</span></dd></div>
+  <div><dt>Updated</dt><dd data-mono><time datetime="2026-11-30">2026-11-30</time></dd></div>
+</dl>`,
+  },
+  {
+    name: "In a rail",
+    about: "Stacked at every width, so the values start on one edge with the rest of the rail.",
+    react: (
+      <Facts layout="stack" style={{ maxWidth: "var(--fp-rail)" }}>
+        <Fact label="Taken" mono>
+          <time dateTime="2026-11-02">2026-11-02</time>
+        </Fact>
+        <Fact label="Place">The pier at Hella, Norway</Fact>
+        <Fact label="License">
+          <Link href="https://creativecommons.org/licenses/by/4.0/" external>
+            CC BY 4.0
+          </Link>
+        </Fact>
+      </Facts>
+    ),
+    html: `<dl class="fp-facts" data-layout="stack" style="max-width:var(--fp-rail)">
+  <div><dt>Taken</dt><dd data-mono><time datetime="2026-11-02">2026-11-02</time></dd></div>
+  <div><dt>Place</dt><dd>The pier at Hella, Norway</dd></div>
+  <div><dt>License</dt><dd><a class="fp-link" href="https://creativecommons.org/licenses/by/4.0/" rel="external">CC BY 4.0<span class="fp-visually-hidden">, external site</span></a></dd></div>
+</dl>`,
+  },
+  {
+    name: "A few values, and short labels",
+    about: "Set the width of the label when all of them are short.",
+    react: (
+      <Facts labelWidth="6rem">
+        <Fact label="Works in">
+          <ul role="list">
+            <li>Claude Code</li>
+            <li>pi</li>
+          </ul>
+        </Fact>
+        <Fact label="Needs" mono>
+          node 24
+        </Fact>
+      </Facts>
+    ),
+    html: `<dl class="fp-facts" style="--fp-facts-label:6rem">
+  <div><dt>Works in</dt><dd><ul role="list"><li>Claude Code</li><li>pi</li></ul></dd></div>
+  <div><dt>Needs</dt><dd data-mono>node 24</dd></div>
+</dl>`,
+  },
+]);

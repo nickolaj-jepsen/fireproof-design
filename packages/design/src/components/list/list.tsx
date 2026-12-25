@@ -1,5 +1,5 @@
 import type { ComponentProps, CSSProperties, ReactNode } from "react";
-import { cx } from "../../lib.ts";
+import { type Current, currentAs, cx, type LinkElement } from "../../lib.ts";
 import styles from "./list.module.css";
 
 export interface ListProps extends ComponentProps<"ul"> {
@@ -26,21 +26,37 @@ export interface ListRowProps extends Omit<ComponentProps<"li">, "children"> {
   href?: string;
   /** Set for a name that is typed, such as a file or a package. */
   code?: boolean;
+  /** Set for the one that is open beside the list. */
+  current?: Current;
   /** The other cells: `ListText`, `ListEnd`, a state, buttons. */
   children?: ReactNode;
+  /** Draws the link, such as the one of your router. */
+  link?: LinkElement;
 }
 
-export function ListRow({ name, href, code, className, children, ...rest }: ListRowProps) {
+export function ListRow({
+  name,
+  href,
+  code,
+  current,
+  className,
+  children,
+  link: A = "a",
+  ...rest
+}: ListRowProps) {
   const label = code && href !== undefined ? <code>{name}</code> : name;
   const Name = code && href === undefined ? "code" : "span";
+  const mark = currentAs("true", current);
   return (
     <li {...rest} className={cx(styles.row, className)}>
       {href === undefined ? (
-        <Name className={styles.name}>{label}</Name>
-      ) : (
-        <a className={styles.name} href={href}>
+        <Name className={styles.name} aria-current={mark}>
           {label}
-        </a>
+        </Name>
+      ) : (
+        <A className={styles.name} href={href} aria-current={mark}>
+          {label}
+        </A>
       )}
       {children}
     </li>

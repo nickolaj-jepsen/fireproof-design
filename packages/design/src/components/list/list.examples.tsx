@@ -9,7 +9,7 @@ export default examples([
     react: (
       <List>
         <ListRow name="Bag comb" href="#bag-comb">
-          <ListText>Keeps six bags apart on a pegboard</ListText>
+          <ListText>Keeps 6 bags apart on a pegboard</ListText>
           <ListEnd>2026-11-30</ListEnd>
         </ListRow>
         <ListRow name="Cable clip" href="#cable-clip">
@@ -25,7 +25,7 @@ export default examples([
     html: `<ul role="list" class="fp-list">
   <li class="fp-list-row">
     <a class="fp-list-name" href="#bag-comb">Bag comb</a>
-    <span class="fp-list-text">Keeps six bags apart on a pegboard</span>
+    <span class="fp-list-text">Keeps 6 bags apart on a pegboard</span>
     <span class="fp-list-end">2026-11-30</span>
   </li>
   <li class="fp-list-row">
@@ -46,7 +46,7 @@ export default examples([
     react: (
       <List columns="minmax(0, 1fr) auto auto">
         <ListRow name="Fix the login redirect" href="#login">
-          <State state="waiting">Needs you</State>
+          <State state="waiting">Needs review</State>
           <ListEnd>4m</ListEnd>
         </ListRow>
         <ListRow name="Update the icons" href="#icons">
@@ -62,7 +62,7 @@ export default examples([
     html: `<ul role="list" class="fp-list" style="--fp-list-columns:minmax(0, 1fr) auto auto">
   <li class="fp-list-row">
     <a class="fp-list-name" href="#login">Fix the login redirect</a>
-    <span class="fp-state" data-state="waiting">Needs you</span>
+    <span class="fp-state" data-state="waiting">Needs review</span>
     <span class="fp-list-end">4m</span>
   </li>
   <li class="fp-list-row">
@@ -106,6 +106,30 @@ export default examples([
     <code class="fp-list-name">bag-comb.step</code>
     <span class="fp-list-end">340 kB</span>
     <button type="button" class="fp-button" data-variant="underline"><span class="fp-icon" data-icon="download"></span>Download</button>
+  </li>
+</ul>`,
+  },
+  {
+    name: "Beside what is open",
+    about: "The row whose page or panel is open is marked.",
+    react: (
+      <List columns="minmax(0, 1fr) auto" style={{ maxWidth: "26rem" }}>
+        <ListRow name="Fix the login redirect" href="#login" current>
+          <State state="waiting">Needs review</State>
+        </ListRow>
+        <ListRow name="Update the icons" href="#icons">
+          <State state="running">In progress</State>
+        </ListRow>
+      </List>
+    ),
+    html: `<ul role="list" class="fp-list" style="--fp-list-columns:minmax(0, 1fr) auto;max-width:26rem">
+  <li class="fp-list-row">
+    <a class="fp-list-name" href="#login" aria-current="true">Fix the login redirect</a>
+    <span class="fp-state" data-state="waiting">Needs review</span>
+  </li>
+  <li class="fp-list-row">
+    <a class="fp-list-name" href="#icons">Update the icons</a>
+    <span class="fp-state" data-state="running">In progress</span>
   </li>
 </ul>`,
   },

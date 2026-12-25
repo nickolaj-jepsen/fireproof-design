@@ -1,0 +1,127 @@
+.root {
+  --_side: calc(var(--fp-space-4) - var(--fp-hair));
+
+  border: var(--fp-hair) solid var(--fp-rule);
+  border-radius: var(--fp-radius-control);
+  background: var(--fp-bg);
+  color: var(--fp-code-text);
+  font-family: var(--fp-mono);
+  font-size: var(--fp-size-code);
+  font-variant-ligatures: none;
+  line-height: var(--fp-line-code);
+  overflow: clip;
+}
+
+.head {
+  --fp-copy-align: end;
+
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--fp-space-4);
+  min-height: calc(var(--fp-row) - var(--fp-hair));
+  padding-inline: var(--_side);
+  border-block-end: var(--fp-hair) solid var(--fp-rule);
+  color: var(--fp-text-soft);
+  font-size: var(--fp-size-label);
+  line-height: var(--fp-line-label);
+}
+.name {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.body {
+  overflow-x: auto;
+  padding-block: calc(var(--fp-space-3) - var(--fp-hair));
+  tab-size: 2;
+
+  .head + & {
+    padding-block-start: var(--fp-space-3);
+  }
+  /* The frame would cut off a ring around it. */
+  &:focus-visible {
+    outline-offset: calc(-1 * var(--fp-mark));
+  }
+
+  /* As wide as its longest line, so that a marked line reaches both sides however far it is scrolled. */
+  & code {
+    display: block;
+    width: max-content;
+    min-width: 100%;
+    padding-inline: calc(var(--_side) + var(--_signs, 0ch)) var(--_side);
+  }
+  /* A column for the signs. */
+  &:has([data-mark="added"], [data-mark="removed"]) {
+    --_signs: 2ch;
+  }
+}
+
+/* It ends in a line break, like the lines of a highlighter, so it can't be a block. */
+.line {
+  display: inline-block;
+  min-width: 100%;
+
+  &[data-mark] {
+    min-width: calc(100% + 2 * var(--_side) + var(--_signs, 0ch));
+    margin-inline: calc(-1 * (var(--_side) + var(--_signs, 0ch))) calc(-1 * var(--_side));
+    padding-inline: calc(var(--_side) + var(--_signs, 0ch) - var(--fp-mark)) var(--_side);
+    border-inline-start: var(--fp-mark) solid var(--_ink);
+    background: var(--_tint);
+  }
+  &[data-mark="marked"] {
+    --_ink: var(--fp-text-soft);
+    --_tint: var(--fp-bg-raised);
+  }
+  /* A third of the fill. With more of it, the colors of the code can't be read. */
+  &[data-mark="added"] {
+    --_ink: var(--fp-success);
+    --_tint: color-mix(in srgb, var(--fp-success-fill) 30%, transparent);
+  }
+  &[data-mark="removed"] {
+    --_ink: var(--fp-danger);
+    --_tint: color-mix(in srgb, var(--fp-danger-fill) 30%, transparent);
+  }
+  &:is([data-mark="added"], [data-mark="removed"])::before {
+    display: inline-block;
+    width: 2ch;
+    margin-inline-start: -2ch;
+    color: var(--_ink);
+    font-weight: var(--fp-weight-name);
+    text-indent: 0;
+  }
+  &[data-mark="added"]::before {
+    content: "+";
+  }
+  &[data-mark="removed"]::before {
+    content: "-";
+  }
+  /* What a screen reader says for the sign. With a property in it a browser can't skip the line, so it asks first. */
+  @supports (content: "+" / "+") {
+    &[data-mark="added"]::before {
+      content: "+" / var(--fp-code-added, "Added: ");
+    }
+    &[data-mark="removed"]::before {
+      content: "-" / var(--fp-code-removed, "Removed: ");
+    }
+  }
+}
+
+.root[data-wrap] {
+  & .body code {
+    width: auto;
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
+  }
+  /* What doesn't fit continues 2 characters to the right of where its line starts. */
+  & .line {
+    --_hang: calc((var(--fp-code-indent, 0) + 2) * 1ch);
+
+    padding-inline-start: var(--_hang);
+    text-indent: calc(-1 * var(--_hang));
+
+    &[data-mark] {
+      padding-inline-start: calc(var(--_side) + var(--_signs, 0ch) - var(--fp-mark) + var(--_hang));
+    }
+  }
+}

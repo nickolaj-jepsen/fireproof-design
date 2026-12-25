@@ -1,0 +1,122 @@
+/* Each rule is also for the markup of GitHub-flavored Markdown, which has attributes and no classes of ours. */
+:is(.root, [data-footnotes]) {
+  max-width: var(--fp-measure);
+  margin-block-start: var(--fp-space-8);
+  padding-block-start: calc(var(--fp-space-4) - var(--fp-hair));
+  border-block-start: var(--fp-hair) solid var(--fp-rule);
+  color: var(--fp-text-soft);
+  font-size: var(--fp-size-small);
+  line-height: var(--fp-line-small);
+  text-wrap: pretty;
+
+  & > ol {
+    margin: 0;
+    padding-inline-start: 1.5rem;
+    list-style-type: decimal;
+  }
+  & > ol > li {
+    position: relative;
+  }
+  & > ol > li::marker {
+    font-variant-numeric: tabular-nums;
+  }
+  & > ol > li + li {
+    margin-block-start: var(--fp-space-1);
+  }
+
+  /* The note the reader just went to. The line stands beside the text, which keeps its place. */
+  & > ol > li:target::before {
+    content: "";
+    position: absolute;
+    inset-block: var(--fp-space-1);
+    inset-inline-start: -2rem;
+    border-inline-start: var(--fp-mark) solid var(--fp-accent-ink);
+  }
+
+  /* Hidden, and still the name of the section for a screen reader. */
+  & > :global(.sr-only) {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+
+/* The word joiner keeps the number with the word before it, whatever that ends in. */
+:is(.ref, sup:has(> [data-footnote-ref])) {
+  font-size: 0.75em;
+  font-variant-numeric: lining-nums;
+  line-height: 0;
+
+  &::before {
+    content: "\2060";
+  }
+
+  & > a {
+    position: relative;
+    color: var(--fp-text-strong);
+    text-decoration-line: underline;
+    text-decoration-color: transparent;
+    text-decoration-thickness: var(--fp-hair);
+    text-underline-offset: 0.2em;
+
+    /* One digit is a small target. */
+    &::after {
+      content: "";
+      position: absolute;
+      inset: -0.6em -0.5em;
+    }
+    &:hover {
+      text-decoration-color: currentColor;
+    }
+    /* Close to the number, or it would cover the word before it. */
+    &:focus-visible {
+      outline-offset: 0;
+    }
+    /* Where the reader left off, after the way back. */
+    &:target {
+      text-decoration-color: var(--fp-accent-ink);
+      text-decoration-thickness: var(--fp-mark);
+    }
+  }
+}
+
+/* Drawn as text, so it sits on the line. The return arrow Markdown writes turns into an emoji on a phone. */
+:is(.back, [data-footnote-backref]) {
+  position: relative;
+  color: var(--fp-text-soft);
+  font-size: 0;
+  text-decoration-line: none;
+
+  &::before {
+    content: "\2060\2191";
+    content: "\2060\2191" / "";
+    margin-inline-start: 0.4em;
+    font-size: var(--fp-size-small);
+  }
+  &::after {
+    content: "";
+    position: absolute;
+    inset: -0.25rem -0.5rem -0.25rem 0;
+  }
+  &:hover {
+    color: var(--fp-text-strong);
+  }
+  /* The number of the second way back, when a note is used twice. */
+  & > sup {
+    font-size: var(--fp-size-tag);
+    line-height: 0;
+  }
+}
+
+/* Markdown writes a space before the arrow, and the line can break there. So a single arrow takes up no width, and
+   stands in the room that each note keeps free at its end. */
+[data-footnotes] > ol > li {
+  padding-inline-end: 1.5rem;
+}
+[data-footnote-backref]:last-child:not([data-footnote-backref] + *) {
+  inset-inline-start: 1.5rem;
+  margin-inline-start: -1.5rem;
+}

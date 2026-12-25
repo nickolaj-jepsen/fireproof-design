@@ -1,0 +1,83 @@
+.root {
+  container-type: inline-size;
+  font-size: var(--fp-size-ui);
+  line-height: var(--fp-line-ui);
+}
+
+.release {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--fp-space-3) var(--fp-space-4);
+  padding-block: calc(var(--fp-space-4) - var(--fp-hair)) var(--fp-space-6);
+  border-block-start: var(--fp-hair) solid var(--fp-rule);
+
+  &:last-child {
+    padding-block-end: 0;
+  }
+}
+
+.title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 var(--fp-space-4);
+}
+.version {
+  color: var(--fp-text-strong);
+  font-family: var(--fp-mono);
+  font-size: calc(var(--fp-mono-ratio) * var(--fp-size-h3));
+  font-variant-ligatures: none;
+  font-weight: var(--fp-weight-name);
+}
+.date {
+  color: var(--fp-text-quiet);
+  font-family: var(--fp-mono);
+  font-size: var(--fp-size-label);
+  font-variant-ligatures: none;
+  font-variant-numeric: tabular-nums;
+}
+
+.group {
+  display: grid;
+  gap: var(--fp-space-1) var(--fp-space-4);
+
+  & > ul {
+    padding-inline-start: 1.25em;
+    list-style-type: "–\2002\2005";
+    text-wrap: pretty;
+  }
+  & > ul > li::marker {
+    color: var(--fp-text-soft);
+  }
+  & > ul > li + li {
+    margin-block-start: var(--fp-space-1);
+  }
+}
+.kind {
+  color: var(--fp-text-soft);
+}
+
+/* The text keeps its measure, and the hairlines go to the end of the column like all others. */
+.group > ul,
+.release > :not(.title, .group) {
+  max-width: var(--fp-measure);
+}
+
+/* With room for it, the versions and the kinds stand in one column, and the dates and the changes in the next. */
+@container (min-width: 34rem) {
+  .release,
+  .group {
+    grid-template-columns: 9rem minmax(0, 1fr);
+  }
+  .title,
+  .group {
+    grid-column: 1 / -1;
+  }
+  .version {
+    min-width: 9rem;
+  }
+  .group > ul,
+  .release > :not(.title, .group) {
+    grid-column: 2;
+  }
+}

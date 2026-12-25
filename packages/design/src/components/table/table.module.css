@@ -1,0 +1,155 @@
+/* The place that scrolls. It reaches a little past the text at the start, so that a focus ring and the line of the
+   current row are not cut off, and the words still stand on the edge of the text around. */
+.root {
+  container-type: inline-size;
+  isolation: isolate;
+  overflow-x: auto;
+  margin-inline: calc(-1 * var(--fp-reach)) calc(-1 * var(--_end, 0px));
+  padding-inline: var(--fp-reach) var(--_end, 0px);
+  scrollbar-width: thin;
+
+  /* At the end only for the ring of a control: the lines of a table that scrolls would go past the shared edge. */
+  &:has(td:last-child :is(a, button, input, select)) {
+    --_end: var(--fp-reach);
+  }
+  /* A row that is a target or the current one looks better with it, and a wide window has the room. */
+  @media (min-width: 40rem) {
+    &:has(tr[aria-current], tbody tr > :first-child > a:only-child) {
+      --_end: var(--fp-reach);
+    }
+  }
+
+  & > table {
+    width: 100%;
+    min-width: var(--fp-table-min, 0);
+    border-collapse: collapse;
+    font-size: var(--fp-size-ui);
+    line-height: var(--fp-line-ui);
+  }
+
+  /* As wide as what can be seen, and it stays there while the table scrolls under it. */
+  & caption {
+    position: sticky;
+    inset-inline-start: 0;
+    max-width: 100cqi;
+    padding-block-end: var(--fp-space-1);
+    color: var(--fp-text-strong);
+    font-weight: var(--fp-weight-strong);
+    text-align: start;
+    text-wrap: pretty;
+  }
+
+  /* As tall as a row of a list. */
+  & :is(th, td) {
+    height: var(--fp-row);
+    padding-block: calc((var(--fp-row) - var(--fp-line-ui)) / 2)
+      calc((var(--fp-row) - var(--fp-line-ui)) / 2 - var(--fp-hair));
+    padding-inline: 0 var(--fp-space-5);
+    border-block-end: var(--fp-hair) solid var(--fp-rule);
+    color: var(--fp-text);
+    font-weight: var(--fp-weight-text);
+    text-align: start;
+    text-wrap: pretty;
+    vertical-align: baseline;
+
+    &:last-child {
+      padding-inline-end: 0;
+    }
+    &[data-align="end"] {
+      text-align: end;
+    }
+  }
+  /* A column of text gets room for a few words on a line before the table starts to scroll. */
+  & td:not(:first-child, [data-align]) {
+    min-width: 7rem;
+  }
+  & td[data-align="end"] {
+    font-family: var(--fp-mono);
+    font-size: var(--fp-size-label);
+    font-variant-ligatures: none;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  /* Serif and mono on one baseline take a pixel more than a line. The mono gives it. */
+  & :is(td[data-align="end"], code, [class~="fp-state"]) {
+    line-height: calc(var(--fp-line-ui) - 2 * var(--fp-hair));
+  }
+
+  /* The head stands on a stronger line, at the bottom of its row when one of the names takes two lines. */
+  & thead th {
+    border-block-end-color: var(--fp-rule-strong);
+    color: var(--fp-text-soft);
+    vertical-align: bottom;
+  }
+
+  & tbody :is(th, td):first-child {
+    position: relative;
+    color: var(--fp-text-strong);
+    font-weight: var(--fp-weight-strong);
+
+    & code {
+      font-weight: var(--fp-weight-name);
+    }
+  }
+
+  /* The name of a group of rows. */
+  & tbody th[scope="rowgroup"] {
+    height: calc(var(--fp-row) + var(--fp-space-3));
+    padding-block-start: calc((var(--fp-row) - var(--fp-line-ui)) / 2 + var(--fp-space-3));
+    color: var(--fp-text-soft);
+    font-weight: var(--fp-weight-text);
+  }
+
+  /* A link in the first cell makes the whole row the target. It is measured from the cell and not from the row:
+     where a row can't hold it, one link would cover the whole table. It is in front of the drawing of a state. */
+  & tbody tr > :first-child > a:only-child {
+    text-decoration-line: underline;
+    text-decoration-color: transparent;
+    text-decoration-thickness: var(--fp-hair);
+    text-underline-offset: 0.25em;
+    transition: text-decoration-color var(--fp-fade);
+
+    &::after {
+      content: "";
+      position: absolute;
+      inset-block: 0;
+      inset-inline-start: calc(-1 * var(--fp-reach));
+      z-index: 1;
+      width: calc(100cqi + var(--fp-reach) + var(--_end, 0px));
+    }
+    &:focus-visible {
+      outline: none;
+
+      &::after {
+        outline: var(--fp-mark) solid var(--fp-focus);
+        outline-offset: calc(-1 * var(--fp-mark));
+      }
+    }
+  }
+  & tr:hover > :first-child > a:only-child {
+    text-decoration-color: var(--fp-text-soft);
+  }
+  /* What can be clicked on its own stays above that link. */
+  & td:not(:first-child) :is(a, button, input, label, select) {
+    position: relative;
+    z-index: 2;
+  }
+
+  /* The current row, as in a list. The fill is measured from the cell, like the link. */
+  & tr[aria-current]:not([aria-current="false"]) > :first-child::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset-block: calc(-1 * var(--fp-hair));
+    inset-inline-start: calc(-1 * var(--fp-reach));
+    width: calc(100cqi + var(--fp-reach) + var(--_end, 0px));
+    border-inline-start: calc(var(--fp-mark) + var(--fp-hair)) solid var(--fp-accent-ink);
+    border-radius: var(--fp-radius-control);
+    background: var(--fp-bg-fill);
+
+    @media (forced-colors: active) {
+      border-color: Highlight;
+    }
+  }
+}

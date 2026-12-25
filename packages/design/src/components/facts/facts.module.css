@@ -1,0 +1,47 @@
+.root {
+  container-type: inline-size;
+  font-size: var(--fp-size-ui);
+  line-height: var(--fp-line-ui);
+
+  /* Each fact is under a hairline, with none after the last one: what follows brings its own. */
+  & > div {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-items: baseline;
+    align-content: start;
+    column-gap: var(--fp-space-4);
+    grid-auto-rows: minmax(var(--fp-line-ui), auto);
+    padding-block: calc(var(--fp-space-2) - var(--fp-hair)) var(--fp-space-2);
+    border-block-start: var(--fp-hair) solid var(--fp-rule);
+  }
+  & dt {
+    color: var(--fp-text-soft);
+  }
+  & dd {
+    overflow-wrap: anywhere;
+    color: var(--fp-text-strong);
+    text-wrap: pretty;
+  }
+  & dd:is([data-mono], :has(> [class~="fp-state"]:only-child)) {
+    font-family: var(--fp-mono);
+    font-size: var(--fp-size-label);
+    font-variant-ligatures: none;
+    font-variant-numeric: tabular-nums;
+    /* Serif and mono on one baseline take a pixel more than a line. The mono gives it. */
+    line-height: calc(var(--fp-line-ui) - 2 * var(--fp-hair));
+  }
+  & dd > [class~="fp-state"]:only-child {
+    line-height: inherit;
+  }
+
+  /* The label beside the value, where there is room for both. */
+  &:not([data-layout="stack"]) > div {
+    @container (min-width: 30rem) {
+      grid-template-columns: var(--fp-facts-label, 10rem) minmax(0, 1fr);
+
+      & > dd {
+        grid-column: 2;
+      }
+    }
+  }
+}
