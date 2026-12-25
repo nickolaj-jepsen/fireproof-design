@@ -379,6 +379,14 @@
         "unit": "px"
       },
       "$description": "What is chosen, the focus ring, the edge of a notice."
+    },
+    "reach": {
+      "$type": "dimension",
+      "$value": {
+        "value": 0.5,
+        "unit": "rem"
+      },
+      "$description": "How far a fill, a ring or a mark goes past the words, which keep their edge. The same in both densities."
     }
   },
   "font": {

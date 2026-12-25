@@ -9,6 +9,7 @@
     "design-tokens",
     "react"
   ],
+  "homepage": "https://nickolaj-jepsen.github.io/fireproof-design/",
   "license": "GPL-3.0-or-later",
   "files": [
     "dist",

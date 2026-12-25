@@ -69,6 +69,9 @@ const [first] = Array.isArray(bundle) ? bundle : [bundle];
 const chunk = first && "output" in first ? first.output[0].code : "";
 const script = chunk.replaceAll("</script", "<\\/script");
 
+/** What stands on the backdrop itself. */
+const OUTSIDE = new Set(["panels", "masthead", "footer"]);
+
 const page = (contract: Contract, list: Example[]): string => {
   const attributes = ["density", "surface", "focus"]
     .flatMap((k) => (values[k as "density"] ? [`data-${k}="${values[k as "density"]}"`] : []))
@@ -90,7 +93,12 @@ const page = (contract: Contract, list: Example[]): string => {
                 .join(" ")}"`,
           )
           .replace(/href="#([^"]+)"/g, `href="#$1-${theme}"`);
-        return `<h2 style="font:400 12px/20px sans-serif;opacity:.7;margin:32px 0 12px">${e.name}</h2><div${frame}>${html}</div>`;
+        // On panels, what is not made of panels stands in one.
+        const inside =
+          values.surface === "panels" && !OUTSIDE.has(contract.name)
+            ? `<div style="padding:16px;border-radius:8px;background:var(--fp-bg)">${html}</div>`
+            : html;
+        return `<h2 style="font:400 12px/20px sans-serif;opacity:.7;margin:32px 0 12px">${e.name}</h2><div${frame}>${inside}</div>`;
       })
       .join("")}</section>`;
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>${contract.title}</title>
@@ -160,13 +168,16 @@ async function look(name: string, width: number, file: string): Promise<void> {
   const rects = (): Promise<string[]> =>
     tab.evaluate(() =>
       [...document.querySelectorAll("[class*=fp-]")].map((e) => {
+        if (e.getClientRects().length === 0) return "";
         const r = e.getBoundingClientRect();
-        return [r.x + scrollX, r.y + scrollY, r.width, r.height].map(Math.round).join();
+        return [r.x, r.y, r.width, r.height].map(Math.round).join();
       }),
     );
-  const still = await rects();
   for (const el of (await tab.$$("a[href], button, label, summary, li")).slice(0, 60)) {
     if (!(await el.isVisible())) continue;
+    // Whatever has to scroll does so before the first look.
+    await el.scrollIntoViewIfNeeded().catch(() => {});
+    const still = await rects();
     await el.hover({ force: true, timeout: 2000 }).catch(() => {});
     const now = await rects();
     if (still.some((r, i) => r !== now[i])) {

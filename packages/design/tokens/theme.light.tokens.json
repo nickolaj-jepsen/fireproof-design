@@ -74,7 +74,7 @@
     },
     "accent": {
       "$value": "{color.accent.400}",
-      "$description": "The accent as a fill or a mark. Never words.",
+      "$description": "The accent as a fill. Never a line or words.",
       "$extensions": {
         "fireproofed.contrast": {
           "min": 3,

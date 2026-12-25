@@ -80,6 +80,11 @@
   html {
     scroll-padding-top: calc(var(--fp-mast) + var(--fp-space-9));
     scrollbar-color: var(--fp-rule-control) transparent;
+    /* A page keeps its width when it gets longer, and while a dialog stops it from scrolling. */
+    scrollbar-gutter: stable;
+  }
+  html:has([data-fill]) {
+    scrollbar-gutter: auto;
   }
   body {
     font-family: var(--fp-serif);
@@ -90,13 +95,19 @@
     font-optical-sizing: auto;
     overflow-wrap: break-word;
   }
+  /* The sizes change with the density, and text only takes a new one where it is set. */
+  [data-density] {
+    font-size: var(--fp-size-prose);
+    line-height: var(--fp-line-prose);
+  }
   /* A theme can be set on any element, so each one brings its own ground. */
   body,
   [data-theme] {
     background: var(--fp-bg);
     color: var(--fp-text);
   }
-  [data-surface="panels"] {
+  [data-surface="panels"],
+  [data-surface="panels"] > body {
     background: var(--fp-bg-backdrop);
   }
 
@@ -135,6 +146,20 @@
   b {
     font-weight: var(--fp-weight-strong);
     color: var(--fp-text-strong);
+  }
+
+  /* A link without a class is in a sentence. The components give a class to those in a list, a bar or a row. */
+  a:not([class]) {
+    color: var(--fp-text-strong);
+    text-decoration-line: underline;
+    text-decoration-color: var(--fp-rule-control);
+    text-decoration-thickness: var(--fp-hair);
+    text-underline-offset: 0.2em;
+    transition: text-decoration-color var(--fp-fade);
+
+    &:hover {
+      text-decoration-color: currentColor;
+    }
   }
 
   :focus-visible {

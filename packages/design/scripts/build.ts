@@ -39,11 +39,11 @@ css("fonts", read(join(SRC, "css/fonts.css")));
 css("base", `${layerLine}\n${base}`);
 
 const classes: Record<string, Record<string, string>> = {};
-const sheets: string[] = [];
+const sheets: Record<string, string> = {};
 for (const { name, file, ...out } of await sheet()) {
   classes[name] = out.classes;
   css(name, out.css);
-  sheets.push(out.css.slice(out.css.indexOf("@layer fp.components")));
+  sheets[name] = out.css.slice(out.css.indexOf("@layer fp.components"));
   // The class map React uses. Importing it brings the stylesheet along.
   write(
     join(DIST, `${file}.js`),
@@ -53,7 +53,18 @@ for (const { name, file, ...out } of await sheet()) {
 await writeTypes();
 const body = (text: string): string => text.slice(text.indexOf("\n") + 1).trim();
 css("core", `${layerLine}\n${body(tokensCss())}\n\n${base.trim()}\n`);
-css("all", `${layerLine}\n${body(tokensCss())}\n\n${base.trim()}\n\n${sheets.join("\n")}`);
+// What a component builds on comes before it, as in the imports of the React components.
+const uses = async (name: string): Promise<readonly string[]> =>
+  (await import(join(SRC, `components/${name}/${name}.contract.ts`))).default.uses ?? [];
+const ordered = new Set<string>();
+async function place(name: string): Promise<void> {
+  if (ordered.has(name)) return;
+  for (const other of await uses(name)) await place(other);
+  ordered.add(name);
+}
+for (const name of Object.keys(sheets)) await place(name);
+const parts = [...ordered].map((name) => sheets[name]).join("\n");
+css("all", `${layerLine}\n${body(tokensCss())}\n\n${base.trim()}\n\n${parts}`);
 
 // ---- Fonts and icons
 cpSync(join(ROOT, "fonts"), join(DIST, "fonts"), { recursive: true });
@@ -139,7 +150,13 @@ write(join(DIST, "components.json"), `${JSON.stringify(components, null, 2)}\n`)
 write(join(DIST, "tokens.json"), tokensJson());
 
 // ---- For agents, and for reading in an editor
-cpSync(join(ROOT, "docs"), join(DIST, "docs"), { recursive: true });
+// The templates are on the site only.
+const { homepage } = JSON.parse(read(join(ROOT, "package.json"))) as { homepage: string };
+for (const file of globSync("*.md", { cwd: join(ROOT, "docs") }))
+  write(
+    join(DIST, "docs", file),
+    read(join(ROOT, "docs", file)).replaceAll("](templates/", `](${homepage}templates/`),
+  );
 cpSync(join(ROOT, "GUIDE.md"), join(DIST, "GUIDE.md"));
 for (const c of components) write(join(DIST, "docs/components", `${c.name}.md`), componentMd(c));
 write(join(DIST, "AGENTS.md"), agentsMd(components));

@@ -12,6 +12,12 @@ export interface Attribute {
   about: string;
 }
 
+export interface Property {
+  /** The React prop that sets it, when there is one. */
+  prop?: string;
+  about: string;
+}
+
 /**
  * What a component is, whatever draws it. The class names, attributes and markup listed here are public: a
  * wrapper for another framework is right when it gives the HTML of the examples.
@@ -30,7 +36,7 @@ export interface Contract {
   /** Attributes that belong to the component, on its root unless `about` says otherwise. */
   attributes?: Record<string, Attribute>;
   /** Custom properties a page may set. */
-  properties?: Record<string, string>;
+  properties?: Record<string, Property>;
   /** Other components whose stylesheets it needs. */
   uses?: readonly string[];
   /** The shared scripts it needs. Everything else about it works without script. */

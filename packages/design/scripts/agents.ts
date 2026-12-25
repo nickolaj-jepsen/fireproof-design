@@ -34,7 +34,11 @@ export function componentMd(c: Component): string {
     a.about,
   ]);
   const parts = Object.entries(c.parts ?? {}).map(([p, about]) => [`\`fp-${c.name}-${p}\``, about]);
-  const properties = Object.entries(c.properties ?? {}).map(([p, about]) => [`\`${p}\``, about]);
+  const properties = Object.entries(c.properties ?? {}).map(([name, p]) => [
+    `\`${name}\``,
+    p.prop ? `\`${p.prop}\`` : "",
+    p.about,
+  ]);
   return [
     `# ${c.title}`,
     c.summary,
@@ -47,7 +51,7 @@ export function componentMd(c: Component): string {
     parts.length && table(["Class", "For"], parts),
     attributes.length &&
       table(["Attribute", "React prop", "Values", "Default", "Meaning"], attributes),
-    properties.length && table(["Property", "For"], properties),
+    properties.length && table(["Property", "React prop", "For"], properties),
     "## Examples",
     ...c.examples.map((e) =>
       [`### ${e.name}`, e.about, `\`\`\`html\n${e.html}\n\`\`\``, `\`\`\`tsx\n${e.react}\n\`\`\``]
