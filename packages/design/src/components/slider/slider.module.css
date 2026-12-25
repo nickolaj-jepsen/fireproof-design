@@ -85,6 +85,8 @@
 
   /* As wide as its longest value, so the track keeps its length. */
   & > output {
+    /* As tall as the control, so that words beside the slider stand on one line with the number. */
+    align-self: baseline;
     flex: none;
     min-width: var(--fp-slider-output, 4ch);
     color: var(--fp-text);
@@ -92,7 +94,7 @@
     font-size: var(--fp-size-label);
     font-variant-ligatures: none;
     font-variant-numeric: tabular-nums;
-    line-height: var(--fp-line-label);
+    line-height: var(--fp-control);
     text-align: end;
     white-space: nowrap;
   }
