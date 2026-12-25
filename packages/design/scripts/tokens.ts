@@ -219,6 +219,11 @@ export function tokensCss(): string {
     light === dark ? `--fp-${name}: ${light};` : `--fp-${name}: light-dark(${light}, ${dark});`,
   );
   const steps = [...scale.values()].filter((t) => !t.path.startsWith("color."));
+  // A regular part in a compact one takes back what compact changed, and nothing else. What a site sets itself, such
+  // as its fonts, then holds there too.
+  const compact = new Set(changes("density", "compact").map((t) => t.path));
+  const back = (tokens: Token[]): Token[] => tokens.filter((t) => compact.has(t.path));
+  const phone = changes("viewport", "phone");
   return `${LAYERS}
 
 /* Generated from tokens/ by scripts/tokens.ts. */
@@ -239,10 +244,12 @@ export function tokensCss(): string {
      follows a nested theme where the roles are declared again. */
 ${block(":root,\n  [data-theme]", colors)}
 
-${block(':root,\n  [data-density="regular"]', declare(steps))}
+${block(":root", declare(steps))}
+${block('[data-density="regular"]', declare(back(steps)))}
 
   @media (max-width: 40rem) {
-${block(':root,\n    [data-density="regular"]', declare(changes("viewport", "phone")), "    ")}
+${block(":root", declare(phone), "    ")}
+${block('[data-density="regular"]', declare(back(phone)), "    ")}
   }
 
 ${block('[data-density="compact"]', declare(changes("density", "compact")))}
