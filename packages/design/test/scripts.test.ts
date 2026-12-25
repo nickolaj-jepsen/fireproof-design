@@ -1,0 +1,267 @@
+/**
+ * Uses the shared scripts the way a reader does, with a keyboard and a mouse in a real browser. It draws the
+ * examples from `dist`, so build first. CHROMIUM names the browser, and without it these are skipped.
+ */
+import { readFileSync } from "node:fs";
+import { extname, join } from "node:path";
+import { type Browser, chromium, type Page } from "playwright-core";
+import { afterAll, beforeAll, describe, expect, test } from "vitest";
+import type { Example } from "../src/contract.ts";
+import { themeInit } from "../src/scripts/theme.ts";
+
+const DIST = join(import.meta.dirname, "../dist");
+const SITE = "https://fp.test";
+const TYPES: Record<string, string> = {
+  ".css": "text/css",
+  ".js": "text/javascript",
+  ".woff2": "font/woff2",
+};
+const lists = import.meta.glob<{ default: Example[] }>("../src/components/*/*.examples.tsx");
+
+const example = async (component: string, name: string): Promise<string> => {
+  const all = await lists[`../src/components/${component}/${component}.examples.tsx`]?.();
+  const found = all?.default.find((e) => e.name === name);
+  if (!found) throw new Error(`${component} has no example named ${name}`);
+  return found.html;
+};
+
+let browser: Browser;
+
+/** A page with this in its body, and all the scripts running. */
+async function open(body: string, { path = "/", head = "" } = {}): Promise<Page> {
+  const context = await browser.newContext({ permissions: ["clipboard-read", "clipboard-write"] });
+  const page = await context.newPage();
+  page.setDefaultTimeout(3000);
+  await page.route(`${SITE}/**`, (route) => {
+    const { pathname } = new URL(route.request().url());
+    if (!extname(pathname))
+      return route.fulfill({
+        contentType: "text/html",
+        body: `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Test</title><script>${themeInit}</script>
+<link rel="stylesheet" href="/css/all.css">${head}</head><body>${body}
+<script type="module" src="/scripts/auto.js"></script></body></html>`,
+      });
+    return route.fulfill({
+      contentType: TYPES[extname(pathname)] ?? "text/plain",
+      body: readFileSync(join(DIST, pathname)),
+    });
+  });
+  await page.goto(SITE + path);
+  return page;
+}
+
+describe.skipIf(!process.env.CHROMIUM)("in a browser", () => {
+  beforeAll(async () => {
+    browser = await chromium.launch({ executablePath: process.env.CHROMIUM });
+  });
+  afterAll(() => browser?.close());
+
+  describe("filter", () => {
+    const shown = (page: Page) => page.locator("#parts > li:visible .fp-list-name").allInnerTexts();
+
+    test("finds every word in any order, and says how many", async () => {
+      const page = await open(await example("filter", "Above a list"));
+      await page.getByRole("searchbox").fill("pegboard BAG");
+      expect(await shown(page)).toEqual(["Bag comb"]);
+      expect(await page.locator("[data-fp-filter-count]").innerText()).toBe("1 of 4");
+      await expect.poll(() => page.getByRole("status").innerText()).toBe("1 of 4");
+    });
+
+    test("repeats a search without a match, and offers a way out", async () => {
+      const page = await open(await example("filter", "Above a list"));
+      await page.getByRole("searchbox").fill("fjrod");
+      expect(await page.locator("[data-fp-filter-none]").innerText()).toContain("match “fjrod”.");
+      await page.getByRole("button", { name: "Clear the search" }).click();
+      expect((await shown(page)).length).toBe(4);
+      expect(await page.locator("[data-fp-filter-none]").isVisible()).toBe(false);
+      expect(await page.getByRole("searchbox").evaluate((e) => e === document.activeElement)).toBe(
+        true,
+      );
+    });
+
+    test("is reached with /, cleared with Escape, and keeps the search in the address", async () => {
+      const html = await example("filter", "Groups, a key and the address");
+      const page = await open(html, { path: "/?q=spell" });
+      const field = page.getByRole("searchbox");
+      expect(await field.inputValue()).toBe("spell");
+      await page.keyboard.press("/");
+      expect(await field.evaluate((e) => e === document.activeElement)).toBe(true);
+      expect(await field.inputValue()).toBe("spell");
+      await page.keyboard.press("Escape");
+      expect(await field.inputValue()).toBe("");
+      await expect.poll(() => page.url()).toBe(`${SITE}/`);
+    });
+
+    test("counts only what a choice beside it leaves", async () => {
+      const page = await open(
+        `<label><input type="checkbox" id="only">Only the comb</label>${await example("filter", "Above a list")}`,
+        {
+          head: "<style>body:has(#only:checked) #parts > li:not(:first-child) { display: none }</style>",
+        },
+      );
+      await page.getByRole("searchbox").fill("a");
+      await page.locator("#only").check();
+      expect(await page.locator("[data-fp-filter-count]").innerText()).toBe("1 of 1");
+    });
+  });
+
+  describe("tabs", () => {
+    test("open with the arrow keys, and are one stop for the Tab key", async () => {
+      const page = await open(await example("tabs", "Parts of one thing"));
+      const chosen = () => page.getByRole("tab", { selected: true }).innerText();
+      expect(await chosen()).toBe("About");
+      await page.keyboard.press("Tab");
+      await page.keyboard.press("ArrowRight");
+      expect(await chosen()).toBe("Files");
+      expect(await page.getByRole("tabpanel").getAttribute("id")).toBe("files");
+      await page.keyboard.press("End");
+      expect(await chosen()).toBe("Print settings");
+      await page.keyboard.press("ArrowRight");
+      expect(await chosen()).toBe("About");
+      await page.keyboard.press("Tab");
+      expect(await page.evaluate(() => document.activeElement?.id)).toBe("about");
+    });
+
+    test("start at the one the address names", async () => {
+      const html = await example("tabs", "Parts of one thing");
+      const page = await open(html, { path: "/#files" });
+      const chosen = () => page.getByRole("tab", { selected: true }).innerText();
+      expect(await chosen()).toBe("Files");
+      await page.reload();
+      expect(await chosen()).toBe("Files");
+      await page.getByRole("tab", { name: "About" }).click();
+      expect(page.url()).toBe(`${SITE}/#about`);
+    });
+  });
+
+  test("copy with nothing to copy leaves the clipboard alone", async () => {
+    const page = await open(`<button type="button" data-fp-copy="">Copy</button>`);
+    await page.evaluate(() => navigator.clipboard.writeText("before"));
+    await page.getByRole("button").click();
+    await expect.poll(() => page.getByRole("status").innerText()).toContain("Could not copy");
+    expect(await page.evaluate(() => navigator.clipboard.readText())).toBe("before");
+  });
+
+  test("copy puts the text on the clipboard, says so, and goes back", async () => {
+    const page = await open(await example("command", "One command"));
+    const button = page.getByRole("button");
+    const before = await button.boundingBox();
+    await button.click();
+    await expect
+      .poll(() => page.evaluate(() => navigator.clipboard.readText()))
+      .toBe(await page.locator("[data-fp-copy-source]").innerText());
+    expect(await button.locator(".fp-copy-done").isVisible()).toBe(true);
+    expect(await button.boundingBox()).toEqual(before);
+    await expect.poll(() => page.getByRole("status").innerText()).toBe("Copied");
+    await expect
+      .poll(() => button.locator(".fp-copy-done").isVisible(), { timeout: 3000 })
+      .toBe(false);
+  });
+
+  test("the theme picker sets the theme, keeps it, and is right when it's drawn later", async () => {
+    const html = await example("theme", "System, light or dark");
+    const page = await open(`<div id="here">${html}</div>`);
+    const theme = () => page.evaluate(() => document.documentElement.dataset.theme);
+    await page.getByRole("radio", { name: "Dark" }).check();
+    expect(await theme()).toBe("dark");
+    await page.reload();
+    expect(await theme()).toBe("dark");
+    await page.evaluate(() => {
+      const here = document.querySelector("#here") as HTMLElement;
+      const again = here.innerHTML;
+      here.replaceChildren();
+      here.innerHTML = again;
+    });
+    await expect.poll(() => page.getByRole("radio", { name: "Dark" }).isChecked()).toBe(true);
+    await page.getByRole("radio", { name: "System" }).check();
+    expect(await theme()).toBeUndefined();
+  });
+
+  test("a theme the site has set stays, whatever is stored", async () => {
+    const page = await open("<p>No picker here</p>");
+    await page.evaluate(() => localStorage.setItem("fp-theme", "light"));
+    await page.route(`${SITE}/dark`, (route) =>
+      route.fulfill({
+        contentType: "text/html",
+        body: `<!doctype html><html data-theme="dark"><title>Dark</title><body><script type="module" src="/scripts/auto.js"></script>`,
+      }),
+    );
+    await page.goto(`${SITE}/dark`);
+    await page.evaluate(() => document.body.append("later"));
+    expect(await page.evaluate(() => document.documentElement.dataset.theme)).toBe("dark");
+  });
+
+  test("a slider keeps the value after it up to date, also after a reset", async () => {
+    const page = await open(
+      `<form>${await example("slider", "With its value")}<button type="reset">Undo</button></form>`,
+    );
+    const slider = page.getByRole("slider", { name: "Layer height" });
+    await slider.focus();
+    await page.keyboard.press("ArrowRight");
+    expect(await page.locator("output[for=height]").innerText()).toBe("0.25 mm");
+    expect(await slider.getAttribute("aria-valuetext")).toBe("0.25 mm");
+    await page.getByRole("button").click();
+    await expect.poll(() => page.locator("output[for=height]").innerText()).toBe("0.20 mm");
+  });
+
+  test("a dialog opens, closes with Escape, and gives the focus back", async () => {
+    const page = await open(await example("dialog", "A question"));
+    const opener = page.getByRole("button", { name: "Delete 3 recordings" });
+    await opener.focus();
+    await page.keyboard.press("Enter");
+    expect(await page.getByRole("dialog").isVisible()).toBe(true);
+    await page.keyboard.press("Escape");
+    expect(await page.getByRole("dialog").isVisible()).toBe(false);
+    expect(await opener.evaluate((e) => e === document.activeElement)).toBe(true);
+  });
+
+  test("a dialog that a menu opened gives the focus to the menu's button", async () => {
+    const page = await open(`<button type="button" popovertarget="m">Actions</button>
+<div id="m" popover="auto"><button type="button" popovertarget="m" popovertargetaction="hide">Hide</button>
+<button type="button" command="show-modal" commandfor="d">Delete</button></div>
+<dialog id="d"><button type="button" command="close" commandfor="d">Keep it</button></dialog>`);
+    await page.getByRole("button", { name: "Actions" }).focus();
+    await page.keyboard.press("Enter");
+    await page.getByRole("button", { name: "Delete" }).focus();
+    await page.keyboard.press("Enter");
+    expect(await page.getByRole("dialog").isVisible()).toBe(true);
+    await page.keyboard.press("Escape");
+    await expect
+      .poll(() => page.evaluate(() => document.activeElement?.textContent))
+      .toBe("Actions");
+  });
+
+  test("one id that is not a proper address stops nothing else", async () => {
+    const page =
+      await open(`<div data-fp-tabs><ul><li><a href="#100%">All</a></li></ul><section id="100%">All of it</section></div>
+${await example("theme", "System, light or dark")}`);
+    expect(await page.getByRole("tab").count()).toBe(1);
+    await page.getByRole("radio", { name: "Dark" }).check();
+    expect(await page.evaluate(() => document.documentElement.dataset.theme)).toBe("dark");
+  });
+
+  test("the row of a gallery scrolls, and its small pictures move it", async () => {
+    const page = await open(await example("gallery", "Pictures of one part"));
+    const row = page.locator(".fp-gallery-row");
+    const [seen, all] = await row.evaluate((e) => [e.clientWidth, e.scrollWidth]);
+    expect(all).toBeGreaterThan(seen ?? 0);
+    await page.locator("[data-fp-gallery] a").last().click();
+    await expect.poll(() => row.evaluate((e) => e.scrollLeft)).toBeGreaterThan(0);
+  });
+
+  test("the contents mark the heading the reader is at", async () => {
+    const text = `<div style="height:80vh"></div>`;
+    const page = await open(
+      `<nav class="fp-contents" aria-label="On this page" data-fp-contents style="position:fixed"><ul role="list">
+${["one", "two", "three"].map((id) => `<li><a class="fp-contents-link" href="#${id}">${id}</a></li>`).join("")}
+</ul></nav><main style="margin-left:20rem">${["one", "two", "three"].map((id) => `<h2 id="${id}">${id}</h2>${text}`).join("")}</main>`,
+    );
+    const marked = () => page.locator('.fp-contents-link[aria-current="true"]').allInnerTexts();
+    await expect.poll(marked).toEqual(["one"]);
+    await page.mouse.move(600, 300);
+    await page.mouse.wheel(0, 650);
+    await expect.poll(marked).toEqual(["two"]);
+    await page.getByRole("link", { name: "three" }).click();
+    await expect.poll(marked).toEqual(["three"]);
+  });
+});

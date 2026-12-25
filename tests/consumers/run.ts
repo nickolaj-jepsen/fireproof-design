@@ -37,7 +37,11 @@ const projects: Record<string, Check> = {
     html: [BUTTON, "color:var(--fp-code-string)"],
     notInScripts: ["fp-button"],
   },
-  next: { out: "out", html: [BUTTON, "localStorage.getItem"], notInScripts: ["fp-button"] },
+  next: {
+    out: "out",
+    html: [BUTTON, "localStorage.getItem", 'data-variant="underline" href="/"'],
+    notInScripts: ["fp-button"],
+  },
 };
 
 async function consume(name: string, check: Check, tarball: string): Promise<string[]> {

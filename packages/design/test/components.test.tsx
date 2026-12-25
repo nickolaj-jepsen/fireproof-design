@@ -8,6 +8,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, test } from "vitest";
 import { sheet } from "../scripts/css.ts";
 import { tokensCss } from "../scripts/tokens.ts";
+import { themeInit } from "../src/scripts/theme.ts";
 import type { Contract, Example } from "../src/contract.ts";
 import { outline } from "./html.ts";
 
@@ -101,6 +102,8 @@ describe.each(names)("%s", async (name) => {
       [],
     );
     expect(text.match(/\b(?:box-shadow|text-shadow|filter):/g) ?? []).toEqual([]);
+    // Safari before 26.2 drops the shorthand when it holds more than the line.
+    expect(text.match(/text-decoration: \w+ .+;/g) ?? []).toEqual([]);
     const own = new Set([
       ...Object.keys(contract.properties ?? {}),
       ...[...sheets.values()].flatMap((s) =>
@@ -110,4 +113,10 @@ describe.each(names)("%s", async (name) => {
     const used = [...text.matchAll(/var\((--fp-[\w-]+)/g)].map((m) => m[1] ?? "");
     expect(used.filter((p) => !tokens.has(p) && !own.has(p))).toEqual([]);
   });
+});
+
+test("the guide to the theme picker has the script the package exports", () => {
+  const bare = (code: string) => code.replaceAll(/\s/g, "").replaceAll(";}", "}");
+  const guide = readFileSync(join(import.meta.dirname, at("theme", "md")), "utf8");
+  expect(bare(guide)).toContain(bare(themeInit));
 });
