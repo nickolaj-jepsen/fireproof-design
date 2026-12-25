@@ -12,6 +12,11 @@
   ],
   "homepage": "https://nickolaj-jepsen.github.io/fireproof-design/",
   "license": "GPL-3.0-or-later",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/nickolaj-jepsen/fireproof-design.git",
+    "directory": "packages/design"
+  },
   "files": [
     "dist",
     "tokens",
