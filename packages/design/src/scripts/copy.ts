@@ -42,11 +42,11 @@ export function copy(): void {
   document.addEventListener("click", async (event) => {
     const button = (event.target as Element).closest<HTMLElement>("[data-fp-copy]");
     if (!button) return;
-    const sources = button
-      .closest(":has([data-fp-copy-source])")
-      ?.querySelectorAll("[data-fp-copy-source]");
-    // With more than one, none of them is beside the button.
-    const source = sources?.length === 1 ? sources[0] : undefined;
+    const area = button.closest(":has([data-fp-copy-source])");
+    const sources = area?.querySelectorAll("[data-fp-copy-source]");
+    // With more than one, or in another part of the page, it is not beside the button.
+    const part = button.closest("section, article, li, dialog, main") ?? document.body;
+    const source = sources?.length === 1 && part.contains(area) ? sources[0] : undefined;
     const text = button.dataset.fpCopy || (source ? textOf(source) : "");
     if (!text || !(await write(text, button))) {
       if (source) getSelection()?.selectAllChildren(source);

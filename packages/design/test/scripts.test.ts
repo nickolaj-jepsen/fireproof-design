@@ -103,6 +103,27 @@ describe.skipIf(!process.env.CHROMIUM)("in a browser", () => {
       await page.locator("#only").check();
       expect(await page.locator("[data-fp-filter-count]").innerText()).toBe("1 of 1");
     });
+
+    test("says the whole count when the search is cleared", async () => {
+      const page = await open(await example("filter", "Above a list"));
+      await page.getByRole("searchbox").fill("pegboard");
+      await expect.poll(() => page.getByRole("status").innerText()).toBe("1 of 4");
+      await page.keyboard.press("Escape");
+      await expect.poll(() => page.getByRole("status").innerText()).toBe("4 of 4");
+      expect(await page.locator("[data-fp-filter-count]").innerText()).toBe("");
+    });
+
+    test("shows everything when an empty field is drawn over a used one", async () => {
+      const page = await open(await example("filter", "Above a list"));
+      await page.getByRole("searchbox").fill("pegboard");
+      expect((await shown(page)).length).toBe(1);
+      await page.getByRole("searchbox").evaluate((field) => {
+        // A clone would keep what was typed.
+        const html = field.outerHTML;
+        field.outerHTML = html;
+      });
+      await expect.poll(async () => (await shown(page)).length).toBe(4);
+    });
   });
 
   describe("tabs", () => {
@@ -139,6 +160,17 @@ describe.skipIf(!process.env.CHROMIUM)("in a browser", () => {
     await page.evaluate(() => navigator.clipboard.writeText("before"));
     await page.getByRole("button").click();
     await expect.poll(() => page.getByRole("status").innerText()).toContain("Could not copy");
+    expect(await page.evaluate(() => navigator.clipboard.readText())).toBe("before");
+  });
+
+  test("copy takes nothing from another part of the page", async () => {
+    const page = await open(
+      `<main><section><button data-fp-copy="">Copy</button></section>
+<article><code data-fp-copy-source>npm i x</code></article></main>`,
+    );
+    await page.evaluate(() => navigator.clipboard.writeText("before"));
+    await page.getByRole("button").click();
+    await expect.poll(() => page.getByRole("status").innerText()).toMatch(/^Could not copy/);
     expect(await page.evaluate(() => navigator.clipboard.readText())).toBe("before");
   });
 
@@ -229,6 +261,31 @@ describe.skipIf(!process.env.CHROMIUM)("in a browser", () => {
     await expect
       .poll(() => page.evaluate(() => document.activeElement?.textContent))
       .toBe("Actions");
+  });
+
+  test("a menu closes when Tab leaves it, and the focus goes on", async () => {
+    const page = await open(
+      `<button popovertarget="menu">Actions</button>
+<div class="fp-menu" id="menu" popover><button popovertarget="menu">Archive</button></div>
+<button>Next</button>`,
+    );
+    const menu = page.locator("#menu");
+    await page.getByRole("button", { name: "Actions" }).focus();
+    await page.keyboard.press("Enter");
+    await page.keyboard.press("Tab");
+    expect(await menu.isVisible()).toBe(true);
+    await page.keyboard.press("Tab");
+    expect(await menu.isVisible()).toBe(false);
+    expect(await page.evaluate(() => document.activeElement?.textContent)).toBe("Next");
+  });
+
+  test("the scripts add nothing to the height of a page that fills the window", async () => {
+    const page = await open('<div style="height:100dvh"></div>');
+    await page.getByRole("status").waitFor({ state: "attached" });
+    const more = await page.evaluate(
+      () => document.documentElement.scrollHeight - document.documentElement.clientHeight,
+    );
+    expect(more).toBe(0);
   });
 
   test("one id that is not a proper address stops nothing else", async () => {

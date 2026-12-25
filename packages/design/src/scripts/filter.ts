@@ -98,19 +98,16 @@ function apply(field: HTMLInputElement): string {
   const area = around(field);
   const counter = area.querySelector<HTMLElement>("[data-fp-filter-count]");
   const wording = counter?.dataset.fpFilterCount || "{shown} of {all}";
-  const count = searching
-    ? wording.replace("{shown}", String(shown)).replace("{all}", String(items.length))
-    : "";
-  write(counter, count);
+  const count = wording.replace("{shown}", String(shown)).replace("{all}", String(items.length));
+  write(counter, searching ? count : "");
 
   const message = area.querySelector<HTMLElement>("[data-fp-filter-none]");
-  if (!message) return searching ? count : "";
+  if (!message) return count;
   message.hidden = shown > 0 || !searching;
   write(message.querySelector("[data-fp-filter-term]"), field.value.trim());
   // The message stands where the list was. The head of an empty table would only be in the way.
   if (!list.contains(message)) list.hidden = !message.hidden;
-  if (!searching) return "";
-  return shown ? count : (message.textContent ?? "").replace(/\s+/g, " ").trim();
+  return shown || !searching ? count : (message.textContent ?? "").replace(/\s+/g, " ").trim();
 }
 
 /** Keeps the search in the address, so it can be shared and is there again after going back. */
@@ -132,7 +129,9 @@ function resume(again = false): void {
     resumed.add(field);
     const key = field.dataset.fpFilterUrl;
     field.value ||= (key && new URLSearchParams(location.search).get(key)) || "";
-    if (field.value) apply(field);
+    const list = document.getElementById(field.dataset.fpFilter ?? "");
+    // Without a value too: a framework may have drawn an empty field above a list that was still filtered.
+    if (field.value || (list && watched.has(list))) apply(field);
   }
 }
 

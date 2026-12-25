@@ -15,6 +15,23 @@ function run(command: string | null, target: HTMLElement, value: string | undefi
   }
 }
 
+/** The button that opens a menu. */
+function openerOf(menu: Element): HTMLElement | undefined {
+  const id = CSS.escape(menu.id);
+  return [
+    ...document.querySelectorAll<HTMLElement>(`[popovertarget="${id}"], [commandfor="${id}"]`),
+  ].find((button) => !menu.contains(button));
+}
+
+/** A menu closes when the focus leaves it. It would otherwise stay open on top of what has the focus now. */
+function closeBehind(): void {
+  document.addEventListener("focusin", (event) => {
+    const at = event.target as Element;
+    for (const menu of document.querySelectorAll<HTMLElement>(".fp-menu:popover-open"))
+      if (!menu.contains(at) && !openerOf(menu)?.contains(at)) menu.hidePopover();
+  });
+}
+
 /**
  * A dialog gives the focus back to what opened it. When that was an item in a menu, the menu has closed, and the
  * focus would be nowhere. It goes to the button of the menu.
@@ -24,12 +41,10 @@ function giveBack(): void {
   document.addEventListener("click", (event) => {
     const item = (event.target as Element).closest('[popover] button[command="show-modal"]');
     const menu = item?.closest("[popover]");
-    const dialog = document.getElementById(item?.getAttribute("commandfor") ?? "");
-    if (!menu || !dialog) return;
-    const id = CSS.escape(menu.id);
-    const opener = [
-      ...document.querySelectorAll<HTMLElement>(`[popovertarget="${id}"], [commandfor="${id}"]`),
-    ].find((button) => !menu.contains(button));
+    if (!item || !menu) return;
+    const dialog = document.getElementById(item.getAttribute("commandfor") ?? "");
+    if (!dialog) return;
+    const opener = openerOf(menu);
     if (opener) openers.set(dialog, opener);
   });
   // It doesn't bubble.
@@ -47,11 +62,12 @@ function giveBack(): void {
 }
 
 /**
- * Runs `commandfor` and `command` on a dialog or popover in browsers that do not know them yet, and looks after
- * the focus when a menu opens a dialog.
+ * Runs `commandfor` and `command` on a dialog or popover in browsers that do not know them yet. Closes a menu when
+ * the focus leaves it, and looks after the focus when a menu opens a dialog.
  */
 export function commands(): void {
   giveBack();
+  closeBehind();
   if ("commandForElement" in HTMLButtonElement.prototype) return;
   document.addEventListener("click", (event) => {
     const button = (event.target as Element).closest<HTMLButtonElement>("button[commandfor]");

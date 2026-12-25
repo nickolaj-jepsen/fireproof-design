@@ -13,7 +13,7 @@ export function Menu({ className, ...rest }: MenuProps) {
   return <div popover="auto" {...rest} className={cx(styles.root, className)} />;
 }
 
-/** Items that belong together. There is a hairline between two groups. */
+/** Items that belong together. There is a hairline between 2 groups. */
 export function MenuGroup({ className, ...rest }: ComponentProps<"ul">) {
   return <ul role="list" {...rest} className={cx(styles.group, className)} />;
 }
