@@ -96,3 +96,7 @@
     }
   }
 }
+
+.docs-word {
+  white-space: nowrap;
+}

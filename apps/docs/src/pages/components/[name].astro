@@ -47,6 +47,12 @@ const attributes = await Promise.all(
   })),
 );
 const uses = component.uses ?? [];
+const examples = await Promise.all(
+  component.examples.map(async (e) => ({ ...e, about: e.about && (await inline(e.about)) })),
+);
+const element = await inline(component.element);
+// The theme picker is a segmented choice with a script, and has no look of its own.
+const own = "root" in component.classes;
 const scripts = component.scripts ?? [];
 const looks = [
   {
@@ -100,7 +106,7 @@ const looks = [
             </Segmented>
           ))}
         </div>
-        {component.examples.map((example) => (
+        {examples.map((example) => (
           <Example component={component.name} example={example} />
         ))}
       </Section>
@@ -111,13 +117,15 @@ const looks = [
 
       <Section id="reference" title="Reference">
         <Facts>
-          <Fact label="Class" mono>{`fp-${component.name}`}</Fact>
-          <Fact label="Goes on">{component.element}</Fact>
+          {own && <Fact label="Class" mono>{`fp-${component.name}`}</Fact>}
+          <Fact label={own ? "Goes on" : "Is a"}>
+            <Fragment set:html={element} />
+          </Fact>
           <Fact label="React" mono>
             {component.react.join(", ")}
           </Fact>
           <Fact label="Stylesheet" mono>
-            {[component.name, ...uses].map((name) => `${name}.css`).join(", ")}
+            {[...(own ? [component.name] : []), ...uses].map((name) => `${name}.css`).join(", ")}
           </Fact>
           {scripts.length > 0 && (
             <Fact label="Script" mono>

@@ -159,15 +159,6 @@ export default function ItemPage() {
               </Table>
             </Details>
           </Section>
-
-          <Pager label="Parts">
-            <PagerLink rel="prev" href="#lamp-foot">
-              Lamp foot
-            </PagerLink>
-            <PagerLink rel="next" href="#cable-clip">
-              Cable clip
-            </PagerLink>
-          </Pager>
         </PageMain>
         <PageRail as="div">
           <Facts layout="stack">
@@ -186,6 +177,14 @@ export default function ItemPage() {
             </Fact>
           </Facts>
         </PageRail>
+        <Pager label="Parts">
+          <PagerLink rel="prev" href="#lamp-foot">
+            Lamp foot
+          </PagerLink>
+          <PagerLink rel="next" href="#cable-clip">
+            Cable clip
+          </PagerLink>
+        </Pager>
       </Page>
       <Footer end={<ThemePicker />}>The parts are CC0. Do what you like with them.</Footer>
     </>

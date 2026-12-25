@@ -18,7 +18,7 @@ const starting = (...prefixes: string[]) =>
 const spaces = starting("--fp-space-");
 const sizes = starting("--fp-size-").map((t) => t.property.slice("--fp-size-".length));
 const value = (property: string) => tokens.scale.find((t) => t.property === property);
-const mono = (step: string) => ["tag", "label", "h1-mono"].includes(step);
+const mono = (step: string) => ["tag", "label", "code", "h1-mono"].includes(step);
 const px = (rem = "0") => (rem.endsWith("rem") ? `${Number.parseFloat(rem) * 16}px` : rem);
 ---
 

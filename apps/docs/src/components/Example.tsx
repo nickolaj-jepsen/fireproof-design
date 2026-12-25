@@ -16,13 +16,18 @@ const Source = ({
   <Code name={name} label={label} copy copyLabel={`Copy ${label}`} html={highlight(text, lang)} />
 );
 
+const NO_SCRIPT = "<noscript>This needs script.</noscript>";
+
 export const idOf = (name: string): string =>
   name
     .toLowerCase()
     .replaceAll(/[^a-z0-9]+/g, "-")
     .replaceAll(/^-|-$/g, "");
 
-/** One example: drawn from its HTML, which is the contract, with the source of both versions under it. */
+/**
+ * One example: drawn from its HTML, which is the contract, with the source of both versions under it. `about` is
+ * already HTML.
+ */
 export function Example({
   component,
   example,
@@ -31,16 +36,18 @@ export function Example({
   example: Component["examples"][number];
 }) {
   const id = `example-${idOf(example.name)}`;
+  // Its outer element is hidden without script, which would leave an empty frame.
+  const needsScript = /^<[^>]*\sdata-fp-script/.test(example.html);
   const frame = "frame" in example ? (example.frame as Record<string, string>) : undefined;
   return (
     <div className="docs-example" id={id}>
       <h3>{example.name}</h3>
-      {example.about && <p>{example.about}</p>}
+      {example.about && <p dangerouslySetInnerHTML={{ __html: example.about }} />}
       <div
         className="docs-stage"
         data-docs-stage=""
         {...frame}
-        dangerouslySetInnerHTML={{ __html: example.html }}
+        dangerouslySetInnerHTML={{ __html: example.html + (needsScript ? NO_SCRIPT : "") }}
       />
       <Tabs
         label={`Source of ${example.name}`}

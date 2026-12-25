@@ -1,4 +1,5 @@
 /** The seven pages: what each is for, how it is written, and the HTML it gives. */
+import { themeInit } from "@fireproofed/design/scripts/theme";
 import type { ComponentType } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { format } from "oxfmt";
@@ -131,17 +132,22 @@ export const drawn = (t: Template): string =>
 
 export async function html(t: Template): Promise<string> {
   const root = Object.entries(t.root ?? {}).map(([name, value]) => ` ${name}="${value}"`);
+  const body = markup(t);
+  // The theme has to be set before the page is drawn.
+  const theme = body.includes("data-fp-theme") ? `<script>${themeInit}</script>\n` : "";
   const page = `<!doctype html>
 <html lang="en"${root.join("")}>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${t.title}</title>
+${theme}<link rel="preload" href="/fireproof/fonts/source-serif-4-latin-opsz-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fireproof/fonts/openmono-regular.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/fireproof/css/fonts.css">
 <link rel="stylesheet" href="/fireproof/css/all.css">
 <script type="module" src="/fireproof/scripts/auto.js"></script>
 </head>
-<body>${markup(t)}</body>
+<body>${body}</body>
 </html>`;
   const { code, errors } = await format("page.html", page, { printWidth: 110 });
   if (errors.length) throw new Error(`${t.slug}: ${errors[0]?.message}`);
