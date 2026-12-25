@@ -2,8 +2,13 @@
 import "@fireproofed/design/css/fonts.css";
 import "@fireproofed/design/css/core.css";
 import { Code } from "astro:components";
-import { Button, Input, Menu, MenuItem, Segmented, State } from "@fireproofed/design/react";
+import Button from "@fireproofed/design/astro/Button.astro";
+import CopyButton from "@fireproofed/design/astro/CopyButton.astro";
+import State from "@fireproofed/design/astro/State.astro";
 import { fireproof } from "@fireproofed/design/shiki";
+
+// There is none, so the button is imported and never drawn, and its script must not come along.
+const link = Astro.url.searchParams.get("link");
 ---
 
 <html lang="en">
@@ -14,11 +19,7 @@ import { fireproof } from "@fireproofed/design/shiki";
   <body>
     <Button variant="primary">Save</Button>
     <State state="done">Done</State>
-    <Input name="title" label="Title" hint="A few words." />
-    <Segmented name="size" label="Size" options={["2K", { value: "4K", label: "The largest" }]} />
-    <Menu id="actions" label="Actions">
-      <MenuItem>Rename</MenuItem>
-    </Menu>
+    {link && <CopyButton value={link} />}
     <Code code={'const size = "4K"; // the largest'} lang="ts" theme={fireproof} />
   </body>
 </html>

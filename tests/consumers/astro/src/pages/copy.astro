@@ -1,0 +1,29 @@
+---
+import "@fireproofed/design/css/core.css";
+import CopyButton from "@fireproofed/design/astro/CopyButton.astro";
+import Input from "@fireproofed/design/astro/Input.astro";
+import Item from "@fireproofed/design/astro/Item.astro";
+import ItemList from "@fireproofed/design/astro/ItemList.astro";
+
+const size = undefined as string | undefined;
+---
+
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Copy</title>
+  </head>
+  <body>
+    <ItemList>
+      <Item name="Bag comb" class="mine">
+        {size && <span slot="meta">{size}</span>}
+        <CopyButton slot="actions" value="bag-comb.stl" />
+      </Item>
+    </ItemList>
+    <Input name="title" label="Title" hint="A few words." />
+    <Input name="height" error={size && "Too thick"}>
+      <Fragment slot="label">Height in <abbr>mm</abbr></Fragment>
+      <Fragment slot="hint">From <b>0.1</b> to 0.3.</Fragment>
+    </Input>
+  </body>
+</html>
