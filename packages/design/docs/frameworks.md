@@ -45,7 +45,7 @@ import { Scripts } from "@fireproofed/design/react/scripts";
 
 Each component brings its own stylesheet, and the bundler leaves out the ones you don't use. All of them are server
 components. They have no state and send no script to the browser. `<Scripts />` is the one exception: put it once in the
-layout, for copying, filtering, tabs, the theme, the contents marker, the value of a slider, the small pictures of a
+layout, for copying, filtering, tabs, the theme, the contents marker, the value of a slider, the large view of a
 gallery, the focus around a menu, and dialogs in older browsers. Also [load the fonts first](type.md).
 
 Next.js follows imports from the index well. If your bundler keeps too much, import from the component:

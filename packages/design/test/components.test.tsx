@@ -10,7 +10,7 @@ import { sheet } from "../scripts/css.ts";
 import { tokensCss } from "../scripts/tokens.ts";
 import { themeInit } from "../src/scripts/theme.ts";
 import type { Contract, Example } from "../src/contract.ts";
-import { outline } from "./html.ts";
+import { named, outline } from "./html.ts";
 
 const only = process.env.FP_ONLY?.split(",");
 const contracts = import.meta.glob<{ default: Contract }>("../src/components/*/*.contract.ts");
@@ -47,7 +47,8 @@ describe.each(names)("%s", async (name) => {
   });
 
   test.each(list.map((e) => [e.name, e] as const))("React gives the HTML of: %s", (_, example) => {
-    expect(outline(renderToStaticMarkup(example.react)).text).toBe(outline(example.html).text);
+    const html = outline(example.html).text;
+    expect(named(outline(renderToStaticMarkup(example.react)).text, html)).toBe(html);
   });
 
   test("describes every class it has, and has every class it describes", () => {

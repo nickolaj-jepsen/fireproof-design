@@ -74,3 +74,29 @@ export function outline(html: string): { text: string; seen: Seen } {
     .join("\n");
   return { text, seen };
 }
+
+/** An id from `useId`, with what a component puts after it. */
+const MADE = /_R_\w*?_(?:-[\w-]+)?(?![\w-])/g;
+
+/**
+ * Gives the ids that React made up the names they have in the written HTML. Each has to stand for the same name
+ * everywhere, and no two for one name, so a label that points at the wrong field still shows.
+ */
+export function named(react: string, html: string): string {
+  const names = new Map<string, string>();
+  const written = html.split("\n");
+  for (const [i, line] of react.split("\n").entries()) {
+    const made = line.match(MADE) ?? [];
+    if (!made.length) continue;
+    const pattern = line
+      .split(MADE)
+      .map((part) => part.replaceAll(/[.*+?^${}()|[\]\\]/g, "\\$&"))
+      .join('([^" ]+)');
+    const found = new RegExp(`^${pattern}$`).exec(written[i] ?? "")?.slice(1) ?? [];
+    for (const [k, id] of made.entries()) {
+      const name = found[k];
+      if (name && !names.has(id) && ![...names.values()].includes(name)) names.set(id, name);
+    }
+  }
+  return react.replaceAll(MADE, (id) => names.get(id) ?? id);
+}

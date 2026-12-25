@@ -19,7 +19,6 @@ import {
   PageRail,
   Pager,
   PagerLink,
-  Plate,
   Prose,
   Section,
   State,
@@ -72,26 +71,23 @@ export default function ItemPage() {
           }
         />
         <PageMain as="div">
-          <Gallery label="Pictures of the bag comb">
-            <Plate
-              id="front"
-              src="/pictures/bag-comb.svg"
-              alt="Line drawing of a flat bar with 6 slots along the top"
-              width={600}
-              height={400}
-              loading="eager"
-              caption="From the front, with the width of one slot"
-            />
-            <Plate
-              id="clip"
-              src="/pictures/cable-clip.svg"
-              alt="Line drawing of a small clip on a flat base"
-              width={600}
-              height={400}
-              loading="eager"
-              caption="The clip that holds it to the door"
-            />
-          </Gallery>
+          <Gallery
+            label="Pictures of the bag comb"
+            pictures={[
+              {
+                name: "Front",
+                src: "/pictures/bag-comb.svg",
+                alt: "Line drawing of a flat bar with 6 slots along the top",
+                caption: "From the front, with the width of one slot",
+              },
+              {
+                name: "Clip",
+                src: "/pictures/cable-clip.svg",
+                alt: "Line drawing of a small clip on a flat base",
+                caption: "The clip that holds it to the door",
+              },
+            ]}
+          />
 
           <Section id="print" title="Print it">
             <Prose>

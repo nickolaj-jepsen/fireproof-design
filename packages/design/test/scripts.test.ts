@@ -297,13 +297,59 @@ ${await example("theme", "System, light or dark")}`);
     expect(await page.evaluate(() => document.documentElement.dataset.theme)).toBe("dark");
   });
 
-  test("the row of a gallery scrolls, and its small pictures move it", async () => {
-    const page = await open(await example("gallery", "Pictures of one part"));
-    const row = page.locator(".fp-gallery-row");
-    const [seen, all] = await row.evaluate((e) => [e.clientWidth, e.scrollWidth]);
-    expect(all).toBeGreaterThan(seen ?? 0);
-    await page.locator("[data-fp-gallery] a").last().click();
-    await expect.poll(() => row.evaluate((e) => e.scrollLeft)).toBeGreaterThan(0);
+  describe("gallery", () => {
+    const shown = (page: Page) =>
+      page
+        .locator(".fp-gallery-picture > img:visible")
+        .evaluateAll((all: HTMLImageElement[]) => all.map((img) => img.alt));
+    const head = (page: Page) => page.locator(".fp-gallery-head > p").allInnerTexts();
+
+    test("a small picture shows the large one, and nothing moves", async () => {
+      const page = await open(await example("gallery", "Pictures of one part"));
+      const height = () => page.locator(".fp-gallery").evaluate((e) => e.clientHeight);
+      const before = await height();
+      expect(await shown(page)).toEqual(["A yellow bar with 3 slots."]);
+      await page.getByRole("radio", { name: "Side" }).click();
+      expect(await shown(page)).toEqual(["The bar from its end, with 2 hooks behind it."]);
+      await page.keyboard.press("ArrowRight");
+      expect(await shown(page)).toEqual(["The bar with a bag in each slot."]);
+      expect(await height()).toBe(before);
+    });
+
+    test("the choice above shows one of the sets", async () => {
+      const page = await open(await example("gallery", "Photos in 2 sets"));
+      expect(await shown(page)).toEqual(["Fog between the hills of a fjord."]);
+      await page.getByText("Night", { exact: true }).click();
+      expect(await shown(page)).toEqual(["Lights on the water of a harbor."]);
+    });
+
+    test("the large view goes through the set, and leaves the last one chosen", async () => {
+      const page = await open(await example("gallery", "Pictures of one part"));
+      await page.getByRole("link", { name: "Expand" }).click();
+      expect(await head(page)).toEqual([
+        "The front. Each of the 3 slots has a round end.",
+        "1 of 3",
+      ]);
+      await page.keyboard.press("ArrowLeft");
+      expect((await head(page))[1]).toBe("3 of 3");
+      await page.getByRole("button", { name: "Next picture" }).click();
+      await page.getByRole("button", { name: "Next picture" }).click();
+      expect((await head(page))[1]).toBe("2 of 3");
+      await page.keyboard.press("Escape");
+      expect(await page.locator("dialog[open]").count()).toBe(0);
+      expect(await shown(page)).toEqual(["The bar from its end, with 2 hooks behind it."]);
+      // The link of the picture on show, and not the one that is hidden now.
+      expect(await page.evaluate(() => document.activeElement?.checkVisibility())).toBe(true);
+      expect(await page.evaluate(() => document.activeElement?.textContent)).toBe("Expand");
+    });
+
+    test("a click on a picture opens it, and one beside it closes it", async () => {
+      const page = await open(await example("gallery", "Pictures of one part"));
+      await page.locator(".fp-gallery-picture > img:visible").click();
+      expect(await page.locator("dialog[open]").count()).toBe(1);
+      await page.mouse.click(5, 400);
+      expect(await page.locator("dialog[open]").count()).toBe(0);
+    });
   });
 
   test("the contents mark the heading the reader is at", async () => {

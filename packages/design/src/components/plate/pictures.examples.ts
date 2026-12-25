@@ -68,3 +68,17 @@ export const combBags = draw(
     shape("#8fb3b8", "M40 58h34v50H40zM78 58h34v44H78z") +
     shape("#b98a7a", "M116 58h34v54h-34z"),
 );
+
+/** The same comb from 3 sides, each without a background and with room around it, as a renderer would draw it. */
+const part = (shapes: string): string =>
+  draw(180, 150, `<g transform='translate(0 15)'>${shapes}</g>`);
+const SHADE = "#a9760a";
+export const partFront = part(shape("#c9920e", `M28 40${COMB}28z`));
+export const partSide = part(
+  shape("#c9920e", "M78 40h10v40H78z") + shape(SHADE, "M88 46h22v5H88zM88 69h22v5H88z"),
+);
+export const partBags = part(
+  shape("#c9920e", `M28 22${COMB}28z`) +
+    shape("#7d9fa4", "M40 58h34v50H40zM78 58h34v44H78z") +
+    shape("#a87a6b", "M116 58h34v54h-34z"),
+);

@@ -1,41 +1,188 @@
-import type { ComponentProps, ReactNode } from "react";
-import { cx } from "../../lib.ts";
+import { type ComponentProps, type CSSProperties, type ReactNode, useId } from "react";
+import { cx, unless } from "../../lib.ts";
+import { Button } from "../button/button.tsx";
+import { Segmented, SegmentedOption } from "../segmented/segmented.tsx";
 import styles from "./gallery.module.css";
 
-export interface GalleryThumb {
-  /** The id of the plate it goes to. */
-  id: string;
-  src: string;
-  /** What the picture shows, in 1 or 2 words. */
-  alt: string;
+interface Common {
+  /** What it shows, in 1 or 2 words: "Front". It stands under the small picture. */
+  name: string;
+  /** A sentence about it, under the large picture. The name unless set. */
+  caption?: ReactNode;
 }
-export interface GalleryProps extends ComponentProps<"div"> {
-  /** What the pictures are of, for a screen reader: "Pictures of the bag comb". */
-  label: string;
-  /** A small version of each picture, to go straight to it. For 3 pictures or more. */
-  thumbs?: GalleryThumb[];
-  /** A `Plate` for each picture, with an id when there are `thumbs`. */
-  children: ReactNode;
+interface File {
+  src: string;
+  /** What the picture shows, for someone who can't see it. */
+  alt: string;
+  /** A small version of the file. The file itself unless set. */
+  thumb?: string;
+  /** A larger version of the file, for the large view. The file itself unless set. */
+  full?: string;
+  picture?: undefined;
+}
+/** A video, or an image element of your framework, in place of `src`. */
+interface Drawn {
+  picture: ReactNode;
+  /** The small picture. */
+  thumb: string;
+  /** The address of the file, for the large view. Without it there is none, as for a video. */
+  full?: string;
+  src?: undefined;
+  alt?: undefined;
+}
+export type GalleryPicture = Common & (File | Drawn);
+
+export interface GallerySet {
+  /** 1 or 2 words. They are in the choice above the pictures. */
+  name: string;
+  pictures: readonly GalleryPicture[];
 }
 
-/** A few pictures of one thing, in a row that scrolls. */
-export function Gallery({ label, thumbs, className, children, ...rest }: GalleryProps) {
+/** The words of the gallery itself, for another language. */
+export interface GalleryWords {
+  /** Names the choice between the sets, for a screen reader. */
+  sets: string;
+  expand: string;
+  previous: string;
+  next: string;
+  close: string;
+  /** `{n} of {all}` */
+  count: string;
+}
+const WORDS: GalleryWords = {
+  sets: "Show",
+  expand: "Expand",
+  previous: "Previous picture",
+  next: "Next picture",
+  close: "Close",
+  count: "{n} of {all}",
+};
+
+interface Own extends Omit<ComponentProps<"div">, "children"> {
+  /** What the pictures are of, for a screen reader: "Pictures of the bag comb". */
+  label: string;
+  /** Buttons for the whole gallery, above it at the end. */
+  actions?: ReactNode;
+  /** `contain` shows the whole picture with space around it. `cover` is for photos of one shape. */
+  fit?: "contain" | "cover";
+  /** The shape of the small pictures, such as `3 / 2`, and with `cover` of the large one too. Square unless set. */
+  ratio?: string;
+  /** How tall the large picture is. A little over half the window unless set. */
+  height?: string;
+  words?: Partial<GalleryWords>;
+}
+export type GalleryProps = Own &
+  (
+    | { /** The best one first. */ pictures: readonly GalleryPicture[]; sets?: undefined }
+    | {
+        /** Up to 6 sets, with a choice between them. */ sets: readonly GallerySet[];
+        pictures?: undefined;
+      }
+  );
+
+/** One picture of a thing at a time, with small ones under it to choose from. */
+export function Gallery({
+  label,
+  pictures,
+  sets = [{ name: label, pictures: pictures ?? [] }],
+  actions,
+  fit,
+  ratio,
+  height,
+  words,
+  className,
+  style,
+  ...rest
+}: GalleryProps) {
+  const id = useId();
+  const say = { ...WORDS, ...words };
+  const own = {
+    ...(ratio && { "--fp-gallery-ratio": ratio }),
+    ...(height && { "--fp-gallery-height": height }),
+  } as CSSProperties;
   return (
-    <div {...rest} className={cx(styles.root, className)}>
-      <div className={styles.row} role="group" aria-label={label} tabIndex={0}>
-        {children}
-      </div>
-      {thumbs && (
-        <ul role="list" className={styles.thumbs} data-fp-gallery="">
-          {thumbs.map(({ id, src, alt }) => (
-            <li key={id}>
-              <a className={styles.thumb} href={`#${id}`}>
-                <img src={src} alt={alt} loading="lazy" />
-              </a>
-            </li>
-          ))}
-        </ul>
+    <div
+      role="group"
+      aria-label={label}
+      {...rest}
+      className={cx(styles.root, className)}
+      style={ratio || height ? { ...own, ...style } : style}
+      data-fit={unless("contain", fit)}
+      data-fp-gallery=""
+    >
+      {(sets.length > 1 || actions) && (
+        <div className={styles.bar}>
+          {sets.length > 1 && (
+            <Segmented label={say.sets}>
+              {sets.map(({ name }, i) => (
+                <SegmentedOption key={name} name={id} value={name} defaultChecked={i === 0}>
+                  {name}
+                </SegmentedOption>
+              ))}
+            </Segmented>
+          )}
+          {actions}
+        </div>
       )}
+      {sets.map((set, s) => (
+        <div key={set.name} className={styles.set}>
+          {set.pictures.map((p, i) => {
+            const full = p.full ?? p.src;
+            return (
+              <div key={p.name} className={styles.item}>
+                <div className={styles.picture}>
+                  {p.picture ?? (
+                    <img src={p.src} alt={p.alt} loading={s === 0 && i === 0 ? "eager" : "lazy"} />
+                  )}
+                </div>
+                <div className={styles.caption}>
+                  <p>{p.caption ?? p.name}</p>
+                  {full !== undefined && (
+                    <Button variant="underline" icon="expand" href={full} data-fp-gallery-expand="">
+                      {say.expand}
+                    </Button>
+                  )}
+                </div>
+                {set.pictures.length > 1 && (
+                  <label className={styles.thumb}>
+                    <input
+                      type="radio"
+                      name={`${id}-${s}`}
+                      value={p.name}
+                      defaultChecked={i === 0}
+                    />
+                    <img src={p.thumb ?? p.src} alt="" loading="lazy" />
+                    <span>{p.name}</span>
+                  </label>
+                )}
+              </div>
+            );
+          })}
+        </div>
+      ))}
+      <dialog className={styles.view} aria-label={label}>
+        <div className={styles.head}>
+          <p />
+          <p
+            className={styles.count}
+            data-fp-gallery-count={unless(WORDS.count, say.count) ?? ""}
+          />
+          <Button variant="icon" icon="arrow-left" title={say.previous} data-fp-gallery-step="-1">
+            {say.previous}
+          </Button>
+          <Button variant="icon" icon="arrow-right" title={say.next} data-fp-gallery-step="1">
+            {say.next}
+          </Button>
+          <form method="dialog">
+            <Button type="submit" variant="icon" icon="close" title={say.close}>
+              {say.close}
+            </Button>
+          </form>
+        </div>
+        <div className={styles.large}>
+          <img alt="" />
+        </div>
+      </dialog>
     </div>
   );
 }

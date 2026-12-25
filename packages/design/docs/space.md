@@ -6,14 +6,14 @@ everything is smaller, and stands on the half step.
 
 `--fp-space-1` to `--fp-space-10`: 4, 8, 12, 16, 24, 32, 40, 48, 64 and 80px.
 
-| Between                           | Step             |
-| --------------------------------- | ---------------- |
-| An icon and its word              | `space-2`, 8px   |
-| Buttons side by side              | `space-3`, 12px  |
-| Paragraphs                        | `space-4`, 16px  |
-| Columns, fields under each other  | `space-5`, 24px  |
-| Sections, and a heading in a text | `space-8`, 48px  |
-| The end of a page and its footer  | `space-9`, 64px  |
+| Between                           | Step            |
+| --------------------------------- | --------------- |
+| An icon and its word              | `space-2`, 8px  |
+| Buttons side by side              | `space-3`, 12px |
+| Paragraphs                        | `space-4`, 16px |
+| Columns, fields under each other  | `space-5`, 24px |
+| Sections, and a heading in a text | `space-8`, 48px |
+| The end of a page and its footer  | `space-9`, 64px |
 
 **More space above a heading than below it.** The heading then belongs to what follows. 48px is enough for that. With more,
 the parts of a page look like they have nothing to do with each other.
