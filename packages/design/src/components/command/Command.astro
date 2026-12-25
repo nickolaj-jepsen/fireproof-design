@@ -1,0 +1,33 @@
+---
+/** One shell command, ready to copy. */
+import type { HTMLAttributes } from "astro/types";
+import { type OnlySlots, classes, escape, or, part } from "../../astro.ts";
+import CopyButton from "../copy/CopyButton.astro";
+import "./command.module.css";
+
+/** In the slot `copy`: your own `CopyButton`, when it has to say something else. */
+export interface Props extends HTMLAttributes<"div"> {
+  children?: OnlySlots;
+  /** What to run, without a `$`. */
+  command: string;
+  /** What a screen reader calls the button. Name the command when the page has more than one: "Copy the install command". */
+  copyLabel?: string | undefined;
+}
+
+const { command, copyLabel, slot: _, class: more, ...rest } = Astro.props;
+/** Every second one is a word with a hyphen, which stays in one piece where the line breaks. White space counts here. */
+const words = command
+  .split(/(\S*-\S*)/)
+  .map((word, i) => (i % 2 ? `<span class="fp-command-word">${escape(word)}</span>` : escape(word)))
+  .join("");
+---
+
+<div {...rest} class={classes("fp-command", more)}>
+  <code class="fp-command-text" data-fp-copy-source="" set:html={words} />
+  {or(
+    part(Astro.slots, "copy", undefined, (html) => <Fragment set:html={html} />),
+    () => (
+      <CopyButton value="" aria-label={copyLabel} />
+    ),
+  )}
+</div>

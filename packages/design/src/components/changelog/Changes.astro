@@ -1,0 +1,29 @@
+---
+/** Changes of one kind. */
+import type { HTMLAttributes } from "astro/types";
+import { type Text, classes, part } from "../../astro.ts";
+import "./changelog.module.css";
+
+export interface Props extends HTMLAttributes<"div"> {
+  /** Added, Changed, Fixed or Removed. Leave it out when a version has only a few changes. Or the slot `kind`. */
+  kind?: Text;
+  /** The level of its heading, one under the version. 4 unless set. */
+  level?: 3 | 4 | 5 | undefined;
+}
+
+const { kind, level = 4, slot: _, class: more, ...rest } = Astro.props;
+const Title = `h${level}` as const;
+---
+
+<div {...rest} class={classes("fp-changelog-group", more)}>
+  {part(Astro.slots, "kind", kind, (html) =>
+    level === 4 ? (
+      <h4 class="fp-changelog-kind" set:html={html} />
+    ) : (
+      <Title class="fp-changelog-kind" set:html={html} />
+    ),
+  )}
+  <ul>
+    <slot />
+  </ul>
+</div>

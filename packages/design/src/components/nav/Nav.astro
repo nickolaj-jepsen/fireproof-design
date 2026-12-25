@@ -1,0 +1,17 @@
+---
+/** Links to the pages of a site or a section, one under the other. */
+import type { HTMLAttributes } from "astro/types";
+import { type Announced, classes } from "../../astro.ts";
+import "./nav.module.css";
+
+/** Say what the links are of, such as "Plugins". */
+export type Props = HTMLAttributes<"nav"> & Announced;
+
+const { slot: _, class: more, ...rest } = Astro.props;
+---
+
+<nav {...rest} class={classes("fp-nav", more)}>
+  <ul role="list">
+    <slot />
+  </ul>
+</nav>

@@ -1,0 +1,15 @@
+---
+/** The way to the previous and the next page of a series. */
+import type { HTMLAttributes } from "astro/types";
+import { type Announced, classes } from "../../astro.ts";
+import "./pager.module.css";
+
+/** Say what the series is of, such as "Printed parts". */
+export type Props = HTMLAttributes<"nav"> & Announced;
+
+const { slot: _, class: more, ...rest } = Astro.props;
+---
+
+<nav {...rest} class={classes("fp-pager", more)}>
+  <slot />
+</nav>

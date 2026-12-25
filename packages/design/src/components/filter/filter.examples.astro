@@ -1,0 +1,80 @@
+---
+import Details from "../details/Details.astro";
+import List from "../list/List.astro";
+import ListEnd from "../list/ListEnd.astro";
+import ListRow from "../list/ListRow.astro";
+import ListText from "../list/ListText.astro";
+import Section from "../section/Section.astro";
+import Filter from "./Filter.astro";
+import FilterNone from "./FilterNone.astro";
+---
+
+<fp-example name="Above a list">
+  <Filter list="parts" things="parts" />
+  <List id="parts">
+    <ListRow name="Bag comb" href="#bag-comb" data-fp-filter-words="holder kitchen">
+      <ListText>Keeps 6 bags apart on a pegboard</ListText>
+      <ListEnd>2026-11-30</ListEnd>
+    </ListRow>
+    <ListRow name="Cable clip" href="#cable-clip">
+      <ListText>Holds one cable to the edge of a desk</ListText>
+      <ListEnd>2026-10-04</ListEnd>
+    </ListRow>
+    <ListRow name="Drawer divider" href="#drawer-divider">
+      <ListText>Snaps together to fit any drawer</ListText>
+      <ListEnd>2026-08-19</ListEnd>
+    </ListRow>
+    <ListRow name="Magnet puck" href="#magnet-puck">
+      <ListText>Holds tools on a steel panel</ListText>
+      <ListEnd>2026-06-02</ListEnd>
+    </ListRow>
+  </List>
+</fp-example>
+
+<fp-example name="Nothing matches">
+  <Filter list="wallpapers" things="wallpapers" value="fjrod" />
+  <List id="wallpapers" columns="minmax(0, 1fr) auto">
+    <ListRow name="Fog on the fjord" href="#fog">
+      <ListEnd>2026-11-02</ListEnd>
+    </ListRow>
+    <ListRow name="Roofs in rain" href="#roofs">
+      <ListEnd>2026-10-21</ListEnd>
+    </ListRow>
+  </List>
+</fp-example>
+
+<fp-example name="Groups, a key and the address">
+  <Filter list="plugins" things="plugins" slash url="q" />
+  <div id="plugins">
+    <Details summary="Writing" open>
+      <List columns="minmax(0, 1fr)">
+        <ListRow name="spellfix" code data-fp-filter-item="" />
+        <ListRow name="docfix" code data-fp-filter-item="" />
+      </List>
+    </Details>
+    <Details summary="Reading">
+      <List columns="minmax(0, 1fr)">
+        <ListRow name="image-preview" code data-fp-filter-item="" />
+        <ListRow name="footer" code data-fp-filter-item="" />
+      </List>
+    </Details>
+  </div>
+</fp-example>
+
+<fp-example name="In the head of a section">
+  <Section id="gallery" title="Wallpapers" count={3}>
+    <Filter slot="end" list="gallery-list" things="wallpapers" none={false} value="harbor" />
+    <List id="gallery-list" columns="minmax(0, 1fr) auto">
+      <ListRow name="Fog on the fjord" href="#fog-2">
+        <ListEnd>2026-11-02</ListEnd>
+      </ListRow>
+      <ListRow name="Roofs in rain" href="#roofs-2">
+        <ListEnd>2026-10-21</ListEnd>
+      </ListRow>
+      <ListRow name="First snow" href="#snow">
+        <ListEnd>2026-10-02</ListEnd>
+      </ListRow>
+    </List>
+    <FilterNone things="wallpapers" />
+  </Section>
+</fp-example>

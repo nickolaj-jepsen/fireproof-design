@@ -1,0 +1,35 @@
+---
+import Button from "../button/Button.astro";
+import Action from "./Action.astro";
+import ActionRow from "./ActionRow.astro";
+---
+
+<fp-example name="On its own">
+  <Action icon="download" href="/fog-on-the-fjord.png" download>
+    Download 4K
+  </Action>
+</fp-example>
+
+<fp-example name="With a hint and other ways">
+  <ActionRow>
+    <Action icon="download" href="/bag-comb.3mf" hint="248 kB" download>
+      Download 3MF
+    </Action>
+    <Button variant="underline" href="/bag-comb.stl" download>
+      Download STL
+    </Button>
+    <Button variant="underline" icon="external" href="https://example.com/bag-comb">
+      Source
+    </Button>
+  </ActionRow>
+</fp-example>
+
+<fp-example name="On this page">
+  <Action icon="play">Run the nightly backup now</Action>
+</fp-example>
+
+<fp-example name="Not available">
+  <Action icon="download" aria-disabled="true" hint="not built yet">
+    Download 3MF
+  </Action>
+</fp-example>

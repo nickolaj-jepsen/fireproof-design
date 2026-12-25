@@ -1,0 +1,60 @@
+---
+import Action from "../action/Action.astro";
+import Breadcrumb from "../breadcrumbs/Breadcrumb.astro";
+import Breadcrumbs from "../breadcrumbs/Breadcrumbs.astro";
+import Button from "../button/Button.astro";
+import State from "../state/State.astro";
+import Intro from "./Intro.astro";
+---
+
+<fp-example name="Title and lead">
+  <Intro title="Parts for the workshop">
+    <Fragment slot="lead">
+      Small things that keep a workshop in order. Print them as they are, or{" "}
+      <a href="#sizes">change the sizes</a> first.
+    </Fragment>
+  </Intro>
+</fp-example>
+
+<fp-example name="Everything it can hold">
+  <Intro
+    title="Bag comb"
+    lead="A strip for a pegboard that keeps 6 bags apart, so you can see what you have."
+  >
+    <Breadcrumbs slot="breadcrumbs">
+      <Breadcrumb href="#parts">Parts</Breadcrumb>
+    </Breadcrumbs>
+    <Fragment slot="meta">
+      <State state="warning">Not yet printed</State>
+      <span>180 × 42 mm</span>
+      <span>2026-11-30</span>
+    </Fragment>
+    <Fragment slot="actions">
+      <Action icon="download" hint="1.2 MB" href="#bag-comb.stl">Download STL</Action>
+      <Button variant="underline" href="#source">See the source</Button>
+    </Fragment>
+  </Intro>
+</fp-example>
+
+<fp-example name="A name that is typed">
+  <Intro
+    code
+    title="fireproof-theme-editor"
+    lead="Change the colors of every app at once, and see them before you save."
+  >
+    <Fragment slot="meta">
+      <span>1.4.0</span>
+      <span>GPL-3.0</span>
+    </Fragment>
+  </Intro>
+</fp-example>
+
+<fp-example name="A long title">
+  <Intro title="Move the settings out of the menu and onto their own page">
+    <Fragment slot="meta">
+      <State state="running">In progress</State>
+      <span>agents</span>
+      <span>12 min</span>
+    </Fragment>
+  </Intro>
+</fp-example>

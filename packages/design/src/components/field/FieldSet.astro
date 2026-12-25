@@ -1,0 +1,61 @@
+---
+/** A few controls that answer one question, such as a width and a height. */
+import type { HTMLAttributes } from "astro/types";
+import { type Text, classes, read, when, written } from "../../astro.ts";
+import { unless } from "../../attributes.ts";
+import "./field.module.css";
+
+export interface Props extends HTMLAttributes<"fieldset"> {
+  /** The question all the controls inside answer. Or the slot `label`. */
+  label?: Text;
+  /** What to know before answering. Or the slot `hint`. */
+  hint?: Text;
+  /** What is wrong and how to fix it. Or the slot `error`. */
+  error?: Text;
+  /** `row` puts the question beside the controls, in a `FieldGroup` with room for both. */
+  layout?: "stack" | "row" | undefined;
+  /**
+   * What the ids of the hint and the error start with: the `id` or the `name` of the set, unless set. It takes one of the 3
+   * for a screen reader to say them along with the question.
+   */
+  prefix?: string | undefined;
+}
+
+const {
+  id,
+  label,
+  hint,
+  error,
+  layout,
+  prefix = id ?? Astro.props.name,
+  "aria-describedby": given,
+  slot: _,
+  class: more,
+  ...rest
+} = Astro.props;
+const { slots } = Astro;
+const words = { label, hint, error };
+/** A label that turns out to be empty is as wrong as none. */
+const missing = (): never => {
+  throw new Error('FieldSet needs a label, as the prop or in the slot "label".');
+};
+---
+
+{when(read(slots, "FieldSet", words, prefix, given, false), (said = missing()) => (
+  <fieldset
+    {...rest}
+    aria-describedby={said.by}
+    id={id}
+    class={classes("fp-field", more)}
+    data-layout={unless("stack", layout)}
+  >
+    <legend class="fp-field-label" set:html={written("label", said.label)} />
+    <slot />
+    {said.error && (
+      <p class="fp-field-error" id={`${prefix}-error`} set:html={written("error", said.error)} />
+    )}
+    {said.hint && (
+      <p class="fp-field-hint" id={`${prefix}-hint`} set:html={written("hint", said.hint)} />
+    )}
+  </fieldset>
+))}

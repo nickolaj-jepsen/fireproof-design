@@ -1,0 +1,44 @@
+---
+import Link from "./Link.astro";
+---
+
+<fp-example name="In a sentence">
+  <p style="max-width: 24rem">
+    Print the <Link href="#coupon">test piece with 3 throats</Link> first, and set the neck to the
+    one that holds your bags.
+  </p>
+</fp-example>
+
+<fp-example name="To another site">
+  <p style="max-width: 24rem">
+    The parts are written in{" "}
+    <Link href="https://openscad.org" external>
+      OpenSCAD
+    </Link>
+    , and the pictures are drawn with{" "}
+    <Link href="https://www.blender.org/features/rendering" external>
+      the Cycles renderer in Blender
+    </Link>
+    .
+  </p>
+</fp-example>
+
+<fp-example name="In a list of links">
+  <ul role="list">
+    <li>
+      <Link variant="quiet" href="#wallpapers">
+        Wallpapers
+      </Link>
+    </li>
+    <li>
+      <Link variant="quiet" href="#parts">
+        Printed parts
+      </Link>
+    </li>
+    <li>
+      <Link variant="quiet" href="https://github.com" external>
+        Source on GitHub
+      </Link>
+    </li>
+  </ul>
+</fp-example>

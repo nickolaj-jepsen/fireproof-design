@@ -25,7 +25,7 @@ export default contract({
     "aria-describedby": {
       values: "text",
       about:
-        "On the control, or on the fieldset: the ids of the error and the hint, in that order. React writes it.",
+        "On the control, or on the fieldset: the ids of the error and the hint, in that order. The components write it.",
     },
     "aria-invalid": {
       values: ["true"],

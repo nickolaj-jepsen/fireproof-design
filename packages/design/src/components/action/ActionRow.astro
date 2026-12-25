@@ -1,0 +1,14 @@
+---
+/** The action with quieter ones beside it. */
+import type { HTMLAttributes } from "astro/types";
+import { classes } from "../../astro.ts";
+import "./action.module.css";
+
+export type Props = HTMLAttributes<"div">;
+
+const { slot: _, class: more, ...rest } = Astro.props;
+---
+
+<div {...rest} class={classes("fp-action-row", more)}>
+  <slot />
+</div>

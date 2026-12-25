@@ -1,0 +1,35 @@
+---
+/** What is between the masthead and the footer. */
+import type { HTMLAttributes } from "astro/types";
+import { classes } from "../../astro.ts";
+import { unless } from "../../attributes.ts";
+import "./page.module.css";
+
+export interface Props extends HTMLAttributes<"div"> {
+  /** The side the rail is on, where there is room for it. */
+  rail?: "start" | "end" | undefined;
+  /** `main` when a title stands above both columns. `PageMain` is then a `div`. */
+  as?: "div" | "main" | undefined;
+}
+
+const {
+  rail,
+  as: tag = "div",
+  id = tag === "main" ? "main" : undefined,
+  slot: _,
+  class: more,
+  ...rest
+} = Astro.props;
+const name = classes("fp-page", more);
+const side = unless("end", rail);
+---
+
+{tag === "div" ? (
+  <div {...rest} id={id} class={name} data-rail={side}>
+    <slot />
+  </div>
+) : (
+  <main {...rest} id={id} class={name} data-rail={side}>
+    <slot />
+  </main>
+)}

@@ -1,0 +1,55 @@
+---
+import Button from "../button/Button.astro";
+import Input from "../input/Input.astro";
+import Masthead from "./Masthead.astro";
+---
+
+<fp-example name="Name and links">
+  <Masthead name="fireproof">
+    <a href="#wallpapers" aria-current="page">
+      Wallpapers
+    </a>
+    <a href="#parts">Parts</a>
+  </Masthead>
+</fp-example>
+
+<fp-example name="5 links">
+  <Masthead name="fireproof">
+    <a href="#walls">Walls</a>
+    <a href="#parts" aria-current="true">
+      Parts
+    </a>
+    <a href="#agents">Agents</a>
+    <a href="#themes">Themes</a>
+    <a href="#about">About</a>
+  </Masthead>
+</fp-example>
+
+<fp-example name="Icons at the end">
+  <Masthead name="fireproof">
+    <a href="#wallpapers">Wallpapers</a>
+    <a href="#parts" aria-current="page">
+      Parts
+    </a>
+    <a href="#themes">Themes</a>
+    <Fragment slot="end">
+      <Button variant="icon" icon="search" title="Search">
+        Search
+      </Button>
+      <Button variant="icon" icon="github" title="Source on GitHub" href="#github">
+        Source on GitHub
+      </Button>
+    </Fragment>
+  </Masthead>
+</fp-example>
+
+<fp-example name="A logo and a search field">
+  <Masthead name="Tasks" position="static">
+    <svg slot="logo" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
+      <path fill="var(--fp-accent)" d="M0 1h16v4H0zM0 7h11v4H0zM0 13h6v2H0z"></path>
+    </svg>
+    <form slot="end" action="/search">
+      <Input type="search" name="q" aria-label="Search tasks" placeholder="Search tasks" />
+    </form>
+  </Masthead>
+</fp-example>

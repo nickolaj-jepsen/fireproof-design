@@ -1,0 +1,43 @@
+---
+/** A part of a page, under a heading and a line. */
+import type { HTMLAttributes } from "astro/types";
+import { type Text, classes, fill, need, part } from "../../astro.ts";
+import "./section.module.css";
+
+export interface Props extends Omit<HTMLAttributes<"section">, "title"> {
+  /** For links to the section. The id of the title is `<id>-title`, and names the section. */
+  id?: string | undefined;
+  /** Or the slot `title`. */
+  title?: Text;
+  /** How many things it holds. Or the slot `count`. */
+  count?: Text;
+  /** A few words at the end of the line. Or the slot `end`, for one link or one tool. */
+  end?: Text;
+}
+
+const {
+  id,
+  title,
+  count,
+  end,
+  "aria-labelledby": named = id && `${id}-title`,
+  slot: _,
+  class: more,
+  ...rest
+} = Astro.props;
+const { slots } = Astro;
+need(slots, "Section", "title", title);
+---
+
+<section {...rest} id={id} aria-labelledby={named} class={classes("fp-section", more)}>
+  <div class="fp-section-head">
+    <h2 class="fp-section-title" id={id && `${id}-title`} set:html={fill(slots, "title", title)} />
+    {part(slots, "count", count, (html) => (
+      <span class="fp-section-count" set:html={html} />
+    ))}
+    {part(slots, "end", end, (html) => (
+      <div class="fp-section-end" set:html={html} />
+    ))}
+  </div>
+  <slot />
+</section>

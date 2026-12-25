@@ -1,0 +1,24 @@
+---
+/** The number in the text. Put it right after the word or the period, with no space. */
+import type { HTMLAttributes } from "astro/types";
+import { classes } from "../../astro.ts";
+import "./footnotes.module.css";
+
+export interface Props extends Omit<HTMLAttributes<"sup">, "id" | "children"> {
+  /** The id of the note. The number's own id is `<note>-ref`. */
+  note: string;
+  /** Which number it has in the list. */
+  n: number;
+  /** What a screen reader says in place of the bare number. "Note" and the number, unless set. */
+  "aria-label"?: string | undefined;
+  children?: never;
+}
+
+const { note, n, "aria-label": label = `Note ${n}`, slot: _, class: more, ...rest } = Astro.props;
+---
+
+<sup {...rest} class={classes("fp-footnotes-ref", more)}>
+  <a id={`${note}-ref`} href={`#${note}`} aria-label={label}>
+    {n}
+  </a>
+</sup>

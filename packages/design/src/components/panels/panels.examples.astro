@@ -1,0 +1,155 @@
+---
+import Button from "../button/Button.astro";
+import FieldGroup from "../field/FieldGroup.astro";
+import Input from "../input/Input.astro";
+import List from "../list/List.astro";
+import ListEnd from "../list/ListEnd.astro";
+import ListRow from "../list/ListRow.astro";
+import Nav from "../nav/Nav.astro";
+import NavLink from "../nav/NavLink.astro";
+import State from "../state/State.astro";
+import Panel from "./Panel.astro";
+import Panels from "./Panels.astro";
+---
+
+<fp-example name="A list beside one of its things">
+  <Panels layout="sidebar">
+    <Panel title="Plugins">
+      <Nav aria-label="Plugins">
+        <NavLink href="#answer" count="0.7.0">
+          answer
+        </NavLink>
+        <NavLink href="#footer" count="0.0.6">
+          footer
+        </NavLink>
+        <NavLink href="#image-preview" count="0.4.1">
+          image-preview
+        </NavLink>
+        <NavLink href="#spellfix" count="0.5.0" current>
+          spellfix
+        </NavLink>
+        <NavLink href="#worktree" count="0.4.1">
+          worktree
+        </NavLink>
+      </Nav>
+    </Panel>
+    <Panel title="spellfix">
+      <Button slot="actions" variant="underline">
+        Turn off
+      </Button>
+      <p>Suggests fixes for misspelled words in the draft of a prompt.</p>
+      <FieldGroup>
+        <Input
+          label="Dictionaries"
+          hint="With a comma between them."
+          layout="row"
+          id="dictionaries"
+          value="en_US,da_DK"
+        />
+        <Input
+          label="Your words"
+          hint="Words you add are saved here."
+          layout="row"
+          id="words"
+          value="~/.hunspell_words"
+        />
+      </FieldGroup>
+      <div style="display: flex; flex-wrap: wrap; gap: var(--fp-space-3)">
+        <Button variant="primary">Save</Button>
+        <Button>Restore defaults</Button>
+      </div>
+    </Panel>
+  </Panels>
+</fp-example>
+
+<fp-example name="A grid">
+  <Panels layout="grid" column="16rem">
+    <Panel title="To review">
+      <List columns="minmax(0, 1fr) auto">
+        <ListRow name="Fix the login redirect" href="#login">
+          <ListEnd>4 min</ListEnd>
+        </ListRow>
+        <ListRow name="Pick a color for errors" href="#errors">
+          <ListEnd>31 min</ListEnd>
+        </ListRow>
+      </List>
+    </Panel>
+    <Panel title="In progress">
+      <List columns="minmax(0, 1fr) auto">
+        <ListRow name="Update the icons" href="#icons">
+          <ListEnd>12 min</ListEnd>
+        </ListRow>
+        <ListRow name="Remove the old theme" href="#theme">
+          <ListEnd>1 h</ListEnd>
+        </ListRow>
+      </List>
+    </Panel>
+    <Panel title="Today" span="all">
+      <Button slot="actions" variant="underline">
+        Show all
+      </Button>
+      <List columns="minmax(0, 1fr) auto auto">
+        <ListRow name="Print the drawer divider" href="#divider">
+          <State state="failed">Failed</State>
+          <ListEnd>2 h</ListEnd>
+        </ListRow>
+        <ListRow name="Export the bag comb" href="#export">
+          <State state="done">Done</State>
+          <ListEnd>3 h</ListEnd>
+        </ListRow>
+      </List>
+    </Panel>
+  </Panels>
+</fp-example>
+
+<fp-example name="An app that fills the window">
+  <Panels layout="sidebar" fill height="28rem">
+    <Panel title="Wallpapers">
+      <Nav aria-label="Wallpapers">
+        <NavLink href="#fog" current>
+          Fog on the fjord
+        </NavLink>
+        <NavLink href="#birches">Birches</NavLink>
+        <NavLink href="#rain">Rain at noon</NavLink>
+        <NavLink href="#harbor">Harbor lights</NavLink>
+        <NavLink href="#ridge">The long ridge</NavLink>
+        <NavLink href="#dunes">Dunes</NavLink>
+      </Nav>
+    </Panel>
+    <Panels>
+      <Panel title="Fog on the fjord" level={1} flush>
+        <svg
+          viewBox="0 0 640 240"
+          role="img"
+          aria-label="Ridges behind each other in fog"
+          preserveAspectRatio="xMidYMax slice"
+          style="width: 100%; height: 100%"
+          fill="var(--fp-bg-raised)"
+          stroke="var(--fp-text-soft)"
+          stroke-width="2"
+        >
+          <path d="M-9 120 120 60 260 130 400 40 649 140V249H-9z"></path>
+          <path d="M-9 170 160 110 330 180 480 100 649 170V249H-9z"></path>
+          <path d="M-9 220 220 150 420 215 560 170 649 200V249H-9z"></path>
+        </svg>
+      </Panel>
+      <Panel bodyProps={{ tabindex: 0, role: "region", "aria-labelledby": "making" }}>
+        <span slot="title" id="making">
+          How it was made
+        </span>
+        <p>
+          The ridges come from a map of the coast, seen from a boat 2 km out. Each one is a little
+          lighter than the one before it, the way fog takes the dark out of a mountain.
+        </p>
+        <p>
+          The first version had 7 ridges. They made one gray area on a phone, so only 3 are left.
+          The nearest one is the darkest, and that is where the eye starts.
+        </p>
+        <p>
+          The colors are the 4 grays of the theme and nothing else. In the light theme the same
+          picture turns into a morning, with no other change.
+        </p>
+      </Panel>
+    </Panels>
+  </Panels>
+</fp-example>

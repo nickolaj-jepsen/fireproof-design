@@ -1,0 +1,14 @@
+---
+/** What it says or asks. Give it `tabindex="0"` when it can be longer than the screen. */
+import type { HTMLAttributes } from "astro/types";
+import { classes } from "../../astro.ts";
+import "./dialog.module.css";
+
+export type Props = HTMLAttributes<"div">;
+
+const { slot: _, class: more, ...rest } = Astro.props;
+---
+
+<div {...rest} class={classes("fp-dialog-body", more)}>
+  <slot />
+</div>

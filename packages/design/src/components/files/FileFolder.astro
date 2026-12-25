@@ -1,0 +1,25 @@
+---
+/** A folder. In it go its files, and other folders. */
+import type { HTMLAttributes } from "astro/types";
+import { type Text, classes, fill, need } from "../../astro.ts";
+import "../list/list.module.css";
+import "./files.module.css";
+
+export interface Props extends Omit<HTMLAttributes<"li">, "children"> {
+  /** Or the slot `name`. */
+  name?: Text;
+  children: unknown;
+}
+
+const { name, slot: _, class: more, ...rest } = Astro.props;
+need(Astro.slots, "FileFolder", "name", name);
+---
+
+<li {...rest} class={classes("fp-files-folder", more)}>
+  <div class="fp-list-row">
+    <span class="fp-list-name fp-files-title" set:html={fill(Astro.slots, "name", name)} />
+  </div>
+  <ul role="list" class="fp-files-inside">
+    <slot />
+  </ul>
+</li>

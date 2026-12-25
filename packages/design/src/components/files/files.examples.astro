@@ -1,0 +1,47 @@
+---
+import Button from "../button/Button.astro";
+import CopyButton from "../copy/CopyButton.astro";
+import FileFolder from "./FileFolder.astro";
+import FileRow from "./FileRow.astro";
+import Files from "./Files.astro";
+---
+
+<fp-example name="Downloads">
+  <Files>
+    <FileRow name="bag-comb.3mf" size="248 kB">
+      <Fragment slot="actions">
+        <CopyButton variant="icon" value="https://example.com/bag-comb.3mf">
+          Copy the link to bag-comb.3mf
+        </CopyButton>
+        <Button variant="icon" icon="download" href="#bag-comb.3mf" download>
+          Download bag-comb.3mf
+        </Button>
+      </Fragment>
+    </FileRow>
+    <FileRow name="bag-comb.scad" size="9 kB">
+      <Fragment slot="actions">
+        <CopyButton variant="icon" value="https://example.com/bag-comb.scad">
+          Copy the link to bag-comb.scad
+        </CopyButton>
+        <Button variant="icon" icon="download" href="#bag-comb.scad" download>
+          Download bag-comb.scad
+        </Button>
+      </Fragment>
+    </FileRow>
+  </Files>
+</fp-example>
+
+<fp-example name="Folders">
+  <Files>
+    <FileRow name="SKILL.md" href="#skill" current size="4 kB" />
+    <FileFolder name="references">
+      <FileRow name="filaments.md" href="#filaments" size="12 kB" />
+      <FileFolder name="printers">
+        <FileRow name="bed-sizes.json" href="#bed-sizes" size="2 kB" />
+      </FileFolder>
+    </FileFolder>
+    <FileFolder name="scripts">
+      <FileRow name="slice.py" href="#slice" size="7 kB" />
+    </FileFolder>
+  </Files>
+</fp-example>

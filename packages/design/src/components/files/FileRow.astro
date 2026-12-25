@@ -1,0 +1,55 @@
+---
+/** One file, with its size and what can be done with it. */
+import type { HTMLAttributes } from "astro/types";
+import { type OnlySlots, type Text, classes, fill, need, or, part } from "../../astro.ts";
+import { type Current, currentAs } from "../../attributes.ts";
+import "../list/list.module.css";
+import "./files.module.css";
+
+/** In the slot `actions`: icon buttons, the same for every file, such as to copy the link and to download. */
+export interface Props extends HTMLAttributes<"li"> {
+  children?: OnlySlots;
+  /** Or the slot `name`. */
+  name?: Text;
+  /** Where the file is shown. The whole row is the target. */
+  href?: string | undefined;
+  /** Set for the file that is on this page. */
+  current?: Current | undefined;
+  /** With its unit: "248 kB". Or the slot `size`. */
+  size?: Text;
+}
+
+const { name, href, current, size, slot: _, class: more, ...rest } = Astro.props;
+const { slots } = Astro;
+need(slots, "FileRow", "name", name);
+const mark = currentAs("page", current);
+---
+
+<li {...rest} class={classes("fp-list-row", more)}>
+  {href === undefined ? (
+    <span
+      class="fp-list-name fp-files-name"
+      aria-current={mark}
+      set:html={fill(slots, "name", name)}
+    />
+  ) : (
+    <a
+      class="fp-list-name fp-files-name"
+      href={href}
+      aria-current={mark}
+      set:html={fill(slots, "name", name)}
+    />
+  )}
+  {or(
+    part(slots, "size", size, (html) => (
+      <div class="fp-list-end fp-files-end">
+        <span set:html={html} />
+        <slot name="actions" />
+      </div>
+    )),
+    () =>
+      part(slots, "actions", undefined, (html) => (
+        <div class="fp-list-end fp-files-end" set:html={html} />
+      )),
+  )}
+</li>

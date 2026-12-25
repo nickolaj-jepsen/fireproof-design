@@ -1,0 +1,29 @@
+---
+/** Stands where a list would be when there is nothing in it. */
+import type { HTMLAttributes } from "astro/types";
+import { type Text, classes, fill, need, part } from "../../astro.ts";
+import "./empty.module.css";
+
+/**
+ * Between its tags: what will be here, and how to start. In the slot `actions`: the one thing that fills it, an
+ * underlined button or link.
+ */
+export interface Props extends Omit<HTMLAttributes<"div">, "title"> {
+  /** What isn't here. Or the slot `title`. */
+  title?: Text;
+}
+
+const { title, slot: _, class: more, ...rest } = Astro.props;
+const { slots } = Astro;
+need(slots, "Empty", "title", title);
+---
+
+<div {...rest} class={classes("fp-empty", more)}>
+  <p class="fp-empty-title" set:html={fill(slots, "title", title)} />
+  {part(slots, "default", undefined, (html) => (
+    <p class="fp-empty-text" set:html={html} />
+  ))}
+  {part(slots, "actions", undefined, (html) => (
+    <div class="fp-empty-actions" set:html={html} />
+  ))}
+</div>

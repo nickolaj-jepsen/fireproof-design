@@ -1,0 +1,68 @@
+---
+/**
+ * The bar at the top of every page. In it go links to the main parts, each an `a`. Set `aria-current` on the one the
+ * reader is in.
+ */
+import type { HTMLAttributes } from "astro/types";
+import { type Text, classes, need, or, part } from "../../astro.ts";
+import { unless } from "../../attributes.ts";
+import "./masthead.module.css";
+
+/** In the slot `logo`: what goes before the name, in place of the bar. */
+export interface Props extends HTMLAttributes<"header"> {
+  /** The name of the site. Or the slot `name`. */
+  name?: Text;
+  /** `false` leaves out the bar before the name. */
+  logo?: false | undefined;
+  /** The front page. */
+  href?: string | undefined;
+  /** What a screen reader calls the links. */
+  navLabel?: string | undefined;
+  /** The words of the link that skips to the content. */
+  skip?: string | undefined;
+  /** The id of the main content, where that link goes. */
+  main?: string | undefined;
+  /** `static` lets it scroll away, on a page with a bar of its own. */
+  position?: "sticky" | "static" | undefined;
+  /** A few words at the end. Or the slot `end`, for one tool for the whole site, such as a search field. */
+  end?: Text;
+}
+
+const {
+  name,
+  logo,
+  href = "/",
+  navLabel = "Site",
+  skip = "Skip to content",
+  main = "main",
+  position,
+  end,
+  slot: _,
+  class: more,
+  ...rest
+} = Astro.props;
+const { slots } = Astro;
+need(slots, "Masthead", "name", name);
+---
+
+<header {...rest} class={classes("fp-masthead", more)} data-position={unless("sticky", position)}>
+  <a class="fp-masthead-skip" href={`#${main}`}>
+    {skip}
+  </a>
+  <a class="fp-masthead-brand" href={href}>
+    {logo !== false &&
+      or(
+        part(slots, "logo", undefined, (html) => <Fragment set:html={html} />),
+        () => <span class="fp-masthead-mark"></span>,
+      )}
+    {part(slots, "name", name, (html) => (
+      <Fragment set:html={html} />
+    ))}
+  </a>
+  {part(slots, "default", undefined, (html) => (
+    <nav class="fp-masthead-nav" aria-label={navLabel} set:html={html} />
+  ))}
+  {part(slots, "end", end, (html) => (
+    <div class="fp-masthead-end" set:html={html} />
+  ))}
+</header>

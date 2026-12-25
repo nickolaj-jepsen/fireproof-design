@@ -21,7 +21,7 @@ export default contract({
       prop: "label",
       values: "text",
       about:
-        "What is being chosen, or what the links switch between. In a fieldset the radios need neither this nor the role, because the legend says it.",
+        "What is being chosen, or what the links switch between. `aria-labelledby` with the id of a heading does the same. In a fieldset the radios need neither of them, and no role, because the legend says it.",
     },
     "aria-current": {
       prop: "current",

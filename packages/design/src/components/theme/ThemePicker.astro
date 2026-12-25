@@ -1,0 +1,57 @@
+---
+/** Lets the reader choose the theme. It needs `themeInit` in the head of the page. */
+import type { HTMLAttributes } from "astro/types";
+import { classes } from "../../astro.ts";
+import "../segmented/segmented.module.css";
+
+export interface Props extends Omit<HTMLAttributes<"div">, "children"> {
+  /** The words for the 3 choices, in another language or as a shorter text. */
+  system?: string | undefined;
+  light?: string | undefined;
+  dark?: string | undefined;
+  /** The name of the radios. Set it when there are 2 pickers on a page. */
+  name?: string | undefined;
+  children?: never;
+}
+
+const {
+  system = "System",
+  light = "Light",
+  dark = "Dark",
+  name = "fp-theme",
+  role = "radiogroup",
+  "aria-label": says = "Theme",
+  slot: _,
+  class: more,
+  ...rest
+} = Astro.props;
+---
+
+<div
+  {...rest}
+  role={role}
+  aria-label={says}
+  class={classes("fp-segmented", more)}
+  data-variant="underline"
+  data-fp-theme=""
+  data-fp-script=""
+>
+  <label class="fp-segmented-item">
+    <input type="radio" name={name} value="system" checked />
+    {system}
+  </label>
+  <label class="fp-segmented-item">
+    <input type="radio" name={name} value="light" />
+    {light}
+  </label>
+  <label class="fp-segmented-item">
+    <input type="radio" name={name} value="dark" />
+    {dark}
+  </label>
+  <script>
+    import { run } from "../../scripts/run.ts";
+    import { theme } from "../../scripts/theme.ts";
+
+    run({ theme });
+  </script>
+</div>

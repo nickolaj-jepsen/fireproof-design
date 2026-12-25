@@ -1,0 +1,65 @@
+---
+import Button from "../button/Button.astro";
+import Input from "../input/Input.astro";
+import Segmented from "../segmented/Segmented.astro";
+import FieldActions from "./FieldActions.astro";
+import FieldGroup from "./FieldGroup.astro";
+import FieldSet from "./FieldSet.astro";
+---
+
+<fp-example name="Label, hint and error">
+  <FieldGroup style="max-width: 24rem">
+    <Input label="Folder" hint="Where finished exports are saved." id="folder" value="~/exports" />
+    <Input
+      label="Layer height"
+      hint="In millimeters."
+      error="0.6 is too thick for this nozzle. Use 0.3 or less."
+      id="height"
+      inputmode="decimal"
+      value="0.6"
+    />
+  </FieldGroup>
+</fp-example>
+
+<fp-example name="Label beside the control">
+  <FieldGroup>
+    <Input label="Name" layout="row" id="name" value="Bag comb" />
+    <Input
+      label="Export path"
+      hint="Relative to the project."
+      layout="row"
+      id="path"
+      value="out/stl"
+    />
+    <Segmented
+      label="Format"
+      layout="row"
+      name="format"
+      options={[
+        { value: "stl", label: "STL" },
+        { value: "3mf", label: "3MF" },
+      ]}
+    />
+  </FieldGroup>
+</fp-example>
+
+<fp-example name="A few controls, one question">
+  <FieldSet label="Print size in millimeters">
+    <div style="display: flex; gap: var(--fp-space-3); max-width: 24rem">
+      <Input aria-label="Width" inputmode="decimal" value="180" />
+      <Input aria-label="Depth" inputmode="decimal" value="42" />
+    </div>
+  </FieldSet>
+</fp-example>
+
+<fp-example name="The end of a form">
+  <form action="#saved" style="max-width: 24rem">
+    <Input label="Title" name="title" />
+    <FieldActions>
+      <Button type="submit" variant="primary">
+        Save
+      </Button>
+      <Button>Cancel</Button>
+    </FieldActions>
+  </form>
+</fp-example>

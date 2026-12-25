@@ -1,0 +1,21 @@
+---
+/** Keeps something out of the way until the reader opens it. */
+import type { HTMLAttributes } from "astro/types";
+import { type Text, classes, fill, need } from "../../astro.ts";
+import "./details.module.css";
+
+export interface Props extends HTMLAttributes<"details"> {
+  /** What is inside, in a few words. It is always visible. Or the slot `summary`. */
+  summary?: Text;
+}
+
+const { summary, slot: _, class: more, ...rest } = Astro.props;
+need(Astro.slots, "Details", "summary", summary);
+---
+
+<details {...rest} class={classes("fp-details", more)}>
+  <summary class="fp-details-summary" set:html={fill(Astro.slots, "summary", summary)} />
+  <div class="fp-details-body">
+    <slot />
+  </div>
+</details>

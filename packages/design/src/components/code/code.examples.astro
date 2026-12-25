@@ -1,0 +1,61 @@
+---
+import Code from "./Code.astro";
+import { highlight } from "./highlight.examples.ts";
+---
+
+<fp-example name="With a name and a copy button">
+  <Code
+    name="src/theme.ts"
+    copy
+    lang="ts"
+    code={`/** The colors of a theme, by name. */
+export function read(name: string) {
+  return themes[name] ?? "ember";
+}`}
+    highlight={highlight}
+  />
+</fp-example>
+
+<fp-example name="Output">
+  <Code
+    aria-label="What the build prints"
+    code={`bag-comb.3mf      248 kB   41 g   2 h 10 min
+cable-clip.3mf     31 kB    3 g       15 min`}
+  />
+</fp-example>
+
+<fp-example name="A marked line">
+  <Code
+    name="bag-comb.scad"
+    copy
+    code={`slots = 3;
+thickness = 4; // The thickest bag that fits
+layer = 0.2;`}
+    marks={{ 2: "marked" }}
+  />
+</fp-example>
+
+<fp-example name="What changed">
+  <Code
+    name="settings.json"
+    copy
+    code={`{
+  "theme": "dark",
+  "theme": "system",
+  "accent": "ember",
+  "density": "compact"
+}`}
+    marks={{ 2: "removed", 3: "added", 4: "added" }}
+  />
+</fp-example>
+
+<fp-example name="Long lines that wrap">
+  <Code
+    name="AGENTS.md"
+    copy
+    wrap
+    code={`# Parts
+- Measure the bag before you change the comb. The slot has to be 0.4 mm wider than the thickest bag.
+  - Print one slot first. It takes 9 minutes and shows if the clip of the bag holds.`}
+  />
+</fp-example>

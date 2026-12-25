@@ -1,0 +1,54 @@
+---
+import Icon from "./Icon.astro";
+---
+
+<fp-example name="Beside a word">
+  <span style="display: inline-flex; align-items: center; gap: var(--fp-space-2)">
+    <Icon name="download" />
+    Download
+  </span>
+</fp-example>
+
+<fp-example name="The whole set">
+  <div style="display: flex; flex-wrap: wrap; gap: var(--fp-space-4)">
+    {(
+      [
+        "close",
+        "copy",
+        "download",
+        "edit",
+        "expand",
+        "external",
+        "filter",
+        "link",
+        "more",
+        "pause",
+        "play",
+        "plus",
+        "reset",
+        "search",
+        "settings",
+        "trash",
+        "arrow-left",
+        "arrow-right",
+        "chevron-down",
+        "chevron-right",
+        "cube",
+        "file",
+        "folder",
+        "github",
+        "terminal",
+        "mark-done",
+        "mark-failed",
+        "mark-running",
+        "mark-waiting",
+        "mark-warning",
+        "mark-queued",
+        "mark-on",
+        "mark-off",
+      ] as const
+    ).map((name) => (
+      <Icon name={name} title={name} />
+    ))}
+  </div>
+</fp-example>

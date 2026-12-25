@@ -1,0 +1,17 @@
+---
+/** One change, in a sentence. */
+import type { HTMLAttributes } from "astro/types";
+
+export interface Props extends HTMLAttributes<"li"> {
+  /** Set when the reader has to do something because of it. Puts "Breaking:" before the sentence, or your own words. */
+  breaking?: boolean | string | undefined;
+}
+
+const { breaking, slot: _, ...rest } = Astro.props;
+---
+
+<li {...rest}>
+  {breaking && <strong>{breaking === true ? "Breaking:" : breaking}</strong>}
+  {breaking && " "}
+  <slot />
+</li>

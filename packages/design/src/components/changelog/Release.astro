@@ -1,0 +1,51 @@
+---
+/** One version. Holds `Changes`, or prose from a Markdown file. */
+import type { HTMLAttributes } from "astro/types";
+import { type Text, classes, fill, need, part } from "../../astro.ts";
+import "./changelog.module.css";
+
+export interface Props extends HTMLAttributes<"section"> {
+  /** The number, or "Unreleased". Or the slot `version`. */
+  version?: Text;
+  /** When it came out, as `2026-12-12`. */
+  date?: string | undefined;
+  /** A word beside the version. Or the slot `note`, for a state. */
+  note?: Text;
+  /** The level of its heading. Changes are one level under it. 3 unless set. */
+  level?: 2 | 3 | 4 | undefined;
+}
+
+const { version, date, note, level = 3, slot: _, class: more, ...rest } = Astro.props;
+const { slots } = Astro;
+need(slots, "Release", "version", version);
+const Title = `h${level}` as const;
+---
+
+<section {...rest} class={classes("fp-changelog-release", more)}>
+  {level === 3 ? (
+    <h3 class="fp-changelog-title">
+      <span class="fp-changelog-version" set:html={fill(slots, "version", version)} />
+      {date && (
+        <time class="fp-changelog-date" datetime={date}>
+          {date}
+        </time>
+      )}
+      {part(slots, "note", note, (html) => (
+        <Fragment set:html={html} />
+      ))}
+    </h3>
+  ) : (
+    <Title class="fp-changelog-title">
+      <span class="fp-changelog-version" set:html={fill(slots, "version", version)} />
+      {date && (
+        <time class="fp-changelog-date" datetime={date}>
+          {date}
+        </time>
+      )}
+      {part(slots, "note", note, (html) => (
+        <Fragment set:html={html} />
+      ))}
+    </Title>
+  )}
+  <slot />
+</section>

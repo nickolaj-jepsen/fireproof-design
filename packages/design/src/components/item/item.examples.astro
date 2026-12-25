@@ -1,0 +1,80 @@
+---
+import Button from "../button/Button.astro";
+import State from "../state/State.astro";
+import Item from "./Item.astro";
+import ItemList from "./ItemList.astro";
+---
+
+<fp-example name="Name and facts">
+  <ItemList metaWidth="8rem">
+    <Item name="Move the settings out of the menu and onto their own page" href="#settings">
+      <Fragment slot="meta">
+        <State state="running">In progress</State>
+        <span>agents</span>
+        <span>12 min</span>
+      </Fragment>
+    </Item>
+    <Item name="Print the drawer divider" href="#divider">
+      <Fragment slot="meta">
+        <State state="failed">Failed</State>
+        <span>CADastrophe</span>
+        <span>2 h</span>
+      </Fragment>
+    </Item>
+  </ItemList>
+</fp-example>
+
+<fp-example name="Card">
+  <ItemList>
+    <Item
+      variant="card"
+      name="Fog on the fjord"
+      href="#fog"
+      text="Taken before the first ferry, from the end of the pier."
+    >
+      <Fragment slot="meta">
+        <span>3840 × 2160</span>
+        <span>2026-11-02</span>
+      </Fragment>
+    </Item>
+    <Item
+      variant="card"
+      name="Roofs in rain"
+      href="#roofs"
+      text="The same street as last year, one floor up."
+    >
+      <Fragment slot="meta">
+        <span>5120 × 2880</span>
+        <span>2026-10-21</span>
+      </Fragment>
+    </Item>
+  </ItemList>
+</fp-example>
+
+<fp-example name="With an action">
+  <ItemList>
+    <Item name="Nightly backup">
+      <Fragment slot="meta">
+        <State state="on">On</State>
+      </Fragment>
+      <Fragment slot="actions">
+        <Button variant="underline">Run now</Button>
+      </Fragment>
+    </Item>
+  </ItemList>
+</fp-example>
+
+<fp-example name="Beside what is open">
+  <ItemList style={{ maxWidth: "26rem" }}>
+    <Item name="Fix the login redirect" href="#login" current>
+      <Fragment slot="meta">
+        <State state="waiting">Needs review</State>
+      </Fragment>
+    </Item>
+    <Item name="Update the icons" href="#icons">
+      <Fragment slot="meta">
+        <State state="running">In progress</State>
+      </Fragment>
+    </Item>
+  </ItemList>
+</fp-example>

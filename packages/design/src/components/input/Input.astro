@@ -1,0 +1,76 @@
+---
+/**
+ * One line of text, or a number, a date and the like by its `type`. With a `label` it stands in a field, which gets the
+ * `class` and the `style`. Everything else goes on the input.
+ */
+import type { HTMLAttributes } from "astro/types";
+import { type LabelledOrSlot, type OnlySlots, classes, read, scope, when } from "../../astro.ts";
+import { unless } from "../../attributes.ts";
+import Field from "../field/Field.astro";
+import "./input.module.css";
+
+interface Own extends HTMLAttributes<"input"> {
+  /** The `name` unless set. Set it when another control on the page has the same name. */
+  id?: string | undefined;
+  /** `underline` on reading pages with few controls. */
+  variant?: "frame" | "underline" | undefined;
+  children?: OnlySlots;
+}
+export type Props = Own & LabelledOrSlot;
+
+const {
+  label,
+  hint,
+  error,
+  layout,
+  id: given,
+  variant,
+  type = "text",
+  "aria-describedby": about,
+  "aria-invalid": invalid,
+  slot: _,
+  class: more,
+  style,
+  ...rest
+} = Astro.props;
+const { slots } = Astro;
+const id = given ?? rest.name;
+const words = { label, hint, error };
+const look = unless("frame", variant);
+---
+
+{when(read(slots, "Input", words, id, about), (said) =>
+  said ? (
+    <Field
+      {...scope(rest, more)}
+      id={id as string}
+      label={said.label}
+      hint={said.hint}
+      error={said.error}
+      layout={layout}
+      class={more}
+      style={style}
+    >
+      <input
+        {...rest}
+        id={id}
+        type={type}
+        aria-describedby={said.by}
+        aria-invalid={invalid ?? (said.error ? "true" : undefined)}
+        class="fp-input"
+        data-variant={look}
+      />
+    </Field>
+  ) : (
+    <input
+      {...rest}
+      id={given}
+      type={type}
+      aria-describedby={about}
+      aria-invalid={invalid}
+      class={classes("fp-input", more)}
+      style={style}
+      data-variant={look}
+    />
+  ),
+)}

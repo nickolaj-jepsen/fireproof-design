@@ -1,0 +1,16 @@
+---
+/** Where the page is on the site. Put a `Breadcrumb` in it for each step, from the top down. */
+import type { HTMLAttributes } from "astro/types";
+import { classes } from "../../astro.ts";
+import "./breadcrumbs.module.css";
+
+export type Props = HTMLAttributes<"nav">;
+
+const { "aria-label": says = "Breadcrumbs", slot: _, class: more, ...rest } = Astro.props;
+---
+
+<nav {...rest} aria-label={says} class={classes("fp-breadcrumbs", more)}>
+  <ol role="list">
+    <slot />
+  </ol>
+</nav>

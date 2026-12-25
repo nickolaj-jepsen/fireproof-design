@@ -1,0 +1,37 @@
+---
+/** One thing. After its name come the other cells: `ListText`, `ListEnd`, a state, buttons. */
+import type { HTMLAttributes } from "astro/types";
+import { type Text, classes, fill, need } from "../../astro.ts";
+import { type Current, currentAs } from "../../attributes.ts";
+import "./list.module.css";
+
+export interface Props extends HTMLAttributes<"li"> {
+  /** Or the slot `name`. */
+  name?: Text;
+  /** Where the row goes. The whole row is the target. */
+  href?: string | undefined;
+  /** Set for a name that is typed, such as a file or a package. */
+  code?: boolean | undefined;
+  /** Set for the one that is open beside the list. */
+  current?: Current | undefined;
+}
+
+const { name, href, code, current, slot: _, class: more, ...rest } = Astro.props;
+const { slots } = Astro;
+need(slots, "ListRow", "name", name);
+const words = fill(slots, "name", name);
+const mark = currentAs("true", current);
+---
+
+<li {...rest} class={classes("fp-list-row", more)}>
+  {href !== undefined ? (
+    <a class="fp-list-name" href={href} aria-current={mark}>
+      {code ? <code set:html={words} /> : <Fragment set:html={words} />}
+    </a>
+  ) : code ? (
+    <code class="fp-list-name" aria-current={mark} set:html={words} />
+  ) : (
+    <span class="fp-list-name" aria-current={mark} set:html={words} />
+  )}
+  <slot />
+</li>

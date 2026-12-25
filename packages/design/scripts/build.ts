@@ -1,11 +1,11 @@
 /**
- * Builds dist/: tokens and component CSS under fixed names, the React components, the scripts, and
+ * Builds dist/: tokens and component CSS under fixed names, the Astro and React components, the scripts, and
  * components.json, which describes every component for the docs, for agents and for other frameworks.
  */
 import { execFileSync } from "node:child_process";
 import { cpSync, globSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { registerHooks } from "node:module";
-import { dirname, join, relative } from "node:path";
+import { basename, dirname, join, relative } from "node:path";
 import { pathToFileURL } from "node:url";
 import { parseSync } from "oxc-parser";
 import type { Contract, Example } from "../src/contract.ts";
@@ -17,6 +17,9 @@ import { failures, paletteCss, tokensCss, tokensJson } from "./tokens.ts";
 const ROOT = join(import.meta.dirname, "..");
 const SRC = join(ROOT, "src");
 const DIST = join(ROOT, "dist");
+const { homepage, name: PACKAGE } = JSON.parse(
+  readFileSync(join(ROOT, "package.json"), "utf8"),
+) as { homepage: string; name: string };
 
 const write = (file: string, text: string): void => {
   mkdirSync(dirname(file), { recursive: true });
@@ -85,6 +88,23 @@ for (const file of globSync("{components/*/*,*}.js", { cwd: DIST })) {
   if (file.endsWith(".module.css.js")) continue;
   const text = read(join(DIST, file));
   write(join(DIST, file), text.replace(/(from "\.[^"]*\.module\.css)"/g, '$1.js"'));
+}
+
+// ---- Astro components. They ship as they are written, each at a path of its own, and the site that uses one compiles it.
+for (const file of globSync("components/*/[A-Z]*.astro", { cwd: SRC })) {
+  const text = read(join(SRC, file)).replaceAll(
+    /((?:from|import) ")(\.[^"]+)"/g,
+    (_, start: string, path: string) => {
+      const name = basename(path);
+      if (name.endsWith(".module.css"))
+        return `${start}../css/${name.replace(".module.css", ".css")}"`;
+      if (name.endsWith(".astro")) return `${start}./${name}"`;
+      const from = relative(SRC, join(SRC, dirname(file), path));
+      if (from.endsWith(".ts")) return `${start}../${from.replace(/\.ts$/, ".js")}"`;
+      throw new Error(`${file} imports ${path}, which has no place in dist/astro`);
+    },
+  );
+  write(join(DIST, "astro", basename(file)), text);
 }
 
 // ---- components.json, from the contracts and examples just compiled
@@ -177,6 +197,44 @@ function reactSources(file: string): string[] {
   return found;
 }
 
+/** Takes off the 2 spaces that `<fp-example>` adds. Text in backticks that goes over lines keeps its own. */
+const outdent = (text: string): string =>
+  text
+    .split(/(`[^`]*`)/)
+    .map((part, i) => (i % 2 ? part : part.replaceAll("\n  ", "\n")))
+    .join("");
+
+const address = (picture: string): string =>
+  `"/${picture.replaceAll(/[A-Z]/g, (c) => `-${c.toLowerCase()}`)}.webp"`;
+
+/**
+ * The source of each example in an Astro page, by name, with the imports it needs. A site imports each component from its
+ * own path, so that a page brings the styles and scripts of what is on it and nothing else.
+ */
+function astroSources(file: string): Map<string, string> {
+  const [, code = "", page = ""] = read(file).split(/^---$/m);
+  const imports = [...code.matchAll(/^import (\w+) from "[^"]*\/(\w+\.astro)";$/gm)];
+  const others = [...code.matchAll(/^(?:import [^;]*;|[^\n]+)$/gm)].filter(
+    ([line]) => !/^import .*\.astro";$|(?:pictures|highlight)\.examples\.ts";$/.test(line),
+  );
+  if (others.length) throw new Error(`${file}: no source would show ${others.join(" ")}`);
+  return new Map(
+    [...page.matchAll(/^<fp-example name="([^"]+)">\n([\s\S]*?)^<\/fp-example>$/gm)].map(
+      ([, name = "", body = ""]) => {
+        const used = imports.filter(([, tag]) => new RegExp(`<${tag}\\b`).test(body));
+        const lines = used.map(([, tag, at]) => `import ${tag} from "${PACKAGE}/astro/${at}";`);
+        if (body.includes("highlight={highlight}"))
+          lines.push('import { highlight } from "../highlight.ts";');
+        // The drawings that stand for pictures are long. A page has an address there.
+        const source = outdent(body)
+          .replaceAll(/\bsrc=\{(\w+)\}/g, (_, picture: string) => `src=${address(picture)}`)
+          .replaceAll(/\bsrc: (\w+)/g, (_, picture: string) => `src: ${address(picture)}`);
+        return [name, `---\n${lines.join("\n")}\n---\n\n${source.trim()}`];
+      },
+    ),
+  );
+}
+
 const components: Component[] = await Promise.all(
   globSync("components/*/*.contract.ts", { cwd: SRC })
     .toSorted()
@@ -185,12 +243,19 @@ const components: Component[] = await Promise.all(
       const contract = await load<Contract>(`${stem}.contract.js`);
       const list = await load<Example[]>(`${stem}.examples.js`);
       const sources = reactSources(join(SRC, `${stem}.examples.tsx`));
-      if (sources.length !== list.length)
-        throw new Error(`${stem}: ${list.length} examples, ${sources.length} sources`);
+      const pages = astroSources(join(SRC, `${stem}.examples.astro`));
+      if (sources.length !== list.length || pages.size !== list.length)
+        throw new Error(
+          `${stem}: ${list.length} examples, ${sources.length} in React, ${pages.size} in Astro`,
+        );
       return {
         ...contract,
         classes: classes[contract.name] ?? {},
-        examples: list.map((example, i) => ({ ...example, react: sources[i] ?? "" })),
+        examples: list.map((example, i) => ({
+          ...example,
+          astro: pages.get(example.name) ?? "",
+          react: sources[i] ?? "",
+        })),
         guide: read(join(SRC, `${stem}.md`)),
       };
     }),
@@ -200,7 +265,6 @@ write(join(DIST, "tokens.json"), tokensJson());
 
 // ---- For agents, and for reading in an editor
 // The templates are on the site only.
-const { homepage } = JSON.parse(read(join(ROOT, "package.json"))) as { homepage: string };
 for (const file of globSync("*.md", { cwd: join(ROOT, "docs") }))
   write(
     join(DIST, "docs", file),

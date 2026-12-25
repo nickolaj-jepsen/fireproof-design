@@ -1,0 +1,41 @@
+---
+/** How far along something is. */
+import type { HTMLAttributes } from "astro/types";
+import { type OnlySlots, type Text, classes, fill, need } from "../../astro.ts";
+import "./progress.module.css";
+
+export interface Props extends Omit<HTMLAttributes<"div">, "id"> {
+  children?: OnlySlots;
+  /** The id of the bar inside. */
+  id: string;
+  /** What is happening. Or the slot `label`. */
+  label?: Text;
+  /** How much is done. Leave it out while that isn't known. */
+  value?: number | undefined;
+  /** How much there is. 100 unless set. With 0, how far it is counts as not known. */
+  max?: number | undefined;
+  /** How far it is, in words: "18 of 40", "2 minutes left". The percentage unless set. */
+  text?: string | undefined;
+}
+
+const { id, label, value, max = 100, text, slot: _, class: more, ...rest } = Astro.props;
+need(Astro.slots, "Progress", "label", label);
+if (!id) throw new Error("Progress needs an id with its label.");
+/** Of nothing there is no part, and the browser would take a `max` of 0 for 1. */
+const known = max > 0;
+const words =
+  text ?? (value === undefined || !known ? undefined : `${Math.round((value / max) * 100)}%`);
+---
+
+<div {...rest} class={classes("fp-progress", more)}>
+  <label for={id} set:html={fill(Astro.slots, "label", label)} />
+  {words && <span class="fp-progress-value">{words}</span>}
+  <progress
+    id={id}
+    value={known ? value : undefined}
+    max={known ? max : undefined}
+    class="fp-progress-bar"
+  >
+    {words}
+  </progress>
+</div>

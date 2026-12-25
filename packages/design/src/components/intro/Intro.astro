@@ -1,0 +1,40 @@
+---
+/** Opens a page: its title, a sentence about it, and the first thing to do. */
+import type { HTMLAttributes } from "astro/types";
+import { type OnlySlots, type Text, classes, fill, need, part } from "../../astro.ts";
+import "./intro.module.css";
+
+/**
+ * In the slot `breadcrumbs`: the `Breadcrumbs`, above the title. In `actions`: what the page is for, an `Action` and underlined buttons beside it.
+ */
+export interface Props extends Omit<HTMLAttributes<"header">, "title"> {
+  children?: OnlySlots;
+  /** Or the slot `title`. */
+  title?: Text;
+  /** Set for a title that is typed, such as a package or a command. */
+  code?: boolean | undefined;
+  /** 1 or 2 sentences that say what this is. Or the slot `lead`. */
+  lead?: Text;
+  /** A short fact, such as a version. Or the slot `meta`, with an element for each when there are 2. */
+  meta?: Text;
+}
+
+const { title, code, lead, meta, slot: _, class: more, ...rest } = Astro.props;
+const { slots } = Astro;
+need(slots, "Intro", "title", title);
+const words = fill(slots, "title", title);
+---
+
+<header {...rest} class={classes("fp-intro", more)}>
+  <slot name="breadcrumbs" />
+  <h1 class="fp-intro-title">{code ? <code set:html={words} /> : <Fragment set:html={words} />}</h1>
+  {part(slots, "lead", lead, (html) => (
+    <p class="fp-intro-lead" set:html={html} />
+  ))}
+  {part(slots, "meta", meta, (html) => (
+    <div class="fp-intro-meta" set:html={html} />
+  ))}
+  {part(slots, "actions", undefined, (html) => (
+    <div class="fp-intro-actions" set:html={html} />
+  ))}
+</header>

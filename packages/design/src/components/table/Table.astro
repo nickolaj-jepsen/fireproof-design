@@ -1,0 +1,66 @@
+---
+/** Things compared by the same few facts. A wide table scrolls inside itself. */
+import type { HTMLAttributes } from "astro/types";
+import { type Text, classes, fill, styles, when } from "../../astro.ts";
+import "./table.module.css";
+
+interface Own extends Omit<
+  HTMLAttributes<"div">,
+  "id" | "aria-label" | "aria-labelledby" | "children"
+> {
+  /** How narrow the table gets before it scrolls sideways, such as `40rem`. */
+  minWidth?: string | undefined;
+  /** `thead` and `tbody`. */
+  children: unknown;
+}
+type WithCaption = {
+  /** The id of the caption is `<id>-caption`. */
+  id: string;
+  /** What the table shows. Or the slot `caption`. */
+  caption?: Text;
+  "aria-label"?: undefined;
+  "aria-labelledby"?: undefined;
+};
+/** Or the id of a heading that already says it. */
+type WithoutCaption = { id?: string | undefined; caption?: undefined } & (
+  | { "aria-label": string; "aria-labelledby"?: undefined }
+  | { "aria-label"?: undefined; "aria-labelledby": string }
+);
+export type Props = Own & (WithCaption | WithoutCaption);
+
+const {
+  caption,
+  minWidth,
+  role = "group",
+  tabindex = 0,
+  "aria-labelledby": named,
+  slot: _,
+  class: more,
+  style,
+  ...rest
+} = Astro.props;
+const { id } = rest;
+/** The id of what names it. The caption does when there is one, and a slot can turn out to be empty. */
+const namedBy = (title: string): string | undefined => {
+  if (title && !id) throw new Error("Table needs an id with its caption.");
+  if (!title && !named && !rest["aria-label"])
+    throw new Error('Table needs a caption, as the prop or in the slot "caption".');
+  return title ? `${id}-caption` : named;
+};
+---
+
+{when(fill(Astro.slots, "caption", caption), (title) => (
+  <div
+    {...rest}
+    role={role}
+    tabindex={tabindex}
+    aria-labelledby={namedBy(title)}
+    class={classes("fp-table", more)}
+    style={styles({ "--fp-table-min": minWidth }, style)}
+  >
+    <table>
+      {title && <caption id={`${id}-caption`} set:html={title} />}
+      <slot />
+    </table>
+  </div>
+))}

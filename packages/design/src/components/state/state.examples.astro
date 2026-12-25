@@ -1,0 +1,68 @@
+---
+import State from "./State.astro";
+---
+
+<fp-example name="Every state">
+  <div
+    style="
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--fp-space-3) var(--fp-space-5);
+    "
+  >
+    <State state="waiting">Needs review</State>
+    <State state="failed">Failed</State>
+    <State state="running">In progress</State>
+    <State state="done">Done</State>
+    <State state="warning">Not yet printed</State>
+    <State state="queued">Queued</State>
+    <State state="on">On</State>
+    <State state="off">Off</State>
+    <State>PLA</State>
+  </div>
+</fp-example>
+
+<fp-example name="Tag">
+  <div
+    style="
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--fp-space-3) var(--fp-space-5);
+    "
+  >
+    <State variant="tag" state="running">
+      In progress
+    </State>
+    <State variant="tag" state="failed">
+      Failed
+    </State>
+    <State variant="tag">PLA</State>
+  </div>
+</fp-example>
+
+<fp-example name="Tint">
+  <div
+    style="
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--fp-space-3) var(--fp-space-5);
+    "
+  >
+    <State variant="tint" state="waiting">
+      Needs review
+    </State>
+    <State variant="tint" state="failed">
+      Failed
+    </State>
+    <State variant="tint" state="running">
+      In progress
+    </State>
+    <State variant="tint" state="done">
+      Done
+    </State>
+    <State variant="tint">Queued</State>
+  </div>
+</fp-example>

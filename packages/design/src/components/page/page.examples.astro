@@ -1,0 +1,121 @@
+---
+import Action from "../action/Action.astro";
+import Breadcrumb from "../breadcrumbs/Breadcrumb.astro";
+import Breadcrumbs from "../breadcrumbs/Breadcrumbs.astro";
+import Fact from "../facts/Fact.astro";
+import Facts from "../facts/Facts.astro";
+import Intro from "../intro/Intro.astro";
+import List from "../list/List.astro";
+import ListEnd from "../list/ListEnd.astro";
+import ListRow from "../list/ListRow.astro";
+import ListText from "../list/ListText.astro";
+import Nav from "../nav/Nav.astro";
+import NavLink from "../nav/NavLink.astro";
+import Section from "../section/Section.astro";
+import State from "../state/State.astro";
+import Page from "./Page.astro";
+import PageMain from "./PageMain.astro";
+import PageRail from "./PageRail.astro";
+---
+
+<fp-example name="Without a rail">
+  <Page>
+    <PageMain>
+      <Intro
+        title="Parts for the workshop"
+        lead="Small things that keep a workshop in order. Print them as they are, or change the sizes first."
+      />
+      <Section title="Parts" count={2}>
+        <List>
+          <ListRow name="Bag comb" href="#bag-comb">
+            <ListText>Keeps 6 bags apart on a pegboard</ListText>
+            <ListEnd>2026-11-30</ListEnd>
+          </ListRow>
+          <ListRow name="Cable clip" href="#cable-clip">
+            <ListText>Holds one cable to the edge of a desk</ListText>
+            <ListEnd>2026-10-04</ListEnd>
+          </ListRow>
+        </List>
+      </Section>
+    </PageMain>
+  </Page>
+</fp-example>
+
+<fp-example name="Facts in a rail">
+  <Page>
+    <PageMain id="main-facts">
+      <Intro
+        title="Bag comb"
+        lead="A strip for a pegboard that keeps 6 bags apart, so you can see what you have."
+      >
+        <Breadcrumbs slot="breadcrumbs">
+          <Breadcrumb href="#parts">Parts</Breadcrumb>
+        </Breadcrumbs>
+        <Action slot="actions" icon="download" href="#bag-comb.stl">
+          Download STL
+        </Action>
+      </Intro>
+      <p>
+        Print the small test piece first. It takes 20 minutes and shows which size holds your bags
+        without tearing them. Then print one strip for every 6 bags.
+      </p>
+    </PageMain>
+    <PageRail aria-label="Facts">
+      <Facts>
+        <Fact label="Size" mono>
+          180 × 42 mm
+        </Fact>
+        <Fact label="Print time" mono>
+          2 h 40 min
+        </Fact>
+        <Fact label="Material">PETG</Fact>
+      </Facts>
+    </PageRail>
+  </Page>
+</fp-example>
+
+<fp-example name="Pages in a rail at the start">
+  <Page rail="start">
+    <PageRail as="div">
+      <Nav aria-label="Guides">
+        <NavLink href="#first">Print your first part</NavLink>
+        <NavLink href="#material" current>
+          Choose a material
+        </NavLink>
+        <NavLink href="#sizes">Change the sizes</NavLink>
+      </Nav>
+    </PageRail>
+    <PageMain id="main-guides">
+      <Intro
+        title="Choose a material"
+        lead="PLA is easy to print. PETG is stronger, and bends before it breaks."
+      />
+      <p>
+        Use PETG for anything that holds weight. The hooks of the bag comb are too weak in PLA, and
+        give way after a few weeks.
+      </p>
+    </PageMain>
+  </Page>
+</fp-example>
+
+<fp-example name="A title above both">
+  <Page as="main" id="main-task">
+    <Intro title="Move the settings onto their own page" />
+    <PageRail as="div">
+      <Facts>
+        <Fact label="State">
+          <State state="running">In progress</State>
+        </Fact>
+        <Fact label="Started" mono>
+          12 min ago
+        </Fact>
+      </Facts>
+    </PageRail>
+    <PageMain as="div">
+      <p>
+        The menu has 14 choices now, and most people open it for the same 2. Those stay. The rest
+        get a page, with a search field at the top.
+      </p>
+    </PageMain>
+  </Page>
+</fp-example>

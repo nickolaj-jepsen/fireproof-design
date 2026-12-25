@@ -1,0 +1,19 @@
+---
+import Button from "../button/Button.astro";
+import Empty from "./Empty.astro";
+---
+
+<fp-example name="Nothing yet">
+  <Empty title="No wallpapers saved yet">Choose Save on any wallpaper to keep it here.</Empty>
+</fp-example>
+
+<fp-example name="With a way to start">
+  <Empty title="No projects yet">
+    A project is a folder on this computer. Agents can only change files in the ones you add.
+    <Button slot="actions" variant="underline" icon="plus">Add a project</Button>
+  </Empty>
+</fp-example>
+
+<fp-example name="All done">
+  <Empty title="Nothing to review" />
+</fp-example>

@@ -1,0 +1,38 @@
+---
+import FieldGroup from "../field/FieldGroup.astro";
+import FieldSet from "../field/FieldSet.astro";
+import Input from "../input/Input.astro";
+import Switch from "./Switch.astro";
+---
+
+<fp-example name="On and off">
+  <FieldSet label="In the editor">
+    <Switch name="grid" checked>
+      Show the grid
+    </Switch>
+    <Switch name="snap">Snap to the grid</Switch>
+  </FieldSet>
+</fp-example>
+
+<fp-example name="In a page of settings">
+  <FieldGroup>
+    <Switch layout="row" name="backup" hint="Every night at 2. The last 7 are kept." checked>
+      Nightly backup
+    </Switch>
+    <Switch layout="row" name="notify">
+      Send a message when a task has a question
+    </Switch>
+    <Input label="Keep recordings" layout="row" name="keep" value="30 days" />
+  </FieldGroup>
+</fp-example>
+
+<fp-example name="Not available">
+  <FieldSet label="Sharing">
+    <Switch name="public" checked disabled>
+      Show in the gallery
+    </Switch>
+    <Switch name="comments" hint="Only for pictures that are not in the gallery." disabled>
+      Ask for a password
+    </Switch>
+  </FieldSet>
+</fp-example>

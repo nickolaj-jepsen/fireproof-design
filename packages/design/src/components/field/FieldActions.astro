@@ -1,0 +1,14 @@
+---
+/** The buttons that end a form, the main one first. */
+import type { HTMLAttributes } from "astro/types";
+import { classes } from "../../astro.ts";
+import "./field.module.css";
+
+export type Props = HTMLAttributes<"div">;
+
+const { slot: _, class: more, ...rest } = Astro.props;
+---
+
+<div {...rest} class={classes("fp-field-actions", more)}>
+  <slot />
+</div>

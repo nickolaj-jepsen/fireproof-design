@@ -1,0 +1,19 @@
+---
+import Breadcrumb from "./Breadcrumb.astro";
+import Breadcrumbs from "./Breadcrumbs.astro";
+---
+
+<fp-example name="Above a title">
+  <Breadcrumbs>
+    <Breadcrumb href="#parts">Parts</Breadcrumb>
+    <Breadcrumb href="#workshop">Workshop</Breadcrumb>
+  </Breadcrumbs>
+</fp-example>
+
+<fp-example name="With the current page">
+  <Breadcrumbs aria-label="Where you are">
+    <Breadcrumb href="#wallpapers">Wallpapers</Breadcrumb>
+    <Breadcrumb href="#norway">Norway</Breadcrumb>
+    <Breadcrumb>Fog on the fjord</Breadcrumb>
+  </Breadcrumbs>
+</fp-example>

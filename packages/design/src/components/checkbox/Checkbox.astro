@@ -1,0 +1,27 @@
+---
+/**
+ * Yes or no, or any number from a short list. `class` and `style` go on the label around it, everything else on the
+ * input.
+ */
+import type { HTMLAttributes } from "astro/types";
+import { type Named, type Text, classes, part, scope } from "../../astro.ts";
+import "./checkbox.module.css";
+
+interface Own extends Omit<HTMLAttributes<"input">, "type" | "children"> {
+  /** What to know before checking it, under the text. Or the slot `hint`. */
+  hint?: Text;
+  /** It is always a checkbox. */
+  type?: undefined;
+}
+export type Props = Own & Named;
+
+const { hint, type: _type, slot: _, class: more, style, ...rest } = Astro.props;
+---
+
+<label {...scope(rest, more)} class={classes("fp-checkbox", more)} style={style}>
+  <input {...rest} type="checkbox" />
+  <slot />
+  {part(Astro.slots, "hint", hint, (html) => (
+    <span class="fp-checkbox-hint" set:html={html} />
+  ))}
+</label>

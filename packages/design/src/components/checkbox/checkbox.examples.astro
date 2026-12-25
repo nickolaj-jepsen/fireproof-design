@@ -1,0 +1,65 @@
+---
+import FieldSet from "../field/FieldSet.astro";
+import Checkbox from "./Checkbox.astro";
+---
+
+<fp-example name="One question">
+  <Checkbox name="credit" checked>
+    Show who took the picture
+  </Checkbox>
+</fp-example>
+
+<fp-example name="Any of a few">
+  <FieldSet label="Files to export">
+    <Checkbox name="files" value="stl" checked>
+      STL
+    </Checkbox>
+    <Checkbox name="files" value="3mf" checked>
+      3MF
+    </Checkbox>
+    <Checkbox name="files" value="step">
+      STEP
+    </Checkbox>
+  </FieldSet>
+</fp-example>
+
+<fp-example name="With a hint">
+  <FieldSet label="Print options">
+    <Checkbox name="supports" hint="Needed for the hooks. They break off by hand.">
+      Add supports
+    </Checkbox>
+    <Checkbox
+      name="brim"
+      hint="A thin edge that keeps the part on the plate. Cut it off with a knife afterwards."
+      checked
+    >
+      Add a brim
+    </Checkbox>
+  </FieldSet>
+</fp-example>
+
+<fp-example name="Not available">
+  <FieldSet label="Publish to">
+    <Checkbox name="publish" value="gallery" checked disabled>
+      Gallery
+    </Checkbox>
+    <Checkbox name="publish" value="feed" hint="Turn on the feed in the settings first." disabled>
+      Feed
+    </Checkbox>
+  </FieldSet>
+</fp-example>
+
+<fp-example name="With an error">
+  <FieldSet
+    id="before"
+    label="Before you publish"
+    error="Only your own pictures can be published. Check the first box, or save this one as a draft."
+  >
+    <Checkbox name="rights" aria-invalid="true">
+      I took this picture myself
+    </Checkbox>
+    <Checkbox name="people" checked>
+      Everyone in it agrees
+    </Checkbox>
+  </FieldSet>
+</fp-example>

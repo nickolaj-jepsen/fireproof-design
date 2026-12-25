@@ -1,0 +1,76 @@
+---
+import Button from "../button/Button.astro";
+import Input from "../input/Input.astro";
+import Dialog from "./Dialog.astro";
+import DialogActions from "./DialogActions.astro";
+import DialogBody from "./DialogBody.astro";
+---
+
+<fp-example name="A question">
+  <Button command="show-modal" commandfor="delete">Delete 3 recordings</Button>
+  <Dialog id="delete" title="Delete 3 recordings?">
+    <form method="dialog">
+      <DialogBody>
+        <p>This cannot be undone.</p>
+      </DialogBody>
+      <DialogActions>
+        <Button type="submit" variant="primary" value="delete">Delete recordings</Button>
+        <Button command="close" commandfor="delete">Keep them</Button>
+      </DialogActions>
+    </form>
+  </Dialog>
+</fp-example>
+
+<fp-example name="A short form">
+  <Button command="show-modal" commandfor="rename">Rename</Button>
+  <Dialog id="rename" title="Rename the theme">
+    <form method="dialog">
+      <DialogBody>
+        <Input label="Name" id="theme-name" name="name" value="Fjord" autofocus />
+      </DialogBody>
+      <DialogActions>
+        <Button type="submit" variant="primary" value="rename">Rename</Button>
+        <Button command="close" commandfor="rename">Cancel</Button>
+      </DialogActions>
+    </form>
+  </Dialog>
+</fp-example>
+
+<fp-example name="Something to read">
+  <Button variant="underline" command="show-modal" commandfor="settings-used">Print settings</Button>
+  <Dialog id="settings-used" title="How the bag comb was printed" closedby="any">
+    <DialogBody tabindex="0">
+      <p>
+        Printed in PETG at 240 °C, with 0.2 mm layers and 4 walls. The hooks carry the weight, so
+        the walls matter more than the infill.
+      </p>
+      <p>
+        Lay it on its back. The slots then need no support, and the layers run along the hooks
+        instead of across them.
+      </p>
+      <p>
+        The first layer is 0.25 mm and slow. PETG sticks to a smooth plate harder than you want, so
+        use a textured one or a thin coat of glue.
+      </p>
+      <p>A full comb takes 1 hour and 50 minutes, and 40 g of plastic.</p>
+    </DialogBody>
+  </Dialog>
+</fp-example>
+
+<fp-example name="Drawn in place">
+  <Dialog
+    id="install"
+    title="Install spellfix for all projects?"
+    style="display: grid; position: static; margin: 0"
+  >
+    <DialogBody>
+      <p>
+        It reads every message before you send it. You can turn it off for one project at a time.
+      </p>
+    </DialogBody>
+    <DialogActions>
+      <Button variant="primary">Install</Button>
+      <Button command="close" commandfor="install">Not now</Button>
+    </DialogActions>
+  </Dialog>
+</fp-example>

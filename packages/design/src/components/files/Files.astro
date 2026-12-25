@@ -1,0 +1,15 @@
+---
+/** Files to download or look at. */
+import type { HTMLAttributes } from "astro/types";
+import { classes } from "../../astro.ts";
+import "../list/list.module.css";
+import "./files.module.css";
+
+export type Props = HTMLAttributes<"ul">;
+
+const { role = "list", slot: _, class: more, ...rest } = Astro.props;
+---
+
+<ul {...rest} role={role} class={classes("fp-list fp-files", more)}>
+  <slot />
+</ul>

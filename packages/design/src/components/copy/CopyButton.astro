@@ -1,0 +1,49 @@
+---
+/** Copies a value, and says so where it stands. The label is "Copy" unless there is something in it. */
+import type { HTMLAttributes } from "astro/types";
+import { type Text, classes, fill } from "../../astro.ts";
+import { unless } from "../../attributes.ts";
+import "./copy.module.css";
+
+export interface Props extends Omit<HTMLAttributes<"button">, "value"> {
+  /** What to copy. An empty one copies the text of the `data-fp-copy-source` nearest to the button. */
+  value: string;
+  /** `icon` hides the label, for a row of many. */
+  variant?: "underline" | "icon" | undefined;
+  /** What it says for 2 seconds after. Or the slot `done`. */
+  done?: Text;
+  /** What a screen reader says when the browser doesn't allow it: how else to get the value. */
+  failed?: string | undefined;
+}
+
+const {
+  value,
+  variant,
+  done = "Copied",
+  failed,
+  type = "button",
+  slot: _,
+  class: more,
+  ...rest
+} = Astro.props;
+---
+
+<button
+  {...rest}
+  type={type}
+  class={classes("fp-copy", more)}
+  data-variant={unless("underline", variant)}
+  data-fp-copy={value}
+  data-fp-copy-failed={failed}
+  data-fp-script=""
+>
+  <span class="fp-copy-label" set:html={fill(Astro.slots, "default", "Copy")} />
+  <span class="fp-copy-done" aria-hidden="true" set:html={fill(Astro.slots, "done", done)} />
+  <script>
+    import { copy } from "../../scripts/copy.ts";
+    import { run } from "../../scripts/run.ts";
+    import { listen } from "../../scripts/say.ts";
+
+    run({ listen, copy });
+  </script>
+</button>

@@ -1,0 +1,29 @@
+---
+/**
+ * One of a few. Put them in a `FieldSet`, which holds the question. `class` and `style` go on the label around it,
+ * everything else on the input.
+ */
+import type { HTMLAttributes } from "astro/types";
+import { type Named, type Text, classes, part, scope } from "../../astro.ts";
+import "./radio.module.css";
+
+interface Own extends Omit<HTMLAttributes<"input">, "type" | "children"> {
+  /** The same for every radio of one question, so that only one of them can be chosen. */
+  name: string;
+  /** What it means, or what it costs, under the text. Or the slot `hint`. */
+  hint?: Text;
+  /** It is always a radio. */
+  type?: undefined;
+}
+export type Props = Own & Named;
+
+const { hint, type: _type, slot: _, class: more, style, ...rest } = Astro.props;
+---
+
+<label {...scope(rest, more)} class={classes("fp-radio", more)} style={style}>
+  <input {...rest} type="radio" />
+  <slot />
+  {part(Astro.slots, "hint", hint, (html) => (
+    <span class="fp-radio-hint" set:html={html} />
+  ))}
+</label>

@@ -1,0 +1,98 @@
+---
+/** 2 to 5 choices side by side, one of them chosen. With a `label` they stand in a `FieldSet`. */
+import type { HTMLAttributes } from "astro/types";
+import {
+  type LabelledOrSlot,
+  type OnlySlots,
+  type Option,
+  classes,
+  optionOf,
+  read,
+  when,
+} from "../../astro.ts";
+import { unless } from "../../attributes.ts";
+import FieldSet from "../field/FieldSet.astro";
+import "./segmented.module.css";
+
+interface Own extends Omit<HTMLAttributes<"div">, "children" | "id"> {
+  id?: string | undefined;
+  /** What the answer is called in the form. The same for every one, so that only one can be chosen. */
+  name: string;
+  options: readonly Option[];
+  /** The one that is chosen from the start. The first unless set. */
+  value?: string | undefined;
+  /** The form is not sent without an answer. */
+  required?: boolean | undefined;
+  disabled?: boolean | undefined;
+  children?: OnlySlots;
+  /** `underline` drops the frame, for a bar that already has one or a page with few controls. */
+  variant?: "frame" | "underline" | undefined;
+}
+export type Props = Own & LabelledOrSlot;
+
+const {
+  label,
+  hint,
+  error,
+  layout,
+  name,
+  options,
+  value,
+  required,
+  disabled,
+  variant,
+  role,
+  slot: _,
+  class: more,
+  ...rest
+} = Astro.props;
+const { slots } = Astro;
+const answers = options.map(optionOf);
+const chosen = value ?? answers[0]?.value;
+const look = unless("frame", variant);
+const prefix = rest.id ?? name;
+const words = { label, hint, error };
+---
+
+{when(read(slots, "Segmented", words, prefix), (said) => {
+  const radios = answers.map((o) => (
+    <label class="fp-segmented-item">
+      <input
+        type="radio"
+        name={name}
+        value={o.value}
+        checked={o.value === chosen}
+        required={required}
+        disabled={o.disabled ?? disabled}
+      />
+      {o.label}
+    </label>
+  ));
+  if (!said)
+    return (
+      <div
+        {...rest}
+        role={role ?? "radiogroup"}
+        class={classes("fp-segmented", more)}
+        data-variant={look}
+      >
+        {radios}
+      </div>
+    );
+  return (
+    <FieldSet
+      {...(rest as HTMLAttributes<"fieldset">)}
+      role={role}
+      label={said.label}
+      hint={said.hint}
+      error={said.error}
+      prefix={prefix}
+      layout={layout}
+      class={more}
+    >
+      <div class="fp-segmented" data-variant={look}>
+        {radios}
+      </div>
+    </FieldSet>
+  );
+})}

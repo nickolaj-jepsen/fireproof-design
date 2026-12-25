@@ -1,0 +1,70 @@
+---
+/**
+ * Asks for something before anything else can go on. A button with `command="show-modal"` opens it. It takes no `open`:
+ * with that, HTML shows it without closing off the page behind.
+ */
+import type { HTMLAttributes } from "astro/types";
+import { type Text, classes, fill, need, styles } from "../../astro.ts";
+import "../icon/icon.module.css";
+import "../button/button.module.css";
+import "./dialog.module.css";
+
+export interface Props extends Omit<
+  HTMLAttributes<"dialog">,
+  "title" | "id" | "open" | "children"
+> {
+  /** What the button that opens it names in `commandfor`. The title is `<id>-title`. */
+  id: string;
+  /** Or the slot `title`. */
+  title?: Text;
+  /** The widest it gets. 32rem unless set. */
+  width?: string | undefined;
+  /** What the button that closes it is called. "Close" unless set. */
+  closeLabel?: string | undefined;
+  /** A `DialogBody` and `DialogActions`, or a form around both. */
+  children: unknown;
+}
+
+const {
+  id,
+  title,
+  width,
+  closeLabel = "Close",
+  "aria-labelledby": labelledBy = `${id}-title`,
+  slot: _,
+  class: more,
+  style,
+  ...rest
+} = Astro.props;
+need(Astro.slots, "Dialog", "title", title);
+---
+
+<dialog
+  {...rest}
+  id={id}
+  aria-labelledby={labelledBy}
+  class={classes("fp-dialog", more)}
+  style={styles({ "--fp-dialog-width": width }, style)}
+>
+  <script>
+    import { commands } from "../../scripts/commands.ts";
+    import { run } from "../../scripts/run.ts";
+
+    run({ commands });
+  </script>
+  <div class="fp-dialog-head">
+    <h2 class="fp-dialog-title" id={`${id}-title`} set:html={fill(Astro.slots, "title", title)} />
+    <button
+      type="button"
+      class="fp-button"
+      data-variant="icon"
+      title={closeLabel}
+      command="close"
+      commandfor={id}
+    >
+      <span class="fp-icon" data-icon="close"></span>
+      <span class="fp-visually-hidden">{closeLabel}</span>
+    </button>
+  </div>
+  <slot />
+</dialog>

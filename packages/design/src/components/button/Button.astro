@@ -1,0 +1,60 @@
+---
+/** Runs an action, or goes somewhere when it has an `href`. */
+import type { HTMLAttributes } from "astro/types";
+import { classes } from "../../astro.ts";
+import { unless } from "../../attributes.ts";
+import type { IconName } from "../../icons.ts";
+import "../icon/icon.module.css";
+import "./button.module.css";
+
+type Variant = "frame" | "primary" | "underline";
+/** The icon can only be left out where the label shows. */
+type Look =
+  | { variant?: Variant | undefined; icon?: IconName | undefined }
+  | { variant?: Variant | "icon" | undefined; icon: IconName };
+type Own = Look & {
+  /**
+   * `frame` for most actions, `primary` for the one a form or dialog is for, `underline` inside rows and
+   * notices, `icon` for a well-known icon on its own.
+   */
+  variant?: Variant | "icon" | undefined;
+  /** The label. With `variant="icon"` it is hidden, and a screen reader still says it. */
+  children: unknown;
+};
+/** A command does nothing without the id of what it is for. */
+type Command = { command?: undefined } | { command: string; commandfor: string };
+type AsButton = Omit<HTMLAttributes<"button">, "children" | "command"> &
+  Command & { href?: undefined };
+type AsLink = Omit<HTMLAttributes<"a">, "children"> & { href: string };
+export type Props = Own & (AsButton | AsLink);
+
+const { variant, icon, href, slot: _, class: more, ...rest } = Astro.props;
+const { type = "button", ...button } = rest as HTMLAttributes<"button">;
+const link = rest as HTMLAttributes<"a">;
+const name = classes("fp-button", more);
+const look = unless("frame", variant);
+---
+
+{href === undefined ? (
+  <button {...button} type={type} class={name} data-variant={look}>
+    {icon && <span class="fp-icon" data-icon={icon}></span>}
+    {variant === "icon" ? (
+      <span class="fp-visually-hidden">
+        <slot />
+      </span>
+    ) : (
+      <slot />
+    )}
+  </button>
+) : (
+  <a {...link} href={href} class={name} data-variant={look}>
+    {icon && <span class="fp-icon" data-icon={icon}></span>}
+    {variant === "icon" ? (
+      <span class="fp-visually-hidden">
+        <slot />
+      </span>
+    ) : (
+      <slot />
+    )}
+  </a>
+)}

@@ -1,9 +1,10 @@
 {
   "name": "@fireproofed/design",
   "version": "0.1.0",
-  "description": "The Fireproof design system: tokens, CSS and React components in two themes",
+  "description": "The Fireproof design system: tokens, CSS, and Astro and React components in two themes",
   "keywords": [
     "astro",
+    "astro-component",
     "css",
     "design-system",
     "design-tokens",
@@ -26,6 +27,7 @@
   "exports": {
     "./css/*": "./dist/css/*",
     "./fonts/*": "./dist/fonts/*",
+    "./astro/*": "./dist/astro/*",
     "./react": {
       "types": "./dist/index.d.ts",
       "default": "./dist/index.js"
@@ -62,17 +64,21 @@
   },
   "scripts": {
     "build": "node scripts/build.ts",
-    "check": "node scripts/build.ts && tsc -p . && vitest run",
+    "check": "node scripts/build.ts && tsc -p . --runExternalCode && vitest run",
     "test": "vitest run",
     "tokens": "node scripts/tokens.ts",
     "types": "node scripts/css.ts",
     "shot": "node scripts/shot.ts"
   },
   "devDependencies": {
+    "@astrojs/runtime": "0.1.5",
+    "@astrojs/ts-content-mapper": "0.2.1",
+    "@astrojs/vite-plugin-astro": "0.1.8",
     "@fontsource-variable/source-serif-4": "^5.3.2",
     "@types/node": "catalog:",
     "@types/react": "catalog:",
     "@types/react-dom": "catalog:",
+    "astro": "7.5.3",
     "axe-core": "^4.14.1",
     "oxc-parser": "^0.164.0",
     "parse5": "^8.1.1",
@@ -94,9 +100,13 @@
     "vitest": "catalog:"
   },
   "peerDependencies": {
+    "astro": "^7",
     "react": "^19"
   },
   "peerDependenciesMeta": {
+    "astro": {
+      "optional": true
+    },
     "react": {
       "optional": true
     }

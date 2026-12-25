@@ -1,0 +1,62 @@
+---
+import Prose from "../prose/Prose.astro";
+import State from "../state/State.astro";
+import Change from "./Change.astro";
+import Changelog from "./Changelog.astro";
+import Changes from "./Changes.astro";
+import Release from "./Release.astro";
+---
+
+<fp-example name="Versions and what changed">
+  <Changelog>
+    <Release version="2.0.0" date="2026-12-12" id="v2.0.0">
+      <Changes kind="Changed">
+        <Change breaking>
+          The neck is measured inside the throat. Take 0.4 off the number you used before.
+        </Change>
+        <Change>The strip is 2 mm thicker, so it no longer bends between the ties.</Change>
+      </Changes>
+      <Changes kind="Added">
+        <Change><code>tilt</code> sets how far the slots lean back.</Change>
+      </Changes>
+    </Release>
+    <Release version="1.1.0" date="2026-11-30" id="v1.1.0">
+      <Changes kind="Fixed">
+        <Change>The last slot was 1 mm narrower than the rest.</Change>
+      </Changes>
+    </Release>
+  </Changelog>
+</fp-example>
+
+<fp-example name="Not out yet, and without kinds">
+  <Changelog>
+    <Release version="Unreleased" id="unreleased">
+      <State slot="note" variant="tag">Not yet installable</State>
+      <Changes>
+        <Change><code>agents update</code> starts in half the time.</Change>
+      </Changes>
+    </Release>
+    <Release version="0.10.0-beta.2" date="2026-12-01" id="v0.10.0-beta.2">
+      <Changes>
+        <Change>The list of sessions says which terminal each one is in.</Change>
+        <Change>A theme can be set for one project.</Change>
+      </Changes>
+    </Release>
+  </Changelog>
+</fp-example>
+
+<fp-example name="From a Markdown file">
+  <Changelog>
+    <Release version="0.2.0" date="2026-12-25" id="v0.2.0">
+      <Prose size="small">
+        <ul>
+          <li>
+            <strong>Breaking:</strong> a plugin is looked up in <code>plugins/</code>, and no longer
+            in <code>apps/</code>. Move yours before you update.
+          </li>
+          <li>The log names the provider and its error when a sign-in fails.</li>
+        </ul>
+      </Prose>
+    </Release>
+  </Changelog>
+</fp-example>

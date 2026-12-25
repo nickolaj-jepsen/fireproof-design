@@ -1,0 +1,23 @@
+---
+/** Only the bar, for a table or a row. It needs a name of its own. */
+import type { HTMLAttributes } from "astro/types";
+import { classes } from "../../astro.ts";
+import "./progress.module.css";
+
+/** What a screen reader calls it. The `id` is for a `<label>` that names it in `for`. */
+type Named = { "aria-label": string } | { "aria-labelledby": string } | { id: string };
+export type Props = HTMLAttributes<"progress"> & Named;
+
+const { value, max, slot: _, class: more, ...rest } = Astro.props;
+/** Of nothing there is no part, and the browser would take a `max` of 0 for 1. */
+const known = max === undefined || Number(max) > 0;
+---
+
+<progress
+  {...rest}
+  value={known ? value : undefined}
+  max={known ? max : undefined}
+  class={classes("fp-progress-bar", more)}
+>
+  <slot />
+</progress>

@@ -1,0 +1,44 @@
+---
+/** On or off, and it happens at once. `class` and `style` go on the label around it, everything else on the input. */
+import type { HTMLAttributes } from "astro/types";
+import { type Named, type Text, classes, part, scope } from "../../astro.ts";
+import { unless } from "../../attributes.ts";
+import "./switch.module.css";
+
+interface Own extends Omit<HTMLAttributes<"input">, "type" | "role" | "children"> {
+  /** What to know before turning it on, under the text. Or the slot `hint`. */
+  hint?: Text;
+  /** `row` for a page of settings: the text at the start, the switch at the end, a hairline under it. */
+  layout?: "inline" | "row" | undefined;
+  /** It is always a checkbox, and a switch to a screen reader. */
+  type?: undefined;
+  role?: undefined;
+}
+export type Props = Own & Named;
+
+const {
+  hint,
+  layout,
+  type: _type,
+  role: _role,
+  slot: _,
+  class: more,
+  style,
+  ...rest
+} = Astro.props;
+/** Safari takes the input for a switch by this attribute. It is not in the types yet. */
+const native = { switch: "" };
+---
+
+<label
+  {...scope(rest, more)}
+  class={classes("fp-switch", more)}
+  style={style}
+  data-layout={unless("inline", layout)}
+>
+  <input {...rest} {...native} type="checkbox" role="switch" />
+  <slot />
+  {part(Astro.slots, "hint", hint, (html) => (
+    <span class="fp-switch-hint" set:html={html} />
+  ))}
+</label>

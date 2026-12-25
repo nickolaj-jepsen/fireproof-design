@@ -1,0 +1,39 @@
+---
+/** Goes to another page. */
+import type { HTMLAttributes } from "astro/types";
+import { classes, fill } from "../../astro.ts";
+import { unless } from "../../attributes.ts";
+import "./link.module.css";
+
+export interface Props extends HTMLAttributes<"a"> {
+  href: string;
+  /** `quiet` has no underline until the pointer is on it. For a list of links. */
+  variant?: "underline" | "quiet" | undefined;
+  /** Set for another site. Adds the icon, and says it to a screen reader. */
+  external?: boolean | undefined;
+  /** What a screen reader says for the icon. */
+  externalLabel?: string | undefined;
+}
+
+const {
+  variant,
+  external,
+  externalLabel = "external site",
+  rel,
+  slot: _,
+  class: more,
+  ...rest
+} = Astro.props;
+/** Without the space that a formatter puts around the words. It would be underlined, and come before the period. */
+const words = fill(Astro.slots, "default");
+---
+
+<a
+  {...rest}
+  class={classes("fp-link", more)}
+  data-variant={unless("underline", variant)}
+  rel={external ? classes("external", rel) : rel}
+>
+  <Fragment set:html={words} />
+  {external && <span class="fp-visually-hidden">{`, ${externalLabel}`}</span>}
+</a>

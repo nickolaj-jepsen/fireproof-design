@@ -1,0 +1,15 @@
+---
+/** The row of tabs. It comes first in the `Tabs`. */
+import type { HTMLAttributes } from "astro/types";
+import { type Announced, classes } from "../../astro.ts";
+import "./tabs.module.css";
+
+/** Say what the choice is, such as "Install with". */
+export type Props = HTMLAttributes<"ul"> & Announced;
+
+const { role = "list", slot: _, class: more, ...rest } = Astro.props;
+---
+
+<ul {...rest} role={role} class={classes("fp-tabs-list", more)}>
+  <slot />
+</ul>

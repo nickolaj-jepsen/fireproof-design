@@ -1,0 +1,14 @@
+---
+/** Items that belong together. There is a hairline between 2 groups. */
+import type { HTMLAttributes } from "astro/types";
+import { classes } from "../../astro.ts";
+import "./menu.module.css";
+
+export type Props = HTMLAttributes<"ul">;
+
+const { role = "list", slot: _, class: more, ...rest } = Astro.props;
+---
+
+<ul {...rest} role={role} class={classes("fp-menu-group", more)}>
+  <slot />
+</ul>

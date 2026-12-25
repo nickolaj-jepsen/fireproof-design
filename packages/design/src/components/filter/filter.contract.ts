@@ -31,7 +31,7 @@ export default contract({
     "aria-keyshortcuts": {
       prop: "slash",
       values: ["/"],
-      about: "On the input: the key `/` goes to it. As a React prop it is there or not.",
+      about: "On the input: the key `/` goes to it. As a prop it is there or not.",
     },
     "data-fp-filter-count": {
       prop: "count",

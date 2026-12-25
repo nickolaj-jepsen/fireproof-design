@@ -1,0 +1,26 @@
+---
+import ThemePicker from "../theme/ThemePicker.astro";
+import Footer from "./Footer.astro";
+---
+
+<fp-example name="One line">
+  <Footer>
+    <a href="#source">fireproof on GitHub</a>, built from{" "}
+    <a href="#commit">
+      <code>6a3cf7a</code>
+    </a>{" "}
+    on Dec 25, 2026.
+  </Footer>
+</fp-example>
+
+<fp-example name="Links, text and the theme picker">
+  <Footer>
+    <Fragment slot="links">
+      <a href="#about">About</a>
+      <a href="#license">License</a>
+      <a href="#feed">RSS feed</a>
+    </Fragment>
+    The pictures are free to use at home. The parts are CC0, and the code is GPL-3.0.
+    <ThemePicker slot="end" />
+  </Footer>
+</fp-example>

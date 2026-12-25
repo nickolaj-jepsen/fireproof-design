@@ -1,0 +1,73 @@
+---
+/** One part of the page, with a title when it needs one. */
+import type { HTMLAttributes } from "astro/types";
+import { type Text, classes, or, part } from "../../astro.ts";
+import "./panels.module.css";
+
+/** In the slot `actions`: buttons and links for the whole panel, beside the title. */
+export interface Props extends Omit<HTMLAttributes<"div">, "title"> {
+  /** `aside` for what goes with another panel, and `div` around a `Nav`, which is a landmark of its own. */
+  as?: "section" | "aside" | "div" | undefined;
+  /** Or the slot `title`. */
+  title?: Text;
+  /** The level of the title in the page. 2 unless set. */
+  level?: 1 | 2 | 3 | 4 | undefined;
+  /** What is in it reaches the edges of the panel, such as a picture. */
+  flush?: boolean | undefined;
+  /** `all` takes the whole width in a sidebar layout or a grid. */
+  span?: "all" | undefined;
+  /** Attributes for the body. One that scrolls and holds only text needs `tabindex`, a role and a name. */
+  bodyProps?: HTMLAttributes<"div"> | undefined;
+}
+
+const {
+  as: tag = "section",
+  title,
+  level = 2,
+  flush,
+  span,
+  bodyProps,
+  slot: _,
+  class: more,
+  ...rest
+} = Astro.props;
+const { slots } = Astro;
+const name = classes("fp-panels-panel", more);
+const { class: bodyMore, ...body } = bodyProps ?? {};
+const Title = `h${level}` as const;
+---
+
+{((inside: unknown) =>
+  tag === "section" ? (
+    <section {...rest} class={name} data-span={span}>
+      {inside}
+    </section>
+  ) : tag === "aside" ? (
+    <aside {...rest} class={name} data-span={span}>
+      {inside}
+    </aside>
+  ) : (
+    <div {...rest} class={name} data-span={span}>
+      {inside}
+    </div>
+  ))([
+  or(
+    part(slots, "title", title, (html) => (
+      <header class="fp-panels-head">
+        {level === 2 ? (
+          <h2 class="fp-panels-title" set:html={html} />
+        ) : (
+          <Title class="fp-panels-title" set:html={html} />
+        )}
+        <slot name="actions" />
+      </header>
+    )),
+    () =>
+      part(slots, "actions", undefined, (html) => (
+        <header class="fp-panels-head" set:html={html} />
+      )),
+  ),
+  <div {...body} class={classes("fp-panels-body", bodyMore)} data-flush={flush ? "" : undefined}>
+    <slot />
+  </div>,
+])}

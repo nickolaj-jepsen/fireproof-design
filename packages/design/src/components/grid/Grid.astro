@@ -1,0 +1,28 @@
+---
+/** Many things at once, each with a picture and a name. */
+import type { HTMLAttributes } from "astro/types";
+import { classes, styles } from "../../astro.ts";
+import { unless } from "../../attributes.ts";
+import "./grid.module.css";
+
+export interface Props extends HTMLAttributes<"ul"> {
+  /** The least width of a tile. The grid has as many columns as fit. 16rem unless set. */
+  min?: string | undefined;
+  /** The shape of the pictures, such as `16 / 9`. 3 / 2 unless set. */
+  ratio?: string | undefined;
+  /** `contain` shows the whole picture with space around it, for parts and drawings. */
+  fit?: "cover" | "contain" | undefined;
+}
+
+const { min, ratio, fit, role = "list", slot: _, class: more, style, ...rest } = Astro.props;
+---
+
+<ul
+  {...rest}
+  role={role}
+  class={classes("fp-grid", more)}
+  data-fit={unless("cover", fit)}
+  style={styles({ "--fp-grid-min": min, "--fp-grid-ratio": ratio }, style)}
+>
+  <slot />
+</ul>

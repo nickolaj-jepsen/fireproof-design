@@ -1,0 +1,73 @@
+---
+import FieldGroup from "../field/FieldGroup.astro";
+import Input from "../input/Input.astro";
+import Select from "./Select.astro";
+---
+
+<fp-example name="One of many">
+  <FieldGroup style="max-width: 24rem">
+    <Select
+      label="Printer"
+      name="printer"
+      value="mk4s"
+      options={[
+        { value: "a1", label: "Bambu Lab A1" },
+        { value: "p1s", label: "Bambu Lab P1S" },
+        { value: "mini", label: "Prusa MINI+" },
+        { value: "mk4s", label: "Prusa MK4S" },
+        { value: "xl", label: "Prusa XL" },
+        { value: "voron", label: "Voron 2.4" },
+      ]}
+    />
+    <Input label="Color" name="color" value="Galaxy black" />
+  </FieldGroup>
+</fp-example>
+
+<fp-example name="In groups">
+  <Select label="Model" name="model" style="max-width: 24rem">
+    <optgroup label="Runs in the cloud">
+      <option value="opus">Opus</option>
+      <option value="sonnet" selected>
+        Sonnet
+      </option>
+      <option value="haiku">Haiku</option>
+    </optgroup>
+    <optgroup label="Runs on this computer">
+      <option value="qwen">Qwen</option>
+      <option value="gemma" disabled>
+        Gemma (not installed)
+      </option>
+    </optgroup>
+  </Select>
+</fp-example>
+
+<fp-example name="Underline">
+  <Select
+    label="Sort by"
+    name="sort"
+    variant="underline"
+    options={[
+      { value: "new", label: "Newest first" },
+      { value: "old", label: "Oldest first" },
+      { value: "name", label: "Name" },
+    ]}
+    style="max-width: 16rem"
+  />
+</fp-example>
+
+<fp-example name="Not answered, and not available">
+  <FieldGroup style="max-width: 24rem">
+    <Select
+      label="License"
+      error="Choose a license. Without one, nobody may print it."
+      name="license"
+      required
+      options={[
+        { value: "", label: "Choose a license" },
+        { value: "cc-by", label: "CC BY 4.0" },
+        { value: "cc0", label: "CC0" },
+      ]}
+    />
+    <Select label="Edition" name="edition" disabled options={["Set when published"]} />
+  </FieldGroup>
+</fp-example>

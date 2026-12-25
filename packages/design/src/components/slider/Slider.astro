@@ -1,0 +1,142 @@
+---
+/**
+ * About how much. `class` and `style` go on the field when it has a `label`, and otherwise on the element around the
+ * input. Everything else goes on the input.
+ */
+import type { HTMLAttributes } from "astro/types";
+import {
+  type LabelledOrSlot,
+  type OnlySlots,
+  type Text,
+  classes,
+  fill,
+  read,
+  scope,
+  styles,
+  when,
+} from "../../astro.ts";
+import Field from "../field/Field.astro";
+import "./slider.module.css";
+
+interface Own extends Omit<HTMLAttributes<"input">, "type"> {
+  /** The `name` unless set. Set it when another control on the page has the same name. */
+  id?: string | undefined;
+  /** It is always a range. */
+  type?: undefined;
+  /** The width of the longest value, such as `7ch`. With a `unit` it is worked out from `min` and `max` unless set. */
+  outputWidth?: string | undefined;
+  children?: OnlySlots;
+}
+type Shown =
+  | {
+      /** Shows the value after the track, with this unit: "%" or " mm". The script keeps it up to date. */
+      unit?: string | undefined;
+      output?: undefined;
+    }
+  | {
+      unit?: undefined;
+      /**
+       * What to show after the track instead, when a script of the page keeps it up to date. Set `aria-valuetext` to the
+       * same words, and change both. Or the slot `output`.
+       */
+      output?: Text;
+    };
+export type Props = Own & Shown & LabelledOrSlot;
+
+const {
+  label,
+  hint,
+  error,
+  layout,
+  id: given,
+  unit,
+  output,
+  outputWidth,
+  "aria-valuetext": says,
+  "aria-describedby": about,
+  "aria-invalid": invalid,
+  type: _type,
+  slot: _,
+  class: more,
+  style,
+  ...rest
+} = Astro.props;
+const { slots } = Astro;
+const id = given ?? rest.name;
+const words = { label, hint, error };
+let text: string | undefined;
+let wide = outputWidth;
+if (unit !== undefined) {
+  if (!id) throw new Error("Slider needs an id or a name with its unit.");
+  const { value, min, max, step } = rest;
+  const [low, high] = [Number(min ?? 0), Number(max ?? 100)];
+  const places = String(step ?? 1).split(".")[1]?.length ?? 0;
+  const say = (n: number): string => n.toFixed(places) + unit;
+  // The browser starts in the middle.
+  text = say(Number(value ?? (low + high) / 2));
+  const longest = Math.max(say(low).length, say(high).length);
+  // 4 is what the CSS gives by itself.
+  if (longest > 4) wide ??= `${longest}ch`;
+}
+/** The output names the slider by its id, and the script finds it by that. */
+const shown = unit !== undefined || output !== undefined || slots.has("output");
+const width = { "--fp-slider-output": wide };
+---
+
+{/* The compiler of Astro loses a script in markup that a variable holds, so the slider is handed to a function. */}
+{when(read(slots, "Slider", words, id, about), (said) =>
+  ((slider) =>
+    said ? (
+      <Field
+        {...scope(rest, more)}
+        id={id as string}
+        label={said.label}
+        hint={said.hint}
+        error={said.error}
+        layout={layout}
+        class={more}
+        style={style}
+      >
+        {slider}
+      </Field>
+    ) : (
+      slider
+    ))(
+    <span
+      {...(said ? {} : scope(rest, more))}
+      class={said ? "fp-slider" : classes("fp-slider", more)}
+      style={styles(width, said ? undefined : style)}
+    >
+      <input
+        {...rest}
+        id={said || shown ? id : given}
+        aria-describedby={said ? said.by : about}
+        aria-invalid={invalid ?? (said?.error ? "true" : undefined)}
+        aria-valuetext={says ?? text}
+        type="range"
+      />
+      {text === undefined ? (
+        when(
+          fill(slots, "output", output),
+          // An empty text is there for the script to fill. An empty slot is not.
+          (html) =>
+            (html || output === "") && (
+              <output for={id} aria-live="off" data-fp-script="" set:html={html} />
+            ),
+        )
+      ) : (
+        <>
+          <output for={id} aria-live="off" data-fp-slider={unit} data-fp-script="">
+            {text}
+          </output>
+          <script>
+            import { run } from "../../scripts/run.ts";
+            import { slider } from "../../scripts/slider.ts";
+
+            run({ slider });
+          </script>
+        </>
+      )}
+    </span>,
+  ),
+)}

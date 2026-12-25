@@ -1,0 +1,30 @@
+---
+/** What the page is about. A `main` gets the id `main`, which is where the masthead's first link goes. */
+import type { HTMLAttributes } from "astro/types";
+import { classes } from "../../astro.ts";
+import "./page.module.css";
+
+export interface Props extends HTMLAttributes<"div"> {
+  /** `div` in a `Page` that is the `main` itself. */
+  as?: "main" | "div" | undefined;
+}
+
+const {
+  as: tag = "main",
+  id = tag === "main" ? "main" : undefined,
+  slot: _,
+  class: more,
+  ...rest
+} = Astro.props;
+const name = classes("fp-page-main", more);
+---
+
+{tag === "main" ? (
+  <main {...rest} id={id} class={name}>
+    <slot />
+  </main>
+) : (
+  <div {...rest} id={id} class={name}>
+    <slot />
+  </div>
+)}

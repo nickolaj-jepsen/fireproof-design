@@ -1,0 +1,27 @@
+---
+/** The notes at the end of the text. */
+import type { HTMLAttributes } from "astro/types";
+import { type Text, classes, fill } from "../../astro.ts";
+import "./footnotes.module.css";
+
+export interface Props extends Omit<HTMLAttributes<"section">, "title"> {
+  /** The heading. Only a screen reader says it. "Footnotes" unless set. Or the slot `title`. */
+  title?: Text;
+}
+
+const {
+  id = "footnotes",
+  title = "Footnotes",
+  "aria-labelledby": named = `${id}-label`,
+  slot: _,
+  class: more,
+  ...rest
+} = Astro.props;
+---
+
+<section {...rest} id={id} aria-labelledby={named} class={classes("fp-footnotes", more)}>
+  <h2 class="fp-visually-hidden" id={`${id}-label`} set:html={fill(Astro.slots, "title", title)} />
+  <ol>
+    <slot />
+  </ol>
+</section>

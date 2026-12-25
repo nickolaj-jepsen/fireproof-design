@@ -1,0 +1,38 @@
+---
+/** The label, the hint and the error around a control of your own. The others take them as props. */
+import type { HTMLAttributes } from "astro/types";
+import { type Text, classes, fill, need, part } from "../../astro.ts";
+import { unless } from "../../attributes.ts";
+import "./field.module.css";
+
+export interface Props extends Omit<HTMLAttributes<"div">, "id"> {
+  /**
+   * The id of the control inside. The hint and the error are `<id>-hint` and `<id>-error`, for the control to name in
+   * `aria-describedby`.
+   */
+  id: string;
+  /** What the control is for. It always shows. Or the slot `label`. */
+  label?: Text;
+  /** What to know before filling it in. Or the slot `hint`. */
+  hint?: Text;
+  /** What is wrong and how to fix it. Set `aria-invalid` on the control as well. Or the slot `error`. */
+  error?: Text;
+  /** `row` puts the label beside the control, in a `FieldGroup` with room for both. */
+  layout?: "stack" | "row" | undefined;
+}
+
+const { id, label, hint, error, layout, slot: _, class: more, ...rest } = Astro.props;
+const { slots } = Astro;
+need(slots, "Field", "label", label);
+---
+
+<div {...rest} class={classes("fp-field", more)} data-layout={unless("stack", layout)}>
+  <label class="fp-field-label" for={id} set:html={fill(slots, "label", label)} />
+  <slot />
+  {part(slots, "error", error, (html) => (
+    <p class="fp-field-error" id={`${id}-error`} set:html={html} />
+  ))}
+  {part(slots, "hint", hint, (html) => (
+    <p class="fp-field-hint" id={`${id}-hint`} set:html={html} />
+  ))}
+</div>

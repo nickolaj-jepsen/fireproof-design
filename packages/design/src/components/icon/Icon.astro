@@ -1,0 +1,23 @@
+---
+/** A drawing beside a word. It says nothing to a screen reader, so the word has to be there. */
+import type { HTMLAttributes } from "astro/types";
+import { classes, styles } from "../../astro.ts";
+import type { IconName } from "../../icons.ts";
+import "./icon.module.css";
+
+export interface Props extends Omit<HTMLAttributes<"span">, "children"> {
+  name: IconName;
+  /** How large it is, such as `1.5rem`. As large as the ones in buttons unless set. */
+  size?: string | undefined;
+  children?: never;
+}
+
+const { name, size, slot: _, class: more, style, ...rest } = Astro.props;
+---
+
+<span
+  {...rest}
+  class={classes("fp-icon", more)}
+  style={styles({ "--fp-icon": size }, style)}
+  data-icon={name}
+></span>

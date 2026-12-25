@@ -1,0 +1,41 @@
+---
+/** One thing, with its picture and its name. */
+import type { HTMLAttributes } from "astro/types";
+import { type Text, classes, fill, need, needSlot, part } from "../../astro.ts";
+import "./grid.module.css";
+
+/** In the slot `picture`: an `img`, an `Image`, a `video` or an `svg`. It has to be there. */
+export interface Props extends Omit<HTMLAttributes<"li">, "children"> {
+  /** Or the slot `name`. */
+  name?: Text;
+  /** Where it goes. The whole tile is the target. */
+  href?: string | undefined;
+  /** One sentence, when the picture and the name don't say enough. Or the slot `text`. */
+  text?: Text;
+  /** Short facts under the name: a size, a date. Or the slot `meta`, with an element for each when there are 2. */
+  meta?: Text;
+  children: unknown[];
+}
+
+const { name, href, text, meta, slot: _, class: more, ...rest } = Astro.props;
+const { slots } = Astro;
+need(slots, "GridTile", "name", name);
+needSlot(slots, "GridTile", "picture");
+---
+
+<li {...rest} class={classes("fp-grid-tile", more)}>
+  <div class="fp-grid-picture">
+    <slot name="picture" />
+  </div>
+  {href === undefined ? (
+    <span class="fp-grid-name" set:html={fill(slots, "name", name)} />
+  ) : (
+    <a class="fp-grid-name" href={href} set:html={fill(slots, "name", name)} />
+  )}
+  {part(slots, "text", text, (html) => (
+    <p class="fp-grid-text" set:html={html} />
+  ))}
+  {part(slots, "meta", meta, (html) => (
+    <div class="fp-grid-meta" set:html={html} />
+  ))}
+</li>

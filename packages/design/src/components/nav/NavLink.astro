@@ -1,0 +1,34 @@
+---
+/** One page. */
+import type { HTMLAttributes } from "astro/types";
+import { type Text, classes, part } from "../../astro.ts";
+import { type Current, currentAs } from "../../attributes.ts";
+import "./nav.module.css";
+
+export interface Props extends HTMLAttributes<"a"> {
+  href: string;
+  /** How many there are, or a version. It stands at the end. Or the slot `count`. */
+  count?: Text;
+  /** This is the page being read. "true" when that page isn't in the list and is under this one. */
+  current?: Current | undefined;
+}
+
+const {
+  count,
+  current,
+  "aria-current": mark = currentAs("page", current),
+  slot: _,
+  class: more,
+  ...rest
+} = Astro.props;
+---
+
+<li>
+  <a {...rest} aria-current={mark} class={classes("fp-nav-link", more)}>
+    <slot />
+    {part(Astro.slots, "count", count, (html) => [
+      " ",
+      <span class="fp-nav-count" set:html={html} />,
+    ])}
+  </a>
+</li>

@@ -1,0 +1,27 @@
+---
+/** Says something the reader should know before going on. */
+import type { HTMLAttributes } from "astro/types";
+import { type Text, classes, part } from "../../astro.ts";
+import "./notice.module.css";
+
+/** In the slot `actions`: what the reader can do about it, as underlined buttons or links. */
+export interface Props extends Omit<HTMLAttributes<"div">, "title"> {
+  /** The color of the line. Without it the notice is a plain aside. */
+  tone?: "info" | "success" | "warning" | "danger" | undefined;
+  /** What it is about, in a few words. Or the slot `title`. */
+  title?: Text;
+}
+
+const { tone, title, slot: _, class: more, ...rest } = Astro.props;
+const { slots } = Astro;
+---
+
+<div {...rest} class={classes("fp-notice", more)} data-tone={tone}>
+  {part(slots, "title", title, (html) => (
+    <p class="fp-notice-title" set:html={html} />
+  ))}
+  <slot />
+  {part(slots, "actions", undefined, (html) => (
+    <div class="fp-notice-actions" set:html={html} />
+  ))}
+</div>

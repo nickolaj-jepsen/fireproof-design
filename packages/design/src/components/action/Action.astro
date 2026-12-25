@@ -1,0 +1,46 @@
+---
+/** The one thing a page is for. A link when it has an `href`, and a button otherwise. */
+import type { HTMLAttributes } from "astro/types";
+import { type Text, classes, part } from "../../astro.ts";
+import type { IconName } from "../../icons.ts";
+import "../icon/icon.module.css";
+import "./action.module.css";
+
+interface Own {
+  icon: IconName;
+  /** What to know before choosing, such as the size of a file. Or the slot `hint`. */
+  hint?: Text;
+  children: unknown;
+}
+type AsButton = Omit<HTMLAttributes<"button">, "children"> & { href?: undefined };
+type AsLink = Omit<HTMLAttributes<"a">, "children"> & { href: string };
+export type Props = Own & (AsButton | AsLink);
+
+const { icon, hint, href, slot: _, class: more, ...rest } = Astro.props;
+const { slots } = Astro;
+const { type = "button", ...button } = rest as HTMLAttributes<"button">;
+const link = rest as HTMLAttributes<"a">;
+const name = classes("fp-action", more);
+---
+
+{href === undefined ? (
+  <button {...button} type={type} class={name}>
+    <span class="fp-icon" data-icon={icon}></span>
+    <span class="fp-action-label">
+      <slot />
+    </span>
+    {part(slots, "hint", hint, (html) => (
+      <span class="fp-action-hint" set:html={html} />
+    ))}
+  </button>
+) : (
+  <a {...link} href={href} class={name}>
+    <span class="fp-icon" data-icon={icon}></span>
+    <span class="fp-action-label">
+      <slot />
+    </span>
+    {part(slots, "hint", hint, (html) => (
+      <span class="fp-action-hint" set:html={html} />
+    ))}
+  </a>
+)}

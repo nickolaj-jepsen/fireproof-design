@@ -27,7 +27,7 @@ const style = (value: string): string =>
     .filter(Boolean)
     .join(";");
 
-function draw(node: Node, depth: number, seen: Seen): string {
+function draw(node: Node, depth: number, seen: Seen, within = false): string {
   const pad = "  ".repeat(depth);
   if (node.nodeName === "#text") {
     const text = (node as DefaultTreeAdapterTypes.TextNode).value;
@@ -45,7 +45,7 @@ function draw(node: Node, depth: number, seen: Seen): string {
     .toSorted();
   const open = `${pad}<${[el.tagName, ...attributes].join(" ")}>`;
   // Space at the edge of a block or a flex row is not drawn. Between words it is.
-  const keep = el.tagName === "pre" || el.tagName === "textarea";
+  const keep = within || el.tagName === "pre" || el.tagName === "textarea";
   const lines: string[] = [];
   let text = "";
   const flush = (): void => {
@@ -57,7 +57,7 @@ function draw(node: Node, depth: number, seen: Seen): string {
     if (child.nodeName === "#text") text += draw(child, 0, seen);
     else {
       flush();
-      const drawn = draw(child, depth + 1, seen);
+      const drawn = draw(child, depth + 1, seen, keep);
       if (drawn) lines.push(drawn);
     }
   }
@@ -75,8 +75,9 @@ export function outline(html: string): { text: string; seen: Seen } {
   return { text, seen };
 }
 
-/** An id from `useId`, with what a component puts after it. */
-const MADE = /(?<=")[^"]*?_R_\w*?_(?:-[\w-]+)?(?![\w-])/g;
+/** An id from `useId`, with what a component puts around it. Astro has no such thing, so its gallery makes a name. */
+const MADE =
+  /(?:(?<=")[^"]*?|(?<= )[^" ]*?)_R_\w*?_(?:-[\w-]+)?(?![\w-])|(?<=name=")fp-gallery-[\w-]+/g;
 
 /**
  * Gives the ids that React made up the names they have in the written HTML. Each has to stand for the same name

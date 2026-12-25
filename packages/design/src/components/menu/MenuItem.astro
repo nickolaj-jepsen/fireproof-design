@@ -1,0 +1,35 @@
+---
+/** One action. The shared script closes the menu when it is chosen. */
+import type { HTMLAttributes } from "astro/types";
+import { classes } from "../../astro.ts";
+import type { IconName } from "../../icons.ts";
+import "../icon/icon.module.css";
+import "./menu.module.css";
+
+interface Own {
+  icon?: IconName | undefined;
+  children: unknown;
+}
+type AsButton = Omit<HTMLAttributes<"button">, "children"> & { href?: undefined };
+type AsLink = Omit<HTMLAttributes<"a">, "children"> & { href: string };
+export type Props = Own & (AsButton | AsLink);
+
+const { icon, href, slot: _, class: more, ...rest } = Astro.props;
+const { type = "button", ...button } = rest as HTMLAttributes<"button">;
+const link = rest as HTMLAttributes<"a">;
+const name = classes("fp-menu-item", more);
+---
+
+<li>
+  {href === undefined ? (
+    <button {...button} type={type} class={name}>
+      {icon && <span class="fp-icon" data-icon={icon}></span>}
+      <slot />
+    </button>
+  ) : (
+    <a {...link} href={href} class={name}>
+      {icon && <span class="fp-icon" data-icon={icon}></span>}
+      <slot />
+    </a>
+  )}
+</li>

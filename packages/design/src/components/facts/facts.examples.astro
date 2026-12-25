@@ -1,0 +1,47 @@
+---
+import Link from "../link/Link.astro";
+import State from "../state/State.astro";
+import Fact from "./Fact.astro";
+import Facts from "./Facts.astro";
+---
+
+<fp-example name="On a page">
+  <Facts>
+    <Fact label="Size" mono>180 × 42 × 24 mm</Fact>
+    <Fact label="Print time" mono>2 h 40 min</Fact>
+    <Fact label="Material">
+      PETG, or PLA for anywhere warm and dry. <Link href="#test-piece">Print the test piece</Link>{" "}
+      to see which one holds your bags.
+    </Fact>
+    <Fact label="State">
+      <State state="warning">Not yet printed</State>
+    </Fact>
+    <Fact label="Updated" mono>
+      <time datetime="2026-11-30">2026-11-30</time>
+    </Fact>
+  </Facts>
+</fp-example>
+
+<fp-example name="In a rail">
+  <Facts layout="stack" style="max-width: var(--fp-rail)">
+    <Fact label="Taken" mono>
+      <time datetime="2026-11-02">2026-11-02</time>
+    </Fact>
+    <Fact label="Place">The pier at Hella, Norway</Fact>
+    <Fact label="License">
+      <Link href="https://creativecommons.org/licenses/by/4.0/" external>CC BY 4.0</Link>
+    </Fact>
+  </Facts>
+</fp-example>
+
+<fp-example name="A few values, and short labels">
+  <Facts labelWidth="6rem">
+    <Fact label="Works in">
+      <ul role="list">
+        <li>Claude Code</li>
+        <li>pi</li>
+      </ul>
+    </Fact>
+    <Fact label="Needs" mono>node 24</Fact>
+  </Facts>
+</fp-example>

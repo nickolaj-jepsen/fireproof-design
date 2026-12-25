@@ -1,0 +1,45 @@
+---
+import List from "../list/List.astro";
+import ListEnd from "../list/ListEnd.astro";
+import ListRow from "../list/ListRow.astro";
+import Details from "./Details.astro";
+---
+
+<fp-example name="On its own">
+  <Details summary="Other sizes" open>
+    <List columns="minmax(0, 1fr) auto">
+      <ListRow name="2560 × 1440" href="/fog-1440.png">
+        <ListEnd>3.1 MB</ListEnd>
+      </ListRow>
+      <ListRow name="1920 × 1080" href="/fog-1080.png">
+        <ListEnd>1.8 MB</ListEnd>
+      </ListRow>
+    </List>
+  </Details>
+</fp-example>
+
+<fp-example name="Questions and answers">
+  <div>
+    <Details summary="Does the bag comb fit a metal pegboard?">
+      <p>Yes, if the holes are 5 mm wide and 25 mm apart.</p>
+    </Details>
+    <Details summary="Which plastic should I print it in?" open>
+      <p>PETG. The hooks are too weak in PLA, and they bend when the room gets warm.</p>
+      <p>A full comb takes about 40 g.</p>
+    </Details>
+    <Details summary="Can I make it longer than my printer is wide, for a whole wall of bags?">
+      <p>Print 2 and slide them together. The ends are made for it.</p>
+    </Details>
+  </div>
+</fp-example>
+
+<fp-example name="One at a time">
+  <div>
+    <Details name="install" summary="Install with Nix" open>
+      <p>Add the flake to your inputs, then build your system again.</p>
+    </Details>
+    <Details name="install" summary="Install by hand">
+      <p>Copy the folder to your plugins, then start the editor again.</p>
+    </Details>
+  </div>
+</fp-example>

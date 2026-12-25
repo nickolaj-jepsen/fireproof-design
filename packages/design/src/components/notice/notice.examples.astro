@@ -1,0 +1,37 @@
+---
+import Button from "../button/Button.astro";
+import Notice from "./Notice.astro";
+---
+
+<fp-example name="Aside">
+  <Notice>
+    <p>The first build takes a few minutes. After that, only what changed is built again.</p>
+  </Notice>
+</fp-example>
+
+<fp-example name="Every tone">
+  <div style="display: grid; gap: var(--fp-space-4)">
+    <Notice tone="info">
+      <p>Version 2 is out. This page is about version 1.</p>
+    </Notice>
+    <Notice tone="success">
+      <p>The theme is saved and used by every app.</p>
+    </Notice>
+    <Notice tone="warning" title="Not yet printed">
+      <p>The model builds, but no one has held one. Sizes may change.</p>
+    </Notice>
+    <Notice tone="danger" title="This removes the old recordings">
+      <p>Anything older than 30 days is deleted, and there is no copy.</p>
+    </Notice>
+  </div>
+</fp-example>
+
+<fp-example name="After something went wrong">
+  <Notice tone="danger" role="alert">
+    <p>Could not save the theme. Your changes are still here.</p>
+    <Fragment slot="actions">
+      <Button variant="underline">Try again</Button>
+      <Button variant="underline">Show details</Button>
+    </Fragment>
+  </Notice>
+</fp-example>

@@ -1,0 +1,14 @@
+---
+/** The main action first, then the way out. */
+import type { HTMLAttributes } from "astro/types";
+import { classes } from "../../astro.ts";
+import "./dialog.module.css";
+
+export type Props = HTMLAttributes<"div">;
+
+const { slot: _, class: more, ...rest } = Astro.props;
+---
+
+<div {...rest} class={classes("fp-dialog-actions", more)}>
+  <slot />
+</div>

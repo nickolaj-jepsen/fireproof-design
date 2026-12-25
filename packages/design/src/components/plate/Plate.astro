@@ -1,0 +1,89 @@
+---
+/** A picture in a hairline frame. */
+import type { HTMLAttributes } from "astro/types";
+import { type Text, classes, or, part, styles } from "../../astro.ts";
+import "./plate.module.css";
+
+interface Picture {
+  src: string;
+  srcset?: string | undefined;
+  sizes?: string | undefined;
+  /** What the picture shows, for someone who can't see it. Empty when the caption says it all. */
+  alt: string;
+  /** Its size in CSS pixels, so its place is kept while it loads. Half of the file's own for a sharp screenshot. */
+  width: number;
+  height: number;
+  /** `eager` for a picture at the top of the page. */
+  loading?: "lazy" | "eager" | undefined;
+}
+/** A video, an inline SVG or an `Image` in it, in place of `src`. */
+type Drawn = { children: unknown } & { [name in keyof Picture]?: undefined };
+interface Own {
+  /** Or the slot `caption`. */
+  caption?: Text;
+  /** Who made it, at the end of the caption. Or the slot `credit`. */
+  credit?: Text;
+  /** Where the full size is. The whole picture is the link. */
+  href?: string | undefined;
+  /** For a drawing or a picture without a background: on the page itself, or on a ground of its own. */
+  ground?: "none" | "raised" | undefined;
+  /** The most height the picture takes, such as `70svh`. No limit unless set. */
+  maxHeight?: string | undefined;
+}
+export type Props = Own &
+  (Picture | Drawn) &
+  Omit<HTMLAttributes<"figure">, keyof Own | keyof Picture | "children">;
+
+const {
+  src,
+  srcset,
+  sizes,
+  alt,
+  width,
+  height,
+  loading = "lazy",
+  caption,
+  credit,
+  href,
+  ground,
+  maxHeight,
+  slot: _,
+  class: more,
+  style,
+  ...rest
+} = Astro.props;
+const { slots } = Astro;
+const picture = { src, srcset, sizes, alt, width, height, loading };
+---
+
+<figure
+  {...rest}
+  class={classes("fp-plate", more)}
+  data-ground={ground}
+  style={styles({ "--fp-plate-height": maxHeight }, style)}
+>
+  {href === undefined ? (
+    <div class="fp-plate-frame">{src === undefined ? <slot /> : <img {...picture} />}</div>
+  ) : (
+    <a class="fp-plate-frame" href={href}>
+      {src === undefined ? <slot /> : <img {...picture} />}
+    </a>
+  )}
+  {or(
+    part(slots, "caption", caption, (html) => (
+      <figcaption class="fp-plate-caption">
+        <Fragment set:html={html} />
+        {part(slots, "credit", credit, (by) => [
+          " ",
+          <span class="fp-plate-credit" set:html={by} />,
+        ])}
+      </figcaption>
+    )),
+    () =>
+      part(slots, "credit", credit, (html) => (
+        <figcaption class="fp-plate-caption">
+          <span class="fp-plate-credit" set:html={html} />
+        </figcaption>
+      )),
+  )}
+</figure>

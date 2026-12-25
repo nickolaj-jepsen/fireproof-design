@@ -1,0 +1,22 @@
+---
+/** Items under each other. */
+import type { HTMLAttributes } from "astro/types";
+import { classes, styles } from "../../astro.ts";
+import "./item.module.css";
+
+export interface Props extends HTMLAttributes<"ul"> {
+  /** The least width of each fact, such as `7rem`, so that they line up from one item to the next. */
+  metaWidth?: string | undefined;
+}
+
+const { metaWidth, role = "list", slot: _, class: more, style, ...rest } = Astro.props;
+---
+
+<ul
+  {...rest}
+  role={role}
+  class={classes("fp-item-list", more)}
+  style={styles({ "--fp-item-meta": metaWidth }, style)}
+>
+  <slot />
+</ul>

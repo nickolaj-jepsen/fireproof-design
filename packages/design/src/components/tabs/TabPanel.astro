@@ -1,0 +1,28 @@
+---
+/** What one tab shows. */
+import type { HTMLAttributes } from "astro/types";
+import { type Text, classes, fill, need } from "../../astro.ts";
+import "./tabs.module.css";
+
+export interface Props extends Omit<HTMLAttributes<"section">, "title"> {
+  /** A link to it, or to something in the panel, opens the tab. */
+  id: string;
+  /** The words of the tab. They show where there is no script. Or the slot `title`. */
+  title?: Text;
+  /** The level of the title in the page. 3 unless set. */
+  level?: 2 | 3 | 4 | 5 | undefined;
+}
+
+const { title, level = 3, slot: _, class: more, ...rest } = Astro.props;
+need(Astro.slots, "TabPanel", "title", title);
+const Title = `h${level}` as const;
+---
+
+<section {...rest} class={classes("fp-tabs-panel", more)}>
+  {level === 3 ? (
+    <h3 class="fp-tabs-title" set:html={fill(Astro.slots, "title", title)} />
+  ) : (
+    <Title class="fp-tabs-title" set:html={fill(Astro.slots, "title", title)} />
+  )}
+  <slot />
+</section>

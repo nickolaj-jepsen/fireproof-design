@@ -1,0 +1,25 @@
+---
+/** What is known about one thing. */
+import type { HTMLAttributes } from "astro/types";
+import { classes, styles } from "../../astro.ts";
+import { unless } from "../../attributes.ts";
+import "./facts.module.css";
+
+export interface Props extends HTMLAttributes<"dl"> {
+  /** `stack` puts the label over the value, for a rail. */
+  layout?: "row" | "stack" | undefined;
+  /** How wide the label is beside the value. 10rem unless set. */
+  labelWidth?: string | undefined;
+}
+
+const { layout, labelWidth, slot: _, class: more, style, ...rest } = Astro.props;
+---
+
+<dl
+  {...rest}
+  class={classes("fp-facts", more)}
+  style={styles({ "--fp-facts-label": labelWidth }, style)}
+  data-layout={unless("row", layout)}
+>
+  <slot />
+</dl>

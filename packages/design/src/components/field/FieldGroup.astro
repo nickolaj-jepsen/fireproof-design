@@ -1,0 +1,21 @@
+---
+/** Fields under each other. */
+import type { HTMLAttributes } from "astro/types";
+import { classes, styles } from "../../astro.ts";
+import "./field.module.css";
+
+export interface Props extends HTMLAttributes<"div"> {
+  /** How wide the labels are when they stand beside the controls. 10rem unless set. */
+  labelWidth?: string | undefined;
+}
+
+const { labelWidth, slot: _, class: more, style, ...rest } = Astro.props;
+---
+
+<div
+  {...rest}
+  class={classes("fp-field-group", more)}
+  style={styles({ "--fp-field-label": labelWidth }, style)}
+>
+  <slot />
+</div>

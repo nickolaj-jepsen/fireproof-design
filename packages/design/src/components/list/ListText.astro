@@ -1,0 +1,14 @@
+---
+/** A few words about it. In a narrow list they go under the name. */
+import type { HTMLAttributes } from "astro/types";
+import { classes } from "../../astro.ts";
+import "./list.module.css";
+
+export type Props = HTMLAttributes<"span">;
+
+const { slot: _, class: more, ...rest } = Astro.props;
+---
+
+<span {...rest} class={classes("fp-list-text", more)}>
+  <slot />
+</span>

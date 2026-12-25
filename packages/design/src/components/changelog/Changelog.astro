@@ -1,0 +1,14 @@
+---
+/** Versions and what changed in them, the newest first. */
+import type { HTMLAttributes } from "astro/types";
+import { classes } from "../../astro.ts";
+import "./changelog.module.css";
+
+export type Props = HTMLAttributes<"div">;
+
+const { slot: _, class: more, ...rest } = Astro.props;
+---
+
+<div {...rest} class={classes("fp-changelog", more)}>
+  <slot />
+</div>

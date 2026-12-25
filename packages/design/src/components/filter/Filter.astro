@@ -1,0 +1,101 @@
+---
+/**
+ * Searches a list that is already on the page, as the reader types. `class` and `style` go on the element around, the
+ * rest on the field.
+ */
+import type { HTMLAttributes } from "astro/types";
+import { type OnlySlots, classes, or, part, scope } from "../../astro.ts";
+import { unless } from "../../attributes.ts";
+import FilterNone from "./FilterNone.astro";
+import "../icon/icon.module.css";
+import "../input/input.module.css";
+import "./filter.module.css";
+
+/** In the slot `none`: what it says when nothing matches, in place of its own `FilterNone`. */
+export interface Props extends Omit<HTMLAttributes<"input">, "list" | "type" | "children"> {
+  children?: OnlySlots;
+  /** It is always a search field. */
+  type?: undefined;
+  /** The id of the list, grid or table it searches. */
+  list: string;
+  /** What is in the list, as a plural: "wallpapers". */
+  things: string;
+  /** "Search" and the things unless set. */
+  label?: string | undefined;
+  /** What to search for from the start. */
+  value?: string | undefined;
+  /** The key `/` goes to the field. For a page where searching is the main thing to do. */
+  slash?: boolean | undefined;
+  /** Keeps the search in the address, under this name: `q` gives `?q=fjord`. */
+  url?: string | undefined;
+  /** How many match, in words. `{shown} of {all}` unless set. */
+  count?: string | undefined;
+  /** What the button that clears it is called. "Clear" unless set. */
+  clearLabel?: string | undefined;
+  /** `false` when the `FilterNone` stands after the list. */
+  none?: boolean | undefined;
+}
+
+const {
+  list,
+  things,
+  label = `Search ${things}`,
+  value,
+  slash,
+  url,
+  count,
+  clearLabel = "Clear",
+  none = true,
+  "aria-label": says = label,
+  placeholder = label,
+  autocomplete = "off",
+  type = "search",
+  slot: _,
+  class: more,
+  style,
+  ...rest
+} = Astro.props;
+---
+
+<div {...scope(rest, more)} class={classes("fp-filter", more)} style={style} data-fp-script="">
+  <div class="fp-filter-field">
+    <span class="fp-icon" data-icon="search"></span>
+    <input
+      {...rest}
+      class="fp-input"
+      type={type}
+      aria-label={says}
+      placeholder={placeholder}
+      value={value}
+      autocomplete={autocomplete}
+      aria-keyshortcuts={slash ? "/" : undefined}
+      data-fp-filter={list}
+      data-fp-filter-url={url}
+    />
+    {slash && (
+      <kbd class="fp-filter-key" aria-hidden="true">
+        /
+      </kbd>
+    )}
+    <button type="button" class="fp-filter-clear" title={clearLabel} data-fp-filter-clear="">
+      <span class="fp-icon" data-icon="close"></span>
+      <span class="fp-visually-hidden">{clearLabel}</span>
+    </button>
+  </div>
+  <span
+    class="fp-filter-count"
+    data-fp-filter-count={unless("{shown} of {all}", count) ?? ""}
+  ></span>
+  {none &&
+    or(
+      part(Astro.slots, "none", undefined, (html) => <Fragment set:html={html} />),
+      () => <FilterNone things={things} />,
+    )}
+  <script>
+    import { filter } from "../../scripts/filter.ts";
+    import { run } from "../../scripts/run.ts";
+    import { listen } from "../../scripts/say.ts";
+
+    run({ listen, filter });
+  </script>
+</div>

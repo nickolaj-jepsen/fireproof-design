@@ -1,0 +1,21 @@
+---
+/** One note, with the link back. */
+import type { HTMLAttributes } from "astro/types";
+import { type Text, fill } from "../../astro.ts";
+import "./footnotes.module.css";
+
+export interface Props extends HTMLAttributes<"li"> {
+  id: string;
+  /** What a screen reader says for the arrow. Or the slot `backLabel`. */
+  backLabel?: Text;
+}
+
+const { id, backLabel = "Back to the text", slot: _, ...rest } = Astro.props;
+---
+
+<li {...rest} id={id}>
+  <Fragment set:html={fill(Astro.slots, "default")} />
+  <a class="fp-footnotes-back" href={`#${id}-ref`}>
+    <span class="fp-visually-hidden" set:html={fill(Astro.slots, "backLabel", backLabel)} />
+  </a>
+</li>

@@ -1,0 +1,45 @@
+---
+import List from "../list/List.astro";
+import ListEnd from "../list/ListEnd.astro";
+import ListRow from "../list/ListRow.astro";
+import ListText from "../list/ListText.astro";
+import Section from "./Section.astro";
+---
+
+<fp-example name="Sections of a page">
+  <div>
+    <Section id="parts" title="Parts" count={3} end="Newest first">
+      <List>
+        <ListRow name="Bag comb" href="#bag-comb">
+          <ListText>Keeps 6 bags apart on a pegboard</ListText>
+          <ListEnd>2026-11-30</ListEnd>
+        </ListRow>
+        <ListRow name="Cable clip" href="#cable-clip">
+          <ListText>Holds one cable to the edge of a desk</ListText>
+          <ListEnd>2026-10-04</ListEnd>
+        </ListRow>
+        <ListRow name="Drawer divider" href="#drawer-divider">
+          <ListText>Snaps together to fit any drawer</ListText>
+          <ListEnd>2026-08-19</ListEnd>
+        </ListRow>
+      </List>
+    </Section>
+    <Section id="printing" title="Before you print">
+      <p style="max-width: var(--fp-measure)">
+        Print the small test piece first. It takes 20 minutes and shows which size holds your bags
+        without tearing them.
+      </p>
+    </Section>
+  </div>
+</fp-example>
+
+<fp-example name="With a link to the rest">
+  <Section id="from-norway" title="Wallpapers from Norway" count={6}>
+    <a slot="end" href="#all">
+      See all 42 wallpapers
+    </a>
+    <p style="max-width: var(--fp-measure)">
+      All taken from the same pier, between October and March.
+    </p>
+  </Section>
+</fp-example>

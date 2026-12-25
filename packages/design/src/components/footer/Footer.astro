@@ -1,0 +1,29 @@
+---
+/** Ends a page. What is in it is a line of small text. */
+import type { HTMLAttributes } from "astro/types";
+import { type Text, classes, part } from "../../astro.ts";
+import "./footer.module.css";
+
+/** In the slot `links`: links that matter on every page, each an `a`. */
+export interface Props extends HTMLAttributes<"footer"> {
+  /** What a screen reader calls the links. */
+  navLabel?: string | undefined;
+  /** A few words at the end. Or the slot `end`, for the theme picker. */
+  end?: Text;
+}
+
+const { navLabel = "Footer", end, slot: _, class: more, ...rest } = Astro.props;
+const { slots } = Astro;
+---
+
+<footer {...rest} class={classes("fp-footer", more)}>
+  {part(slots, "links", undefined, (html) => (
+    <nav class="fp-footer-links" aria-label={navLabel} set:html={html} />
+  ))}
+  {part(slots, "default", undefined, (html) => (
+    <p class="fp-footer-text" set:html={html} />
+  ))}
+  {part(slots, "end", end, (html) => (
+    <div class="fp-footer-end" set:html={html} />
+  ))}
+</footer>

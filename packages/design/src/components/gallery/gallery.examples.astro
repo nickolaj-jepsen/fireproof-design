@@ -1,0 +1,65 @@
+---
+import Button from "../button/Button.astro";
+import {
+  dunes,
+  fog,
+  harbor,
+  partBags,
+  partFront,
+  partSide,
+  roofs,
+} from "../plate/pictures.examples.ts";
+import Gallery from "./Gallery.astro";
+---
+
+<fp-example name="Pictures of one part">
+  <Gallery
+    aria-label="Pictures of the bag comb"
+    pictures={[
+      {
+        name: "Front",
+        src: partFront,
+        alt: "A yellow bar with 3 slots.",
+        caption: "The front. Each of the 3 slots has a round end.",
+      },
+      {
+        name: "Side",
+        src: partSide,
+        alt: "The bar from its end, with 2 hooks behind it.",
+        caption: "The side. The 2 hooks go into the board.",
+      },
+      {
+        name: "With bags",
+        src: partBags,
+        alt: "The bar with a bag in each slot.",
+        caption: "In use, with 3 bags. The clip of a bag rests in the round end.",
+      },
+    ]}
+  />
+</fp-example>
+
+<fp-example name="Photos in 2 sets">
+  <Gallery
+    aria-label="Pictures from the pier"
+    fit="cover"
+    ratio="3 / 2"
+    sets={[
+      {
+        name: "Morning",
+        pictures: [
+          { name: "Fog", src: fog, alt: "Fog between the hills of a fjord." },
+          { name: "Roofs", src: roofs, alt: "Red and brown roofs in the rain." },
+        ],
+      },
+      {
+        name: "Night",
+        pictures: [
+          { name: "Harbor", src: harbor, alt: "Lights on the water of a harbor." },
+          { name: "Dunes", src: dunes, alt: "Dunes in the last light." },
+        ],
+      },
+    ]}
+  >
+    <Button slot="actions" icon="download">All of them</Button>
+  </Gallery>
+</fp-example>

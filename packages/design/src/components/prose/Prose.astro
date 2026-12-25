@@ -1,0 +1,30 @@
+---
+/** Running text. Everything plain inside is styled, and every component inside keeps its own look. */
+import type { HTMLAttributes } from "astro/types";
+import { classes } from "../../astro.ts";
+import { unless } from "../../attributes.ts";
+// For the footnotes that Markdown makes.
+import "../footnotes/footnotes.module.css";
+import "./prose.module.css";
+
+export interface Props extends HTMLAttributes<"div"> {
+  /** `small` for text in a panel or an app. */
+  size?: "regular" | "small" | undefined;
+  /** `article` for a text that stands on its own, such as a post. */
+  as?: "div" | "article" | undefined;
+}
+
+const { size, as, slot: _, class: more, ...rest } = Astro.props;
+const name = classes("fp-prose", more);
+const scale = unless("regular", size);
+---
+
+{as === "article" ? (
+  <article {...rest} class={name} data-size={scale}>
+    <slot />
+  </article>
+) : (
+  <div {...rest} class={name} data-size={scale}>
+    <slot />
+  </div>
+)}

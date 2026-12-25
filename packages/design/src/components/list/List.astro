@@ -1,0 +1,22 @@
+---
+/** Things of one kind, a line each. */
+import type { HTMLAttributes } from "astro/types";
+import { classes, styles } from "../../astro.ts";
+import "./list.module.css";
+
+export interface Props extends HTMLAttributes<"ul"> {
+  /** Grid tracks, one per cell of a row. Name, text and one short cell unless set. */
+  columns?: string | undefined;
+}
+
+const { columns, role = "list", slot: _, class: more, style, ...rest } = Astro.props;
+---
+
+<ul
+  {...rest}
+  role={role}
+  class={classes("fp-list", more)}
+  style={styles({ "--fp-list-columns": columns }, style)}
+>
+  <slot />
+</ul>

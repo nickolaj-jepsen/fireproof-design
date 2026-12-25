@@ -1,0 +1,29 @@
+---
+/** One step. */
+import type { HTMLAttributes } from "astro/types";
+import { fill } from "../../astro.ts";
+import { type Current, currentAs } from "../../attributes.ts";
+
+export interface Props extends HTMLAttributes<"a"> {
+  /** This is the page the reader is on. Without an `href` it is, unless set. */
+  current?: Current | undefined;
+}
+
+const {
+  href,
+  current = href === undefined,
+  "aria-current": mark = currentAs("page", current),
+  slot: _,
+  ...rest
+} = Astro.props;
+/** Space at the start would show after the slash. */
+const words = fill(Astro.slots, "default");
+---
+
+<li>
+  {href === undefined ? (
+    <span {...(rest as HTMLAttributes<"span">)} aria-current={mark} set:html={words} />
+  ) : (
+    <a {...rest} href={href} aria-current={mark} set:html={words} />
+  )}
+</li>

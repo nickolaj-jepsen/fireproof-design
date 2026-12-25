@@ -1,0 +1,58 @@
+---
+/** A button, and the short list of actions it opens. */
+import type { HTMLAttributes } from "astro/types";
+import { classes } from "../../astro.ts";
+import { unless } from "../../attributes.ts";
+import type { IconName } from "../../icons.ts";
+import "../icon/icon.module.css";
+import "../button/button.module.css";
+import "./menu.module.css";
+
+export interface Props extends HTMLAttributes<"div"> {
+  /** What ties the button to the list. Every menu on a page needs one of its own. */
+  id: string;
+  /** What the button says. Leave it out only when the button is your own: it names the menu in `popovertarget`. */
+  label?: string | undefined;
+  /** How the button looks. `icon` hides the label. */
+  variant?: "frame" | "primary" | "underline" | "icon" | undefined;
+  /** The icon of the button. An arrow down unless set. */
+  icon?: IconName | undefined;
+}
+
+const {
+  id,
+  label,
+  variant,
+  icon = "chevron-down",
+  popover = "auto",
+  slot: _,
+  class: more,
+  ...rest
+} = Astro.props;
+---
+
+{label !== undefined &&
+  (variant === "icon" ? (
+    <button type="button" class="fp-button" data-variant="icon" title={label} popovertarget={id}>
+      <span class="fp-icon" data-icon={icon}></span>
+      <span class="fp-visually-hidden">{label}</span>
+    </button>
+  ) : (
+    <button
+      type="button"
+      class="fp-button"
+      data-variant={unless("frame", variant)}
+      popovertarget={id}
+    >
+      {label} <span class="fp-icon" data-icon={icon}></span>
+    </button>
+  ))}
+<div {...rest} id={id} popover={popover} class={classes("fp-menu", more)}>
+  <slot />
+  <script>
+    import { commands } from "../../scripts/commands.ts";
+    import { run } from "../../scripts/run.ts";
+
+    run({ commands });
+  </script>
+</div>

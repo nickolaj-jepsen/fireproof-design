@@ -1,0 +1,73 @@
+---
+import Contents from "./Contents.astro";
+---
+
+<fp-example name="In a rail">
+  <div style="max-width: 18rem">
+    <Contents
+      headings={[
+        { depth: 2, slug: "why", text: "Why it snaps" },
+        { depth: 2, slug: "print", text: "Print it" },
+        { depth: 3, slug: "material", text: "Which material" },
+        { depth: 3, slug: "supports", text: "Supports, and how to print without them" },
+        { depth: 2, slug: "mount", text: "Mount it on the pegboard" },
+        { depth: 2, slug: "changelog", text: "Changelog" },
+      ]}
+    />
+  </div>
+</fp-example>
+
+<fp-example name="With its text">
+  <div
+    style="
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+      gap: var(--fp-space-5);
+    "
+  >
+    <Contents
+      label="In this story"
+      headings={[
+        { depth: 2, slug: "boat", text: "From a boat" },
+        { depth: 2, slug: "ridges", text: "The ridges" },
+        { depth: 2, slug: "morning", text: "Morning" },
+        { depth: 2, slug: "sizes", text: "Sizes" },
+      ]}
+    />
+    <div
+      style="
+        height: 16rem;
+        overflow-y: auto;
+        padding-inline-end: var(--fp-space-4);
+        font-size: var(--fp-size-ui);
+        line-height: var(--fp-line-ui);
+      "
+      tabindex="0"
+      role="region"
+      aria-label="Fog on the fjord"
+    >
+      <h2 id="boat" style="padding-block: var(--fp-space-3) var(--fp-space-1)">
+        <strong>From a boat</strong>
+      </h2>
+      <p>
+        The ridges come from a map of the coast, seen from a boat 2 km out. Each one is a little
+        lighter than the one before it, the way fog takes the dark out of a mountain.
+      </p>
+      <h2 id="ridges" style="padding-block: var(--fp-space-3) var(--fp-space-1)">
+        <strong>The ridges</strong>
+      </h2>
+      <p>
+        The first version had 7. They made one gray area on a phone, so only 3 are left. The nearest
+        one is the darkest, and that is where the eye starts.
+      </p>
+      <h2 id="morning" style="padding-block: var(--fp-space-3) var(--fp-space-1)">
+        <strong>Morning</strong>
+      </h2>
+      <p>In the light theme the same picture turns into a morning.</p>
+      <h2 id="sizes" style="padding-block: var(--fp-space-3) var(--fp-space-1)">
+        <strong>Sizes</strong>
+      </h2>
+      <p>A tall one for a phone, and 2 wide ones for a desk.</p>
+    </div>
+  </div>
+</fp-example>

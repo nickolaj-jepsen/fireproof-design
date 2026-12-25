@@ -1,0 +1,19 @@
+---
+/** The same, for views that each have an address of their own. */
+import type { HTMLAttributes } from "astro/types";
+import { type Announced, classes } from "../../astro.ts";
+import { unless } from "../../attributes.ts";
+import "./segmented.module.css";
+
+interface Own extends HTMLAttributes<"nav"> {
+  /** `underline` drops the frame, for a bar that already has one or a page with few controls. */
+  variant?: "frame" | "underline" | undefined;
+}
+export type Props = Own & Announced;
+
+const { variant, slot: _, class: more, ...rest } = Astro.props;
+---
+
+<nav {...rest} class={classes("fp-segmented", more)} data-variant={unless("frame", variant)}>
+  <slot />
+</nav>

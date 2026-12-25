@@ -1,0 +1,26 @@
+---
+import Link from "../link/Link.astro";
+import Footnote from "./Footnote.astro";
+import FootnoteRef from "./FootnoteRef.astro";
+import Footnotes from "./Footnotes.astro";
+---
+
+<fp-example name="Notes under a text">
+  <article>
+    <p style="max-width: var(--fp-measure)">
+      Fog on the fjord was taken before the first ferry.
+      <FootnoteRef note="ferry" n={1} /> The colors are as the camera saw them, apart from the red
+      roof
+      <FootnoteRef note="roof" n={2} /> at the end of the pier.
+    </p>
+    <Footnotes>
+      <Footnote id="ferry">
+        It leaves at 6:40 in winter. The <Link href="#timetable">timetable</Link> changes in April.
+      </Footnote>
+      <Footnote id="roof">
+        It was painted over a week later, so this may be the last picture of it. The new one is
+        gray.
+      </Footnote>
+    </Footnotes>
+  </article>
+</fp-example>

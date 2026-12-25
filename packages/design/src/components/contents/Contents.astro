@@ -1,0 +1,74 @@
+---
+/** The headings of a page. The script marks the one the reader is at. */
+import type { HTMLAttributes } from "astro/types";
+import { classes, fill } from "../../astro.ts";
+import "./contents.module.css";
+
+export interface Heading {
+  /** 2 for an `h2`. Anything deeper than the first level goes under the heading before it. */
+  depth: number;
+  /** The id of the heading in the page. */
+  slug: string;
+  /** Or a slot named after the `slug`, for a heading with markup in it. */
+  text: string;
+}
+export interface Props extends HTMLAttributes<"nav"> {
+  /** The headings in the order of the page, as a Markdown tool gives them. */
+  headings: readonly Heading[];
+  /** "On this page" unless set. */
+  label?: string | undefined;
+}
+
+const {
+  headings,
+  label = "On this page",
+  "aria-label": says = label,
+  slot: _,
+  class: more,
+  ...rest
+} = Astro.props;
+const { slots } = Astro;
+const top = Math.min(...headings.map((h) => h.depth));
+const groups: { heading: Heading; under: Heading[] }[] = [];
+for (const heading of headings) {
+  const last = groups.at(-1);
+  if (heading.depth > top && last) last.under.push(heading);
+  else groups.push({ heading, under: [] });
+}
+---
+
+<nav {...rest} aria-label={says} class={classes("fp-contents", more)} data-fp-contents="">
+  <p class="fp-contents-title" aria-hidden="true">
+    {label}
+  </p>
+  <ul role="list">
+    {groups.map(({ heading, under }) => (
+      <li>
+        <a
+          class="fp-contents-link"
+          href={`#${heading.slug}`}
+          set:html={fill(slots, heading.slug, heading.text)}
+        />
+        {under.length > 0 && (
+          <ul role="list">
+            {under.map((h) => (
+              <li>
+                <a
+                  class="fp-contents-link"
+                  href={`#${h.slug}`}
+                  set:html={fill(slots, h.slug, h.text)}
+                />
+              </li>
+            ))}
+          </ul>
+        )}
+      </li>
+    ))}
+  </ul>
+  <script>
+    import { contents } from "../../scripts/contents.ts";
+    import { run } from "../../scripts/run.ts";
+
+    run({ contents });
+  </script>
+</nav>

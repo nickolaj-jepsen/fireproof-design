@@ -1,0 +1,58 @@
+---
+/** The parts of a page or an app, on panels of their own. */
+import type { HTMLAttributes } from "astro/types";
+import { classes, styles } from "../../astro.ts";
+import { unless } from "../../attributes.ts";
+import "./panels.module.css";
+
+export interface Props extends HTMLAttributes<"div"> {
+  /** `main` when the panels are all that the page is about. It then has the id `main`. */
+  as?: "div" | "main" | undefined;
+  /** `sidebar` puts the first panel beside the second, `grid` gives equal columns, `stack` is one column. */
+  layout?: "stack" | "sidebar" | "grid" | undefined;
+  /** The panels fill the window and each scrolls on its own, like an app. */
+  fill?: boolean | undefined;
+  /** How wide the first panel is in `sidebar`. 13rem unless set. */
+  side?: string | undefined;
+  /** The least a column takes in `grid`. 20rem unless set. */
+  column?: string | undefined;
+  /** How tall the area is with `fill`. The window unless set, so take off what is above it. */
+  height?: string | undefined;
+}
+
+const {
+  as: tag = "div",
+  layout,
+  fill,
+  side,
+  column,
+  height,
+  id = tag === "main" ? "main" : undefined,
+  "data-surface": surface = "panels",
+  slot: _,
+  class: more,
+  style,
+  ...rest
+} = Astro.props;
+const attributes = {
+  id,
+  "data-surface": surface,
+  class: classes("fp-panels", more),
+  style: styles(
+    { "--fp-panels-side": side, "--fp-panels-column": column, "--fp-panels-height": height },
+    style,
+  ),
+  "data-layout": unless("stack", layout),
+  "data-fill": fill ? "" : undefined,
+};
+---
+
+{tag === "div" ? (
+  <div {...rest} {...attributes}>
+    <slot />
+  </div>
+) : (
+  <main {...rest} {...attributes}>
+    <slot />
+  </main>
+)}

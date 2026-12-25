@@ -6,7 +6,7 @@ import type { Contract, Example, Group } from "../src/contract.ts";
 
 export interface Component extends Contract {
   classes: Record<string, string>;
-  examples: (Omit<Example, "react"> & { react: string })[];
+  examples: (Omit<Example, "react"> & { astro: string; react: string })[];
   guide: string;
 }
 
@@ -24,7 +24,7 @@ const table = (head: string[], rows: string[][]): string =>
 
 const link = (name: string): string => `[${name}](${name}.md)`;
 
-/** One component: the guide, then what is public, then every example in HTML and React. */
+/** One component: the guide, then what is public, then every example in HTML, Astro and React. */
 export function componentMd(c: Component): string {
   const attributes = Object.entries(c.attributes ?? {}).map(([name, a]) => [
     `\`${name}\``,
@@ -47,17 +47,22 @@ export function componentMd(c: Component): string {
       .replaceAll(/\]\(\.\.\/([\w-]+)\/\)/g, "]($1.md)")
       .replaceAll(/\]\((?:\.\.\/)+docs\/([\w-]+)\.md\)/g, "](../$1.md)"),
     "## Markup",
-    `${c.classes.root ? `The class \`fp-${c.name}\` goes on: ${c.element}` : `It is a ${c.element}`}. React: ${c.react.map((r) => `\`${r}\``).join(", ")}.`,
+    `${c.classes.root ? `The class \`fp-${c.name}\` goes on: ${c.element}` : `It is a ${c.element}`}. Astro and React: ${c.react.map((r) => `\`${r}\``).join(", ")}.`,
     c.uses?.length && `It also needs the stylesheet of ${c.uses.map(link).join(", ")}.`,
     c.scripts?.length &&
-      `It needs the shared script \`${c.scripts.join("`, `")}\`, which \`start()\` runs.`,
+      `It needs the shared script \`${c.scripts.join("`, `")}\`, which \`start()\` runs. The Astro component brings it.`,
     parts.length && table(["Class", "For"], parts),
-    attributes.length &&
-      table(["Attribute", "React prop", "Values", "Default", "Meaning"], attributes),
-    properties.length && table(["Property", "React prop", "For"], properties),
+    attributes.length && table(["Attribute", "Prop", "Values", "Default", "Meaning"], attributes),
+    properties.length && table(["Property", "Prop", "For"], properties),
     "## Examples",
     ...c.examples.map((e) =>
-      [`### ${e.name}`, e.about, `\`\`\`html\n${e.html}\n\`\`\``, `\`\`\`tsx\n${e.react}\n\`\`\``]
+      [
+        `### ${e.name}`,
+        e.about,
+        `\`\`\`html\n${e.html}\n\`\`\``,
+        `\`\`\`astro\n${e.astro}\n\`\`\``,
+        `\`\`\`tsx\n${e.react}\n\`\`\``,
+      ]
         .filter(Boolean)
         .join("\n\n"),
     ),
@@ -76,14 +81,14 @@ export function agentsMd(components: Component[]): string {
       .join("\n");
   return `# Fireproof, for agents
 
-A design system: tokens, stylesheets, React server components and small scripts. The HTML is the contract, and React
-writes the same HTML. Read the page of a component before you use it.
+A design system: tokens, stylesheets, Astro and React components and small scripts. The HTML is the contract, and Astro
+and React write the same HTML. Read the page of a component before you use it.
 
 ## Rules
 
 - Use a component or a pattern that exists before you write CSS. Look below, then in [patterns](docs/patterns.md).
 - Take every color, size and space from a token, \`var(--fp-…)\`. A raw color is right in one theme only.
-- A look is \`data-variant\` in HTML and \`variant\` in React. Leave out the default.
+- A look is \`data-variant\` in HTML and \`variant\` in Astro and React. Leave out the default.
 - The accent marks what is chosen or current, and the one main action. Nothing else.
 - Set things apart with hairlines and space. No shadows, gradients or box in a box. Corners are square, except in panels.
 - Nothing changes size or place on load, hover or choice.
@@ -93,12 +98,15 @@ writes the same HTML. Read the page of a component before you use it.
 
 ## Set up
 
-- CSS: \`@fireproofed/design/css/fonts.css\` and \`css/core.css\`. React components bring their own stylesheet. In plain
-  HTML use \`css/all.css\`.
+- CSS: \`@fireproofed/design/css/fonts.css\` and \`css/core.css\`. Astro and React components bring their own stylesheet.
+  In plain HTML use \`css/all.css\`.
+- Astro: \`import Button from "@fireproofed/design/astro/Button.astro"\`. One path for each component, and each brings the
+  script it needs. Text goes in a prop, and markup in the slot with the name of that prop.
 - React: \`import { Button } from "@fireproofed/design/react"\`. What needs script starts it. Elsewhere call \`start()\` from
   \`@fireproofed/design/scripts\` once in the browser.
-- Controls take \`label\`, \`hint\` and \`error\` themselves and make their own ids. Choices take \`options\`. State goes in
-  \`value\` with \`onValueChange\`, and for a dialog in \`open\` with \`onClose\`.
+- Controls take \`label\`, \`hint\` and \`error\` themselves. React makes the ids, and in Astro they follow from the \`id\` or
+  the \`name\`. Choices take \`options\`. In React, state goes in \`value\` with \`onValueChange\`, and for a dialog in
+  \`open\` with \`onClose\`.
 - Text in Markdown: [markdown](docs/markdown.md). Never write a second renderer.
 - Other frameworks: [frameworks](docs/frameworks.md). All of it as data: \`components.json\`, \`tokens.json\`.
 - Switches, on any element: \`data-theme="light|dark"\`, \`data-density="compact"\`, \`data-surface="panels"\`,

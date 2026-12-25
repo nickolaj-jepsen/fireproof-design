@@ -1,0 +1,25 @@
+---
+/** One view. */
+import type { HTMLAttributes } from "astro/types";
+import { classes } from "../../astro.ts";
+import { type Current, currentAs } from "../../attributes.ts";
+import "./segmented.module.css";
+
+export interface Props extends HTMLAttributes<"a"> {
+  href: string;
+  /** This is the view the reader is on. */
+  current?: Current | undefined;
+}
+
+const {
+  current,
+  "aria-current": mark = currentAs("page", current),
+  slot: _,
+  class: more,
+  ...rest
+} = Astro.props;
+---
+
+<a {...rest} aria-current={mark} class={classes("fp-segmented-item", more)}>
+  <slot />
+</a>

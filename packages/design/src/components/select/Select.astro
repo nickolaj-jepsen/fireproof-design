@@ -1,0 +1,118 @@
+---
+/**
+ * One of many known answers. `class` and `style` go on the field when it has a `label`, and otherwise on the element
+ * around the select. Everything else goes on the select.
+ */
+import type { HTMLAttributes } from "astro/types";
+import {
+  type Labelled,
+  type OnlySlots,
+  type Option,
+  classes,
+  optionOf,
+  read,
+  scope,
+  when,
+} from "../../astro.ts";
+import { unless } from "../../attributes.ts";
+import Field from "../field/Field.astro";
+import "./select.module.css";
+
+interface Own extends Omit<HTMLAttributes<"select">, "multiple" | "size" | "value"> {
+  /** The `name` unless set. Set it when another control on the page has the same name. */
+  id?: string | undefined;
+  /** `underline` on reading pages with few controls. */
+  variant?: "frame" | "underline" | undefined;
+}
+type Answers =
+  | {
+      options: readonly Option[];
+      /** The one it starts with. The first unless set. */
+      value?: string | undefined;
+      children?: OnlySlots;
+    }
+  | {
+      options?: undefined;
+      value?: undefined;
+      /** `<option>`s, for groups of them, with `selected` on the one it starts with. */
+      children: unknown;
+    };
+export type Props = Own & Labelled & Answers;
+
+const {
+  label,
+  hint,
+  error,
+  layout,
+  id: given,
+  variant,
+  options,
+  value,
+  "aria-describedby": about,
+  "aria-invalid": invalid,
+  slot: _,
+  class: more,
+  style,
+  ...rest
+} = Astro.props;
+const { slots } = Astro;
+const id = given ?? rest.name;
+const words = { label, hint, error };
+const look = unless("frame", variant);
+const answers = options?.map(optionOf);
+---
+
+{when(read(slots, "Select", words, id, about), (said) =>
+  said ? (
+    <Field
+      {...scope(rest, more)}
+      id={id as string}
+      label={said.label}
+      hint={said.hint}
+      error={said.error}
+      layout={layout}
+      class={more}
+      style={style}
+    >
+      <span class="fp-select" data-variant={look}>
+        <select
+          {...rest}
+          id={id}
+          aria-describedby={said.by}
+          aria-invalid={invalid ?? (said.error ? "true" : undefined)}
+        >
+          {answers?.map((o) => (
+            <option
+              value={unless(o.label, o.value)}
+              selected={o.value === value}
+              disabled={o.disabled}
+            >
+              {o.label}
+            </option>
+          ))}
+          <slot />
+        </select>
+      </span>
+    </Field>
+  ) : (
+    <span
+      {...scope(rest, more)}
+      class={classes("fp-select", more)}
+      style={style}
+      data-variant={look}
+    >
+      <select {...rest} id={given} aria-describedby={about} aria-invalid={invalid}>
+        {answers?.map((o) => (
+          <option
+            value={unless(o.label, o.value)}
+            selected={o.value === value}
+            disabled={o.disabled}
+          >
+            {o.label}
+          </option>
+        ))}
+        <slot />
+      </select>
+    </span>
+  ),
+)}

@@ -1,0 +1,56 @@
+---
+import Segmented from "./Segmented.astro";
+import SegmentedLink from "./SegmentedLink.astro";
+import SegmentedNav from "./SegmentedNav.astro";
+---
+
+<fp-example name="In a form">
+  <Segmented label="Shape" name="shape" options={["16:9", "16:10", "21:9"]} />
+</fp-example>
+
+<fp-example name="Above what it changes">
+  <Segmented
+    aria-label="State"
+    name="state"
+    options={[
+      { value: "all", label: "All" },
+      { value: "waiting", label: "To review" },
+      { value: "running", label: "In progress" },
+      { value: "done", label: "Done" },
+    ]}
+    value="waiting"
+  />
+</fp-example>
+
+<fp-example name="Underline">
+  <Segmented
+    aria-label="View"
+    name="view"
+    variant="underline"
+    options={[
+      { value: "assembled", label: "Assembled" },
+      { value: "parts", label: "Parts" },
+      { value: "plate", label: "On the plate" },
+    ]}
+  />
+</fp-example>
+
+<fp-example name="As links">
+  <SegmentedNav aria-label="Tasks">
+    <SegmentedLink href="#open" current>Open</SegmentedLink>
+    <SegmentedLink href="#closed">Closed</SegmentedLink>
+  </SegmentedNav>
+</fp-example>
+
+<fp-example name="Not available">
+  <Segmented
+    aria-label="Quality"
+    name="quality"
+    options={[
+      { value: "draft", label: "Draft" },
+      { value: "normal", label: "Normal" },
+      { value: "fine", label: "Fine", disabled: true },
+    ]}
+    value="normal"
+  />
+</fp-example>
