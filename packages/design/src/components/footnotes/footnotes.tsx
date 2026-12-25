@@ -8,14 +8,14 @@ export interface FootnoteRefProps extends Omit<ComponentProps<"sup">, "id" | "ch
   /** Which number it has in the list. */
   n: number;
   /** What a screen reader says in place of the bare number. "Note" and the number, unless set. */
-  label?: string;
+  "aria-label"?: string;
 }
 
 /** The number in the text. Put it right after the word or the period, with no space. */
 export function FootnoteRef({
   note,
   n,
-  label = `Note ${n}`,
+  "aria-label": label = `Note ${n}`,
   className,
   ...rest
 }: FootnoteRefProps) {
@@ -28,15 +28,15 @@ export function FootnoteRef({
   );
 }
 
-export interface FootnotesProps extends ComponentProps<"section"> {
-  /** The heading, for screen readers. */
-  label?: ReactNode;
+export interface FootnotesProps extends Omit<ComponentProps<"section">, "title"> {
+  /** The heading. Only a screen reader says it. "Footnotes" unless set. */
+  title?: ReactNode;
 }
 
 /** The notes at the end of the text. */
 export function Footnotes({
   id = "footnotes",
-  label = "Footnotes",
+  title = "Footnotes",
   className,
   children,
   ...rest
@@ -49,7 +49,7 @@ export function Footnotes({
       className={cx(styles.root, className)}
     >
       <h2 className="fp-visually-hidden" id={`${id}-label`}>
-        {label}
+        {title}
       </h2>
       <ol>{children}</ol>
     </section>

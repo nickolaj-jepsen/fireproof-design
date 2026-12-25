@@ -10,5 +10,5 @@ export default contract({
   parts: {
     hint: "What it means, or what it costs, under the text. Part of the label, so it is read out with it.",
   },
-  react: ["Radio"],
+  react: ["Radio", "RadioGroup"],
 });

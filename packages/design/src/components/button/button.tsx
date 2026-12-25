@@ -15,7 +15,12 @@ type Own = Look & {
   /** The label. With `variant="icon"` it is hidden, and a screen reader still says it. */
   children: ReactNode;
 };
-type AsButton = Omit<ComponentProps<"button">, "children"> & { href?: undefined; link?: undefined };
+/** A command does nothing without the id of what it is for. */
+type Command =
+  | { command?: undefined }
+  | { command: NonNullable<ComponentProps<"button">["command"]>; commandfor: string };
+type AsButton = Omit<ComponentProps<"button">, "children" | "command"> &
+  Command & { href?: undefined; link?: undefined };
 type AsLink = Omit<ComponentProps<"a">, "children"> & {
   href: string;
   /** Draws the link, such as the one of your router. */

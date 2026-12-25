@@ -1,16 +1,51 @@
 import type { ComponentProps, ReactNode } from "react";
 import { cx, type LinkElement } from "../../lib.ts";
+import { Button, type ButtonProps } from "../button/button.tsx";
 import { Icon, type IconName } from "../icon/icon.tsx";
+import { Scripts } from "../scripts/scripts.tsx";
 import styles from "./menu.module.css";
 
-export interface MenuProps extends ComponentProps<"div"> {
-  /** What the button that opens it names in `popoverTarget`. */
+export interface MenuProps extends Omit<ComponentProps<"div">, "id"> {
+  /** What ties the button to the list. Every menu on a page needs one of its own. */
   id: string;
+  /** What the button says. Leave it out only when the button is your own: it names the menu in `popoverTarget`. */
+  label?: string;
+  /** How the button looks. `icon` hides the label. */
+  variant?: ButtonProps["variant"];
+  /** The icon of the button. An arrow down unless set. */
+  icon?: IconName;
 }
 
-/** A short list of actions that a button opens. Put it right after the button. */
-export function Menu({ className, ...rest }: MenuProps) {
-  return <div popover="auto" {...rest} className={cx(styles.root, className)} />;
+/** A button, and the short list of actions it opens. */
+export function Menu({
+  label,
+  variant,
+  icon = "chevron-down",
+  className,
+  children,
+  ...rest
+}: MenuProps) {
+  const list = (
+    <div popover="auto" {...rest} className={cx(styles.root, className)}>
+      {children}
+      <Scripts />
+    </div>
+  );
+  if (label === undefined) return list;
+  return (
+    <>
+      {variant === "icon" ? (
+        <Button variant="icon" icon={icon} title={label} popoverTarget={rest.id}>
+          {label}
+        </Button>
+      ) : (
+        <Button variant={variant} popoverTarget={rest.id}>
+          {label} <Icon name={icon} />
+        </Button>
+      )}
+      {list}
+    </>
+  );
 }
 
 /** Items that belong together. There is a hairline between 2 groups. */
@@ -30,7 +65,7 @@ type AsLink = Omit<ComponentProps<"a">, keyof Own> & {
 };
 export type MenuItemProps = Own & (AsButton | AsLink);
 
-/** One action. With the id of the menu as its `popoverTarget`, choosing it closes the menu. */
+/** One action. The shared script closes the menu when it is chosen. */
 export function MenuItem({ icon, className, children, link: A = "a", ...rest }: MenuItemProps) {
   const name = cx(styles.item, className);
   const content = (
@@ -46,12 +81,7 @@ export function MenuItem({ icon, className, children, link: A = "a", ...rest }: 
           {content}
         </A>
       ) : (
-        <button
-          type="button"
-          popoverTargetAction={"popoverTarget" in rest ? "hide" : undefined}
-          {...rest}
-          className={name}
-        >
+        <button type="button" {...rest} className={name}>
           {content}
         </button>
       )}

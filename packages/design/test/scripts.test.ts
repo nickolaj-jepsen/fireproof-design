@@ -2,20 +2,11 @@
  * Uses the shared scripts the way a reader does, with a keyboard and a mouse in a real browser. It draws the
  * examples from `dist`, so build first. CHROMIUM names the browser, and without it these are skipped.
  */
-import { readFileSync } from "node:fs";
-import { extname, join } from "node:path";
-import { type Browser, chromium, type Page } from "playwright-core";
+import type { Browser, Page } from "playwright-core";
 import { afterAll, beforeAll, describe, expect, test } from "vitest";
 import type { Example } from "../src/contract.ts";
-import { themeInit } from "../src/scripts/theme.ts";
+import { launch, openPage, SITE } from "./browser.ts";
 
-const DIST = join(import.meta.dirname, "../dist");
-const SITE = "https://fp.test";
-const TYPES: Record<string, string> = {
-  ".css": "text/css",
-  ".js": "text/javascript",
-  ".woff2": "font/woff2",
-};
 const lists = import.meta.glob<{ default: Example[] }>("../src/components/*/*.examples.tsx");
 
 const example = async (component: string, name: string): Promise<string> => {
@@ -27,32 +18,12 @@ const example = async (component: string, name: string): Promise<string> => {
 
 let browser: Browser;
 
-/** A page with this in its body, and all the scripts running. */
-async function open(body: string, { path = "/", head = "" } = {}): Promise<Page> {
-  const context = await browser.newContext({ permissions: ["clipboard-read", "clipboard-write"] });
-  const page = await context.newPage();
-  page.setDefaultTimeout(3000);
-  await page.route(`${SITE}/**`, (route) => {
-    const { pathname } = new URL(route.request().url());
-    if (!extname(pathname))
-      return route.fulfill({
-        contentType: "text/html",
-        body: `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Test</title><script>${themeInit}</script>
-<link rel="stylesheet" href="/css/all.css">${head}</head><body>${body}
-<script type="module" src="/scripts/auto.js"></script></body></html>`,
-      });
-    return route.fulfill({
-      contentType: TYPES[extname(pathname)] ?? "text/plain",
-      body: readFileSync(join(DIST, pathname)),
-    });
-  });
-  await page.goto(SITE + path);
-  return page;
-}
+const open = (body: string, options?: { path?: string; head?: string }): Promise<Page> =>
+  openPage(browser, body, options);
 
 describe.skipIf(!process.env.CHROMIUM)("in a browser", () => {
   beforeAll(async () => {
-    browser = await chromium.launch({ executablePath: process.env.CHROMIUM });
+    browser = await launch();
   });
   afterAll(() => browser?.close());
 
@@ -249,8 +220,8 @@ describe.skipIf(!process.env.CHROMIUM)("in a browser", () => {
 
   test("a dialog that a menu opened gives the focus to the menu's button", async () => {
     const page = await open(`<button type="button" popovertarget="m">Actions</button>
-<div id="m" popover="auto"><button type="button" popovertarget="m" popovertargetaction="hide">Hide</button>
-<button type="button" command="show-modal" commandfor="d">Delete</button></div>
+<div class="fp-menu" id="m" popover="auto"><button type="button" class="fp-menu-item">Hide</button>
+<button type="button" class="fp-menu-item" command="show-modal" commandfor="d">Delete</button></div>
 <dialog id="d"><button type="button" command="close" commandfor="d">Keep it</button></dialog>`);
     await page.getByRole("button", { name: "Actions" }).focus();
     await page.keyboard.press("Enter");
@@ -316,6 +287,13 @@ ${await example("theme", "System, light or dark")}`);
       expect(await height()).toBe(before);
     });
 
+    test("shows the first one when none is chosen", async () => {
+      const html = await example("gallery", "Pictures of one part");
+      const page = await open(html.replaceAll(" checked", ""));
+      expect(await shown(page)).toEqual(["A yellow bar with 3 slots."]);
+      expect(await page.locator(".fp-gallery-caption > p:visible").count()).toBe(1);
+    });
+
     test("the choice above shows one of the sets", async () => {
       const page = await open(await example("gallery", "Photos in 2 sets"));
       expect(await shown(page)).toEqual(["Fog between the hills of a fjord."]);
@@ -339,8 +317,12 @@ ${await example("theme", "System, light or dark")}`);
       expect(await page.locator("dialog[open]").count()).toBe(0);
       expect(await shown(page)).toEqual(["The bar from its end, with 2 hooks behind it."]);
       // The link of the picture on show, and not the one that is hidden now.
-      expect(await page.evaluate(() => document.activeElement?.checkVisibility())).toBe(true);
-      expect(await page.evaluate(() => document.activeElement?.textContent)).toBe("Expand");
+      const focus = () =>
+        page.evaluate(() => {
+          const at = document.activeElement;
+          return at?.checkVisibility() ? at.textContent : null;
+        });
+      await expect.poll(focus).toBe("Expand");
     });
 
     test("a click on a picture opens it, and one beside it closes it", async () => {

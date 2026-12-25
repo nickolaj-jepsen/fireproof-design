@@ -14,14 +14,13 @@ something that happens the moment it's pressed, use a [switch](../switch/). To p
 ## Some of them
 
 A box above a group can show that some are checked and others are not. HTML has no attribute for this, so script sets
-it:
+it, and in React `indeterminate` does:
 
 ```js
 all.indeterminate = checked > 0 && checked < files.length;
 ```
 
-In React, do the same in the `ref` of a client component. It only changes how the box looks: `checked` still says what
-is sent.
+It only changes how the box looks: `checked` still says what is sent.
 
 ## Without words
 
@@ -31,5 +30,5 @@ reader: `aria-label="Pick bag-comb.stl"`.
 ## For screen readers
 
 It's a real checkbox inside its label, so the text and the hint are its name. When it has an error, set
-`aria-invalid="true"` on it, and put the text in `error` on the field set around it. With an `id`, the field set points
-to the error by itself. In HTML, set `aria-describedby` on the `<fieldset>`.
+`aria-invalid="true"` on it, and put the text in `error` on the field set around it, which then points to it. In HTML, set
+`aria-describedby` on the `<fieldset>`.

@@ -1,65 +1,37 @@
-import type { ComponentProps, CSSProperties, ReactNode } from "react";
+import { type ComponentProps, type CSSProperties, type ReactElement, useId } from "react";
+import { type Text, useField } from "../../control.tsx";
 import { cx, unless } from "../../lib.ts";
 import styles from "./field.module.css";
 
-export interface FieldProps extends Omit<ComponentProps<"div">, "id"> {
-  /** The id of the control inside. The hint and the error are `<id>-hint` and `<id>-error`. */
-  id: string;
-  label: ReactNode;
-  hint?: ReactNode;
-  /** What is wrong and how to fix it. Set `aria-invalid` on the control as well. */
-  error?: ReactNode;
-  /** `row` puts the label beside the control, in a `FieldGroup` with room for both. */
-  layout?: "stack" | "row";
+export interface FieldProps extends Text, Omit<ComponentProps<"div">, "children" | "id"> {
+  /** Goes in front of the id. */
+  name?: string;
+  /** The id of the control. Made up unless set. */
+  id?: string;
+  /** Draws the control. Put what it gets on the element that takes the focus. */
+  children: (control: {
+    id: string;
+    "aria-describedby"?: string;
+    "aria-invalid"?: true;
+  }) => ReactElement;
 }
 
-/** The value of `aria-describedby` for a control with a hint, an error, or both. */
-export const describedBy = (id: string, ...parts: ("error" | "hint")[]): string =>
-  parts.map((part) => `${id}-${part}`).join(" ");
-
-/** A control with its label, hint and error. */
-export function Field({
-  id,
-  label,
-  hint,
-  error,
-  layout,
-  className,
-  children,
-  ...rest
-}: FieldProps) {
-  return (
-    <div {...rest} className={cx(styles.root, className)} data-layout={unless("stack", layout)}>
-      <label className={styles.label} htmlFor={id}>
-        {label}
-      </label>
-      {children}
-      {error && (
-        <p className={styles.error} id={`${id}-error`}>
-          {error}
-        </p>
-      )}
-      {hint && (
-        <p className={styles.hint} id={`${id}-hint`}>
-          {hint}
-        </p>
-      )}
-    </div>
+/** The label, the hint and the error around a control of your own. The others take them as props. */
+export function Field({ children, ...props }: FieldProps) {
+  const { control, around } = useField(props);
+  const { id, "aria-describedby": about, "aria-invalid": invalid } = control;
+  return around(
+    children({
+      id: id as string,
+      "aria-describedby": about,
+      "aria-invalid": invalid ? true : undefined,
+    }),
   );
 }
 
-export interface FieldSetProps extends ComponentProps<"fieldset"> {
-  /** The question all the controls inside answer. */
-  label: ReactNode;
-  /** With an `id` on the set, a screen reader says the hint and the error along with the question. */
-  hint?: ReactNode;
-  /** What is wrong and how to fix it. */
-  error?: ReactNode;
-  /** `row` puts the question beside the controls, in a `FieldGroup` with room for both. */
-  layout?: "stack" | "row";
-}
+export interface FieldSetProps extends Text, ComponentProps<"fieldset"> {}
 
-/** A few controls that answer one question, such as radios. */
+/** A few controls that answer one question, such as a width and a height. */
 export function FieldSet({
   id,
   label,
@@ -70,11 +42,15 @@ export function FieldSet({
   children,
   ...rest
 }: FieldSetProps) {
-  const parts = [error && ("error" as const), hint && ("hint" as const)].filter((p) => !!p);
+  const made = useId();
+  const base = id ?? `${rest.name ?? "set"}${made}`;
   return (
     <fieldset
-      aria-describedby={id && parts.length ? describedBy(id, ...parts) : undefined}
       {...rest}
+      aria-describedby={
+        cx(rest["aria-describedby"], !!error && `${base}-error`, !!hint && `${base}-hint`) ||
+        undefined
+      }
       id={id}
       className={cx(styles.root, className)}
       data-layout={unless("stack", layout)}
@@ -82,12 +58,12 @@ export function FieldSet({
       <legend className={styles.label}>{label}</legend>
       {children}
       {error && (
-        <p className={styles.error} id={id && `${id}-error`}>
+        <p className={styles.error} id={`${base}-error`}>
           {error}
         </p>
       )}
       {hint && (
-        <p className={styles.hint} id={id && `${id}-hint`}>
+        <p className={styles.hint} id={`${base}-hint`}>
           {hint}
         </p>
       )}

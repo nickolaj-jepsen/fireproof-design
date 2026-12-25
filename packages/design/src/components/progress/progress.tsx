@@ -1,10 +1,9 @@
-import type { ComponentProps, ReactNode } from "react";
-import { cx } from "../../lib.ts";
+import { type ComponentProps, type ReactNode, useId } from "react";
+import { type Announced, cx } from "../../lib.ts";
 import styles from "./progress.module.css";
 
-/** What a screen reader calls it. The `id` is for a `<label>` that names it in `htmlFor`. */
-type Named = { "aria-label": string } | { "aria-labelledby": string } | { id: string };
-export type ProgressBarProps = ComponentProps<"progress"> & Named;
+export type ProgressBarProps = ComponentProps<"progress"> &
+  (Announced | { /** For a `<label>` that names it in `htmlFor`. */ id: string });
 
 /** Of nothing there is no part, and the browser would take a `max` of 0 for 1. */
 const isKnown = (max: number | string | undefined): boolean => max === undefined || Number(max) > 0;
@@ -16,8 +15,8 @@ export function ProgressBar({ value, max, className, ...rest }: ProgressBarProps
 }
 
 export interface ProgressProps extends Omit<ComponentProps<"div">, "id" | "children"> {
-  /** The id of the bar inside. */
-  id: string;
+  /** The id of the bar inside. Made up unless set. */
+  id?: string;
   /** What is happening. */
   label: ReactNode;
   /** How much is done. Leave it out while that isn't known. */
@@ -30,7 +29,7 @@ export interface ProgressProps extends Omit<ComponentProps<"div">, "id" | "child
 
 /** How far along something is. */
 export function Progress({
-  id,
+  id: given,
   label,
   value,
   max = 100,
@@ -38,6 +37,8 @@ export function Progress({
   className,
   ...rest
 }: ProgressProps) {
+  const made = useId();
+  const id = given ?? `progress${made}`;
   return (
     <div {...rest} className={cx(styles.root, className)}>
       <label htmlFor={id}>{label}</label>

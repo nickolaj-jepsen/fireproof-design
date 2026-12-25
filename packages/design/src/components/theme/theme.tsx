@@ -1,9 +1,11 @@
-import type { ComponentProps } from "react";
-import { Segmented, SegmentedOption } from "../segmented/segmented.tsx";
+import type { HTMLAttributes } from "react";
+import { Scripts } from "../scripts/scripts.tsx";
+import { Segmented } from "../segmented/segmented.tsx";
 
-export interface ThemePickerProps extends ComponentProps<"fieldset"> {
-  /** The question, for a screen reader. */
-  label?: string;
+export interface ThemePickerProps extends Omit<
+  HTMLAttributes<HTMLElement>,
+  "children" | "defaultValue" | "onChange"
+> {
   /** The words for the 3 choices, in another language or as a shorter text. */
   system?: string;
   light?: string;
@@ -12,9 +14,8 @@ export interface ThemePickerProps extends ComponentProps<"fieldset"> {
   name?: string;
 }
 
-/** Lets the reader choose the theme. It needs `<Scripts />`, and `themeInit` in the head of the page. */
+/** Lets the reader choose the theme. It needs `themeInit` in the head of the page. */
 export function ThemePicker({
-  label = "Theme",
   system = "System",
   light = "Light",
   dark = "Dark",
@@ -22,19 +23,21 @@ export function ThemePicker({
   ...rest
 }: ThemePickerProps) {
   return (
-    <fieldset {...rest} data-fp-theme="" data-fp-script="">
-      <legend className="fp-visually-hidden">{label}</legend>
-      <Segmented variant="underline">
-        <SegmentedOption name={name} value="system" defaultChecked>
-          {system}
-        </SegmentedOption>
-        <SegmentedOption name={name} value="light">
-          {light}
-        </SegmentedOption>
-        <SegmentedOption name={name} value="dark">
-          {dark}
-        </SegmentedOption>
-      </Segmented>
-    </fieldset>
+    <>
+      <Scripts />
+      <Segmented
+        variant="underline"
+        aria-label="Theme"
+        {...rest}
+        name={name}
+        options={[
+          { value: "system", label: system },
+          { value: "light", label: light },
+          { value: "dark", label: dark },
+        ]}
+        data-fp-theme=""
+        data-fp-script=""
+      />
+    </>
   );
 }

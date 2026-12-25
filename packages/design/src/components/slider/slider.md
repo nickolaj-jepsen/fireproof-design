@@ -6,8 +6,8 @@ number matters, use an [input](../input/). For a few steps with names, use a [se
 - **Show the result while it moves.** A slider that only counts after a Save button is a slow way to type a number.
 - **Leave out the value when the result can be seen.** Show it when it's a number people know or will write down.
 - **Give the value its unit:** "15%", "0.20 mm".
-- **Set how wide the value can get**, with `outputWidth` or `--fp-slider-output`. Otherwise the track changes length
-  under the pointer.
+- **Keep the track from changing length under the pointer.** React finds the width of the longest value from `min` and
+  `max`. In HTML set `--fp-slider-output`. To line up a few sliders, give all of them the same `outputWidth`.
 - **Use steps people can hit.** 100 steps on a phone are 3px each.
 - **Offer a way back to the start value** when there is a right one.
 
@@ -17,10 +17,18 @@ The browser moves the slider, but the value after it is ordinary text. Set `unit
 and the shared script writes the value there, with as many decimals as the steps have. Use an empty unit for a bare
 number.
 
-For any other words, such as "Coarse", set `output` from your own state.
+When your state holds the value, `format` can say it in any other words:
+
+```tsx
+<Slider
+  label="Grain"
+  value={grain}
+  onValueChange={setGrain}
+  format={(grain) => (grain > 50 ? "Coarse" : "Fine")}
+/>
+```
 
 ## For screen readers
 
-The slider reads its own number, and the script gives it the unit as well, in `aria-valuetext`. When you set `output`
-yourself, set `aria-valuetext` to the same words. `aria-live="off"` on the `output` keeps the text after the track from
-being read a second time.
+The slider reads its own number, and `aria-valuetext` gives it the unit or the words as well. `aria-live="off"` on the
+`output` keeps the text after the track from being read a second time.

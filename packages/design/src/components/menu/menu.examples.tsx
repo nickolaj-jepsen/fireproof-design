@@ -1,6 +1,4 @@
 import { examples } from "../../contract.ts";
-import { Button } from "../button/button.tsx";
-import { Icon } from "../icon/icon.tsx";
 import { Menu, MenuGroup, MenuItem } from "./menu.tsx";
 
 export default examples([
@@ -9,17 +7,14 @@ export default examples([
     about: "The one that destroys something comes last, in a group of its own.",
     react: (
       <>
-        <Button popoverTarget="task-actions">
-          Actions <Icon name="chevron-down" />
-        </Button>
-        <Menu id="task-actions">
+        <Menu id="task-actions" label="Actions">
           <MenuGroup>
-            <MenuItem popoverTarget="task-actions">Rename</MenuItem>
-            <MenuItem popoverTarget="task-actions">Move to another project</MenuItem>
+            <MenuItem>Rename</MenuItem>
+            <MenuItem>Move to another project</MenuItem>
             <MenuItem href="/tasks/42/log">Show the log</MenuItem>
           </MenuGroup>
           <MenuGroup>
-            <MenuItem popoverTarget="task-actions">Delete the task</MenuItem>
+            <MenuItem>Delete the task</MenuItem>
           </MenuGroup>
         </Menu>
       </>
@@ -27,12 +22,12 @@ export default examples([
     html: `<button type="button" class="fp-button" popovertarget="task-actions">Actions <span class="fp-icon" data-icon="chevron-down"></span></button>
 <div class="fp-menu" id="task-actions" popover="auto">
   <ul role="list" class="fp-menu-group">
-    <li><button type="button" class="fp-menu-item" popovertarget="task-actions" popovertargetaction="hide">Rename</button></li>
-    <li><button type="button" class="fp-menu-item" popovertarget="task-actions" popovertargetaction="hide">Move to another project</button></li>
+    <li><button type="button" class="fp-menu-item">Rename</button></li>
+    <li><button type="button" class="fp-menu-item">Move to another project</button></li>
     <li><a class="fp-menu-item" href="/tasks/42/log">Show the log</a></li>
   </ul>
   <ul role="list" class="fp-menu-group">
-    <li><button type="button" class="fp-menu-item" popovertarget="task-actions" popovertargetaction="hide">Delete the task</button></li>
+    <li><button type="button" class="fp-menu-item">Delete the task</button></li>
   </ul>
 </div>`,
   },

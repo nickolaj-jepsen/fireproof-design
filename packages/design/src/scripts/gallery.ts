@@ -27,9 +27,8 @@ function step(gallery: Element, by: number): void {
   const next = now && all.at((all.indexOf(now) + by) % all.length);
   const radio = next && radioOf(next);
   if (!radio || next === now) return;
-  radio.checked = true;
-  // The page may keep track of the choice.
-  for (const type of ["input", "change"]) radio.dispatchEvent(new Event(type, { bubbles: true }));
+  // As a reader would, so that whatever keeps track of the choice hears of it. React listens for the click.
+  radio.click();
 }
 
 /** Puts the picture on show in the large view. */
@@ -92,49 +91,58 @@ export function gallery(): void {
   const galleryOf = (target: EventTarget | null | undefined): Element | null | undefined =>
     target instanceof Element ? target.closest("[data-fp-gallery]") : undefined;
 
-  document.addEventListener("click", (event) => {
-    const at = event.target as Element;
-    const root = galleryOf(at);
-    if (!root) return;
+  document.addEventListener(
+    "click",
+    (event) => {
+      const at = event.target as Element;
+      const root = galleryOf(at);
+      if (!root) return;
 
-    const button = at.closest<HTMLElement>("[data-fp-gallery-step]");
-    if (button) {
-      step(root, Number(button.dataset.fpGalleryStep));
-      return;
-    }
-    const large = at.closest<HTMLElement>(".fp-gallery-large");
-    const picture = large?.querySelector("img");
-    if (large && picture) {
-      const zoom = large.dataset.fpZoom;
-      const [x, y] = spot(picture, event);
-      if (zoom === "out") large.dataset.fpZoom = "in";
-      else if (Math.abs(x - 0.5) > 0.5 || Math.abs(y - 0.5) > 0.5) large.closest("dialog")?.close();
-      else if (zoom) {
-        large.dataset.fpZoom = "out";
-        // What was under the pointer goes to the middle.
-        large.scrollLeft = x * picture.width - large.clientWidth / 2;
-        large.scrollTop = y * picture.height - large.clientHeight / 2;
+      const button = at.closest<HTMLElement>("[data-fp-gallery-step]");
+      if (button) {
+        step(root, Number(button.dataset.fpGalleryStep));
+        return;
       }
-      return;
-    }
-    // With a key held down the browser opens the link somewhere else.
-    if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
-    const item = at.closest(ITEM);
-    const expand = at.closest("[data-fp-gallery-expand]");
-    const stage = at.closest(".fp-gallery-picture") && at instanceof HTMLImageElement;
-    if (!item || !linkOf(item) || !(expand || stage)) return;
-    event.preventDefault();
-    open(root);
-  });
+      const large = at.closest<HTMLElement>(".fp-gallery-large");
+      const picture = large?.querySelector("img");
+      if (large && picture) {
+        const zoom = large.dataset.fpZoom;
+        const [x, y] = spot(picture, event);
+        if (zoom === "out") large.dataset.fpZoom = "in";
+        else if (Math.abs(x - 0.5) > 0.5 || Math.abs(y - 0.5) > 0.5)
+          large.closest("dialog")?.close();
+        else if (zoom) {
+          large.dataset.fpZoom = "out";
+          // What was under the pointer goes to the middle.
+          large.scrollLeft = x * picture.width - large.clientWidth / 2;
+          large.scrollTop = y * picture.height - large.clientHeight / 2;
+        }
+        return;
+      }
+      // With a key held down the browser opens the link somewhere else.
+      if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+      const item = at.closest(ITEM);
+      const expand = at.closest("[data-fp-gallery-expand]");
+      const stage = at.closest(".fp-gallery-picture") && at instanceof HTMLImageElement;
+      if (!item || !linkOf(item) || !(expand || stage)) return;
+      event.preventDefault();
+      open(root);
+    },
+    true,
+  );
 
-  document.addEventListener("change", (event) => {
-    const root = galleryOf(event.target);
-    const view = root?.querySelector<HTMLDialogElement>(":scope > dialog[open]");
-    if (!root || !view) return;
-    fill(root, view);
-    const said = [...view.querySelectorAll<HTMLElement>(".fp-gallery-head > p")];
-    say(said.map((p) => p.textContent).join(", "));
-  });
+  document.addEventListener(
+    "change",
+    (event) => {
+      const root = galleryOf(event.target);
+      const view = root?.querySelector<HTMLDialogElement>(":scope > dialog[open]");
+      if (!root || !view) return;
+      fill(root, view);
+      const said = [...view.querySelectorAll<HTMLElement>(".fp-gallery-head > p")];
+      say(said.map((p) => p.textContent).join(", "));
+    },
+    true,
+  );
 
   // It doesn't bubble.
   document.addEventListener(

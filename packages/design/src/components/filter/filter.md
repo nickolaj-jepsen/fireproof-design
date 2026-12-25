@@ -24,11 +24,28 @@ opened until the search is cleared.
 The count, the message and the buttons that clear can stand anywhere on the page, as long as they are nearer to this field
 than to another one.
 
+## When React draws the list
+
+The script works on a list that stays as it is. A list that comes from state is searched there. Keep the search in state,
+draw what matches, and tell the filter how many there are:
+
+```tsx
+const [search, setSearch] = useState("");
+const shown = jobs.filter((job) => matches(search, job.name, job.state));
+
+<Filter things="jobs" value={search} onValueChange={setSearch} shown={shown.length} all={jobs.length} />
+<List>{shown.map((job) => …)}</List>;
+```
+
+`matches` is what the script uses too: every word, in any order, whatever the case and the accents. "Select all" then
+selects what is on the screen, which it can't when the script has only hidden the rest.
+
 ## In a head
 
 As the `end` of a [section](../section/) it takes no room of its own. The message is too long for the head, so give the
 filter `none={false}` and put a `FilterNone`, or `fp-filter-none`, right after the list. When nothing matches the list is
-hidden, and the message has its place.
+hidden, and the message has its place. With the search in state, give it `term` and `onClear`, and draw it only when
+nothing matches.
 
 ## With a choice beside it
 

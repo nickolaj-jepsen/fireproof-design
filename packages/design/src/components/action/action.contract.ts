@@ -9,7 +9,7 @@ export default contract({
     "a when it goes somewhere or saves a file, or button with type=button. An icon comes first in it",
   parts: {
     label: "The words. The accent line is under them only.",
-    note: "What to know before choosing, such as the size of a file.",
+    hint: "What to know before choosing, such as the size of a file.",
     row: "Around the action and quieter ones beside it.",
   },
   attributes: {

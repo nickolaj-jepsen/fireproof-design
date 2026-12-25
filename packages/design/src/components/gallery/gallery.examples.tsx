@@ -17,7 +17,7 @@ export default examples([
     about: "Choose a small picture, or open the large view and use the arrow keys.",
     react: (
       <Gallery
-        label="Pictures of the bag comb"
+        aria-label="Pictures of the bag comb"
         pictures={[
           {
             name: "Front",
@@ -84,7 +84,7 @@ export default examples([
     about: "Photos can fill their place. The small ones then have the shape of the photos.",
     react: (
       <Gallery
-        label="Pictures from the pier"
+        aria-label="Pictures from the pier"
         fit="cover"
         ratio="3 / 2"
         actions={<Button icon="download">All of them</Button>}

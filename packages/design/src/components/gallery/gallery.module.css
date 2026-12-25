@@ -34,7 +34,8 @@
     --_gap: var(--fp-space-2);
   }
 }
-/* Each picture brings all 3, and its own radio says whether it is the one on show. */
+/* Each picture brings all 3, and its own radio says whether it is the one on show. The first one is when none is chosen:
+   2 galleries whose radios got the same name share one choice. */
 .item {
   display: contents;
 }
@@ -62,7 +63,7 @@
     height: 100%;
     object-fit: contain;
   }
-  .item:has(> .thumb > input:not(:checked)) > & {
+  .item:has(> .thumb > input:not(:checked)):not(.set:not(:has(:checked)) > :first-child) > & {
     display: none;
   }
   /* Only the script can open the large view from here. */
@@ -92,7 +93,7 @@
     margin-inline-start: auto;
     margin-block: calc((var(--fp-line-ui) - var(--fp-control)) / 2);
   }
-  .item:has(> .thumb > input:not(:checked)) > & {
+  .item:has(> .thumb > input:not(:checked)):not(.set:not(:has(:checked)) > :first-child) > & {
     visibility: hidden;
   }
 }

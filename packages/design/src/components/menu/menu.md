@@ -21,12 +21,21 @@ and people hear how many there are.
 ## Opening and closing
 
 The browser does most of it: the button says whether the menu is open, Escape or a click outside closes it, and only one
-is open at a time. The shared script closes it when Tab leaves it. `popoverTarget`, or `popovertarget` in HTML, holds the id of the menu, on the button and on
-each item. `popovertargetaction="hide"` closes the menu when an item is chosen, and `MenuItem` sets it. An item with an
-`href` is a link, and `link` draws it with the link of your router.
+is open at a time. `popovertarget` on the button holds the id of the menu. The shared script closes it when an item is
+chosen, and when Tab leaves it. The focus is then back on the button.
 
-An item that opens a [dialog](../dialog/) has `command` and `commandfor` instead, and the dialog closes the menu. When the
-dialog closes, the item that opened it is out of sight, so the script gives the focus back to the button of the menu.
+`Menu` draws the button as well, with `label`, and `variant` and `icon` for how it looks. Leave out the `label` to bring
+your own button. The `id` can't be made up for you, because with 2 of the same the wrong menu would open.
+
+```tsx
+<Menu id="task-actions" label="Actions">
+  <MenuItem onClick={rename}>Rename</MenuItem>
+  <MenuItem href="/log">Read the log</MenuItem>
+</Menu>
+```
+
+An item with an `href` is a link, and `link` draws it with the link of your router. An item that opens a
+[dialog](../dialog/) has `command` and `commandfor`, or sets your state.
 
 The menu stands under its button, or over it when there is no room below. In browsers from before 2026 it can open in
 the middle of the window.

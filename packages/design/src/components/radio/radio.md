@@ -4,7 +4,8 @@ Use radios when the reader picks one of 2 to 7 and has to compare them first. Wh
 
 ## Rules
 
-- **Put them in a [field set](../field/)**, whose label is the question. A screen reader reads it with each choice.
+- **The `label` is the question.** A screen reader reads it with each choice. In HTML, put the radios in a
+  [field set](../field/).
 - **Choose one from the start**, the one most people want. An empty group can't be made empty again.
 - **If no answer is a safe guess, choose none and make it `required`.** The reader then has to decide.
 - **Always under each other.** Side by side, it's hard to see which circle belongs to which word.
@@ -12,6 +13,25 @@ Use radios when the reader picks one of 2 to 7 and has to compare them first. Wh
 - **"None" and "Something else" are choices too.** Write them out, last.
 - **Give each one a `hint`, or `fp-radio-hint`, or none of them.** It says what the choice means or costs, and is read
   out with it.
+
+## In React
+
+`RadioGroup` takes the choices as `options`, each with a `value`, a `label` and maybe a `hint`:
+
+```tsx
+<RadioGroup
+  label="Before work is merged"
+  name="review"
+  defaultValue="always"
+  options={[
+    { value: "always", label: "Ask me every time" },
+    { value: "checks", label: "Merge when the checks pass", hint: "Changes to secrets still ask." },
+  ]}
+/>
+```
+
+`onValueChange` gives the chosen value. A single `Radio` is for a row of a table, and for a choice that holds markup in an
+`.astro` file.
 
 ## For the keyboard
 

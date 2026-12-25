@@ -1,5 +1,6 @@
 import type { ComponentProps, ReactNode } from "react";
 import { cx } from "../../lib.ts";
+import { Scripts } from "../scripts/scripts.tsx";
 import styles from "./contents.module.css";
 
 export interface Heading {
@@ -34,6 +35,7 @@ export function Contents({ headings, label = "On this page", className, ...rest 
   }
   return (
     <nav aria-label={label} data-fp-contents="" {...rest} className={cx(styles.root, className)}>
+      <Scripts />
       <p className={styles.title} aria-hidden="true">
         {label}
       </p>

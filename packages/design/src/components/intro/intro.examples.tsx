@@ -46,7 +46,7 @@ export default examples([
         }
         actions={
           <>
-            <Action icon="download" note="1.2 MB" href="#bag-comb.stl">
+            <Action icon="download" hint="1.2 MB" href="#bag-comb.stl">
               Download STL
             </Action>
             <Button variant="underline" href="#source">
@@ -73,7 +73,7 @@ export default examples([
     <a class="fp-action" href="#bag-comb.stl">
       <span class="fp-icon" data-icon="download"></span>
       <span class="fp-action-label">Download STL</span>
-      <span class="fp-action-note">1.2 MB</span>
+      <span class="fp-action-hint">1.2 MB</span>
     </a>
     <a href="#source" class="fp-button" data-variant="underline">See the source</a>
   </div>

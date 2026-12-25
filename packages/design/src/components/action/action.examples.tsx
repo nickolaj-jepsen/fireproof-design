@@ -16,11 +16,11 @@ export default examples([
 </a>`,
   },
   {
-    name: "With a note and other ways",
+    name: "With a hint and other ways",
     about: "The other ways are underlined buttons or links, on the same line of text.",
     react: (
       <ActionRow>
-        <Action icon="download" href="/bag-comb.3mf" note="248 kB" download>
+        <Action icon="download" href="/bag-comb.3mf" hint="248 kB" download>
           Download 3MF
         </Action>
         <Button variant="underline" href="/bag-comb.stl" download>
@@ -35,7 +35,7 @@ export default examples([
   <a class="fp-action" href="/bag-comb.3mf" download>
     <span class="fp-icon" data-icon="download"></span>
     <span class="fp-action-label">Download 3MF</span>
-    <span class="fp-action-note">248 kB</span>
+    <span class="fp-action-hint">248 kB</span>
   </a>
   <a class="fp-button" data-variant="underline" href="/bag-comb.stl" download>Download STL</a>
   <a class="fp-button" data-variant="underline" href="https://example.com/bag-comb"><span class="fp-icon" data-icon="external"></span>Source</a>
@@ -52,16 +52,16 @@ export default examples([
   },
   {
     name: "Not available",
-    about: "The note says why.",
+    about: "The hint says why.",
     react: (
-      <Action icon="download" aria-disabled="true" note="not built yet">
+      <Action icon="download" aria-disabled="true" hint="not built yet">
         Download 3MF
       </Action>
     ),
     html: `<button type="button" class="fp-action" aria-disabled="true">
   <span class="fp-icon" data-icon="download"></span>
   <span class="fp-action-label">Download 3MF</span>
-  <span class="fp-action-note">not built yet</span>
+  <span class="fp-action-hint">not built yet</span>
 </button>`,
   },
 ]);

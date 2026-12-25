@@ -26,5 +26,5 @@ It is the same list, at full width and with taller rows. Put a long one after th
 
 ## For screen readers
 
-The nav has a name, in `label` or `aria-label`, and `aria-current` says which link is the current one. A group is a list
+The nav has a name, in `aria-label`, and `aria-current` says which link is the current one. A group is a list
 inside the list, so its title is read out before its links. The count is read as part of the link: "Workshop 14".

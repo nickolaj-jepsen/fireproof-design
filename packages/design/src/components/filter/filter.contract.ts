@@ -57,5 +57,5 @@ export default contract({
   },
   uses: ["button", "icon", "input"],
   scripts: ["filter"],
-  react: ["Filter", "FilterNone"],
+  react: ["Filter", "FilterNone", "matches"],
 });

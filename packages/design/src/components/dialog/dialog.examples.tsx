@@ -1,6 +1,5 @@
 import { examples } from "../../contract.ts";
 import { Button } from "../button/button.tsx";
-import { Field } from "../field/field.tsx";
 import { Input } from "../input/input.tsx";
 import { Dialog, DialogActions, DialogBody } from "./dialog.tsx";
 
@@ -59,9 +58,7 @@ export default examples([
         <Dialog id="rename" title="Rename the theme">
           <form method="dialog">
             <DialogBody>
-              <Field id="theme-name" label="Name">
-                <Input id="theme-name" name="name" defaultValue="Fjord" autoFocus />
-              </Field>
+              <Input label="Name" name="name" defaultValue="Fjord" autoFocus />
             </DialogBody>
             <DialogActions>
               <Button type="submit" variant="primary" value="rename">
@@ -144,8 +141,7 @@ export default examples([
       <Dialog
         id="install"
         title="Install spellfix for all projects?"
-        open
-        style={{ position: "static", margin: 0 }}
+        style={{ display: "grid", position: "static", margin: 0 }}
       >
         <DialogBody>
           <p>
@@ -161,7 +157,7 @@ export default examples([
         </DialogActions>
       </Dialog>
     ),
-    html: `<dialog class="fp-dialog" id="install" aria-labelledby="install-title" open style="position:static;margin:0">
+    html: `<dialog class="fp-dialog" id="install" aria-labelledby="install-title" style="display:grid;position:static;margin:0">
   <div class="fp-dialog-head">
     <h2 class="fp-dialog-title" id="install-title">Install spellfix for all projects?</h2>
     <button type="button" class="fp-button" data-variant="icon" title="Close" command="close" commandfor="install"><span class="fp-icon" data-icon="close"></span><span class="fp-visually-hidden">Close</span></button>

@@ -35,5 +35,5 @@ was clicked stays marked until the reader scrolls on. Before the first heading, 
 
 ## For screen readers
 
-The nav has a name, in `label` or `aria-label`, and `aria-current="true"` says which heading the reader is at. The title
+The nav has a name, in `label`, or `aria-label` in HTML, and `aria-current="true"` says which heading the reader is at. The title
 is hidden from them, because the name already says it.

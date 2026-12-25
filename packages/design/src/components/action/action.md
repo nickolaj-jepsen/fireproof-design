@@ -7,7 +7,7 @@ editor. In a form, a dialog or a toolbar, use a primary [button](../button/) ins
 - **Put it under the title and the first sentence**, before pictures and details. People who know what they want then
   don't have to scroll.
 - **Start with a verb and say what they get:** "Download 4K", not "Get started".
-- **Put the size or the format in `note`, or `fp-action-note`,** when it can change someone's mind. It's part of the
+- **Put the size or the format in `hint`, or `fp-action-hint`,** when it can change someone's mind. It's part of the
   link, so a screen reader says it too.
 - **Other ways to do the same go beside it**, as underlined buttons: another format, the source. With more than 3,
   put them in [details](../details/).
@@ -24,5 +24,5 @@ Give it an `href` when it goes to a page or a file. It's then an `<a>`: it works
 address or open it in a new tab. `link` draws it with the link of your router. Without an `href` it's a `<button>`, for
 what happens on this page.
 
-An action that isn't available is a button with `aria-disabled="true"`, and the note says why. That does not stop a
+An action that isn't available is a button with `aria-disabled="true"`, and the hint says why. That does not stop a
 click: the code that runs the action has to check it.

@@ -1,5 +1,5 @@
 import { examples } from "../../contract.ts";
-import { Field, FieldGroup, FieldSet } from "../field/field.tsx";
+import { FieldGroup, FieldSet } from "../field/field.tsx";
 import { Input } from "../input/input.tsx";
 import { Switch } from "./switch.tsx";
 
@@ -37,9 +37,7 @@ export default examples([
         <Switch layout="row" name="notify">
           Send a message when a task has a question
         </Switch>
-        <Field id="keep" label="Keep recordings" layout="row">
-          <Input id="keep" name="keep" defaultValue="30 days" />
-        </Field>
+        <Input label="Keep recordings" layout="row" name="keep" defaultValue="30 days" />
       </FieldGroup>
     ),
     html: `<div class="fp-field-group">

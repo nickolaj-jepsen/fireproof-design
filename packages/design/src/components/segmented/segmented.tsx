@@ -1,60 +1,81 @@
-import type { ComponentProps, ReactNode } from "react";
-import { type Current, currentAs, cx, type LinkElement, unless } from "../../lib.ts";
+import type { ComponentProps } from "react";
+import { type ChoiceProps, useRadios } from "../../control.tsx";
+import {
+  type Announced,
+  type Current,
+  currentAs,
+  cx,
+  keepChecked,
+  type LinkElement,
+  type Option,
+  optionOf,
+  unless,
+  type ValueOf,
+} from "../../lib.ts";
+import { FieldSet } from "../field/field.tsx";
 import styles from "./segmented.module.css";
 
 interface Own {
   /** `underline` drops the frame, for a bar that already has one or a page with few controls. */
   variant?: "frame" | "underline";
 }
-export interface SegmentedProps extends ComponentProps<"div">, Own {
-  /** What is being chosen, for a screen reader. Leave it out in a `FieldSet`, which says it already. */
-  label?: string;
-}
+export type SegmentedProps<O extends Option = Option> = ChoiceProps<O> & Own;
 
-/** 2 to 5 choices side by side, one of them chosen. */
-export function Segmented({ label, variant, className, ...rest }: SegmentedProps) {
-  return (
+/** 2 to 5 choices side by side, one of them chosen: the first, unless you say another. */
+export function Segmented<const O extends Option>({
+  options,
+  name,
+  value,
+  defaultValue = optionOf(options[0] as Option).value as ValueOf<O>,
+  onValueChange,
+  required,
+  variant,
+  label,
+  hint,
+  error,
+  layout,
+  disabled,
+  className,
+  style,
+  ...rest
+}: SegmentedProps<O>) {
+  const radios = useRadios({
+    options,
+    name,
+    value,
+    defaultValue,
+    onValueChange,
+    required,
+    disabled,
+  });
+  const row = (look: object) => (
     <div
-      role={label && "radiogroup"}
-      aria-label={label}
-      {...rest}
-      className={cx(styles.root, className)}
+      {...look}
+      className={cx(styles.root, label === undefined && className)}
       data-variant={unless("frame", variant)}
-    />
+    >
+      {radios.map((o) => (
+        <label key={o.value} className={styles.item}>
+          <input {...o.input} {...keepChecked(o.input)} type="radio" />
+          {o.label}
+        </label>
+      ))}
+    </div>
   );
-}
-
-export interface SegmentedOptionProps extends Omit<ComponentProps<"input">, "type"> {
-  /** The same for every option, so that only one of them can be chosen. */
-  name: string;
-  value: string;
-  children: ReactNode;
-}
-
-/** One choice, as a radio. `className` and `style` go on the label around it, everything else on the input. */
-export function SegmentedOption({ className, style, children, ...rest }: SegmentedOptionProps) {
+  if (label === undefined) return row({ role: "radiogroup", ...rest, style });
   return (
-    <label className={cx(styles.item, className)} style={style}>
-      <input {...rest} type="radio" />
-      {children}
-    </label>
+    <FieldSet {...rest} {...{ label, hint, error, layout, className, style }}>
+      {row({})}
+    </FieldSet>
   );
 }
 
-export interface SegmentedNavProps extends ComponentProps<"nav">, Own {
-  /** What the links switch between, for a screen reader. */
-  label: string;
-}
+export type SegmentedNavProps = ComponentProps<"nav"> & Own & Announced;
 
 /** The same, for views that each have an address of their own. */
-export function SegmentedNav({ label, variant, className, ...rest }: SegmentedNavProps) {
+export function SegmentedNav({ variant, className, ...rest }: SegmentedNavProps) {
   return (
-    <nav
-      aria-label={label}
-      {...rest}
-      className={cx(styles.root, className)}
-      data-variant={unless("frame", variant)}
-    />
+    <nav {...rest} className={cx(styles.root, className)} data-variant={unless("frame", variant)} />
   );
 }
 

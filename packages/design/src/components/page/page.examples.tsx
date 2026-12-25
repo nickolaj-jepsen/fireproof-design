@@ -131,7 +131,7 @@ export default examples([
     react: (
       <Page rail="start">
         <PageRail as="div">
-          <Nav label="Guides">
+          <Nav aria-label="Guides">
             <NavLink href="#first">Print your first part</NavLink>
             <NavLink href="#material" current>
               Choose a material

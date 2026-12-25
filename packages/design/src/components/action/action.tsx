@@ -6,7 +6,7 @@ import styles from "./action.module.css";
 interface Own {
   icon: IconName;
   /** What to know before choosing, such as the size of a file. */
-  note?: ReactNode;
+  hint?: ReactNode;
   children: ReactNode;
 }
 type AsButton = Omit<ComponentProps<"button">, keyof Own> & { href?: undefined; link?: undefined };
@@ -18,13 +18,13 @@ type AsLink = Omit<ComponentProps<"a">, keyof Own> & {
 export type ActionProps = Own & (AsButton | AsLink);
 
 /** The one thing a page is for. A link when it has an `href`, and a button otherwise. */
-export function Action({ icon, note, className, children, link: A = "a", ...rest }: ActionProps) {
+export function Action({ icon, hint, className, children, link: A = "a", ...rest }: ActionProps) {
   const name = cx(styles.root, className);
   const content = (
     <>
       <Icon name={icon} />
       <span className={styles.label}>{children}</span>
-      {note && <span className={styles.note}>{note}</span>}
+      {hint && <span className={styles.hint}>{hint}</span>}
     </>
   );
   if (rest.href !== undefined) {

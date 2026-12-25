@@ -6,7 +6,7 @@ order. When there is no order that people follow, use a [list](../list/) of rela
 - **Show the title of the page.** "Next" alone asks people to go and see.
 - **Previous at the start, next at the end**, also when only one of them is there. The place says the direction before
   the word does.
-- **Say what the order is when it isn't clear**, with `label`, or in `fp-pager-label`: "Older" and "Newer" for posts.
+- **Say what the order is when it isn't clear**, with `label` on the link, or in `fp-pager-label`: "Older" and "Newer" for posts.
 - **2 links and no more.** The way up to the whole series is in the [breadcrumbs](../breadcrumbs/) at the top.
 - **It comes last.** With a rail, put it in the [page](../page/) after the rail and not in the main part. On a phone the
   rail goes below the main part, and would otherwise come after it.
@@ -14,6 +14,6 @@ order. When there is no order that people follow, use a [list](../list/) of rela
 
 ## For screen readers
 
-The nav has a name, in `label` or `aria-label`, so that it can be told from the main one. Each link is read as one:
+The nav has a name, in `aria-label`, so that it can be told from the main one. Each link is read as one:
 "Next Drawer divider". `rel="prev"` and `rel="next"` also tell a browser and a search engine how the pages follow each
 other.

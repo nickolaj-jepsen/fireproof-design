@@ -5,7 +5,7 @@ export default examples([
   {
     name: "Previous and next",
     react: (
-      <Pager label="Printed parts">
+      <Pager aria-label="Printed parts">
         <PagerLink rel="prev" href="#bag-comb">
           Bag comb
         </PagerLink>
@@ -29,7 +29,7 @@ export default examples([
     name: "Long titles",
     about: "Each has half the width. A label of your own can say what the order is.",
     react: (
-      <Pager label="Posts">
+      <Pager aria-label="Posts">
         <PagerLink rel="prev" href="#gears" label="Older">
           Printing gears that mesh on the first try
         </PagerLink>
@@ -53,7 +53,7 @@ export default examples([
     name: "The first page of a series",
     about: "The next page stays on its own side.",
     react: (
-      <Pager label="Wallpapers">
+      <Pager aria-label="Wallpapers">
         <PagerLink rel="next" href="#fog">
           Fog on the fjord
         </PagerLink>

@@ -1,8 +1,8 @@
 import { examples } from "../../contract.ts";
 import { Button } from "../button/button.tsx";
 import { Input } from "../input/input.tsx";
-import { Segmented, SegmentedOption } from "../segmented/segmented.tsx";
-import { describedBy, Field, FieldActions, FieldGroup, FieldSet } from "./field.tsx";
+import { Segmented } from "../segmented/segmented.tsx";
+import { FieldActions, FieldGroup, FieldSet } from "./field.tsx";
 
 export default examples([
   {
@@ -10,27 +10,20 @@ export default examples([
     about: "The hint stays when there is an error, because it often says how to fix it.",
     react: (
       <FieldGroup style={{ maxWidth: "24rem" }}>
-        <Field id="folder" label="Folder" hint="Where finished exports are saved.">
-          <Input
-            id="folder"
-            defaultValue="~/exports"
-            aria-describedby={describedBy("folder", "hint")}
-          />
-        </Field>
-        <Field
-          id="height"
+        <Input
+          label="Folder"
+          hint="Where finished exports are saved."
+          id="folder"
+          defaultValue="~/exports"
+        />
+        <Input
           label="Layer height"
-          error="0.6 is too thick for this nozzle. Use 0.3 or less."
           hint="In millimeters."
-        >
-          <Input
-            id="height"
-            inputMode="decimal"
-            defaultValue="0.6"
-            aria-invalid="true"
-            aria-describedby={describedBy("height", "error", "hint")}
-          />
-        </Field>
+          error="0.6 is too thick for this nozzle. Use 0.3 or less."
+          id="height"
+          inputMode="decimal"
+          defaultValue="0.6"
+        />
       </FieldGroup>
     ),
     html: `<div class="fp-field-group" style="max-width:24rem">
@@ -52,22 +45,23 @@ export default examples([
     about: "For a page of settings. In a narrow place the label goes back above.",
     react: (
       <FieldGroup>
-        <Field id="name" label="Name" layout="row">
-          <Input id="name" defaultValue="Bag comb" />
-        </Field>
-        <Field id="path" label="Export path" layout="row" hint="Relative to the project.">
-          <Input id="path" defaultValue="out/stl" aria-describedby={describedBy("path", "hint")} />
-        </Field>
-        <FieldSet label="Format" layout="row">
-          <Segmented>
-            <SegmentedOption name="format" value="stl" defaultChecked>
-              STL
-            </SegmentedOption>
-            <SegmentedOption name="format" value="3mf">
-              3MF
-            </SegmentedOption>
-          </Segmented>
-        </FieldSet>
+        <Input label="Name" layout="row" id="name" defaultValue="Bag comb" />
+        <Input
+          label="Export path"
+          hint="Relative to the project."
+          layout="row"
+          id="path"
+          defaultValue="out/stl"
+        />
+        <Segmented
+          label="Format"
+          layout="row"
+          name="format"
+          options={[
+            { value: "stl", label: "STL" },
+            { value: "3mf", label: "3MF" },
+          ]}
+        />
       </FieldGroup>
     ),
     html: `<div class="fp-field-group">
@@ -113,9 +107,7 @@ export default examples([
     about: "The main action comes first, and only one of them is primary.",
     react: (
       <form action="#saved" style={{ maxWidth: "24rem" }}>
-        <Field id="title" label="Title">
-          <Input id="title" name="title" />
-        </Field>
+        <Input label="Title" name="title" />
         <FieldActions>
           <Button type="submit" variant="primary">
             Save

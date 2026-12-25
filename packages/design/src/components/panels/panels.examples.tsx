@@ -1,6 +1,6 @@
 import { examples } from "../../contract.ts";
 import { Button } from "../button/button.tsx";
-import { describedBy, Field, FieldGroup } from "../field/field.tsx";
+import { FieldGroup } from "../field/field.tsx";
 import { Input } from "../input/input.tsx";
 import { List, ListEnd, ListRow } from "../list/list.tsx";
 import { Nav, NavLink } from "../nav/nav.tsx";
@@ -21,7 +21,7 @@ export default examples([
     react: (
       <Panels layout="sidebar">
         <Panel title="Plugins">
-          <Nav label="Plugins">
+          <Nav aria-label="Plugins">
             <NavLink href="#answer" count="0.7.0">
               answer
             </NavLink>
@@ -42,25 +42,20 @@ export default examples([
         <Panel title="spellfix" actions={<Button variant="underline">Turn off</Button>}>
           <p>Suggests fixes for misspelled words in the draft of a prompt.</p>
           <FieldGroup>
-            <Field
-              id="dictionaries"
+            <Input
               label="Dictionaries"
-              layout="row"
               hint="With a comma between them."
-            >
-              <Input
-                id="dictionaries"
-                defaultValue="en_US,da_DK"
-                aria-describedby={describedBy("dictionaries", "hint")}
-              />
-            </Field>
-            <Field id="words" label="Your words" layout="row" hint="Words you add are saved here.">
-              <Input
-                id="words"
-                defaultValue="~/.hunspell_words"
-                aria-describedby={describedBy("words", "hint")}
-              />
-            </Field>
+              layout="row"
+              id="dictionaries"
+              defaultValue="en_US,da_DK"
+            />
+            <Input
+              label="Your words"
+              hint="Words you add are saved here."
+              layout="row"
+              id="words"
+              defaultValue="~/.hunspell_words"
+            />
           </FieldGroup>
           <div style={actions}>
             <Button variant="primary">Save</Button>
@@ -216,7 +211,7 @@ export default examples([
     react: (
       <Panels layout="sidebar" fill height="28rem">
         <Panel title="Wallpapers">
-          <Nav label="Wallpapers">
+          <Nav aria-label="Wallpapers">
             <NavLink href="#fog" current>
               Fog on the fjord
             </NavLink>

@@ -1,16 +1,14 @@
 import type { ComponentProps, ReactNode } from "react";
-import { type Current, currentAs, cx, type LinkElement } from "../../lib.ts";
+import { type Announced, type Current, currentAs, cx, type LinkElement } from "../../lib.ts";
 import styles from "./nav.module.css";
 
-export interface NavProps extends ComponentProps<"nav"> {
-  /** What the list is of, such as "Plugins". A screen reader says it, and it is not shown. */
-  label: string;
-}
+/** Say what the links are of, such as "Plugins". */
+export type NavProps = ComponentProps<"nav"> & Announced;
 
 /** Links to the pages of a site or a section, one under the other. */
-export function Nav({ label, className, children, ...rest }: NavProps) {
+export function Nav({ className, children, ...rest }: NavProps) {
   return (
-    <nav aria-label={label} {...rest} className={cx(styles.root, className)}>
+    <nav {...rest} className={cx(styles.root, className)}>
       <ul role="list">{children}</ul>
     </nav>
   );

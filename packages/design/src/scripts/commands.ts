@@ -32,32 +32,43 @@ function closeBehind(): void {
   });
 }
 
+/** Whether a click on a link leaves this window as it is: it opens another one, or saves a file. */
+const stays = (link: HTMLAnchorElement, event: MouseEvent): boolean =>
+  event.ctrlKey ||
+  event.metaKey ||
+  event.shiftKey ||
+  event.altKey ||
+  link.hasAttribute("download") ||
+  !["", "_self"].includes(link.target);
+
 /**
- * A dialog gives the focus back to what opened it. When that was an item in a menu, the menu has closed, and the
- * focus would be nowhere. It goes to the button of the menu.
+ * Choosing an item closes the menu, and a link closes the dialog it is in. The link of a router stays on the page, and a
+ * dialog left open there blocks all of the next one. They close before anything else happens: the focus is then where a
+ * dialog that the item opens gives it back to.
  */
-function giveBack(): void {
-  const openers = new WeakMap<Element, HTMLElement>();
-  document.addEventListener("click", (event) => {
-    const item = (event.target as Element).closest('[popover] button[command="show-modal"]');
-    const menu = item?.closest("[popover]");
-    if (!item || !menu) return;
-    const dialog = document.getElementById(item.getAttribute("commandfor") ?? "");
-    if (!dialog) return;
-    const opener = openerOf(menu);
-    if (opener) openers.set(dialog, opener);
-  });
-  // It doesn't bubble.
+function closeChosen(): void {
   document.addEventListener(
-    "close",
-    ({ target }) => {
-      const opener = openers.get(target as Element);
-      openers.delete(target as Element);
-      // The browser may still have it on something that is gone from the screen.
-      const at = document.activeElement;
-      if (!at || at === document.body || !at.checkVisibility()) opener?.focus();
+    "click",
+    (event) => {
+      const at = event.target as Element;
+      const item = at.closest(".fp-menu:popover-open .fp-menu-item");
+      if (item && item.ariaDisabled !== "true")
+        item.closest<HTMLElement>(".fp-menu")?.hidePopover();
+      const link = at.closest<HTMLAnchorElement>(".fp-dialog:modal a[href]");
+      if (link && !stays(link, event)) link.closest("dialog")?.close();
     },
-    { capture: true },
+    true,
+  );
+}
+
+/** In some browsers, closing a dialog with Escape gives the answer of the last time once more. */
+function forget(): void {
+  document.addEventListener(
+    "beforetoggle",
+    ({ target, newState }) => {
+      if (target instanceof HTMLDialogElement && newState === "open") target.returnValue = "";
+    },
+    true,
   );
 }
 
@@ -66,7 +77,8 @@ function giveBack(): void {
  * the focus leaves it, and looks after the focus when a menu opens a dialog.
  */
 export function commands(): void {
-  giveBack();
+  closeChosen();
+  forget();
   closeBehind();
   if ("commandForElement" in HTMLButtonElement.prototype) return;
   document.addEventListener("click", (event) => {

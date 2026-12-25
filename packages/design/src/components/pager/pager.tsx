@@ -1,16 +1,14 @@
 import type { ComponentProps, ReactNode } from "react";
-import { cx, type LinkElement } from "../../lib.ts";
+import { type Announced, cx, type LinkElement } from "../../lib.ts";
 import { Icon } from "../icon/icon.tsx";
 import styles from "./pager.module.css";
 
-export interface PagerProps extends ComponentProps<"nav"> {
-  /** What the series is of, such as "Printed parts". A screen reader says it, and it is not shown. */
-  label: string;
-}
+/** Say what the series is of, such as "Printed parts". */
+export type PagerProps = ComponentProps<"nav"> & Announced;
 
 /** The way to the previous and the next page of a series. */
-export function Pager({ label, className, ...rest }: PagerProps) {
-  return <nav aria-label={label} {...rest} className={cx(styles.root, className)} />;
+export function Pager({ className, ...rest }: PagerProps) {
+  return <nav {...rest} className={cx(styles.root, className)} />;
 }
 
 export interface PagerLinkProps extends ComponentProps<"a"> {

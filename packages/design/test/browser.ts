@@ -1,0 +1,52 @@
+/** A page in a real browser, with the stylesheets and scripts of `dist`. CHROMIUM names the browser. */
+import { readFileSync } from "node:fs";
+import { extname, join } from "node:path";
+import { type Browser, chromium, type Page } from "playwright-core";
+import { themeInit } from "../src/scripts/theme.ts";
+
+const DIST = join(import.meta.dirname, "../dist");
+export const SITE = "https://fp.test";
+const TYPES: Record<string, string> = {
+  ".css": "text/css",
+  ".js": "text/javascript",
+  ".woff2": "font/woff2",
+};
+
+export const launch = (): Promise<Browser> =>
+  chromium.launch({ executablePath: process.env.CHROMIUM });
+
+interface Options {
+  path?: string;
+  head?: string;
+  /** What runs in the page. All the shared scripts, unless set. */
+  script?: string;
+  /** Files besides those in `dist`, by their path. */
+  files?: Record<string, string>;
+}
+
+/** A page with this in its body. */
+export async function openPage(
+  browser: Browser,
+  body: string,
+  { path = "/", head = "", script = "/scripts/auto.js", files = {} }: Options = {},
+): Promise<Page> {
+  const context = await browser.newContext({ permissions: ["clipboard-read", "clipboard-write"] });
+  const page = await context.newPage();
+  page.setDefaultTimeout(3000);
+  await page.route(`${SITE}/**`, (route) => {
+    const { pathname } = new URL(route.request().url());
+    if (!extname(pathname))
+      return route.fulfill({
+        contentType: "text/html",
+        body: `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Test</title><script>${themeInit}</script>
+<link rel="stylesheet" href="/css/all.css">${head}</head><body>${body}
+<script type="module" src="${script}"></script></body></html>`,
+      });
+    return route.fulfill({
+      contentType: TYPES[extname(pathname)] ?? "text/plain",
+      body: files[pathname] ?? readFileSync(join(DIST, pathname)),
+    });
+  });
+  await page.goto(SITE + path);
+  return page;
+}

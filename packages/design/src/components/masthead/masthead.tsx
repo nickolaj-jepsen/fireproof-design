@@ -10,7 +10,7 @@ export interface MastheadProps extends ComponentProps<"header"> {
   /** Goes before the name, in place of the bar. */
   logo?: ReactNode;
   /** What a screen reader calls the links. */
-  label?: string;
+  navLabel?: string;
   /** One tool for the whole site, such as a search field or an icon button. */
   end?: ReactNode;
   /** The words of the link that skips to the content. */
@@ -30,7 +30,7 @@ export function Masthead({
   name,
   href = "/",
   logo,
-  label = "Site",
+  navLabel = "Site",
   end,
   skip = "Skip to content",
   main = "main",
@@ -54,7 +54,7 @@ export function Masthead({
         {name}
       </A>
       {children && (
-        <nav className={styles.nav} aria-label={label}>
+        <nav className={styles.nav} aria-label={navLabel}>
           {children}
         </nav>
       )}

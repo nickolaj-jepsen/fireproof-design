@@ -90,16 +90,20 @@ export function tabs(): void {
     subtree: true,
   });
 
-  document.addEventListener("click", (event) => {
-    // With a key held down the browser opens the link somewhere else.
-    if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
-    const tab = (event.target as Element).closest<HTMLAnchorElement>("[data-fp-tabs] [role=tab]");
-    const list = listOf(tab);
-    if (!tab || !list) return;
-    event.preventDefault();
-    choose(list, tab);
-    remember(list, tab);
-  });
+  document.addEventListener(
+    "click",
+    (event) => {
+      // With a key held down the browser opens the link somewhere else.
+      if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+      const tab = (event.target as Element).closest<HTMLAnchorElement>("[data-fp-tabs] [role=tab]");
+      const list = listOf(tab);
+      if (!tab || !list) return;
+      event.preventDefault();
+      choose(list, tab);
+      remember(list, tab);
+    },
+    true,
+  );
 
   document.addEventListener("keydown", (event) => {
     if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;

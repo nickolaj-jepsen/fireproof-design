@@ -12,14 +12,8 @@ export default contract({
   },
   attributes: {
     popovertarget: {
-      prop: "popoverTarget",
       values: "text",
       about: "The id of the menu. On the button that opens it, and on each item that closes it.",
-    },
-    popovertargetaction: {
-      prop: "popoverTargetAction",
-      values: ["hide"],
-      about: "On an item: choosing it closes the menu. `MenuItem` sets it.",
     },
     "aria-disabled": {
       values: ["true"],

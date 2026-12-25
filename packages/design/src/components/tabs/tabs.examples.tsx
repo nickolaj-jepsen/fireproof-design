@@ -8,7 +8,7 @@ export default examples([
     name: "Parts of one thing",
     react: (
       <Tabs
-        label="Bag comb"
+        aria-label="Bag comb"
         tabs={[
           {
             id: "about",
@@ -76,7 +76,7 @@ export default examples([
     about: "Without the hairline, for a small choice inside something else.",
     react: (
       <Tabs
-        label="Add it to"
+        aria-label="Add it to"
         variant="underline"
         tabs={[
           {
@@ -113,7 +113,7 @@ export default examples([
       "For content that is more than a line of text. `url` keeps the chosen tab in the address, so it can be shared.",
     react: (
       <Tabs url>
-        <TabList label="Install the theme with">
+        <TabList aria-label="Install the theme with">
           <Tab panel="with-nix">Nix</Tab>
           <Tab panel="by-hand">By hand</Tab>
         </TabList>
@@ -156,7 +156,7 @@ export default examples([
     react: (
       <div style={{ maxWidth: "22rem" }}>
         <Tabs
-          label="Theme by app"
+          aria-label="Theme by app"
           tabs={[
             { id: "ghostty", label: "Ghostty", content: <p>It reads a new theme right away.</p> },
             { id: "neovim", label: "Neovim", content: <p>Run :colorscheme fireproof.</p> },

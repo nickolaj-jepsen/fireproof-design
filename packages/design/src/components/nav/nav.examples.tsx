@@ -11,7 +11,7 @@ export default examples([
       "The words keep the edge of what is around them. The fill of the current one reaches past.",
     react: (
       <div style={side}>
-        <Nav label="Theme editor">
+        <Nav aria-label="Theme editor">
           <NavLink href="#colors" current>
             Colors
           </NavLink>
@@ -38,7 +38,7 @@ export default examples([
       "The page being read is a part and isn't in the list, so the link it is under is marked: `aria-current` is `true`.",
     react: (
       <div style={side}>
-        <Nav label="Library">
+        <Nav aria-label="Library">
           <NavLink href="#new">New this week</NavLink>
           <NavGroup title="Printed parts">
             <NavLink href="#kitchen" count={6}>

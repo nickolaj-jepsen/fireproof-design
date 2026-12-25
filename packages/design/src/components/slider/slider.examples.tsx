@@ -1,5 +1,5 @@
 import { examples } from "../../contract.ts";
-import { describedBy, Field, FieldGroup } from "../field/field.tsx";
+import { FieldGroup } from "../field/field.tsx";
 import { Slider } from "./slider.tsx";
 
 const narrow = { maxWidth: "24rem" };
@@ -8,11 +8,7 @@ export default examples([
   {
     name: "By eye",
     about: "When the reader sees the result while dragging, the number says nothing more.",
-    react: (
-      <Field id="grain" label="Grain" style={narrow}>
-        <Slider id="grain" name="grain" min={0} max={100} defaultValue={35} />
-      </Field>
-    ),
+    react: <Slider label="Grain" name="grain" min={0} max={100} defaultValue={35} style={narrow} />,
     html: `<div class="fp-field" style="max-width:24rem">
   <label class="fp-field-label" for="grain">Grain</label>
   <span class="fp-slider"><input type="range" id="grain" name="grain" min="0" max="100" value="35"></span>
@@ -24,35 +20,27 @@ export default examples([
       "The value stands after the track. Set how wide it can get, the same for all of them, and the tracks keep one length.",
     react: (
       <FieldGroup style={narrow}>
-        <Field
-          id="infill"
+        <Slider
           label="Infill"
           hint="Above 40% the part gets heavier, but hardly stronger."
-        >
-          <Slider
-            id="infill"
-            name="infill"
-            min={0}
-            max={100}
-            step={5}
-            defaultValue={15}
-            unit="%"
-            outputWidth="7ch"
-            aria-describedby={describedBy("infill", "hint")}
-          />
-        </Field>
-        <Field id="height" label="Layer height">
-          <Slider
-            id="height"
-            name="height"
-            min={0.1}
-            max={0.3}
-            step={0.05}
-            defaultValue={0.2}
-            unit=" mm"
-            outputWidth="7ch"
-          />
-        </Field>
+          name="infill"
+          min={0}
+          max={100}
+          step={5}
+          defaultValue={15}
+          unit="%"
+          outputWidth="7ch"
+        />
+        <Slider
+          label="Layer height"
+          name="height"
+          min={0.1}
+          max={0.3}
+          step={0.05}
+          defaultValue={0.2}
+          unit=" mm"
+          outputWidth="7ch"
+        />
       </FieldGroup>
     ),
     html: `<div class="fp-field-group" style="max-width:24rem">
@@ -75,16 +63,12 @@ export default examples([
   },
   {
     name: "Not available",
-    react: (
-      <Field id="speed" label="Speed" style={narrow}>
-        <Slider id="speed" name="speed" defaultValue={60} output="60%" disabled />
-      </Field>
-    ),
+    react: <Slider label="Speed" name="speed" defaultValue={60} unit="%" disabled style={narrow} />,
     html: `<div class="fp-field" style="max-width:24rem">
   <label class="fp-field-label" for="speed">Speed</label>
   <span class="fp-slider">
-    <input type="range" id="speed" name="speed" value="60" disabled>
-    <output for="speed" aria-live="off">60%</output>
+    <input type="range" id="speed" name="speed" value="60" aria-valuetext="60%" disabled>
+    <output for="speed" aria-live="off" data-fp-slider="%" data-fp-script>60%</output>
   </span>
 </div>`,
   },

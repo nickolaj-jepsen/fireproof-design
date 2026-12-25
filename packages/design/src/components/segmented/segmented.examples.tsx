@@ -1,26 +1,11 @@
 import { examples } from "../../contract.ts";
-import { FieldSet } from "../field/field.tsx";
-import { Segmented, SegmentedLink, SegmentedNav, SegmentedOption } from "./segmented.tsx";
+import { Segmented, SegmentedLink, SegmentedNav } from "./segmented.tsx";
 
 export default examples([
   {
     name: "In a form",
     about: "The field set holds the question.",
-    react: (
-      <FieldSet label="Shape">
-        <Segmented>
-          <SegmentedOption name="shape" value="16:9" defaultChecked>
-            16:9
-          </SegmentedOption>
-          <SegmentedOption name="shape" value="16:10">
-            16:10
-          </SegmentedOption>
-          <SegmentedOption name="shape" value="21:9">
-            21:9
-          </SegmentedOption>
-        </Segmented>
-      </FieldSet>
-    ),
+    react: <Segmented label="Shape" name="shape" options={["16:9", "16:10", "21:9"]} />,
     html: `<fieldset class="fp-field">
   <legend class="fp-field-label">Shape</legend>
   <div class="fp-segmented">
@@ -34,20 +19,17 @@ export default examples([
     name: "Above what it changes",
     about: "Without a question in sight, `label` names it for a screen reader.",
     react: (
-      <Segmented label="State">
-        <SegmentedOption name="state" value="all">
-          All
-        </SegmentedOption>
-        <SegmentedOption name="state" value="waiting" defaultChecked>
-          To review
-        </SegmentedOption>
-        <SegmentedOption name="state" value="running">
-          In progress
-        </SegmentedOption>
-        <SegmentedOption name="state" value="done">
-          Done
-        </SegmentedOption>
-      </Segmented>
+      <Segmented
+        aria-label="State"
+        name="state"
+        options={[
+          { value: "all", label: "All" },
+          { value: "waiting", label: "To review" },
+          { value: "running", label: "In progress" },
+          { value: "done", label: "Done" },
+        ]}
+        defaultValue={"waiting"}
+      />
     ),
     html: `<div class="fp-segmented" role="radiogroup" aria-label="State">
   <label class="fp-segmented-item"><input type="radio" name="state" value="all">All</label>
@@ -59,17 +41,16 @@ export default examples([
   {
     name: "Underline",
     react: (
-      <Segmented label="View" variant="underline">
-        <SegmentedOption name="view" value="assembled" defaultChecked>
-          Assembled
-        </SegmentedOption>
-        <SegmentedOption name="view" value="parts">
-          Parts
-        </SegmentedOption>
-        <SegmentedOption name="view" value="plate">
-          On the plate
-        </SegmentedOption>
-      </Segmented>
+      <Segmented
+        aria-label="View"
+        name="view"
+        variant="underline"
+        options={[
+          { value: "assembled", label: "Assembled" },
+          { value: "parts", label: "Parts" },
+          { value: "plate", label: "On the plate" },
+        ]}
+      />
     ),
     html: `<div class="fp-segmented" role="radiogroup" aria-label="View" data-variant="underline">
   <label class="fp-segmented-item"><input type="radio" name="view" value="assembled" checked>Assembled</label>
@@ -81,7 +62,7 @@ export default examples([
     name: "As links",
     about: "For views with an address of their own, so they can be shared and gone back to.",
     react: (
-      <SegmentedNav label="Tasks">
+      <SegmentedNav aria-label="Tasks">
         <SegmentedLink href="#open" current>
           Open
         </SegmentedLink>
@@ -96,17 +77,16 @@ export default examples([
   {
     name: "Not available",
     react: (
-      <Segmented label="Quality">
-        <SegmentedOption name="quality" value="draft">
-          Draft
-        </SegmentedOption>
-        <SegmentedOption name="quality" value="normal" defaultChecked>
-          Normal
-        </SegmentedOption>
-        <SegmentedOption name="quality" value="fine" disabled>
-          Fine
-        </SegmentedOption>
-      </Segmented>
+      <Segmented
+        aria-label="Quality"
+        name="quality"
+        options={[
+          { value: "draft", label: "Draft" },
+          { value: "normal", label: "Normal" },
+          { value: "fine", label: "Fine", disabled: true },
+        ]}
+        defaultValue={"normal"}
+      />
     ),
     html: `<div class="fp-segmented" role="radiogroup" aria-label="Quality">
   <label class="fp-segmented-item"><input type="radio" name="quality" value="draft">Draft</label>

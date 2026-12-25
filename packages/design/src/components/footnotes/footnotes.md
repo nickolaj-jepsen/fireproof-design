@@ -26,5 +26,5 @@ The footnotes of GitHub-flavored Markdown look the same, with no classes to add.
 ## For screen readers
 
 The number is read as "Note 1", and the arrow as "Back to the text". The list is a section with the hidden heading
-"Footnotes", so it can be found from anywhere. On a page in another language, set `label` on `FootnoteRef` and
-`Footnotes`, and `backLabel` on `Footnote`.
+"Footnotes", so it can be found from anywhere. On a page in another language, set `aria-label` on
+`FootnoteRef`, `title` on `Footnotes` and `backLabel` on `Footnote`.

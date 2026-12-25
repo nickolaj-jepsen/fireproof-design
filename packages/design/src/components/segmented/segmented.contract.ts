@@ -29,5 +29,5 @@ export default contract({
       about: "On the link to the view the reader is on.",
     },
   },
-  react: ["Segmented", "SegmentedOption", "SegmentedNav", "SegmentedLink"],
+  react: ["Segmented", "SegmentedNav", "SegmentedLink"],
 });

@@ -102,7 +102,7 @@ export default examples([
         position="static"
         end={
           <form action="/search">
-            <Input type="search" name="q" aria-label="Search tasks" placeholder="Search tasks" />
+            <Input aria-label="Search tasks" name="q" type="search" placeholder="Search tasks" />
           </form>
         }
       />

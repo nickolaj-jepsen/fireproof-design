@@ -1,19 +1,10 @@
+import { matches } from "../matches.ts";
 import { say } from "./say.ts";
 
 const PAUSE_MS = 500;
 const FIELD = "input[data-fp-filter]";
 /** Where a key is text already. */
 const TYPING = 'input:not([type="radio"], [type="checkbox"]), textarea, select, [contenteditable]';
-/** Letters that do not come apart into a plain letter and an accent. */
-const LETTERS: Record<string, string> = { æ: "ae", ø: "o", œ: "oe", ß: "ss" };
-
-const fold = (text: string): string =>
-  text
-    .toLowerCase()
-    .normalize("NFD")
-    .replace(/\p{M}/gu, "")
-    .replace(/[æøœß]/g, (letter) => LETTERS[letter] ?? letter);
-
 const fields = (more = ""): HTMLInputElement[] => [
   ...document.querySelectorAll<HTMLInputElement>(FIELD + more),
 ];
@@ -36,13 +27,11 @@ function itemsOf(list: HTMLElement): HTMLElement[] {
 }
 
 const wordsOf = (item: HTMLElement): string =>
-  fold(
-    [
-      item.textContent,
-      item.dataset.fpFilterWords,
-      ...[...item.querySelectorAll("img")].map((img) => img.alt),
-    ].join(" "),
-  );
+  [
+    item.textContent,
+    item.dataset.fpFilterWords,
+    ...[...item.querySelectorAll("img")].map((img) => img.alt),
+  ].join(" ");
 
 /** Hides what holds only hidden items, and opens a closed one that holds a match. */
 function group(list: Element, items: HTMLElement[], searching: boolean): void {
@@ -68,6 +57,8 @@ function write(element: Element | null, text: string): void {
 }
 
 const watched = new WeakSet<Element>();
+/** What this hid. What the page hides itself stays hidden. */
+const ours = new WeakSet<Element>();
 
 /** Shows only what matches, and gives back what to tell someone who can't see it. */
 function apply(field: HTMLInputElement): string {
@@ -79,19 +70,20 @@ function apply(field: HTMLInputElement): string {
     new MutationObserver(() => {
       const now = fields().find((f) => f.dataset.fpFilter === list.id);
       if (now) apply(now);
-    }).observe(list, { childList: true, subtree: true });
+    }).observe(list, { childList: true, subtree: true, characterData: true });
   }
 
-  const words = fold(field.value).split(/\s+/).filter(Boolean);
-  const searching = words.length > 0;
+  const search = field.value.trim();
+  const searching = search !== "";
   const all = itemsOf(list);
-  for (const item of all) item.hidden = false;
+  for (const item of all) if (ours.delete(item)) item.hidden = false;
   // What the page's own CSS hides, such as for a choice beside the field, is not there to be found.
-  const items = all.filter((item) => getComputedStyle(item).display !== "none");
-  for (const item of items) {
-    const text = searching ? wordsOf(item) : "";
-    item.hidden = !words.every((word) => text.includes(word));
-  }
+  const items = all.filter((item) => !item.hidden && getComputedStyle(item).display !== "none");
+  for (const item of searching ? items : [])
+    if (!matches(search, wordsOf(item))) {
+      item.hidden = true;
+      ours.add(item);
+    }
   group(list, items, searching);
 
   const shown = items.filter((item) => !item.hidden).length;
@@ -136,7 +128,8 @@ function resume(again = false): void {
 }
 
 function clear(field: HTMLInputElement): void {
-  field.value = "";
+  // React keeps its own setter on the field, and takes a value set through that for one it knows already.
+  Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")?.set?.call(field, "");
   field.dispatchEvent(new Event("input", { bubbles: true }));
   field.focus();
 }
@@ -147,17 +140,21 @@ function clear(field: HTMLInputElement): void {
  */
 export function filter(): void {
   let pause: ReturnType<typeof setTimeout> | undefined;
-  document.addEventListener("input", (event) => {
-    const field = event.target as HTMLInputElement;
-    if (!field.matches(FIELD)) return;
-    const news = apply(field);
-    // Not at every key: a screen reader would never get to the end.
-    clearTimeout(pause);
-    pause = setTimeout(() => {
-      if (news) say(news);
-      remember(field);
-    }, PAUSE_MS);
-  });
+  document.addEventListener(
+    "input",
+    (event) => {
+      const field = event.target as HTMLInputElement;
+      if (!field.matches(FIELD)) return;
+      const news = apply(field);
+      // Not at every key: a screen reader would never get to the end.
+      clearTimeout(pause);
+      pause = setTimeout(() => {
+        if (news) say(news);
+        remember(field);
+      }, PAUSE_MS);
+    },
+    true,
+  );
 
   // It may be a choice that hides some of the items.
   document.addEventListener("change", (event) => {
@@ -165,11 +162,15 @@ export function filter(): void {
     for (const field of fields()) if (field.value) apply(field);
   });
 
-  document.addEventListener("click", (event) => {
-    const button = (event.target as Element).closest("[data-fp-filter-clear]");
-    const field = button && fields().find((f) => around(f).contains(button));
-    if (field) clear(field);
-  });
+  document.addEventListener(
+    "click",
+    (event) => {
+      const button = (event.target as Element).closest("[data-fp-filter-clear]");
+      const field = button && fields().find((f) => around(f).contains(button));
+      if (field) clear(field);
+    },
+    true,
+  );
 
   document.addEventListener("keydown", (event) => {
     const at = event.target as HTMLElement;
@@ -182,9 +183,9 @@ export function filter(): void {
     if (event.key !== "/" || event.ctrlKey || event.metaKey || event.altKey) return;
     if (at.closest(TYPING)) return;
     const modal = document.querySelector("dialog:modal");
-    const field = fields('[aria-keyshortcuts="/"]').find(
-      (f) => f.checkVisibility() && (!modal || modal.contains(f)),
-    );
+    const field = [
+      ...document.querySelectorAll<HTMLInputElement>('input[type="search"][aria-keyshortcuts="/"]'),
+    ].find((f) => f.checkVisibility() && (!modal || modal.contains(f)));
     if (!field) return;
     event.preventDefault();
     field.focus();

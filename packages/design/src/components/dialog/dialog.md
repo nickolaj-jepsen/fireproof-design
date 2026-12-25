@@ -24,17 +24,29 @@ It gets at most 32rem wide. Set `width`, or `--fp-dialog-width`, for one that ho
 ## Opening and closing
 
 `command="show-modal"` and `commandfor` on a button open it without script. In browsers from before 2026 the shared script
-does the same. Escape always closes it, and focus goes back to the button that opened it. When that was an item in a
-[menu](../menu/), the script gives it to the button of the menu.
+does the same. Escape always closes it, and focus goes back to the button that opened it, or to the button of the
+[menu](../menu/) the choice was in. A link inside closes it on the way out.
 
 Put the form around `DialogBody` and `DialogActions`, or `fp-dialog-body` and `fp-dialog-actions`. Inside
 `<form method="dialog">` every submit button closes it. The page can read which one from `returnValue` when it gets
 the `close` event. To send something to a server, use a normal form there instead.
 
+When your own state says whether it's open, give it `open` and `onClose`. It needs no `id` then, and it's always modal:
+
+```tsx
+const [asking, setAsking] = useState(false);
+
+<Button onClick={() => setAsking(true)}>Delete</Button>
+<Dialog title="Delete 3 recordings?" open={asking} onClose={() => setAsking(false)}>
+  …
+</Dialog>;
+```
+
+`onClose` is told however it closed: by Escape, by a button, by a form or by your state. `event.currentTarget.returnValue`
+is the `value` of the button. It has closed by then, so the state has to follow.
+
 ## For screen readers
 
 `aria-labelledby` gives it its name. Focus starts on the first thing that can have it, which is the close button. Put
-`autofocus` on the field when there is one, and never on the button that destroys something.
-
-React writes `autoFocus` into the HTML on a server only. In an app that is drawn in the browser, set the attribute
-yourself: `ref={(el) => el?.setAttribute("autofocus", "")}`.
+`autofocus` on the field when there is one, and never on the button that destroys something. With `open`, focus starts in
+the first field by itself, because React doesn't write `autoFocus` in the browser.

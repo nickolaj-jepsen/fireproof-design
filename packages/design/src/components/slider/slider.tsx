@@ -1,44 +1,85 @@
-import type { ComponentProps, CSSProperties, ReactNode } from "react";
-import { cx } from "../../lib.ts";
+import type { ComponentProps, CSSProperties } from "react";
+import { type Labelled, useField } from "../../control.tsx";
+import { cx, type Value } from "../../lib.ts";
+import { Scripts } from "../scripts/scripts.tsx";
 import styles from "./slider.module.css";
 
-export interface SliderProps extends Omit<ComponentProps<"input">, "type"> {
-  id: string;
-  /** Shows the value after the track, with this unit: "%" or " mm". The shared script keeps it up to date. */
-  unit?: string;
-  /** What to show after the track instead, when your own state keeps it up to date. */
-  output?: ReactNode;
-  /** The width of the longest value, such as `6ch`. It keeps the track from changing length. */
-  outputWidth?: string;
-}
+type Native = Omit<
+  ComponentProps<"input">,
+  "type" | "value" | "defaultValue" | "min" | "max" | "step"
+>;
+export type SliderProps = Native &
+  Labelled & {
+    min?: number;
+    max?: number;
+    step?: number;
+    /** The width of the longest value, such as `7ch`. Worked out from `min` and `max` unless set. */
+    outputWidth?: string;
+  } & (
+    | (Value<number> & {
+        /** Shows the value after the track, with this unit: "%" or " mm". */ unit?: string;
+        format?: undefined;
+      })
+    | (Extract<Value<number>, { value: number }> & {
+        unit?: undefined;
+        /** Shows the value in other words: "Coarse". */ format: (value: number) => string;
+      })
+  );
 
-/** The value it starts with, with as many decimals as its steps. The browser starts in the middle. */
-function startOf({ value, defaultValue, min = 0, max = 100, step = 1 }: Partial<SliderProps>) {
-  const start = Number(value ?? defaultValue ?? (Number(min) + Number(max)) / 2);
-  return start.toFixed(String(step).split(".")[1]?.length ?? 0);
-}
-
-/**
- * About how much. Put it in a `Field`, which gives it a label. `className` and `style` go on the element
- * around it, everything else on the input.
- */
-export function Slider({ unit, output, outputWidth, className, style, ...rest }: SliderProps) {
-  const text = unit === undefined ? undefined : startOf(rest) + unit;
-  const width = outputWidth ? ({ "--fp-slider-output": outputWidth } as CSSProperties) : undefined;
-  return (
-    <span className={cx(styles.root, className)} style={width ? { ...width, ...style } : style}>
-      <input aria-valuetext={text} {...rest} type="range" />
-      {text === undefined ? (
-        output !== undefined && (
-          <output htmlFor={rest.id} aria-live="off">
-            {output}
-          </output>
-        )
-      ) : (
-        <output htmlFor={rest.id} aria-live="off" data-fp-slider={unit} data-fp-script="">
+/** About how much. */
+export function Slider({
+  unit,
+  format,
+  min,
+  max,
+  step,
+  outputWidth,
+  onValueChange,
+  ...props
+}: SliderProps) {
+  const { control, look, around } = useField(props);
+  /** The script writes the value when the browser holds it, and React when your state does. Never both. */
+  const script = unit !== undefined && control.value === undefined;
+  const [low, high] = [min ?? 0, max ?? 100];
+  const places = String(step ?? 1).split(".")[1]?.length ?? 0;
+  const say = format ?? (unit === undefined ? undefined : (n: number) => n.toFixed(places) + unit);
+  const text = say?.(control.value ?? control.defaultValue ?? (low + high) / 2);
+  const longest = say && Math.max(say(low).length, say(high).length);
+  // 4 is what the CSS gives by itself.
+  const wide = outputWidth ?? (longest && longest > 4 ? `${longest}ch` : undefined);
+  const width = wide ? ({ "--fp-slider-output": wide } as CSSProperties) : undefined;
+  return around(
+    <span
+      className={cx(styles.root, look.className)}
+      style={width ? { ...width, ...look.style } : look.style}
+    >
+      <input
+        suppressHydrationWarning={script}
+        aria-valuetext={text}
+        {...control}
+        {...(onValueChange && {
+          onChange: (event) => {
+            control.onChange?.(event);
+            onValueChange(event.currentTarget.valueAsNumber);
+          },
+        })}
+        min={min}
+        max={max}
+        step={step}
+        type="range"
+      />
+      {text !== undefined && (
+        <output
+          htmlFor={control.id}
+          aria-live="off"
+          data-fp-slider={script ? unit : undefined}
+          data-fp-script=""
+          suppressHydrationWarning
+        >
           {text}
         </output>
       )}
-    </span>
+      {script && <Scripts />}
+    </span>,
   );
 }

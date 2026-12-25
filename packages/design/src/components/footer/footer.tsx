@@ -6,7 +6,7 @@ export interface FooterProps extends ComponentProps<"footer"> {
   /** Links that matter on every page, each an `a`. */
   links?: ReactNode;
   /** What a screen reader calls the links. */
-  label?: string;
+  navLabel?: string;
   /** The place for the theme picker. */
   end?: ReactNode;
   /** A line of small text. */
@@ -16,7 +16,7 @@ export interface FooterProps extends ComponentProps<"footer"> {
 /** Ends a page. */
 export function Footer({
   links,
-  label = "Footer",
+  navLabel = "Footer",
   end,
   className,
   children,
@@ -25,7 +25,7 @@ export function Footer({
   return (
     <footer {...rest} className={cx(styles.root, className)}>
       {links && (
-        <nav className={styles.links} aria-label={label}>
+        <nav className={styles.links} aria-label={navLabel}>
           {links}
         </nav>
       )}

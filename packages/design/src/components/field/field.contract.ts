@@ -25,7 +25,7 @@ export default contract({
     "aria-describedby": {
       values: "text",
       about:
-        "On the control, or on the fieldset: the ids of the error and the hint, in that order. `describedBy` writes it.",
+        "On the control, or on the fieldset: the ids of the error and the hint, in that order. React writes it.",
     },
     "aria-invalid": {
       values: ["true"],
@@ -38,5 +38,5 @@ export default contract({
       about: "On the group: how wide the label is beside the control. 10rem unless set.",
     },
   },
-  react: ["Field", "FieldSet", "FieldGroup", "FieldActions", "describedBy"],
+  react: ["Field", "FieldSet", "FieldGroup", "FieldActions"],
 });

@@ -5,7 +5,7 @@ export default contract({
   title: "Theme picker",
   group: "page",
   summary: "Lets the reader choose the light theme, the dark one, or the one their system uses.",
-  element: "fieldset with a hidden legend, around a segmented choice between radios",
+  element: "segmented choice between 3 radios",
   attributes: {
     "data-fp-theme": {
       values: "boolean",

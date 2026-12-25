@@ -2,20 +2,10 @@ import type { ComponentProps } from "react";
 import { type Current, currentAs, cx, type LinkElement } from "../../lib.ts";
 import styles from "./breadcrumbs.module.css";
 
-export interface BreadcrumbsProps extends ComponentProps<"nav"> {
-  /** What a screen reader calls it. */
-  label?: string;
-}
-
 /** Where the page is on the site. Put a `Breadcrumb` in it for each step, from the top down. */
-export function Breadcrumbs({
-  label = "Breadcrumbs",
-  className,
-  children,
-  ...rest
-}: BreadcrumbsProps) {
+export function Breadcrumbs({ className, children, ...rest }: ComponentProps<"nav">) {
   return (
-    <nav aria-label={label} {...rest} className={cx(styles.root, className)}>
+    <nav aria-label="Breadcrumbs" {...rest} className={cx(styles.root, className)}>
       <ol role="list">{children}</ol>
     </nav>
   );

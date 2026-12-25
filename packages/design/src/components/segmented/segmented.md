@@ -22,8 +22,16 @@ If the reader would share the view or go back to it, give it an address and use 
 `SegmentedNav`, or `fp-segmented-item` on an `<a>` in a `<nav>`. Mark the one they are on with `current`, or
 `aria-current="page"`. `link` draws it with the link of your router.
 
-Otherwise use radios: `SegmentedOption` in a `Segmented`, or `fp-segmented-item` on a `<label>`. CSS can follow them
-without script:
+Otherwise use radios: a `Segmented` with `options`, or `fp-segmented-item` on a `<label>`.
+
+```tsx
+<Segmented label="Shape" name="shape" options={["16:9", "16:10", "21:9"]} />
+<Segmented aria-label="View" value={view} onValueChange={setView} options={["parts", "assembled"]} />
+```
+
+The first one is chosen unless `defaultValue` says another. `name` can only be left out when your state holds the value.
+
+CSS can follow the choice without script:
 
 ```css
 main:has(input[value="parts"]:checked) .assembled {
@@ -35,5 +43,6 @@ main:has(input[value="parts"]:checked) .assembled {
 
 Radios are 1 stop: Tab goes to the chosen one, and the arrow keys choose. Links are a stop each.
 
-`label` says what is being chosen. In HTML that is `aria-label`, with `role="radiogroup"` around radios. In a
-[field set](../field/) leave out both: its label says it already.
+A name says what is being chosen. `aria-label` is for one above a list, where everyone else can see it. It has
+`role="radiogroup"` then. With `label` the words show, and it becomes a [field set](../field/) with room for a `hint` and
+an `error`.

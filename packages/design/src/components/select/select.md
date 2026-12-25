@@ -4,7 +4,7 @@ something has to be typed, use an [input](../input/).
 
 ## Rules
 
-- **Put it in a [field](../field/)**, so it has a label.
+- **Give it a `label`**, or put it in a [field](../field/) in HTML. A `hint` and an `error` go the same way.
 - **Choose the most likely answer from the start.** If no answer is a safe guess, let the first option be empty, such as
   "Choose a license", and make the select `required`.
 - **Sort it the way people look for it:** names from A to Z, sizes from small to large.
@@ -17,10 +17,21 @@ something has to be typed, use an [input](../input/).
 It's a real select. In a browser that lets us draw the list, it follows the theme and marks the chosen option with the
 accent. Elsewhere the system shows its own, which works just as well.
 
-`Select` writes the element around it that holds the caret. In HTML, put `fp-select` on a `<span>` around the
-`<select>`.
+`Select` takes the answers as `options`, or as `<option>` elements when they are in groups. `onValueChange` gives the
+chosen one, and TypeScript knows which there are:
+
+```tsx
+<Select label="Quality" name="quality" options={["draft", "normal", "fine"]} defaultValue="normal" />
+<Select label="Printer" value={printer} onValueChange={setPrinter} options={printers} />
+```
+
+An option is a word, or a `value` with its `label`. [Radios](../radio/) and the [segmented choice](../segmented/) take the
+same ones, so changing one into another is changing the tag.
+
+In HTML, put `fp-select` on a `<span>` around the `<select>`. It holds the caret.
 
 ## For screen readers
 
-The label of the field is its name. When no answer was picked and there has to be one, set `aria-invalid="true"` on the
-select, which also gives it a red edge, and point `aria-describedby` to the error. The [field](../field/) says how.
+The label is its name. When no answer was picked and there has to be one, `error` does the rest. In HTML, set
+`aria-invalid="true"` on the select, which also gives it a red edge, and point `aria-describedby` to the error. The
+[field](../field/) says how.

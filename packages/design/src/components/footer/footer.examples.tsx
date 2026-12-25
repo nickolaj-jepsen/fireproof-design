@@ -44,14 +44,11 @@ export default examples([
   </nav>
   <p class="fp-footer-text">The pictures are free to use at home. The parts are CC0, and the code is GPL-3.0.</p>
   <div class="fp-footer-end">
-    <fieldset data-fp-theme data-fp-script>
-      <legend class="fp-visually-hidden">Theme</legend>
-      <div class="fp-segmented" data-variant="underline">
+    <div class="fp-segmented" role="radiogroup" aria-label="Theme" data-variant="underline" data-fp-theme data-fp-script>
         <label class="fp-segmented-item"><input type="radio" name="fp-theme" value="system" checked>System</label>
         <label class="fp-segmented-item"><input type="radio" name="fp-theme" value="light">Light</label>
         <label class="fp-segmented-item"><input type="radio" name="fp-theme" value="dark">Dark</label>
       </div>
-    </fieldset>
   </div>
 </footer>`,
   },

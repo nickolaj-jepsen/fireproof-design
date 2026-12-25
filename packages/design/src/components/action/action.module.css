@@ -57,7 +57,7 @@
   transition: text-decoration-color var(--fp-fade);
 }
 
-.note {
+.hint {
   margin-inline-start: var(--fp-space-1);
   color: var(--fp-text-soft);
   font-family: var(--fp-mono);

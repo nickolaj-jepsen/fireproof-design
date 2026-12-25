@@ -22,7 +22,7 @@ export default examples([
     name: "With the current page",
     about: "Where the title is somewhere else, the last step is the page itself.",
     react: (
-      <Breadcrumbs label="Where you are">
+      <Breadcrumbs aria-label="Where you are">
         <Breadcrumb href="#wallpapers">Wallpapers</Breadcrumb>
         <Breadcrumb href="#norway">Norway</Breadcrumb>
         <Breadcrumb>Fog on the fjord</Breadcrumb>

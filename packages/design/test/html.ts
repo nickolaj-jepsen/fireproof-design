@@ -76,7 +76,7 @@ export function outline(html: string): { text: string; seen: Seen } {
 }
 
 /** An id from `useId`, with what a component puts after it. */
-const MADE = /_R_\w*?_(?:-[\w-]+)?(?![\w-])/g;
+const MADE = /(?<=")[^"]*?_R_\w*?_(?:-[\w-]+)?(?![\w-])/g;
 
 /**
  * Gives the ids that React made up the names they have in the written HTML. Each has to stand for the same name

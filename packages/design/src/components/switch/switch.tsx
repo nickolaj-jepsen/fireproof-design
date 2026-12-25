@@ -1,5 +1,5 @@
 import type { ComponentProps, ReactNode } from "react";
-import { cx, unless, type Named } from "../../lib.ts";
+import { cx, keepChecked, unless, type Named } from "../../lib.ts";
 import styles from "./switch.module.css";
 
 interface Own extends Omit<ComponentProps<"input">, "type" | "role"> {
@@ -26,7 +26,7 @@ export function Switch({ hint, layout, className, style, children, ...rest }: Sw
       style={style}
       data-layout={unless("inline", layout)}
     >
-      <input {...rest} {...native} type="checkbox" role="switch" />
+      <input {...rest} {...native} {...keepChecked(rest)} type="checkbox" role="switch" />
       {children}
       {hint && <span className={styles.hint}>{hint}</span>}
     </label>

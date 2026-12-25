@@ -1,7 +1,8 @@
 import { type ComponentProps, type CSSProperties, type ReactNode, useId } from "react";
 import { cx, unless } from "../../lib.ts";
 import { Button } from "../button/button.tsx";
-import { Segmented, SegmentedOption } from "../segmented/segmented.tsx";
+import { Segmented } from "../segmented/segmented.tsx";
+import { Scripts } from "../scripts/scripts.tsx";
 import styles from "./gallery.module.css";
 
 interface Common {
@@ -60,7 +61,7 @@ const WORDS: GalleryWords = {
 
 interface Own extends Omit<ComponentProps<"div">, "children"> {
   /** What the pictures are of, for a screen reader: "Pictures of the bag comb". */
-  label: string;
+  "aria-label": string;
   /** Buttons for the whole gallery, above it at the end. */
   actions?: ReactNode;
   /** `contain` shows the whole picture with space around it. `cover` is for photos of one shape. */
@@ -82,7 +83,7 @@ export type GalleryProps = Own &
 
 /** One picture of a thing at a time, with small ones under it to choose from. */
 export function Gallery({
-  label,
+  "aria-label": label,
   pictures,
   sets = [{ name: label, pictures: pictures ?? [] }],
   actions,
@@ -94,7 +95,8 @@ export function Gallery({
   style,
   ...rest
 }: GalleryProps) {
-  const id = useId();
+  // The label goes in front: 2 parts of a page that a server draws one by one can count to the same number.
+  const id = `${label}${useId()}`;
   const say = { ...WORDS, ...words };
   const own = {
     ...(ratio && { "--fp-gallery-ratio": ratio }),
@@ -110,16 +112,11 @@ export function Gallery({
       data-fit={unless("contain", fit)}
       data-fp-gallery=""
     >
+      <Scripts />
       {(sets.length > 1 || actions) && (
         <div className={styles.bar}>
           {sets.length > 1 && (
-            <Segmented label={say.sets}>
-              {sets.map(({ name }, i) => (
-                <SegmentedOption key={name} name={id} value={name} defaultChecked={i === 0}>
-                  {name}
-                </SegmentedOption>
-              ))}
-            </Segmented>
+            <Segmented aria-label={say.sets} name={id} options={sets.map((set) => set.name)} />
           )}
           {actions}
         </div>

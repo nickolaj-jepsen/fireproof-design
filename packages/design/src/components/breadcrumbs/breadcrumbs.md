@@ -14,5 +14,5 @@ the page above it. A page the [masthead](../masthead/) already links to doesn't 
 ## For screen readers
 
 It's a `<nav>` around an ordered list, so a screen reader says how many steps there are. Its name is in `aria-label`,
-and `label` changes it from "Breadcrumbs". The slashes are drawn by CSS and not read out. The current page is a
+and it's "Breadcrumbs" unless you set it. The slashes are drawn by CSS and not read out. The current page is a
 `Breadcrumb` without an `href`, or a `<span>` with `aria-current="page"`.

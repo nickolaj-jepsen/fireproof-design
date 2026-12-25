@@ -61,7 +61,7 @@ export default examples([
     about:
       "The link is the first cell, and the whole row is the target. One row is the current one.",
     react: (
-      <Table id="runs" caption="Runs of the nightly backup" min="32rem">
+      <Table id="runs" caption="Runs of the nightly backup" minWidth="32rem">
         <thead>
           <tr>
             <th scope="col">Run</th>
@@ -151,7 +151,7 @@ export default examples([
         >
           Parameters
         </h3>
-        <Table labelledBy="parameters" min="34rem">
+        <Table aria-labelledby="parameters" minWidth="34rem">
           <thead>
             <tr>
               <th scope="col">Name</th>

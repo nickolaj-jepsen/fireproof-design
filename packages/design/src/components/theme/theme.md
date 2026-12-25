@@ -18,7 +18,6 @@ further down, the page shows in the wrong theme for a moment.
 **React.** The line changes `<html>` before React sees it, so tell React to expect that:
 
 ```tsx
-import { Scripts } from "@fireproofed/design/react/scripts";
 import { themeInit } from "@fireproofed/design/scripts";
 import type { ReactNode } from "react";
 
@@ -28,10 +27,7 @@ export default function Layout({ children }: { children: ReactNode }) {
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeInit }} />
       </head>
-      <body>
-        {children}
-        <Scripts />
-      </body>
+      <body>{children}</body>
     </html>
   );
 }
@@ -64,11 +60,11 @@ A site with a content security policy has to allow it, by its hash or a nonce.
 
 ## How it works
 
-`start()` from the scripts, which `<Scripts />` and `auto.js` call, listens to the radios inside `[data-fp-theme]`. It
+`start()` from the scripts, which the React component and `auto.js` call, listens to the radios inside `[data-fp-theme]`. It
 sets `data-theme` on `<html>`, or removes it for "System", and other open tabs follow. Without script the picker can't
 work, so `data-fp-script` hides it.
 
 ## For screen readers
 
-It's a field set with 3 radios. The legend, "Theme" unless you set `label`, is hidden, because the words "System",
-"Light" and "Dark" say enough to those who see them together.
+It's a [segmented choice](../segmented/) with a name, "Theme" unless you set `aria-label`. The name doesn't show, because
+the words "System", "Light" and "Dark" say enough to those who see them together.

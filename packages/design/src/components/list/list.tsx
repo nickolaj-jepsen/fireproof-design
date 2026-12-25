@@ -12,6 +12,7 @@ export function List({ columns, className, style, ...rest }: ListProps) {
   const tracks = columns ? ({ "--fp-list-columns": columns } as CSSProperties) : undefined;
   return (
     <ul
+      suppressHydrationWarning
       role="list"
       {...rest}
       className={cx(styles.root, className)}
@@ -48,7 +49,7 @@ export function ListRow({
   const Name = code && href === undefined ? "code" : "span";
   const mark = currentAs("true", current);
   return (
-    <li {...rest} className={cx(styles.row, className)}>
+    <li suppressHydrationWarning {...rest} className={cx(styles.row, className)}>
       {href === undefined ? (
         <Name className={styles.name} aria-current={mark}>
           {label}

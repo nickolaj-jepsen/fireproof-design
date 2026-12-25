@@ -37,11 +37,20 @@ reference for everything below.
 
 ## React
 
-- It has to work in a server component: no hooks, no context, no event handlers of its own. What needs script uses a
-  shared one from `src/scripts/`, hooked up with a `data-fp-*` attribute.
+- It has to work in a server component and in an `.astro` file: no hook but `useId`, no context, no `cloneElement`. A
+  `ref` or a handler is only there when the page gives state or a handler, because a server component can't have one.
+- What needs script uses a shared one from `src/scripts/`, hooked up with a `data-fp-*` attribute, and draws `<Scripts />`.
+  When the page's state holds the value, React does the work and the attribute is left out. Never both.
+- What a script writes to gets `suppressHydrationWarning`. A part of the page that comes late is changed before React sees
+  it.
+- State is `value` with `onValueChange(value)` where the event can't give the right type. Elsewhere it's React's own event.
+- Put the `name` or the label before an id from `useId`. A server can count to the same number twice.
 - Take the props of the element, put `{...rest}` first and merge `className` with `cx`.
 - The default variant leaves its attribute out: `data-variant={unless("frame", variant)}`.
 - Name props after what the reader sees: `label`, `hint`, `actions`. A boolean is for something that is there or not.
+- `label` always shows. A name that only a screen reader says is `aria-label`, and for a part inside it ends in `Label`:
+  `closeLabel`.
+- `className` and `style` go on the outermost element, and the rest on the part people use.
 - One name for one thing, as a prop and as a part: `title` is a heading, `meta` is short facts with an element each, and
   `end` is what stands at the end of a line.
 - Everything that draws a link takes `link?: LinkElement` as its last prop, so that a router can draw it: `link: A = "a"`,
@@ -50,7 +59,7 @@ reference for everything below.
 - Words the component writes itself, such as "Close", are props with the English as default. A page can then be in another
   language.
 - A custom property that people set often has a prop, named after what it sets: `labelWidth` for `--fp-field-label`.
-- What needs a name for a screen reader asks for it in its types.
+- What needs a name for a screen reader asks for it in its types. `test/types.tsx` has the mistakes that types refuse.
 - React writes `commandfor`, `command` and `popoverTarget` through to the DOM.
 
 ## The contract

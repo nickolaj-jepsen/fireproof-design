@@ -1,6 +1,9 @@
-Put every control that takes an answer in a `Field`, or `fp-field`. It holds the label and the control together, and has a
-fixed place for a hint and an error. A few controls that answer one question, such as radios, go in a `FieldSet`: the same
-class on a `<fieldset>`.
+A field holds a control and its label together, and has a fixed place for a hint and an error. In HTML it's a `fp-field`
+around every control that takes an answer. In React, [input](../input/), [select](../select/) and the others draw it
+themselves when they get a `label`.
+
+A few controls that answer one question, such as a width and a height, go in a `FieldSet`: the same class on a
+`<fieldset>`.
 
 ## Rules
 
@@ -27,8 +30,38 @@ Use `layout="row"`, or `data-layout="row"`, for settings, where people look down
 for a form that is filled in from top to bottom. The labels in a group share one column. Set how wide it is with
 `labelWidth`, or `--fp-field-label`, when 10rem is too much or too little.
 
+## In React
+
+```tsx
+<Input name="height" label="Layer height" hint="In millimeters." error={errors.height} />
+```
+
+The control makes the ids, marks itself as wrong and points to the error and the hint. The id starts with the `name`. Give
+it an `id` of your own when something links to it, such as a notice that counts the errors.
+
+After the form of an action is sent, React puts every control back to its `defaultValue`. Send back what was typed, and
+nothing is lost:
+
+```tsx
+const [sent, save] = useActionState(savePart, {});
+
+<form action={save}>
+  <Input name="height" label="Layer height" error={sent.error} defaultValue={sent.height} />
+</form>;
+```
+
+`Field` is for a control of your own. It gives you what goes on the element that takes the focus:
+
+```tsx
+<Field label="Color" hint="The filament that is loaded.">
+  {(control) => <input type="color" name="color" {...control} />}
+</Field>
+```
+
+That doesn't work in an `.astro` file, where you write the HTML instead.
+
 ## For screen readers
 
 The hint and the error are read out with the control because its `aria-describedby` names them: `<id>-error` and
-`<id>-hint`, where `<id>` is the id of the control. `describedBy` writes that. A `FieldSet` with an `id` does it by
-itself. Set `aria-invalid="true"` on the control when there is an error, and take it off when it's fixed.
+`<id>-hint`, where `<id>` is the id of the control. Set `aria-invalid="true"` on the control when there is an error, and
+take it off when it's fixed. React does all of this.

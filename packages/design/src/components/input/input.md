@@ -3,7 +3,7 @@ Use an input for an answer only the reader can write. When there are a few known
 
 ## Rules
 
-- **Put it in a [field](../field/)**, so it has a label.
+- **Give it a `label`**, or put it in a [field](../field/) in HTML. A `hint` and an `error` go the same way.
 - **Set the `type`, `inputmode` and `autocomplete`** that fit. A phone then shows the right keyboard, and the browser
   can fill in what it knows.
 - **Make it about as wide as the answer.** A year in a full-width box looks like it wants a sentence.
@@ -18,5 +18,7 @@ read, such as a comment, can be set in serif with `font-family: var(--fp-serif)`
 
 ## For screen readers
 
-The label of the field is its name. When the answer is wrong, set `aria-invalid="true"` on the input, which also gives
-it a red edge, and point `aria-describedby` to the error. The [field](../field/) says how.
+The label is its name. When the answer is wrong, `error` does the rest. In HTML, set `aria-invalid="true"` on the input,
+which also gives it a red edge, and point `aria-describedby` to the error. The [field](../field/) says how.
+
+Where something else on the page is the label, such as the head of a table, give it `aria-label` or `aria-labelledby`.
