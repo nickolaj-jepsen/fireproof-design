@@ -34,13 +34,27 @@ const projects: Record<string, Check> = {
   vite: { out: "dist" },
   astro: {
     out: "dist",
-    html: [BUTTON, "color:var(--fp-code-string)"],
+    html: [
+      BUTTON,
+      "color:var(--fp-code-string)",
+      '<span class="fp-code-name">src/size.ts</span>',
+      '<td data-align="end">21 g</td>',
+      'value="4K"/>The largest</label>',
+    ],
     notInScripts: ["fp-button"],
   },
   next: {
     out: "out",
-    html: [BUTTON, "localStorage.getItem", 'data-variant="underline" href="/"'],
-    notInScripts: ["fp-button"],
+    html: [
+      BUTTON,
+      "localStorage.getItem",
+      'data-variant="underline" href="/"',
+      "color:var(--fp-code-string)",
+      '<span class="fp-code-name">src/size.ts</span>',
+      '<td data-align="end">21 g</td>',
+    ],
+    // Written only by server components. The shared scripts name a few classes themselves, such as fp-gallery-item.
+    notInScripts: ["fp-button", "fp-list", "fp-radio", "fp-code", "codeToTokens"],
   },
 };
 
