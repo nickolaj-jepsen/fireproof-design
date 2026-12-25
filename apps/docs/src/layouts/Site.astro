@@ -1,0 +1,56 @@
+---
+import "@fireproofed/design/css/fonts.css";
+import "@fireproofed/design/css/core.css";
+import "../styles/docs.css";
+import { Footer, Link, Masthead, ThemePicker } from "@fireproofed/design/react";
+import { themeInit } from "@fireproofed/design/scripts/theme";
+import Preload from "../components/Preload.astro";
+import { url } from "../lib/markdown.ts";
+
+interface Props {
+  /** Left out on the front page. */
+  title?: string;
+  description: string;
+  section?: "guide" | "components" | "templates";
+}
+const { title, description, section } = Astro.props;
+const current = (name: Props["section"]) => (name === section ? "true" : undefined);
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title ? `${title} | Fireproof` : "Fireproof"}</title>
+    <meta name="description" content={description} />
+    <link rel="icon" type="image/svg+xml" href={url("/favicon.svg")} />
+    <script is:inline set:html={themeInit} />
+    <Preload />
+    <slot name="head" />
+  </head>
+  <body>
+    <Masthead name="Fireproof" href={url("/")}>
+      <a href={url("/frameworks/")} aria-current={current("guide")}>
+        Guide
+      </a>
+      <a href={url("/components/")} aria-current={current("components")}>
+        Components
+      </a>
+      <a href={url("/templates/")} aria-current={current("templates")}>
+        Templates
+      </a>
+      <a href="https://github.com/nickolaj-jepsen/fireproof-design">GitHub</a>
+    </Masthead>
+    <slot />
+    <Footer>
+      <Link slot="links" href={url("/llms.txt")}>For agents</Link>
+      GPL-3.0-or-later. The fonts have their own licenses.
+      <ThemePicker slot="end" />
+    </Footer>
+    <script>
+      import { start } from "@fireproofed/design/scripts";
+      start();
+    </script>
+  </body>
+</html>

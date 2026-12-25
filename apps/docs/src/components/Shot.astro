@@ -1,0 +1,23 @@
+---
+/** A picture of a template in both themes. The page shows the one that fits. Taken by scripts/shots.ts. */
+import { url } from "../lib/markdown.ts";
+
+interface Props {
+  slug: string;
+  alt: string;
+  loading?: "eager" | "lazy";
+}
+const { slug, alt, loading = "lazy" } = Astro.props;
+---
+
+{["light", "dark"].map((theme) => (
+  <img
+    class="docs-shot"
+    data-shot={theme}
+    src={url(`/shots/${slug}-${theme}.webp`)}
+    {alt}
+    width={1200}
+    height={800}
+    {loading}
+  />
+))}

@@ -1,0 +1,103 @@
+---
+/** The values themselves, after the document that explains them. */
+import { Section, Table } from "@fireproofed/design/react";
+import { tokens } from "../lib/content.ts";
+import { inline } from "../lib/markdown.ts";
+
+interface Props {
+  page: string;
+}
+const { page } = Astro.props;
+const themes = ["light", "dark"] as const;
+
+const roles = await Promise.all(
+  tokens.roles.map(async (r) => ({ ...r, about: await inline(r.description) })),
+);
+const starting = (...prefixes: string[]) =>
+  tokens.scale.filter((t) => prefixes.some((p) => t.property.startsWith(p)));
+const spaces = starting("--fp-space-");
+const sizes = starting("--fp-size-").map((t) => t.property.slice("--fp-size-".length));
+const value = (property: string) => tokens.scale.find((t) => t.property === property);
+const mono = (step: string) => ["tag", "label", "h1-mono"].includes(step);
+const px = (rem = "0") => (rem.endsWith("rem") ? `${Number.parseFloat(rem) * 16}px` : rem);
+---
+
+{page === "color" && (
+  <Section id="roles" title="All roles" count={roles.length}>
+    <Table labelledBy="roles-title" min="42rem">
+      <thead>
+        <tr>
+          <th scope="col">Role</th>
+          <th scope="col">Light</th>
+          <th scope="col">Dark</th>
+          <th scope="col">For</th>
+        </tr>
+      </thead>
+      <tbody>
+        {roles.map((r) => (
+          <tr>
+            <th scope="row">
+              <code>{r.name}</code>
+            </th>
+            {themes.map((theme) => (
+              <td>
+                <code class="docs-swatch" style={`--swatch:${r.value[theme]}`}>
+                  {r.value[theme]}
+                </code>
+              </td>
+            ))}
+            <td set:html={r.about} />
+          </tr>
+        ))}
+      </tbody>
+    </Table>
+  </Section>
+)}
+
+{page === "type" && (
+  <Section id="steps" title="All sizes" count={sizes.length}>
+    {sizes.map((step) => (
+      <div class="docs-step">
+        <code>{step}</code>
+        <span
+          style={`font-size:var(--fp-size-${step});line-height:var(--fp-line-${step});font-family:var(--fp-${mono(step) ? "mono" : "serif"})`}
+        >
+          Fog on the fjord, 04:10
+        </span>
+      </div>
+    ))}
+  </Section>
+)}
+
+{page === "space" && (
+  <Section id="steps" title="All steps" count={spaces.length}>
+    <Table labelledBy="steps-title">
+      <thead>
+        <tr>
+          <th scope="col">Step</th>
+          <th scope="col" data-align="end">
+            Regular
+          </th>
+          <th scope="col" data-align="end">
+            Compact
+          </th>
+          <th scope="col">As wide as</th>
+        </tr>
+      </thead>
+      <tbody>
+        {spaces.map((t) => (
+          <tr>
+            <th scope="row">
+              <code>{t.property.slice("--fp-".length)}</code>
+            </th>
+            <td data-align="end">{px(t.value)}</td>
+            <td data-align="end">{px(t.modes?.compact ?? value(t.property)?.value)}</td>
+            <td>
+              <span class="docs-bar" style={`width:var(${t.property})`} />
+            </td>
+          </tr>
+        ))}
+      </tbody>
+    </Table>
+  </Section>
+)}

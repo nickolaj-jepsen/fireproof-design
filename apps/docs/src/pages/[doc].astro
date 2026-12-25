@@ -1,0 +1,72 @@
+---
+import {
+  Contents,
+  Intro,
+  Nav,
+  NavGroup,
+  NavLink,
+  Page,
+  PageMain,
+  PageRail,
+  Pager,
+  PagerLink,
+  Prose,
+} from "@fireproofed/design/react";
+import Tokens from "../components/Tokens.astro";
+import Site from "../layouts/Site.astro";
+import { docs, docText } from "../lib/content.ts";
+import { markdown, url } from "../lib/markdown.ts";
+
+export function getStaticPaths() {
+  const pages = docs.flatMap((group) => group.pages);
+  return pages.map((page, i) => ({
+    params: { doc: page.slug },
+    props: { page, prev: pages[i - 1], next: pages[i + 1] },
+  }));
+}
+const { page, prev, next } = Astro.props;
+
+// The first paragraph is the lead, unless the document opens with a heading.
+const text = docText(page.slug);
+const [first = "", ...rest] = text.trim().split("\n\n");
+const opens = !first.startsWith("#");
+const lead = opens && (await markdown(first)).html.replaceAll(/<\/?p>/g, "");
+const { html, headings } = await markdown(opens ? rest.join("\n\n") : text);
+const parts = headings.filter((h) => h.depth === 2);
+---
+
+<Site title={page.title} description={page.summary} section="guide">
+  <Page rail="start">
+    <PageMain>
+      <Intro title={page.title}>{lead && <Fragment slot="lead" set:html={lead} />}</Intro>
+      {parts.length > 5 && <Contents headings={parts} />}
+      <Prose set:html={html} />
+      <Tokens page={page.slug} />
+      <Pager label="Previous and next">
+        {prev && (
+          <PagerLink rel="prev" href={url(`/${prev.slug}/`)}>
+            {prev.title}
+          </PagerLink>
+        )}
+        {next && (
+          <PagerLink rel="next" href={url(`/${next.slug}/`)}>
+            {next.title}
+          </PagerLink>
+        )}
+      </Pager>
+    </PageMain>
+    <PageRail as="div">
+      <Nav label="Guide">
+        {docs.map((group) => (
+          <NavGroup title={group.group}>
+            {group.pages.map((p) => (
+              <NavLink href={url(`/${p.slug}/`)} current={p.slug === page.slug}>
+                {p.title}
+              </NavLink>
+            ))}
+          </NavGroup>
+        ))}
+      </Nav>
+    </PageRail>
+  </Page>
+</Site>

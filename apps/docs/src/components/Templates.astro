@@ -1,0 +1,17 @@
+---
+import { Grid, GridTile } from "@fireproofed/design/react";
+import { url } from "../lib/markdown.ts";
+import { templates } from "../lib/templates.tsx";
+import Shot from "./Shot.astro";
+---
+
+<Grid min="20rem">
+  {templates.map((t) => (
+    <GridTile name={t.title} href={url(`/templates/${t.slug}/`)}>
+      <Fragment slot="text">{t.summary}</Fragment>
+      <Fragment slot="picture">
+        <Shot slug={t.slug} alt="" />
+      </Fragment>
+    </GridTile>
+  ))}
+</Grid>

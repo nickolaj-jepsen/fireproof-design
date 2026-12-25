@@ -1,0 +1,18 @@
+---
+import { Intro, Page, PageMain } from "@fireproofed/design/react";
+import Templates from "../../components/Templates.astro";
+import Site from "../../layouts/Site.astro";
+
+const lead = "Whole pages to start from, each in React and in HTML.";
+---
+
+<Site title="Templates" description={lead} section="templates">
+  <Page>
+    <PageMain>
+      <Intro title="Templates" lead={lead} />
+      <div class="docs-filter">
+        <Templates />
+      </div>
+    </PageMain>
+  </Page>
+</Site>

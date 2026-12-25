@@ -1,0 +1,18 @@
+---
+import { Intro, Link, Page, PageMain } from "@fireproofed/design/react";
+import Site from "../layouts/Site.astro";
+import { url } from "../lib/markdown.ts";
+---
+
+<Site title="Not here" description="This page is not here.">
+  <Page>
+    <PageMain>
+      <Intro
+        title="This page is not here"
+        lead="It may have moved, or the address has a typo. It can’t have burned."
+      >
+        <Link slot="actions" href={url("/components/")}>See all components</Link>
+      </Intro>
+    </PageMain>
+  </Page>
+</Site>

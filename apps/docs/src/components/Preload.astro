@@ -1,0 +1,9 @@
+---
+/** The two fonts the first screen needs. A font that comes late is not used until the next page. */
+import openmono from "@fireproofed/design/fonts/openmono-regular.woff2?url";
+import serif from "@fireproofed/design/fonts/source-serif-4-latin-opsz-normal.woff2?url";
+---
+
+{[serif, openmono].map((href) => (
+  <link rel="preload" {href} as="font" type="font/woff2" crossorigin />
+))}

@@ -1,0 +1,93 @@
+---
+import {
+  Action,
+  Code,
+  Intro,
+  Nav,
+  NavLink,
+  Page,
+  PageMain,
+  PageRail,
+  Pager,
+  PagerLink,
+  Plate,
+  Prose,
+  Section,
+} from "@fireproofed/design/react";
+import Shot from "../../../components/Shot.astro";
+import Site from "../../../layouts/Site.astro";
+import { highlight, inline, url } from "../../../lib/markdown.ts";
+import { html, templates, type Template } from "../../../lib/templates.tsx";
+
+export const getStaticPaths = () =>
+  templates.map((template, i) => ({
+    params: { name: template.slug },
+    props: { template, prev: templates[i - 1], next: templates[i + 1] },
+  }));
+const { template, prev, next } = Astro.props as {
+  template: Template;
+  prev?: Template;
+  next?: Template;
+};
+const notes = await Promise.all(template.notes.map(inline));
+const page = url(`/templates/${template.slug}/page/`);
+---
+
+<Site title={template.title} description={template.summary} section="templates">
+  <Page rail="start">
+    <PageMain>
+      <Intro title={template.title} lead={template.summary}>
+        <Action slot="actions" icon="external" href={page}>Open the page</Action>
+      </Intro>
+      <Plate href={page}>
+        <Shot slug={template.slug} alt={`The ${template.title} template`} loading="eager" />
+      </Plate>
+      <Section id="keep" title="What to keep">
+        <Prose>
+          <ul>
+            {notes.map((note) => (
+              <li set:html={note} />
+            ))}
+          </ul>
+        </Prose>
+      </Section>
+      <Section id="react" title="In React">
+        <Code
+          name={`${template.slug}.tsx`}
+          copy
+          copyLabel="Copy the React source"
+          html={highlight(template.source.trim(), "tsx")}
+        />
+      </Section>
+      <Section id="html" title="In HTML">
+        <Code
+          name={`${template.slug}.html`}
+          copy
+          copyLabel="Copy the HTML source"
+          html={highlight(await html(template), "html")}
+        />
+      </Section>
+      <Pager label="Previous and next">
+        {prev && (
+          <PagerLink rel="prev" href={url(`/templates/${prev.slug}/`)}>
+            {prev.title}
+          </PagerLink>
+        )}
+        {next && (
+          <PagerLink rel="next" href={url(`/templates/${next.slug}/`)}>
+            {next.title}
+          </PagerLink>
+        )}
+      </Pager>
+    </PageMain>
+    <PageRail as="div">
+      <Nav label="Templates">
+        {templates.map((t) => (
+          <NavLink href={url(`/templates/${t.slug}/`)} current={t.slug === template.slug}>
+            {t.title}
+          </NavLink>
+        ))}
+      </Nav>
+    </PageRail>
+  </Page>
+</Site>

@@ -1,0 +1,247 @@
+---
+import allCss from "@fireproofed/design/css/all.css?url";
+import {
+  Fact,
+  Facts,
+  Intro,
+  Link,
+  Nav,
+  NavGroup,
+  NavLink,
+  Page,
+  PageMain,
+  PageRail,
+  Prose,
+  Section,
+  Segmented,
+  SegmentedOption,
+  Table,
+} from "@fireproofed/design/react";
+import { Example } from "../../components/Example.tsx";
+import Site from "../../layouts/Site.astro";
+import { components, groups, type Component } from "../../lib/content.ts";
+import { inline, markdown, url } from "../../lib/markdown.ts";
+
+export const getStaticPaths = () =>
+  components.map((component) => ({ params: { name: component.name }, props: { component } }));
+const { component } = Astro.props as { component: Component };
+
+const guide = await markdown(component.guide);
+const rows = (from: Record<string, string> = {}) =>
+  Promise.all(
+    Object.entries(from).map(async ([name, about]) => ({ name, about: await inline(about) })),
+  );
+const parts = await rows(component.parts);
+const properties = await Promise.all(
+  Object.entries(component.properties ?? {}).map(async ([name, p]) => ({
+    ...p,
+    name,
+    about: await inline(p.about),
+  })),
+);
+const attributes = await Promise.all(
+  Object.entries(component.attributes ?? {}).map(async ([name, a]) => ({
+    ...a,
+    name,
+    about: await inline(a.about),
+  })),
+);
+const uses = component.uses ?? [];
+const scripts = component.scripts ?? [];
+const looks = [
+  {
+    name: "theme",
+    label: "Theme",
+    options: [
+      ["", "As the page"],
+      ["light", "Light"],
+      ["dark", "Dark"],
+    ],
+  },
+  {
+    name: "density",
+    label: "Density",
+    options: [
+      ["", "Regular"],
+      ["compact", "Compact"],
+    ],
+  },
+  {
+    name: "surface",
+    label: "Surface",
+    options: [
+      ["", "Plain"],
+      ["panels", "Panels"],
+    ],
+  },
+];
+---
+
+<Site title={component.title} description={component.summary} section="components">
+  <link slot="head" rel="stylesheet" href={allCss} />
+  <Page rail="start">
+    <PageMain>
+      <Intro title={component.title} lead={component.summary} />
+
+      <Section id="examples" title="Examples" count={component.examples.length}>
+        <div class="docs-look" data-fp-script>
+          {looks.map((look) => (
+            <Segmented label={look.label}>
+              {look.options.map(([value, label]) => (
+                <SegmentedOption
+                  name={`look-${look.name}`}
+                  value={value}
+                  defaultChecked={value === ""}
+                  data-look={look.name}
+                >
+                  {label}
+                </SegmentedOption>
+              ))}
+            </Segmented>
+          ))}
+        </div>
+        {component.examples.map((example) => (
+          <Example component={component.name} example={example} />
+        ))}
+      </Section>
+
+      <Section id="guide" title="When and how">
+        <Prose set:html={guide.html} />
+      </Section>
+
+      <Section id="reference" title="Reference">
+        <Facts>
+          <Fact label="Class" mono>{`fp-${component.name}`}</Fact>
+          <Fact label="Goes on">{component.element}</Fact>
+          <Fact label="React" mono>
+            {component.react.join(", ")}
+          </Fact>
+          <Fact label="Stylesheet" mono>
+            {[component.name, ...uses].map((name) => `${name}.css`).join(", ")}
+          </Fact>
+          {scripts.length > 0 && (
+            <Fact label="Script" mono>
+              {scripts.join(", ")}
+            </Fact>
+          )}
+        </Facts>
+
+        {parts.length > 0 && (
+          <Table id="parts" caption="Classes of its parts">
+            <thead>
+              <tr>
+                <th scope="col">Class</th>
+                <th scope="col">For</th>
+              </tr>
+            </thead>
+            <tbody>
+              {parts.map((p) => (
+                <tr>
+                  <th scope="row">
+                    <code>{`fp-${component.name}-${p.name}`}</code>
+                  </th>
+                  <td set:html={p.about} />
+                </tr>
+              ))}
+            </tbody>
+          </Table>
+        )}
+        {attributes.length > 0 && (
+          <Table id="attributes" caption="Attributes" min="40rem">
+            <thead>
+              <tr>
+                <th scope="col">Attribute</th>
+                <th scope="col">React</th>
+                <th scope="col">Values</th>
+                <th scope="col">For</th>
+              </tr>
+            </thead>
+            <tbody>
+              {attributes.map((a) => (
+                <tr>
+                  <th scope="row">
+                    <code>{a.name}</code>
+                  </th>
+                  <td>
+                    <code>{a.prop ?? a.name}</code>
+                  </td>
+                  <td>
+                    {typeof a.values === "string"
+                      ? a.values
+                      : a.values.map((v, i) => (
+                          <Fragment>
+                            {i > 0 && ", "}
+                            <code>{v}</code>
+                            {v === a.default && " (not set)"}
+                          </Fragment>
+                        ))}
+                  </td>
+                  <td set:html={a.about} />
+                </tr>
+              ))}
+            </tbody>
+          </Table>
+        )}
+        {properties.length > 0 && (
+          <Table id="properties" caption="Properties a page may set">
+            <thead>
+              <tr>
+                <th scope="col">Property</th>
+                <th scope="col">React</th>
+                <th scope="col">For</th>
+              </tr>
+            </thead>
+            <tbody>
+              {properties.map((p) => (
+                <tr>
+                  <th scope="row">
+                    <code>{p.name}</code>
+                  </th>
+                  <td>{p.prop && <code>{p.prop}</code>}</td>
+                  <td set:html={p.about} />
+                </tr>
+              ))}
+            </tbody>
+          </Table>
+        )}
+        <p>
+          <Link href={url(`/docs/components/${component.name}.md`)}>This page as Markdown</Link>
+        </p>
+      </Section>
+    </PageMain>
+    <PageRail as="div">
+      <Nav label="Components">
+        {groups.map((group) => (
+          <NavGroup title={group.title}>
+            {components
+              .filter((c) => c.group === group.id)
+              .map((c) => (
+                <NavLink href={url(`/components/${c.name}/`)} current={c.name === component.name}>
+                  {c.title}
+                </NavLink>
+              ))}
+          </NavGroup>
+        ))}
+      </Nav>
+    </PageRail>
+  </Page>
+  <script>
+    // The list is longer than the window, so it opens at the page the reader is on.
+    const here = document.querySelector<HTMLElement>(".fp-page-rail [aria-current]");
+    const rail = here?.closest<HTMLElement>(".fp-page-rail");
+    if (here && rail) rail.scrollTop = here.offsetTop - rail.clientHeight / 2;
+
+    // An example that is about a density or a surface keeps its own.
+    const stages = document.querySelectorAll<HTMLElement>("[data-docs-stage]");
+    const own = new Map([...stages].map((stage) => [stage, { ...stage.dataset }]));
+    document.addEventListener("change", ({ target }) => {
+      if (!(target instanceof HTMLInputElement) || !target.dataset.look) return;
+      const look = target.dataset.look;
+      for (const stage of stages) {
+        if (own.get(stage)?.[look]) continue;
+        if (target.value) stage.dataset[look] = target.value;
+        else delete stage.dataset[look];
+      }
+    });
+  </script>
+</Site>

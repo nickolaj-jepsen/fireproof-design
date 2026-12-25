@@ -1,0 +1,80 @@
+---
+import {
+  Action,
+  Command,
+  Intro,
+  Link,
+  List,
+  ListRow,
+  ListText,
+  Page,
+  PageMain,
+  Section,
+} from "@fireproofed/design/react";
+import Templates from "../components/Templates.astro";
+import Site from "../layouts/Site.astro";
+import { components, docText } from "../lib/content.ts";
+import { url } from "../lib/markdown.ts";
+
+const lead = "A design system for sites and tools that stay quiet until something matters.";
+// "## Quiet until it matters, even over lively", and the first sentence under it.
+const principles = [...docText("principles").matchAll(/^## (.+), (even over .+)$/gm)].map(
+  ([, name = "", over = ""]) => ({
+    name,
+    over,
+  }),
+);
+---
+
+<Site description={lead}>
+  <Page>
+    <PageMain>
+      <Intro title="Fireproof" lead={lead}>
+        <Fragment slot="actions">
+          <Action icon="arrow-right" href={url("/frameworks/")}>Use it</Action>
+          <Link href={url("/components/")}>{`All ${components.length} components`}</Link>
+        </Fragment>
+      </Intro>
+      <Command
+        className="docs-install"
+        command="pnpm add @fireproofed/design"
+        copyLabel="Copy the install command"
+      />
+
+      <Section id="what" title="What’s in it">
+        <List columns="12rem minmax(0, 1fr)">
+          <ListRow name="Tokens" href={url("/color/")}>
+            <ListText>Color, type and space, for a light and a dark theme that are equals</ListText>
+          </ListRow>
+          <ListRow name="Stylesheets" href={url("/frameworks/")}>
+            <ListText>Plain CSS, one file for each component, for a page without a build step</ListText>
+          </ListRow>
+          <ListRow name="Components" href={url("/components/")}>
+            <ListText>React server components that write the same HTML and send no script</ListText>
+          </ListRow>
+          <ListRow name="Templates" href={url("/templates/")}>
+            <ListText>Whole pages to start from</ListText>
+          </ListRow>
+          <ListRow name="Voice" href={url("/voice/")}>
+            <ListText>How the words should sound, with examples</ListText>
+          </ListRow>
+        </List>
+      </Section>
+
+      <Section id="principles" title="Principles">
+        <Link slot="end" href={url("/principles/")}>Why, and what each costs</Link>
+        <List columns="minmax(0, 22rem) minmax(0, 1fr)">
+          {principles.map((p) => (
+            <ListRow name={p.name}>
+              <ListText>{p.over}</ListText>
+            </ListRow>
+          ))}
+        </List>
+      </Section>
+
+      <Section id="templates" title="Templates">
+        <Templates />
+      </Section>
+    </PageMain>
+  </Page>
+</Site>

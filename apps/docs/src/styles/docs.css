@@ -1,0 +1,98 @@
+/* Only what a site about components needs, and no component has. */
+.docs-filter {
+  margin-block-end: var(--fp-space-8);
+}
+.docs-install {
+  max-width: 28rem;
+}
+
+/* Where an example is drawn. It has a ground of its own, because its theme can be another than the page's. */
+.docs-stage {
+  margin-block: var(--fp-space-4);
+  padding: var(--fp-space-5);
+  overflow: clip;
+  border: var(--fp-hair) solid var(--fp-rule);
+  background: var(--fp-bg);
+  color: var(--fp-text);
+
+  &[data-surface="panels"] {
+    background: var(--fp-bg-backdrop);
+  }
+}
+.docs-look {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--fp-space-3) var(--fp-space-5);
+  margin-block-end: var(--fp-space-8);
+}
+.docs-example {
+  scroll-margin-block-start: calc(var(--fp-mast) + var(--fp-space-5));
+
+  & + & {
+    margin-block-start: var(--fp-space-8);
+  }
+  & > h3 {
+    color: var(--fp-text-strong);
+    font-size: var(--fp-size-h3);
+    font-weight: var(--fp-weight-strong);
+    line-height: var(--fp-line-h3);
+  }
+  & > p {
+    font-size: var(--fp-size-ui);
+    line-height: var(--fp-line-ui);
+    text-wrap: pretty;
+  }
+}
+
+.docs-swatch::before {
+  content: "";
+  display: inline-block;
+  width: 1rem;
+  height: 1rem;
+  margin-inline-end: var(--fp-space-2);
+  border: var(--fp-hair) solid var(--fp-rule-control);
+  background: var(--swatch);
+  vertical-align: -0.15em;
+  forced-color-adjust: none;
+}
+.docs-bar {
+  display: block;
+  height: 0.5rem;
+  background: var(--fp-text-soft);
+  forced-color-adjust: none;
+}
+.docs-step {
+  display: grid;
+  grid-template-columns: 6rem minmax(0, 1fr);
+  align-items: baseline;
+  padding-block: var(--fp-space-2);
+  border-block-end: var(--fp-hair) solid var(--fp-rule);
+  color: var(--fp-text-strong);
+
+  & > code {
+    color: var(--fp-text-soft);
+    font-size: var(--fp-size-label);
+    line-height: var(--fp-line-label);
+  }
+}
+
+/* A picture of a page, in the theme the reader sees. */
+.docs-shot {
+  &[data-shot="dark"] {
+    display: none;
+  }
+  :root[data-theme="dark"] &[data-shot="dark"] {
+    display: block;
+  }
+  :root[data-theme="dark"] &[data-shot="light"] {
+    display: none;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) &[data-shot="dark"] {
+      display: block;
+    }
+    :root:not([data-theme="light"]) &[data-shot="light"] {
+      display: none;
+    }
+  }
+}

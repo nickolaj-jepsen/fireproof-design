@@ -1,0 +1,33 @@
+---
+/** The template by itself: the whole page, as a site would serve it. */
+import fonts from "@fireproofed/design/css/fonts.css?url";
+import allCss from "@fireproofed/design/css/all.css?url";
+import { themeInit } from "@fireproofed/design/scripts/theme";
+import Preload from "../../../components/Preload.astro";
+import { drawn, templates, type Template } from "../../../lib/templates.tsx";
+
+export const getStaticPaths = () =>
+  templates.map((template) => ({ params: { name: template.slug }, props: { template } }));
+const { template } = Astro.props as { template: Template };
+---
+
+<!doctype html>
+<html lang="en" {...template.root}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>{`${template.title} template | Fireproof`}</title>
+    <script is:inline set:html={themeInit} />
+    <Preload />
+    <link rel="stylesheet" href={fonts} />
+    <link rel="stylesheet" href={allCss} />
+  </head>
+  <body>
+    <Fragment set:html={drawn(template)} />
+    <script>
+      import { start } from "@fireproofed/design/scripts";
+      start();
+    </script>
+  </body>
+</html>

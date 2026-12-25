@@ -1,0 +1,48 @@
+---
+import {
+  Filter,
+  Intro,
+  List,
+  ListRow,
+  ListText,
+  Page,
+  PageMain,
+  Section,
+} from "@fireproofed/design/react";
+import Site from "../../layouts/Site.astro";
+import { components, groups } from "../../lib/content.ts";
+import { url } from "../../lib/markdown.ts";
+
+const lead = "Each one is HTML with a class, and a React component that writes the same HTML.";
+---
+
+<Site title="Components" description={lead} section="components">
+  <Page>
+    <PageMain>
+      <Intro title="Components" lead={`${components.length} of them. ${lead}`} />
+      <div class="docs-filter">
+        <Filter list="components" things="components" url="q" slash />
+      </div>
+      <div id="components">
+        {groups.map((group) => {
+          const items = components.filter((c) => c.group === group.id);
+          return (
+            <Section id={group.id} title={group.title} count={items.length}>
+              <List columns="10rem minmax(0, 1fr)">
+                {items.map((c) => (
+                  <ListRow
+                    name={c.title}
+                    href={url(`/components/${c.name}/`)}
+                    data-fp-filter-item=""
+                  >
+                    <ListText>{c.summary}</ListText>
+                  </ListRow>
+                ))}
+              </List>
+            </Section>
+          );
+        })}
+      </div>
+    </PageMain>
+  </Page>
+</Site>
