@@ -11,7 +11,7 @@ What to use for the things that come up on every site. Each answer is the defaul
 | Read the facts about one thing                  | [Facts](components/facts.md) |
 | Download files                                  | [Files](components/files.md) |
 
-**One kind of thing in one kind of view.** If half the rows are something else, they are two lists.
+**One kind of thing in one kind of view.** If half the rows are something else, they are 2 lists.
 
 **Over about 20, add a [filter](components/filter.md).** Under that, looking is faster than typing.
 
@@ -30,7 +30,7 @@ Other ways to do the same thing go beside it as quiet links, or behind [details]
 
 ## Asking for something
 
-- **One column.** Two columns get filled in the wrong order.
+- **One column.** 2 columns get filled in the wrong order.
 - **In the order people know the answers.** Put what is easy first.
 - **As few as possible.** For each field, ask what happens if it's left out.
 - **A good default beats a question.**
@@ -66,7 +66,8 @@ Use [empty](components/empty.md) where the list would have been, on the same edg
 ## While waiting
 
 - **Under a second:** show nothing. A flash of a spinner makes it feel slower.
-- **Longer:** say the step, and leave the page as it is. Don't replace the text with gray bars: they move when the text comes.
+- **Longer:** say the step, and leave the page as it is. Don't replace the text with gray bars: they move when the text
+  comes.
 - **When it can be counted:** [progress](components/progress.md) with a number.
 - **When it goes on in the background:** a [state](components/state.md) on the row it's about.
 
@@ -84,4 +85,6 @@ Use [empty](components/empty.md) where the list would have been, on the same edg
 - **To the next one:** a [pager](components/pager.md) at the end.
 - **Up:** [breadcrumbs](components/breadcrumbs.md) above the title, from 2 levels down.
 
-**Every view worth going back to has an address.** Put the filter and the chosen tab in it when people would share it.
+**Every view worth going back to has an address.** When people would share it, the search and the chosen tab go in there
+too: with `url` on a [filter](components/filter.md) and on [tabs](components/tabs.md), or `data-fp-filter-url` and
+`data-fp-tabs="url"`.

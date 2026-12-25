@@ -1,4 +1,4 @@
-Two typefaces, each with a job. Source Serif 4 is for reading. OpenMono is for what is typed, counted or copied:
+2 typefaces, each with a job. Source Serif 4 is for reading. OpenMono is for what is typed, counted or copied:
 commands, files, versions, sizes, states, and the labels of controls.
 
 ## Sizes
@@ -28,7 +28,7 @@ Each is a pair, `--fp-size-ui` and `--fp-line-ui`. Use both, or the rhythm break
 
 ## Other fonts
 
-A site can bring its own. Set the two properties, and leave `fonts.css` out:
+A site can bring its own. Set the 2 properties, and leave `fonts.css` out:
 
 ```css
 :root {

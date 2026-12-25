@@ -1,4 +1,4 @@
-Two themes, light and dark, and they are equals: every pair of text and background is held to the same contrast in both. A
+2 themes, light and dark, and they are equals: every pair of text and background is held to the same contrast in both. A
 page follows the system unless the reader chooses.
 
 ## Use roles, not colors
@@ -21,7 +21,7 @@ pictures and charts.
 
 ## The accent
 
-It marks two things: what is chosen or current, and the one main action. That's all. Links are text-colored with a gray
+It marks 2 things: what is chosen or current, and the one main action. That's all. Links are text-colored with a gray
 underline, and the focus ring is black or white, so the accent keeps its meaning.
 
 - **Lines and words** use `accent-ink`. In light it's a darker shade, because the original is too pale on paper.
@@ -47,12 +47,10 @@ A role lists the backgrounds it may stand on. `text-quiet` on a stronger fill is
 
 ## Switching
 
+A page follows the system. `data-theme` keeps it in one theme, on `html` or on any part of a page:
+
 ```html
-<html>
-  <!-- follows the system -->
-  <html data-theme="dark">
-    <!-- always dark -->
-    <figure data-theme="dark"><!-- a dark part of any page -->
+<figure data-theme="dark">Dark on every page</figure>
 ```
 
 Use `data-theme`, not the CSS property `color-scheme` on its own: some build tools rewrite `light-dark()` in a way that

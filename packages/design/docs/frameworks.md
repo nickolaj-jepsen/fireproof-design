@@ -30,10 +30,23 @@ import { Scripts } from "@fireproofed/design/react/scripts";
 
 Each component brings its own stylesheet, and the bundler leaves out the ones you don't use. All of them are server
 components. They have no state and send no script to the browser. `<Scripts />` is the one exception: put it once in the
-layout, for copying, filtering, tabs, the theme and the contents marker.
+layout, for copying, filtering, tabs, the theme, the contents marker, the value of a slider, the small pictures of a
+gallery, the focus after a menu, and dialogs in older browsers.
 
 Next.js follows imports from the index well. If your bundler keeps too much, import from the component:
 `@fireproofed/design/react/button`.
+
+### In a router
+
+Give `link` the link of your router, and it's drawn with that and not with an `<a>`. Everything that is a link takes it:
+
+```tsx
+import Link from "next/link";
+
+<ListRow name="Bag comb" href="/parts/bag-comb" link={Link} />;
+```
+
+A link that wants something else than `href`, such as `to`, needs a small component around it.
 
 ## Astro
 
@@ -52,6 +65,16 @@ import { Button } from "@fireproofed/design/react";
   start();
 </script>
 ```
+
+Markup for a prop goes in a slot with the name of the prop:
+
+```astro
+<Item name="spellfix" href="/spellfix" text="Suggests fixes for misspelled words.">
+  <State slot="meta" state="done">Installed</State>
+</Item>
+```
+
+A prop that takes a list can't hold markup in Astro. `Tabs` has `TabList`, `Tab` and `TabPanel` for that.
 
 Or write the classes yourself, and import `@fireproofed/design/css/all.css`. For code blocks:
 

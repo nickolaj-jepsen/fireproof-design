@@ -3,8 +3,9 @@ The aim is WCAG 2.2 AA. Most of it comes with the components. This page says wha
 ## What you get
 
 - Text and controls have enough contrast in both themes, checked in every build.
-- Everything works with the keyboard, and the focus ring is always visible: 2px, black or white, 2px away.
-- Controls are 24px or larger, and 40px on a touch screen.
+- Everything works with the keyboard, and the focus ring is always visible: 2px, black or white.
+- Buttons, fields, choices and rows are at least 24px tall, and 40px on a touch screen. What stands in a text, such as a
+  link or a footnote, is as tall as its line, and so is a link in a table or in facts.
 - States are said in words, and drawn with a mark as well as a color.
 - Pages work at 320px wide and with text at 200%.
 - With forced colors, a Windows setting, frames and marks remain.
@@ -16,8 +17,8 @@ The aim is WCAG 2.2 AA. Most of it comes with the components. This page says wha
 - **Text for each picture that says something.** `alt=""` for one that only decorates.
 - **A label for each control**, through [field](components/field.md).
 - **`lang` on `<html>`**, or the screen reader reads it in the wrong language.
-- **Say what changed.** When something appears far from where the reader is, announce it with `role="status"`, or with `say()`
-  from the scripts.
+- **Say what changed.** When something appears far from where the reader is, announce it with `role="status"`, or with
+  `say()` from the scripts.
 - **Move focus only when the reader asked for it**, such as by opening a dialog.
 
 ## The accent focus ring

@@ -1,4 +1,4 @@
-Six principles, for when two good things pull in different directions. Each one says what wins, and what it costs.
+6 principles, for when 2 good things pull in different directions. Each one says what wins, and what it costs.
 
 ## Readable at a glance, even over minimal
 
@@ -48,7 +48,8 @@ Use what HTML and CSS already do before writing script. It works before the scri
 the keyboard and the screen reader come with it.
 
 **It costs** control: a date picker looks like the browser's own. **It settles:** a dialog is `<dialog>`, a menu is a
-popover, and only copying, filtering, tabs, the theme and the contents marker use script.
+popover, and script is only for copying, filtering, tabs, the theme, the contents marker, the value of a slider, the small
+pictures of a gallery, and where the focus goes after a menu.
 
 ## The look
 

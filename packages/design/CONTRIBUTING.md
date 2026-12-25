@@ -19,6 +19,11 @@ reference for everything below.
 - Keep the 8px rhythm: a line of text, a row and a control are each a multiple of 8px. A hairline is a border, and
   the padding on its side is `var(--fp-hair)` smaller.
 - Hover and focus change a color, a background or an underline. Nothing changes size or place.
+- What goes past the words, such as a fill, a ring or a mark, goes `var(--fp-reach)` past them.
+- A part that holds any content puts space above each block after the first, with `:where(.part > * + *)` at the top
+  level. It has no weight there, so a component with a margin of its own keeps it.
+- `base.css` underlines every `<a>` without a class, because it's in a sentence. A component with plain links in a list, a
+  bar or a heading takes the line away itself, with `text-decoration-line: none`.
 - Corners use `--fp-radius-control` or `--fp-radius-panel`. Both are 0 except in panels.
 - Use logical properties, and a container query where the layout depends on the place and not the window. The usual
   steps are 34rem for a component and 40rem for the page.
@@ -37,11 +42,27 @@ reference for everything below.
 - Take the props of the element, put `{...rest}` first and merge `className` with `cx`.
 - The default variant leaves its attribute out: `data-variant={unless("frame", variant)}`.
 - Name props after what the reader sees: `label`, `hint`, `actions`. A boolean is for something that is there or not.
+- One name for one thing, as a prop and as a part: `title` is a heading, `meta` is short facts with an element each, and
+  `end` is what stands at the end of a line.
+- Everything that draws a link takes `link?: LinkElement` as its last prop, so that a router can draw it: `link: A = "a"`,
+  then `<A>`. Everything that can be the current one takes `current?: Current`, written with `currentAs`: "page" where the
+  links are pages, "true" where they are things.
+- Words the component writes itself, such as "Close", are props with the English as default. A page can then be in another
+  language.
+- A custom property that people set often has a prop, named after what it sets: `labelWidth` for `--fp-field-label`.
+- What needs a name for a screen reader asks for it in its types.
 - React writes `commandfor`, `command` and `popoverTarget` through to the DOM.
+
+## The contract
+
+- Name every attribute a page has to write, also `role`, `aria-label`, `tabindex` and `data-fp-*`: in `element`, in the
+  part it goes on, or in `attributes`.
+- A property that has a prop names it: `{ prop: "labelWidth", about: "…" }`.
 
 ## Examples
 
 - Start with the plainest use. Show every class and every value of every attribute at least once: a test checks it.
+- Add one for each way to use the component, not for each prop.
 - Use the running material, so the examples read as one site: a wallpaper gallery ("Fog on the fjord"), printed parts
   ("Bag comb"), agents and their tasks, a theme editor. Real words, never lorem ipsum.
 - Ids are unique within the file.
@@ -49,8 +70,10 @@ reference for everything below.
 ## The guide
 
 - No top heading. Open with what to use it for, and what to use instead for the neighbor case.
-- Rules are bold, then the reason. Three to seven of them.
-- Sentence case, short sentences, no em dashes, no middle dots, digits for numbers.
+- Rules are bold, then the reason. 3 to 7 of them.
+- Give the prop first, then the class or the attribute: "in `FieldActions`, or `fp-field-actions`".
+- Sentence case, short sentences, no em dashes, no middle dots, digits for every number. "A few" or "many", not
+  "several".
 
 ## Checking it
 

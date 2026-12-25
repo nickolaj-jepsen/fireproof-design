@@ -1,4 +1,4 @@
-Two switches change how a page is packed. They work on any element, on their own or together, and nothing inside has to
+2 switches change how a page is packed. They work on any element, on their own or together, and nothing inside has to
 change.
 
 ## Panels
@@ -13,7 +13,7 @@ with many sections that are used side by side: a dashboard, a list with its deta
 - **Use hairlines unless there is a reason.** Panels frame everything, and most pages have one thing to read from top to
   bottom.
 - **Nothing inside a panel is another box.** Set things apart with a hairline or space.
-- **Don't mix the two on a page.** A single panel on a plain page looks like an advertisement.
+- **Don't mix panels and plain parts on a page.** A single panel on a plain page looks like an advertisement.
 
 [Panels](components/panels.md) lays them out.
 

@@ -37,7 +37,7 @@ Both give the same page. The React components are server components, and send no
 - **Tokens** in the [DTCG](https://www.designtokens.org/) format, for both themes, 2 densities and panels
 - **CSS** in one file for each component, or all in one
 - **React components** that write the same HTML
-- **Small scripts** for what HTML can't do alone: copying, filtering, tabs, the theme and the contents marker
+- **Small scripts** for what HTML can't do alone: copying, filtering, tabs, the theme picker and a few more
 - **A guide** with principles, patterns, templates and a tone of voice
 - **`theme.json` and a Nix flake**, for a terminal, an editor or a desktop
 

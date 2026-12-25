@@ -25,6 +25,11 @@ padding-block: var(--fp-space-2) calc(var(--fp-space-2) - var(--fp-hair));
 border-block-end: var(--fp-hair) solid var(--fp-rule);
 ```
 
+## Past the edge
+
+The fill of the current row, a focus ring and the mark of a heading go `--fp-reach` (0.5rem) past the words, so that the
+words keep the edge they share with everything else. What scrolls or clips needs that much padding at its sides.
+
 ## Widths
 
 `--fp-measure` (42rem) for reading, `--fp-column` (46rem) for a page's main column, `--fp-rail` (18rem) for what stands

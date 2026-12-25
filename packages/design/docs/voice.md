@@ -1,7 +1,7 @@
 How Fireproof sounds: like someone who made the thing, knows it well, and respects your time. It talks about the thing and
 not about itself, and it never sells.
 
-## Four traits
+## 4 traits
 
 - **Plain, not flat.** Familiar words, whole sentences. Cut what isn't needed, but keep the small words that hold a
   sentence together.
@@ -21,7 +21,7 @@ not about itself, and it never sells.
 | Cut ideas, not words.                            | Exports 3MF, per-part, w/ metadata                               | Exports each part as its own 3MF file               |
 | Put facts in a list or a table.                  | It has a width of 180 mm, a depth of 42 mm and a height of 30 mm | Width 180 mm, Depth 42 mm, Height 30 mm, a row each |
 
-**Text that sounds made by AI is the thing to avoid.** The signs are a sentence that could stand on any site, three
+**Text that sounds made by AI is the thing to avoid.** The signs are a sentence that could stand on any site, 3
 adjectives in a row, "not just X but Y", a question nobody asked, and a last line that sums up what was just said. Take
 the sentence out. If nothing is missing, it wasn't needed.
 
@@ -30,7 +30,7 @@ the sentence out. If nothing is missing, it wasn't needed.
 Lists, cards and page descriptions all use the same form, because they stand next to each other: a verb in the third
 person with the thing as its subject, one sentence, at most 100 characters, with a period.
 
-- "Keeps six bags apart on a pegboard."
+- "Keeps 6 bags apart on a pegboard."
 - "Picks fixes for misspelled words before you send them."
 
 ## What the interface says
@@ -79,7 +79,7 @@ and let the button repeat the verb.
 
 - **American spelling:** color, gray, license.
 - **Sentence case** for headings, buttons and labels. Names keep their own capitals.
-- **Digits for all numbers:** 3 files, 12 themes.
+- **Digits for all numbers:** 3 files, 12 themes. "One" stays a word where nothing is counted: "one at a time".
 - **Dates:** "Dec 22, 2026" in text, `2026-12-22` in tables and file names.
 - **A space before a unit:** 42 mm, 1.2 MB. A percent sign has none: 80%.
 - **No em dashes.** Use a period, a comma or a colon.
