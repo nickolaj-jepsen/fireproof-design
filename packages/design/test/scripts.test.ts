@@ -218,6 +218,24 @@ describe.skipIf(!process.env.CHROMIUM)("in a browser", () => {
     expect(await opener.evaluate((e) => e === document.activeElement)).toBe(true);
   });
 
+  test("a dialog stays open for a tab and for a picture in it, and closes for a link", async () => {
+    const page = await open(`<button type="button" command="show-modal" commandfor="d">Open</button>
+<dialog id="d" class="fp-dialog"><a href="#away">Away</a>
+${await example("tabs", "Parts of one thing")}
+${await example("gallery", "Pictures of one part")}</dialog><p id="away">Here</p>`);
+    const dialogs = () => page.locator("dialog:modal").count();
+    await page.getByRole("button", { name: "Open" }).click();
+    await page.getByRole("tab").last().click();
+    expect(await page.getByRole("tab").last().getAttribute("aria-selected")).toBe("true");
+    expect(await dialogs()).toBe(1);
+    await page.locator("[data-fp-gallery-expand]:visible").click();
+    expect(await dialogs()).toBe(2);
+    await page.keyboard.press("Escape");
+    expect(await dialogs()).toBe(1);
+    await page.getByRole("link", { name: "Away" }).click();
+    expect(await dialogs()).toBe(0);
+  });
+
   test("a dialog that a menu opened gives the focus to the menu's button", async () => {
     const page = await open(`<button type="button" popovertarget="m">Actions</button>
 <div class="fp-menu" id="m" popover="auto"><button type="button" class="fp-menu-item">Hide</button>

@@ -41,6 +41,14 @@ const stays = (link: HTMLAnchorElement, event: MouseEvent): boolean =>
   link.hasAttribute("download") ||
   !["", "_self"].includes(link.target);
 
+/** Whether a link only changes what is in the dialog, as a tab does and the large view of a gallery. */
+function within(link: HTMLAnchorElement): boolean {
+  if (link.hasAttribute("data-fp-gallery-expand")) return true;
+  const href = link.getAttribute("href") ?? "";
+  const target = href.startsWith("#") && document.getElementById(decodeURIComponent(href.slice(1)));
+  return !!target && !!link.closest("dialog")?.contains(target);
+}
+
 /**
  * Choosing an item closes the menu, and a link closes the dialog it is in. The link of a router stays on the page, and a
  * dialog left open there blocks all of the next one. They close before anything else happens: the focus is then where a
@@ -55,7 +63,7 @@ function closeChosen(): void {
       if (item && item.ariaDisabled !== "true")
         item.closest<HTMLElement>(".fp-menu")?.hidePopover();
       const link = at.closest<HTMLAnchorElement>(".fp-dialog:modal a[href]");
-      if (link && !stays(link, event)) link.closest("dialog")?.close();
+      if (link && !stays(link, event) && !within(link)) link.closest("dialog")?.close();
     },
     true,
   );
