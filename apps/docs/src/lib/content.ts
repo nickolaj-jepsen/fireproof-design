@@ -39,6 +39,11 @@ export const docs: { group: string; pages: Doc[] }[] = [
       },
       { slug: "voice", title: "Voice", summary: "Says how the words should sound, with examples." },
       { slug: "patterns", title: "Patterns", summary: "Answers which component to use, and when." },
+      {
+        slug: "markdown",
+        title: "Markdown",
+        summary: "Draws a text in Markdown with the components, and colors its code.",
+      },
     ],
   },
   {

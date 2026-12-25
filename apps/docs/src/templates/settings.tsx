@@ -1,10 +1,7 @@
 import {
   Button,
-  describedBy,
-  Field,
   FieldActions,
   FieldGroup,
-  FieldSet,
   Footer,
   Input,
   Intro,
@@ -15,7 +12,7 @@ import {
   PageRail,
   Nav,
   NavLink,
-  Radio,
+  RadioGroup,
   Section,
   Select,
   Switch,
@@ -34,7 +31,7 @@ export default function Settings() {
       </Masthead>
       <Page rail="start">
         <PageRail as="div">
-          <Nav label="Settings">
+          <Nav aria-label="Settings">
             <NavLink href="#project" current>
               Project
             </NavLink>
@@ -53,64 +50,49 @@ export default function Settings() {
 
             <Section id="general" title="General">
               <FieldGroup>
-                <Field id="name" label="Name" layout="row">
-                  <Input id="name" name="name" defaultValue="Bag comb" required />
-                </Field>
-                <Field
-                  id="folder"
+                <Input label="Name" layout="row" name="name" defaultValue="Bag comb" required />
+                <Input
                   label="Folder"
-                  layout="row"
                   hint="Where finished work is saved. Relative to your home folder."
-                >
-                  <Input
-                    id="folder"
-                    name="folder"
-                    defaultValue="dev/bag-comb"
-                    aria-describedby={describedBy("folder", "hint")}
-                  />
-                </Field>
-                <Field id="branch" label="Start from" layout="row">
-                  <Select id="branch" name="branch" defaultValue="main">
-                    <option>main</option>
-                    <option>next</option>
-                    <option>The branch that is open</option>
-                  </Select>
-                </Field>
-                <Field
-                  id="timeout"
-                  label="Stop after"
                   layout="row"
-                  error="“an hour” is not a number. Write the minutes, such as 60."
+                  name="folder"
+                  defaultValue="dev/bag-comb"
+                />
+                <Select
+                  label="Start from"
+                  layout="row"
+                  name="branch"
+                  defaultValue="main"
+                  options={["main", "next", "The branch that is open"]}
+                />
+                <Input
+                  label="Stop after"
                   hint="In minutes."
-                >
-                  <Input
-                    id="timeout"
-                    name="timeout"
-                    inputMode="numeric"
-                    defaultValue="an hour"
-                    aria-invalid="true"
-                    aria-describedby={describedBy("timeout", "error", "hint")}
-                  />
-                </Field>
+                  error="“an hour” is not a number. Write the minutes, such as 60."
+                  layout="row"
+                  name="timeout"
+                  id="timeout"
+                  inputMode="numeric"
+                  defaultValue="an hour"
+                />
               </FieldGroup>
             </Section>
 
             <Section id="review" title="Review">
-              <FieldSet label="Before work is merged">
-                <Radio name="review" value="always" defaultChecked>
-                  Ask me every time
-                </Radio>
-                <Radio
-                  name="review"
-                  value="checks"
-                  hint="Changes to settings and secrets still ask."
-                >
-                  Merge when the checks pass
-                </Radio>
-                <Radio name="review" value="never">
-                  Never merge, only open a pull request
-                </Radio>
-              </FieldSet>
+              <RadioGroup
+                label="Before work is merged"
+                name="review"
+                defaultValue="always"
+                options={[
+                  { value: "always", label: "Ask me every time" },
+                  {
+                    value: "checks",
+                    label: "Merge when the checks pass",
+                    hint: "Changes to settings and secrets still ask.",
+                  },
+                  { value: "never", label: "Never merge, only open a pull request" },
+                ]}
+              />
             </Section>
 
             <Section id="notifications" title="Notifications">

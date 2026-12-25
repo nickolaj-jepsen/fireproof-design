@@ -14,7 +14,6 @@ import {
   Prose,
   Section,
   Segmented,
-  SegmentedOption,
   Table,
 } from "@fireproofed/design/react";
 import { Example } from "../../components/Example.tsx";
@@ -59,25 +58,25 @@ const looks = [
     name: "theme",
     label: "Theme",
     options: [
-      ["", "As the page"],
-      ["light", "Light"],
-      ["dark", "Dark"],
+      { value: "", label: "As the page" },
+      { value: "light", label: "Light" },
+      { value: "dark", label: "Dark" },
     ],
   },
   {
     name: "density",
     label: "Density",
     options: [
-      ["", "Regular"],
-      ["compact", "Compact"],
+      { value: "", label: "Regular" },
+      { value: "compact", label: "Compact" },
     ],
   },
   {
     name: "surface",
     label: "Surface",
     options: [
-      ["", "Plain"],
-      ["panels", "Panels"],
+      { value: "", label: "Plain" },
+      { value: "panels", label: "Panels" },
     ],
   },
 ];
@@ -92,18 +91,12 @@ const looks = [
       <Section id="examples" title="Examples" count={component.examples.length}>
         <div class="docs-look" data-fp-script>
           {looks.map((look) => (
-            <Segmented label={look.label}>
-              {look.options.map(([value, label]) => (
-                <SegmentedOption
-                  name={`look-${look.name}`}
-                  value={value}
-                  defaultChecked={value === ""}
-                  data-look={look.name}
-                >
-                  {label}
-                </SegmentedOption>
-              ))}
-            </Segmented>
+            <Segmented
+              name={`look-${look.name}`}
+              aria-label={look.label}
+              options={look.options}
+              data-look={look.name}
+            />
           ))}
         </div>
         {examples.map((example) => (
@@ -155,7 +148,7 @@ const looks = [
           </Table>
         )}
         {attributes.length > 0 && (
-          <Table id="attributes" caption="Attributes" min="40rem">
+          <Table id="attributes" caption="Attributes" minWidth="40rem">
             <thead>
               <tr>
                 <th scope="col">Attribute</th>
@@ -218,7 +211,7 @@ const looks = [
       </Section>
     </PageMain>
     <PageRail as="div">
-      <Nav label="Components">
+      <Nav aria-label="Components">
         {groups.map((group) => (
           <NavGroup title={group.title}>
             {components
@@ -243,8 +236,9 @@ const looks = [
     const stages = document.querySelectorAll<HTMLElement>("[data-docs-stage]");
     const own = new Map([...stages].map((stage) => [stage, { ...stage.dataset }]));
     document.addEventListener("change", ({ target }) => {
-      if (!(target instanceof HTMLInputElement) || !target.dataset.look) return;
-      const look = target.dataset.look;
+      if (!(target instanceof HTMLInputElement)) return;
+      const look = target.closest<HTMLElement>("[data-look]")?.dataset.look;
+      if (!look) return;
       for (const stage of stages) {
         if (own.get(stage)?.[look]) continue;
         if (target.value) stage.dataset[look] = target.value;

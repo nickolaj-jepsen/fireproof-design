@@ -1,4 +1,9 @@
 ---
+import "@fireproofed/design/css/code.css";
+import "@fireproofed/design/css/command.css";
+import "@fireproofed/design/css/copy.css";
+import "@fireproofed/design/css/link.css";
+import "@fireproofed/design/css/table.css";
 import {
   Contents,
   Intro,
@@ -42,7 +47,7 @@ const parts = headings.filter((h) => h.depth === 2);
       {parts.length > 5 && <Contents headings={parts} />}
       <Prose set:html={html} />
       <Tokens page={page.slug} />
-      <Pager label="Previous and next">
+      <Pager aria-label="Previous and next">
         {prev && (
           <PagerLink rel="prev" href={url(`/${prev.slug}/`)}>
             {prev.title}
@@ -56,7 +61,7 @@ const parts = headings.filter((h) => h.depth === 2);
       </Pager>
     </PageMain>
     <PageRail as="div">
-      <Nav label="Guide">
+      <Nav aria-label="Guide">
         {docs.map((group) => (
           <NavGroup title={group.group}>
             {group.pages.map((p) => (

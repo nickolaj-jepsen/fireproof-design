@@ -13,7 +13,15 @@ const Source = ({
   lang: string;
   text: string;
 }) => (
-  <Code name={name} label={label} copy copyLabel={`Copy ${label}`} html={highlight(text, lang)} />
+  <Code
+    name={name}
+    aria-label={label}
+    copy
+    copyLabel={`Copy ${label}`}
+    code={text}
+    lang={lang}
+    highlight={highlight}
+  />
 );
 
 const NO_SCRIPT = "<noscript>This needs script.</noscript>";
@@ -50,7 +58,7 @@ export function Example({
         dangerouslySetInnerHTML={{ __html: example.html + (needsScript ? NO_SCRIPT : "") }}
       />
       <Tabs
-        label={`Source of ${example.name}`}
+        aria-label={`Source of ${example.name}`}
         variant="underline"
         level={4}
         tabs={[

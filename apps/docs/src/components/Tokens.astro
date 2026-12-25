@@ -24,7 +24,7 @@ const px = (rem = "0") => (rem.endsWith("rem") ? `${Number.parseFloat(rem) * 16}
 
 {page === "color" && (
   <Section id="roles" title="All roles" count={roles.length}>
-    <Table labelledBy="roles-title" min="42rem">
+    <Table aria-labelledby="roles-title" minWidth="42rem">
       <thead>
         <tr>
           <th scope="col">Role</th>
@@ -71,7 +71,7 @@ const px = (rem = "0") => (rem.endsWith("rem") ? `${Number.parseFloat(rem) * 16}
 
 {page === "space" && (
   <Section id="steps" title="All steps" count={spaces.length}>
-    <Table labelledBy="steps-title">
+    <Table aria-labelledby="steps-title">
       <thead>
         <tr>
           <th scope="col">Step</th>

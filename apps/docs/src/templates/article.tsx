@@ -17,6 +17,7 @@ import {
   Prose,
   ThemePicker,
 } from "@fireproofed/design/react";
+import { highlight } from "../lib/markdown.ts";
 
 const headings = [
   { depth: 2, slug: "why", text: "Why it warps" },
@@ -75,7 +76,9 @@ export default function Article() {
             <Code
               name="bag-comb.ini"
               copy
+              lang="ini"
               code={"brim_width = 8\nfirst_layer_speed = 15\ndisable_fan_first_layers = 4"}
+              highlight={highlight}
             />
             <Notice tone="warning">
               <p>
@@ -95,7 +98,7 @@ export default function Article() {
               bed.
             </Footnote>
           </Footnotes>
-          <Pager label="Notes">
+          <Pager aria-label="Notes">
             <PagerLink rel="prev" href="#magnets">
               Magnets without glue
             </PagerLink>

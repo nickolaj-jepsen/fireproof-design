@@ -60,7 +60,7 @@ export default function ItemPage() {
           meta={<State state="done">Printed and tested</State>}
           actions={
             <>
-              <Action icon="download" href="#bag-comb.3mf" note="248 kB">
+              <Action icon="download" href="#bag-comb.3mf" hint="248 kB">
                 Download for the slicer
               </Action>
               <Link href="#files">All files</Link>
@@ -72,7 +72,7 @@ export default function ItemPage() {
         />
         <PageMain as="div">
           <Gallery
-            label="Pictures of the bag comb"
+            aria-label="Pictures of the bag comb"
             pictures={[
               {
                 name: "Front",
@@ -173,7 +173,7 @@ export default function ItemPage() {
             </Fact>
           </Facts>
         </PageRail>
-        <Pager label="Parts">
+        <Pager aria-label="Parts">
           <PagerLink rel="prev" href="#lamp-foot">
             Lamp foot
           </PagerLink>
