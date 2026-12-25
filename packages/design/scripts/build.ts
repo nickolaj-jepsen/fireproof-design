@@ -10,6 +10,7 @@ import { pathToFileURL } from "node:url";
 import { parseSync } from "oxc-parser";
 import type { Contract, Example } from "../src/contract.ts";
 import { iconSvg, icons, type IconName } from "../src/icons.ts";
+import { agentsMd, componentMd, type Component } from "./agents.ts";
 import { reactFiles, sheet, writeTypes } from "./css.ts";
 import { failures, paletteCss, tokensCss, tokensJson } from "./tokens.ts";
 
@@ -116,7 +117,7 @@ function reactSources(file: string): string[] {
   return found;
 }
 
-const components = await Promise.all(
+const components: Component[] = await Promise.all(
   globSync("components/*/*.contract.ts", { cwd: SRC })
     .toSorted()
     .map(async (file) => {
@@ -129,13 +130,19 @@ const components = await Promise.all(
       return {
         ...contract,
         classes: classes[contract.name] ?? {},
-        examples: list.map((example, i) => ({ ...example, react: sources[i] })),
+        examples: list.map((example, i) => ({ ...example, react: sources[i] ?? "" })),
         guide: read(join(SRC, `${stem}.md`)),
       };
     }),
 );
 write(join(DIST, "components.json"), `${JSON.stringify(components, null, 2)}\n`);
 write(join(DIST, "tokens.json"), tokensJson());
+
+// ---- For agents, and for reading in an editor
+cpSync(join(ROOT, "docs"), join(DIST, "docs"), { recursive: true });
+cpSync(join(ROOT, "GUIDE.md"), join(DIST, "GUIDE.md"));
+for (const c of components) write(join(DIST, "docs/components", `${c.name}.md`), componentMd(c));
+write(join(DIST, "AGENTS.md"), agentsMd(components));
 
 // What only the build needs does not ship.
 for (const file of globSync("{components/*/*.{contract,examples}.*,contract.*}", { cwd: DIST }))

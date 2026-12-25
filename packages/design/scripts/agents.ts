@@ -1,0 +1,105 @@
+/**
+ * What an agent, or anyone in an editor, reads from node_modules: a short index, and a page for each
+ * component. All of it comes from the contracts and guides, so it can't say something else than the docs.
+ */
+import type { Contract, Example, Group } from "../src/contract.ts";
+
+export interface Component extends Contract {
+  classes: Record<string, string>;
+  examples: (Omit<Example, "react"> & { react: string })[];
+  guide: string;
+}
+
+const GROUPS: Record<Group, string> = {
+  page: "Page",
+  content: "Content",
+  controls: "Controls",
+  feedback: "Feedback",
+};
+
+const table = (head: string[], rows: string[][]): string =>
+  [head, head.map(() => "---"), ...rows]
+    .map((r) => `| ${r.map((c) => c.replaceAll("|", "\\|")).join(" | ")} |`)
+    .join("\n");
+
+const link = (name: string): string => `[${name}](${name}.md)`;
+
+/** One component: the guide, then what is public, then every example in HTML and React. */
+export function componentMd(c: Component): string {
+  const attributes = Object.entries(c.attributes ?? {}).map(([name, a]) => [
+    `\`${name}\``,
+    `\`${a.prop ?? name}\``,
+    typeof a.values === "string" ? a.values : a.values.map((v) => `\`${v}\``).join(", "),
+    a.default ? `\`${a.default}\`` : "",
+    a.about,
+  ]);
+  const parts = Object.entries(c.parts ?? {}).map(([p, about]) => [`\`fp-${c.name}-${p}\``, about]);
+  const properties = Object.entries(c.properties ?? {}).map(([p, about]) => [`\`${p}\``, about]);
+  return [
+    `# ${c.title}`,
+    c.summary,
+    c.guide.trim().replaceAll(/\]\(\.\.\/([\w-]+)\/\)/g, "]($1.md)"),
+    "## Markup",
+    `The class \`fp-${c.name}\` goes on: ${c.element}. React: ${c.react.map((r) => `\`${r}\``).join(", ")}.`,
+    c.uses?.length && `It also needs the stylesheet of ${c.uses.map(link).join(", ")}.`,
+    c.scripts?.length &&
+      `It needs the shared script \`${c.scripts.join("`, `")}\`, which \`start()\` runs.`,
+    parts.length && table(["Class", "For"], parts),
+    attributes.length &&
+      table(["Attribute", "React prop", "Values", "Default", "Meaning"], attributes),
+    properties.length && table(["Property", "For"], properties),
+    "## Examples",
+    ...c.examples.map((e) =>
+      [`### ${e.name}`, e.about, `\`\`\`html\n${e.html}\n\`\`\``, `\`\`\`tsx\n${e.react}\n\`\`\``]
+        .filter(Boolean)
+        .join("\n\n"),
+    ),
+  ]
+    .filter(Boolean)
+    .join("\n\n")
+    .concat("\n");
+}
+
+/** The index: short enough to be read every time, with one line for each component. */
+export function agentsMd(components: Component[]): string {
+  const rows = (group: Group): string =>
+    components
+      .filter((c) => c.group === group)
+      .map((c) => `- [${c.name}](docs/components/${c.name}.md): ${c.summary}`)
+      .join("\n");
+  return `# Fireproof, for agents
+
+A design system: tokens, stylesheets, React server components and small scripts. The HTML is the contract, and React
+writes the same HTML. Read the page of a component before you use it.
+
+## Rules
+
+- Use a component or a pattern that exists before you write CSS. Look below, then in [patterns](docs/patterns.md).
+- Take every color, size and space from a token, \`var(--fp-…)\`. A raw color is right in one theme only.
+- A look is \`data-variant\` in HTML and \`variant\` in React. Leave out the default.
+- The accent marks what is chosen or current, and the one main action. Nothing else.
+- Set things apart with hairlines and space. No shadows, gradients or box in a box. Corners are square, except in panels.
+- Nothing changes size or place on load, hover or choice.
+- Serif for reading. Mono for what is typed, counted or copied.
+- Words are plain: sentence case, digits, no em dashes, no middle dots, no slogans. See [voice](docs/voice.md).
+- Look at the result in both themes, at 390px and 1280px.
+
+## Set up
+
+- CSS: \`@fireproofed/design/css/fonts.css\` and \`css/core.css\`. React components bring their own stylesheet. In plain
+  HTML use \`css/all.css\`.
+- React: \`import { Button } from "@fireproofed/design/react"\`. Put \`<Scripts />\` once in the layout.
+- Other frameworks: [frameworks](docs/frameworks.md). All of it as data: \`components.json\`, \`tokens.json\`.
+- Switches, on any element: \`data-theme="light|dark"\`, \`data-density="compact"\`, \`data-surface="panels"\`,
+  \`data-focus="accent"\`.
+
+## Components
+
+${(Object.keys(GROUPS) as Group[]).map((g) => `### ${GROUPS[g]}\n\n${rows(g)}`).join("\n\n")}
+
+## The rest
+
+[Principles](docs/principles.md), [color](docs/color.md), [type](docs/type.md), [space](docs/space.md),
+[panels and density](docs/panels.md), [accessibility](docs/accessibility.md).
+`;
+}

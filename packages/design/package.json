@@ -14,8 +14,7 @@
     "dist",
     "tokens",
     "theme.json",
-    "GUIDE.md",
-    "AGENTS.md",
+    "CHANGELOG.md",
     "LICENSE"
   ],
   "type": "module",

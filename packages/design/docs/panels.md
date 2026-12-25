@@ -1,0 +1,33 @@
+Two switches change how a page is packed. They work on any element, on their own or together, and nothing inside has to
+change.
+
+## Panels
+
+`data-surface="panels"` turns the page into floating panels with 8px corners on a darker ground. Use it for an app or a page
+with many sections that are used side by side: a dashboard, a list with its details, an editor.
+
+```html
+<body data-surface="panels">
+```
+
+- **Use hairlines unless there is a reason.** Panels frame everything, and most pages have one thing to read from top to
+  bottom.
+- **Nothing inside a panel is another box.** Set things apart with a hairline or space.
+- **Don't mix the two on a page.** A single panel on a plain page looks like an advertisement.
+
+[Panels](components/panels.md) lays them out.
+
+## Density
+
+`data-density="compact"` makes text, rows and spaces smaller. Use it where people work for long and compare much: a table of
+jobs, a settings page, a tool.
+
+```html
+<main data-density="compact">
+```
+
+- **Leave reading pages at the regular size.** Compact is for scanning.
+- **It changes tokens, not components,** so everything follows, also what you made yourself from tokens.
+- **On a touch screen controls stay large enough for a finger,** also in compact.
+
+`data-density="regular"` inside a compact part goes back.

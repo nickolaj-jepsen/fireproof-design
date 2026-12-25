@@ -1,0 +1,118 @@
+The HTML is the design system. The stylesheets, the scripts and the React components are all written against it, so a page
+in any language that gives the same HTML looks and works the same.
+
+## Plain HTML
+
+```html
+<!doctype html>
+<html lang="en">
+  <head>
+    <script>
+      /* themeInit, only with the theme picker */
+    </script>
+    <link rel="stylesheet" href="/fireproof/css/fonts.css" />
+    <link rel="stylesheet" href="/fireproof/css/all.css" />
+    <script type="module" src="/fireproof/scripts/auto.js"></script>
+  </head>
+```
+
+Copy `dist/` to where your site serves it from, and keep `css/` and `fonts/` beside each other. `all.css` holds everything.
+To send less, use `core.css` and a file for each component you use, such as `button.css`.
+
+## React
+
+```tsx
+import "@fireproofed/design/css/fonts.css";
+import "@fireproofed/design/css/core.css";
+import { Button, Notice } from "@fireproofed/design/react";
+import { Scripts } from "@fireproofed/design/react/scripts";
+```
+
+Each component brings its own stylesheet, and the bundler leaves out the ones you don't use. All of them are server
+components. They have no state and send no script to the browser. `<Scripts />` is the one exception: put it once in the
+layout, for copying, filtering, tabs, the theme and the contents marker.
+
+Next.js follows imports from the index well. If your bundler keeps too much, import from the component:
+`@fireproofed/design/react/button`.
+
+## Astro
+
+Use the React components without a `client:` directive. They become plain HTML in the build:
+
+```astro
+---
+import "@fireproofed/design/css/fonts.css";
+import "@fireproofed/design/css/core.css";
+import { Button } from "@fireproofed/design/react";
+---
+
+<Button href="/start">Read the install steps</Button>
+<script>
+  import { start } from "@fireproofed/design/scripts";
+  start();
+</script>
+```
+
+Or write the classes yourself, and import `@fireproofed/design/css/all.css`. For code blocks:
+
+```js
+import { fireproof } from "@fireproofed/design/shiki";
+
+export default defineConfig({ markdown: { shikiConfig: { theme: fireproof } } });
+```
+
+## Svelte, Solid, Vue and others
+
+Write the HTML from the examples with your framework's own components. Import the stylesheet of each component, and call
+`start()` once in the browser. A button in Svelte:
+
+```svelte
+<script>
+  import "@fireproofed/design/css/button.css";
+  let { variant, children, ...rest } = $props();
+</script>
+
+<button type="button" class="fp-button" data-variant={variant} {...rest}>
+  {@render children()}
+</button>
+```
+
+`components.json` has all of it as data: the element, parts, attributes with their values and defaults, scripts, and every
+example as HTML. A wrapper is right when it gives the HTML of the examples, and that can be a test.
+
+## The contract
+
+These are public. A change to one is breaking, and comes with a new minor version until 1.0:
+
+- **Class names,** `fp-<component>` and `fp-<component>-<part>`.
+- **Attributes:** `data-variant` for a look, others by their meaning, such as `data-state` and `data-tone`.
+- **Hooks for scripts,** `data-fp-*`.
+- **Tokens,** `--fp-*`, and the properties each component lists.
+- **The markup** each component needs.
+
+A changed color or size is not breaking. Properties that start with `--_` are private.
+
+## Changing something
+
+All of the CSS is in layers, and your own is outside them, so it always wins without `!important`:
+
+```css
+.fp-button {
+  border-radius: 2px;
+}
+```
+
+Change a token before you change a component. Everything then changes with it.
+
+## Nix
+
+The flake gives the colors and font names as data:
+
+```nix
+{
+  inputs.fireproof.url = "github:nickolaj-jepsen/fireproof-design";
+  # inputs.fireproof.lib.theme.dark.colors.accent == "CF6A4C"
+}
+```
+
+`theme.dark` and `theme.light` each have `colors`, `roles`, `syntax` and the 16 terminal colors in `ansi`.

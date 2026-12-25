@@ -1,0 +1,36 @@
+Everything stands on an 8px rhythm: a line of text, a row, a control and the space between them are multiples of 8, with a
+half step of 4 for the smallest gaps. Things next to each other then stay level all the way down.
+
+## Steps
+
+`--fp-space-1` to `--fp-space-10`: 4, 8, 12, 16, 24, 32, 40, 48, 64 and 80px.
+
+| Between                           | Step             |
+| --------------------------------- | ---------------- |
+| An icon and its word              | `space-2`, 8px   |
+| Buttons side by side              | `space-3`, 12px  |
+| Paragraphs                        | `space-4`, 16px  |
+| Columns, fields under each other  | `space-5`, 24px  |
+| A heading and what came before it | `space-8`, 48px  |
+| Sections                          | `space-10`, 80px |
+
+**More space above a heading than below it.** The heading then belongs to what follows.
+
+## A hairline takes its pixel from the space beside it
+
+A border adds to the height, and 40px rows become 41. So the padding on that side is one hairline smaller:
+
+```css
+padding-block: var(--fp-space-2) calc(var(--fp-space-2) - var(--fp-hair));
+border-block-end: var(--fp-hair) solid var(--fp-rule);
+```
+
+## Widths
+
+`--fp-measure` (42rem) for reading, `--fp-column` (46rem) for a page's main column, `--fp-rail` (18rem) for what stands
+beside it, `--fp-wide` (76rem) for the whole page. [Page](components/page.md) puts them together.
+
+## Motion
+
+Only colors fade, in 120ms. Nothing slides, grows or bounces, so there is nothing to turn off for people who ask for less
+motion.

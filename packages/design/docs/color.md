@@ -1,0 +1,59 @@
+Two themes, light and dark, and they are equals: every pair of text and background is held to the same contrast in both. A
+page follows the system unless the reader chooses.
+
+## Use roles, not colors
+
+A role is named after its job, so it's right in both themes: `--fp-text-soft`, `--fp-rule`, `--fp-warning`. The raw
+palette, which is [Flexoki](https://stephango.com/flexoki) with an accent of its own, is in `palette.css`. It's for
+pictures and charts.
+
+| Job                           | Role                                                           |
+| ----------------------------- | -------------------------------------------------------------- |
+| Names and headings            | `text-strong`                                                  |
+| Reading                       | `text`                                                         |
+| What supports it              | `text-soft`                                                    |
+| Counts and dates              | `text-quiet`                                                   |
+| Under everything              | `bg`                                                           |
+| Hover, the current row        | `bg-fill`                                                      |
+| Between rows                  | `rule`                                                         |
+| Under a head, around a dialog | `rule-strong`                                                  |
+| The frame of a control        | `rule-control`, which has 3:1 so that the control can be found |
+
+## The accent
+
+It marks two things: what is chosen or current, and the one main action. That's all. Links are text-colored with a gray
+underline, and the focus ring is black or white, so the accent keeps its meaning.
+
+- **Lines and words** use `accent-ink`. In light it's a darker shade, because the original is too pale on paper.
+- **Fills** use `accent` with `text-on-accent`, the same in both themes.
+
+## States
+
+Success, warning, danger and info each have a color for words and lines, and a fill for a tinted tag.
+
+- **The word says it too.** About 1 in 12 men has trouble telling red from green.
+- **A warning is yellow.** Orange can't be told from the accent.
+- **Nothing is colored when all is well.**
+
+## Contrast
+
+| What                                  | At least | Checked by                                   |
+| ------------------------------------- | -------- | -------------------------------------------- |
+| Text on every background it's used on | 4.5:1    | `pnpm test`                                  |
+| Frames of controls, the focus ring    | 3:1      | `pnpm test`                                  |
+| Hairlines between rows                | none     | They only decorate. Space does the same job. |
+
+A role lists the backgrounds it may stand on. `text-quiet` on a stronger fill isn't one of them.
+
+## Switching
+
+```html
+<html>
+  <!-- follows the system -->
+  <html data-theme="dark">
+    <!-- always dark -->
+    <figure data-theme="dark"><!-- a dark part of any page -->
+```
+
+Use `data-theme`, not the CSS property `color-scheme` on its own: some build tools rewrite `light-dark()` in a way that
+only follows the attribute. To let the reader choose, use the [theme picker](components/theme.md).
