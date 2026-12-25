@@ -24,6 +24,23 @@
   font-variant-ligatures: none;
   line-height: var(--fp-line-label);
 
+  /* A frame needs some air above it. Words have it of their own. */
+  &:has(> .end :is([class~="fp-segmented"], [class~="fp-input"], [class~="fp-select"])) {
+    padding-block-start: max(
+      var(--fp-space-1),
+      0.5rem - (var(--fp-control) - var(--fp-line-label)) / 2
+    );
+  }
+
+  /* On half a pixel, Firefox would show a row of the page above it. */
+  &::before {
+    content: "";
+    position: absolute;
+    inset-inline: 0;
+    inset-block-end: 100%;
+    height: 1px;
+    background: var(--fp-bg);
+  }
   &::after {
     content: "";
     position: absolute;
@@ -86,7 +103,7 @@
   display: flex;
   flex-wrap: wrap;
   /* Tighter only on the narrowest phones, where five short links then still make one row. */
-  column-gap: clamp(var(--fp-space-2), 22cqi - 3.3rem, var(--fp-space-5));
+  column-gap: clamp(var(--fp-space-2), 22cqi - 3.5rem, var(--fp-space-5));
 
   & a {
     padding-block: calc((var(--fp-control) - var(--fp-line-label)) / 2);

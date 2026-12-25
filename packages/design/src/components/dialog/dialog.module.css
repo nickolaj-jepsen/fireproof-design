@@ -82,6 +82,7 @@ html:has(.root:modal) {
 
 .body {
   flex: 0 1 auto;
+  position: relative;
   min-height: 0;
   overflow: auto;
   overscroll-behavior: contain;

@@ -2,8 +2,8 @@
   --_edge: calc(var(--fp-space-3) - var(--fp-hair));
   --fp-copy-align: end;
 
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
+  display: flex;
+  flex-wrap: wrap;
   align-items: start;
   column-gap: var(--fp-space-4);
   padding-inline: calc(var(--fp-space-4) - var(--fp-hair));
@@ -22,9 +22,13 @@
 /* A long command continues under its first letter and not under the $. */
 .text {
   display: block;
+  /* The button goes under it when the text is so large that only a few letters would fit beside the button. */
+  flex: 1 1 min(16ch, 100%);
+  min-width: 0;
   padding-block: var(--_edge);
   padding-inline-start: 2ch;
   color: var(--fp-code-text);
+  direction: ltr;
   font-size: inherit;
   line-height: inherit;
   overflow-wrap: anywhere;

@@ -14,7 +14,7 @@
   }
   /* A row that is a target or the current one looks better with it, and a wide window has the room. */
   @media (min-width: 40rem) {
-    &:has(tr[aria-current], tbody tr > :first-child > a:only-child) {
+    &:not([style*="--fp-table-min"]):has(tr[aria-current], tbody tr > :first-child > a:only-child) {
       --_end: var(--fp-reach);
     }
   }
@@ -76,6 +76,12 @@
     line-height: calc(var(--fp-line-ui) - 2 * var(--fp-hair));
   }
 
+  /* A tag is smaller, and its middle is not where that of the words is. */
+  & [class~="fp-state"]:is([data-variant="tag"], [data-variant="tint"]) {
+    margin-block: calc(-1 * var(--fp-hair));
+    line-height: calc(var(--fp-line-ui) - 4 * var(--fp-hair));
+  }
+
   /* The head stands on a stronger line, at the bottom of its row when one of the names takes two lines. */
   & thead th {
     border-block-end-color: var(--fp-rule-strong);
@@ -131,7 +137,7 @@
     text-decoration-color: var(--fp-text-soft);
   }
   /* What can be clicked on its own stays above that link. */
-  & td:not(:first-child) :is(a, button, input, label, select) {
+  & td:not(:first-child) :is(a, button, input, label, select):not(label *) {
     position: relative;
     z-index: 2;
   }
@@ -151,5 +157,14 @@
     @media (forced-colors: active) {
       border-color: Highlight;
     }
+  }
+  /* The lines are drawn over the fill. In a list it covers them. */
+  &
+    :is(
+      tr[aria-current]:not([aria-current="false"]),
+      tr:has(+ tr[aria-current]:not([aria-current="false"]))
+    )
+    > * {
+    border-block-end-color: var(--fp-bg-fill);
   }
 }

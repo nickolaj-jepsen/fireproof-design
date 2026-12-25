@@ -32,6 +32,12 @@
   }
   & dd > [class~="fp-state"]:only-child {
     line-height: inherit;
+
+    /* A tag is smaller, and its middle is not where that of the words is. */
+    &:is([data-variant="tag"], [data-variant="tint"]) {
+      margin-block: calc(-1 * var(--fp-hair));
+      line-height: calc(var(--fp-line-ui) - 4 * var(--fp-hair));
+    }
   }
 
   /* The label beside the value, where there is room for both. */

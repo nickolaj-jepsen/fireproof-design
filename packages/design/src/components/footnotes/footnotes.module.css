@@ -99,10 +99,18 @@
   &::after {
     content: "";
     position: absolute;
-    inset: -0.25rem -0.5rem -0.25rem 0;
+    /* The link has no height of its own, so this is measured from the line the arrow stands on. */
+    inset: -1.125rem -0.25rem -0.375rem 0.1rem;
   }
   &:hover {
     color: var(--fp-text-strong);
+  }
+  &:focus-visible {
+    outline: none;
+
+    &::after {
+      outline: var(--fp-mark) solid var(--fp-focus);
+    }
   }
   /* The number of the second way back, when a note is used twice. */
   & > sup {

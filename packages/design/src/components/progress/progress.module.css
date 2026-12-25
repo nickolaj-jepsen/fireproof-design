@@ -36,6 +36,8 @@
   border-radius: var(--fp-radius-control);
   background: none;
   appearance: none;
+  /* Paper leaves backgrounds out, and this one says how far it is. */
+  print-color-adjust: exact;
 
   @media (forced-colors: active) {
     --_fill: Highlight;

@@ -13,6 +13,7 @@
   font-weight: var(--fp-weight-text);
   line-height: var(--fp-line-label);
   white-space: nowrap;
+  print-color-adjust: exact;
 
   /* The mark. The word beside it says the same, so nothing is lost without it. */
   &[data-state]::before {

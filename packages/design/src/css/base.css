@@ -83,8 +83,11 @@
     /* A page keeps its width when it gets longer, and while a dialog stops it from scrolling. */
     scrollbar-gutter: stable;
   }
-  html:has([data-fill]) {
-    scrollbar-gutter: auto;
+  /* In a narrow window, what fills it is a page like others. */
+  @media screen and (min-width: 40rem) {
+    html:has([data-fill]) {
+      scrollbar-gutter: auto;
+    }
   }
   body {
     font-family: var(--fp-serif);
@@ -107,7 +110,8 @@
     color: var(--fp-text);
   }
   [data-surface="panels"],
-  [data-surface="panels"] > body {
+  [data-surface="panels"] > body,
+  html:has(> [data-surface="panels"]) {
     background: var(--fp-bg-backdrop);
   }
 
@@ -166,6 +170,13 @@
     outline: var(--fp-mark) solid var(--fp-focus);
     outline-offset: var(--fp-mark);
   }
+  /* On paper the ground is white, so the dark theme would be pale text on it. */
+  @media print {
+    :root,
+    [data-theme] {
+      color-scheme: only light;
+    }
+  }
   ::selection {
     background: var(--fp-accent);
     color: var(--fp-text-on-accent);
@@ -178,6 +189,8 @@
     position: absolute;
     width: 1px;
     height: 1px;
+    /* At the end of a page as tall as the window it would make the page scroll. */
+    margin: -1px;
     overflow: hidden;
     clip-path: inset(50%);
     white-space: nowrap;

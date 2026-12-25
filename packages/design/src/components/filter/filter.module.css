@@ -116,6 +116,10 @@
     grid-column: 1 / -1;
     margin-block-start: var(--fp-space-3);
   }
+  /* With a choice between the head and the list, the list has space above it. */
+  [class~="fp-section"] > :not([class~="fp-section-head"]) + * + & {
+    margin-block-start: var(--fp-space-5);
+  }
 
   /* A control is taller than a line. It must not push the lines apart. */
   & > button {

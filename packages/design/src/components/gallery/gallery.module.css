@@ -48,6 +48,10 @@
   border-radius: var(--fp-radius-control);
   overflow: clip;
 
+  /* A little rounder than the line on it, or a dark picture would show outside the line. */
+  & > * {
+    border-radius: calc(var(--fp-radius-control) + min(var(--fp-radius-control), var(--fp-hair)));
+  }
   & img {
     width: 100%;
     height: 100%;

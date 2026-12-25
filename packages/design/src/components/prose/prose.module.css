@@ -179,8 +179,9 @@
       overflow-x: auto;
     }
   }
-  /* A block does not stretch its rows, so one column takes what is left and the lines reach the shared edge. */
-  &:where(tr > :nth-last-child(2)) {
+  /* A block does not stretch its rows. With numbers at the end, the column before them takes what is left, so that
+     the lines reach the shared edge. Text at the end needs the room itself. */
+  &:where(tr:has(> [align="right"]:last-child) > :nth-last-child(2)) {
     @media (max-width: 40rem) {
       width: 99%;
     }
@@ -237,6 +238,11 @@
     color: var(--fp-text-strong);
     font-weight: var(--fp-weight-strong);
     cursor: pointer;
+
+    /* As tall as a control where a finger has to hit it. */
+    @media (pointer: coarse) {
+      padding-block: max(0px, (var(--fp-control) - 1lh) / 2);
+    }
   }
   &:where(summary)::after {
     content: "";

@@ -8,6 +8,8 @@
   height: var(--fp-icon);
   background: currentColor;
   mask: var(--fp-icon-shape) center / contain no-repeat;
+  /* It is a background, which paper leaves out. */
+  print-color-adjust: exact;
 
   @media (forced-colors: active) {
     forced-color-adjust: none;

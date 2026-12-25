@@ -35,6 +35,9 @@
   overflow-x: auto;
   padding-block: calc(var(--fp-space-3) - var(--fp-hair));
   tab-size: 2;
+  /* Also on a page that reads from right to left. */
+  direction: ltr;
+  text-align: left;
 
   .head + & {
     padding-block-start: var(--fp-space-3);
@@ -104,6 +107,15 @@
     &[data-mark="removed"]::before {
       content: "-" / var(--fp-code-removed, "Removed: ");
     }
+  }
+}
+
+/* Paper can't scroll. */
+@media print {
+  .body code {
+    width: auto;
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
   }
 }
 

@@ -6,7 +6,7 @@
   padding: var(--fp-space-2);
 
   &[data-layout="sidebar"] {
-    grid-template-columns: var(--fp-panels-side, 13rem) minmax(0, 1fr);
+    grid-template-columns: minmax(0, var(--fp-panels-side, 13rem)) minmax(0, 1fr);
   }
   &[data-layout="grid"] {
     grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--fp-panels-column, 20rem)), 1fr));
@@ -24,8 +24,8 @@
     }
   }
 
-  /* About the window and not the place, because the window is what it fills. */
-  @media (min-width: 40rem) {
+  /* About the window and not the place, because the window is what it fills. Paper has none, and can't scroll. */
+  @media screen and (min-width: 40rem) {
     &[data-fill] {
       height: var(--fp-panels-height, 100dvh);
       grid-auto-rows: minmax(0, 1fr);
@@ -38,6 +38,8 @@
         grid-auto-rows: minmax(0, 1fr);
       }
       & .body {
+        /* Holds text for a screen reader, which would otherwise make the window as tall as all the rows. */
+        position: relative;
         overflow: auto;
         overscroll-behavior: contain;
       }

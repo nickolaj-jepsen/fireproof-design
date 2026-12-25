@@ -37,7 +37,7 @@
   }
 }
 /* Without weight, so that a block with a margin of its own keeps it. */
-:where(:is(.main, .rail) > * + *) {
+:where(.main > * + *) {
   margin-block-start: var(--fp-space-5);
 }
 
@@ -49,6 +49,15 @@
   max-width: var(--fp-column);
   font-size: var(--fp-size-ui);
   line-height: var(--fp-line-ui);
+
+  /* The gap is all the space between 2 things. */
+  & > [class]:not(:last-child) {
+    margin-block-end: 0;
+  }
+  /* Firefox stops at the edge of the window when the focus moves up here, which is behind the masthead. */
+  & a {
+    scroll-margin-block-start: calc(var(--fp-mast) + var(--fp-space-10));
+  }
 }
 
 /* A window of 80rem, less the space at the sides and a scrollbar. */

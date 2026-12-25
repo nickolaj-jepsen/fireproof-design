@@ -66,7 +66,13 @@
   }
   /* A control is taller than a line of text. It must not make the row taller than its neighbors. */
   & > :is(a, button):not(.name) {
-    margin-block: calc((var(--fp-line-ui) - var(--fp-control)) / 2);
+    margin-block: calc((var(--fp-line-ui) - var(--fp-control)) / 2 - var(--fp-hair));
+  }
+  & > [data-variant="icon"] {
+    align-self: center;
+  }
+  & > :is([data-variant="tag"], [data-variant="tint"]) {
+    margin-block: calc(-1 * var(--fp-hair));
   }
 
   /* Narrow: the name and the last cell share the first line, and the rest goes under the name. Words need that
@@ -74,6 +80,8 @@
   &:has(> .text) {
     @container (max-width: 34rem) {
       grid-template-columns: minmax(0, 1fr) auto;
+      /* It no longer follows the columns of the list, and large text makes those wider than the place. */
+      width: 100cqi;
 
       & > :not(.name) {
         grid-column: 1 / -1;
@@ -91,6 +99,7 @@
   &:not(:has(> .text)):has(> :is(.end, :nth-child(3))) {
     @container (max-width: 24rem) {
       grid-template-columns: minmax(0, 1fr) auto;
+      width: 100cqi;
 
       & > :not(.name) {
         grid-column: 1 / -1;

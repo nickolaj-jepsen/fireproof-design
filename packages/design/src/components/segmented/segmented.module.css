@@ -8,6 +8,7 @@
   border: var(--fp-hair) solid var(--fp-rule-control);
   border-radius: var(--fp-radius-control);
   background: var(--fp-rule-strong);
+  print-color-adjust: exact;
 
   /* Cut to the round corners of a panel, but never cut the focus ring. */
   &:not(:has(:focus-visible)) {
@@ -73,9 +74,10 @@
     }
   }
 
-  /* Right on the edge: 2px away it would cross the words beside it. */
+  /* Right on the edge: 2px away it would cross the words beside it. Above its neighbors, also in a row where what
+     can be clicked is lifted to 2. */
   &:is(:has(> input:focus-visible), :focus-visible) {
-    z-index: 1;
+    z-index: 3;
     outline: var(--fp-mark) solid var(--fp-focus);
     outline-offset: 0;
   }
