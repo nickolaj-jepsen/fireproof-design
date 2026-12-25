@@ -1,0 +1,24 @@
+{
+  "name": "fireproof-design",
+  "version": "0.0.0",
+  "private": true,
+  "license": "GPL-3.0-or-later",
+  "type": "module",
+  "scripts": {
+    "build": "pnpm -r --workspace-concurrency=1 run build",
+    "check": "pnpm run lint && pnpm run fmt:check && pnpm -r --workspace-concurrency=1 run check",
+    "dev": "pnpm --filter @fireproofed/design build && pnpm --filter @fireproofed/docs dev",
+    "fmt": "oxfmt",
+    "fmt:check": "oxfmt --check",
+    "lint": "oxlint",
+    "test": "pnpm -r --workspace-concurrency=1 run test"
+  },
+  "devDependencies": {
+    "oxfmt": "^0.84.0",
+    "oxlint": "^1.99.0"
+  },
+  "engines": {
+    "node": ">=24"
+  },
+  "packageManager": "pnpm@12.9.0"
+}

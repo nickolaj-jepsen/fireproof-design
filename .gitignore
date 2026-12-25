@@ -1,0 +1,10 @@
+node_modules/
+dist/
+.astro/
+.types/
+.cache/
+result
+result-*
+*.tsbuildinfo
+test-results/
+packages/design/LICENSE

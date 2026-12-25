@@ -1,0 +1,92 @@
+{
+  "name": "@fireproofed/design",
+  "version": "0.1.0",
+  "description": "The Fireproof design system: tokens, CSS and React components in two themes",
+  "keywords": [
+    "astro",
+    "css",
+    "design-system",
+    "design-tokens",
+    "react"
+  ],
+  "license": "GPL-3.0-or-later",
+  "files": [
+    "dist",
+    "tokens",
+    "theme.json",
+    "GUIDE.md",
+    "AGENTS.md",
+    "LICENSE"
+  ],
+  "type": "module",
+  "sideEffects": [
+    "**/*.css",
+    "./dist/scripts/auto.js"
+  ],
+  "exports": {
+    "./css/*": "./dist/css/*",
+    "./fonts/*": "./dist/fonts/*",
+    "./react": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./react/*": {
+      "types": "./dist/components/*/*.d.ts",
+      "default": "./dist/components/*/*.js"
+    },
+    "./scripts": {
+      "types": "./dist/scripts/index.d.ts",
+      "default": "./dist/scripts/index.js"
+    },
+    "./scripts/*": {
+      "types": "./dist/scripts/*.d.ts",
+      "default": "./dist/scripts/*.js"
+    },
+    "./shiki": {
+      "types": "./dist/shiki.d.ts",
+      "default": "./dist/shiki.js"
+    },
+    "./components.json": "./dist/components.json",
+    "./theme.json": "./theme.json",
+    "./tokens/*": "./tokens/*",
+    "./package.json": "./package.json",
+    "./tokens.json": "./dist/tokens.json"
+  },
+  "scripts": {
+    "build": "node scripts/build.ts",
+    "check": "node scripts/build.ts && tsc -p . && vitest run",
+    "test": "vitest run",
+    "tokens": "node scripts/tokens.ts",
+    "types": "node scripts/css.ts",
+    "shot": "node scripts/shot.ts"
+  },
+  "devDependencies": {
+    "@fontsource-variable/source-serif-4": "^5.3.2",
+    "@types/node": "catalog:",
+    "@types/react": "catalog:",
+    "@types/react-dom": "catalog:",
+    "axe-core": "^4.14.1",
+    "oxc-parser": "^0.164.0",
+    "parse5": "^8.1.1",
+    "playwright-core": "^1.66.1",
+    "postcss": "^8.5.35",
+    "postcss-modules-local-by-default": "^4.2.0",
+    "postcss-modules-scope": "^3.2.1",
+    "react": "catalog:",
+    "react-dom": "catalog:",
+    "typescript": "catalog:",
+    "vite": "^8.4.6",
+    "vitest": "catalog:"
+  },
+  "peerDependencies": {
+    "react": "^19"
+  },
+  "peerDependenciesMeta": {
+    "react": {
+      "optional": true
+    }
+  },
+  "engines": {
+    "node": ">=24"
+  }
+}

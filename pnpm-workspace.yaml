@@ -1,0 +1,14 @@
+packages:
+  - packages/*
+  - apps/*
+allowBuilds:
+  esbuild: true
+  sharp: true
+catalog:
+  "@types/node": ^26.6.11
+  "@types/react": ^19.3.4
+  "@types/react-dom": ^19.3.0
+  react: ^19.3.1
+  react-dom: ^19.3.1
+  typescript: ^7.1.2
+  vitest: ^5.1.2
