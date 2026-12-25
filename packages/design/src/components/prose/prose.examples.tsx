@@ -5,9 +5,8 @@ import { Notice } from "../notice/notice.tsx";
 import { Prose } from "./prose.tsx";
 
 /** A small drawing for the example with a picture, in the place of a photo. */
-const picture = `data:image/svg+xml,${encodeURIComponent(
-  '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 672 252"><path fill="#5f7f93" d="M0 0h672v252H0z"/><path fill="#86a3b0" d="M0 96l96-52 84 40 120-70 132 84 96-40 144 62v132H0z"/><path fill="#47616f" d="M0 160l140-54 118 48 150-70 264 90v78H0z"/><path fill="#2c3f4a" d="M0 206h672v46H0z"/></svg>',
-)}`;
+const picture =
+  "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20672%20252%22%3E%3Cpath%20fill%3D%22%235f7f93%22%20d%3D%22M0%200h672v252H0z%22%2F%3E%3Cpath%20fill%3D%22%2386a3b0%22%20d%3D%22M0%2096l96-52%2084%2040%20120-70%20132%2084%2096-40%20144%2062v132H0z%22%2F%3E%3Cpath%20fill%3D%22%2347616f%22%20d%3D%22M0%20160l140-54%20118%2048%20150-70%20264%2090v78H0z%22%2F%3E%3Cpath%20fill%3D%22%232c3f4a%22%20d%3D%22M0%20206h672v46H0z%22%2F%3E%3C%2Fsvg%3E";
 
 export default examples([
   {

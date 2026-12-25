@@ -1,8 +1,42 @@
 import { examples } from "../../contract.ts";
-import { icons, type IconName } from "../../icons.ts";
+import type { IconName } from "../../icons.ts";
 import { Icon } from "./icon.tsx";
 
-const names = Object.keys(icons) as IconName[];
+const names: IconName[] = [
+  "close",
+  "copy",
+  "download",
+  "edit",
+  "expand",
+  "external",
+  "filter",
+  "link",
+  "more",
+  "pause",
+  "play",
+  "plus",
+  "reset",
+  "search",
+  "settings",
+  "trash",
+  "arrow-left",
+  "arrow-right",
+  "chevron-down",
+  "chevron-right",
+  "cube",
+  "file",
+  "folder",
+  "github",
+  "terminal",
+  "mark-done",
+  "mark-failed",
+  "mark-running",
+  "mark-waiting",
+  "mark-warning",
+  "mark-queued",
+  "mark-on",
+  "mark-off",
+];
 
 export default examples([
   {

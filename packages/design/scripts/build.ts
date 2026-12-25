@@ -97,11 +97,58 @@ registerHooks({
 const load = async <T>(file: string): Promise<T> =>
   ((await import(pathToFileURL(join(DIST, file)).href)) as { default: T }).default;
 
-/** The source of each `react:` in an examples file, as it was written. */
+interface Node {
+  type: string;
+  start: number;
+  end: number;
+  [key: string]: unknown;
+}
+
+/**
+ * The source of each `react:` in an examples file. What the file shares between its examples, such as a style, is
+ * written out in each of them, so that one can be copied by itself.
+ */
 function reactSources(file: string): string[] {
   const text = read(file);
   const { program, errors } = parseSync(file, text);
   if (errors.length) throw new Error(`${file}: ${errors[0]?.message}`);
+
+  const shared = new Map<string, { type: string; source: string }>();
+  for (const statement of program.body) {
+    if (statement.type !== "VariableDeclaration") continue;
+    for (const { id, init } of statement.declarations) {
+      if (id.type !== "Identifier" || !init) continue;
+      const value = init.type === "TSAsExpression" ? init.expression : init;
+      const source = text
+        .slice(value.start, value.end)
+        .replaceAll(/\s*\n\s*/g, " ")
+        .replaceAll(/, }/g, " }")
+        .replace(/^\[ (.*), \]$/, "[$1]");
+      shared.set(id.name, { type: value.type, source });
+    }
+  }
+  /** Where the names of shared things stand, and what to write there. */
+  const uses = (node: unknown, out: { start: number; end: number; source: string }[] = []) => {
+    if (Array.isArray(node)) for (const child of node) uses(child, out);
+    if (typeof node !== "object" || node === null || Array.isArray(node)) return out;
+    const n = node as Node;
+    const inner = (n.type === "JSXExpressionContainer" ? n.expression : n) as Node;
+    const found = inner.type === "Identifier" ? shared.get(inner.name as string) : undefined;
+    if (found) {
+      if (!["ObjectExpression", "ArrayExpression", "Literal"].includes(found.type))
+        throw new Error(`${file}: ${inner.name as string} can't be written out in an example`);
+      const at = found.type === "Literal" ? n : inner;
+      out.push({ start: at.start, end: at.end, source: found.source });
+      return out;
+    }
+    for (const [key, child] of Object.entries(n)) {
+      // The name of a property is not a use of what has the same name.
+      if ((key === "key" || key === "property") && !n.computed) continue;
+      uses(child, out);
+    }
+    return out;
+  };
+
   const found: string[] = [];
   const visit = (node: unknown): void => {
     if (Array.isArray(node)) return node.forEach(visit);
@@ -117,7 +164,9 @@ function reactSources(file: string): string[] {
         start += 1;
         end -= 1;
       }
-      const raw = text.slice(start, end);
+      let raw = text.slice(start, end);
+      for (const use of uses(n.value).toReversed())
+        raw = raw.slice(0, use.start - start) + use.source + raw.slice(use.end - start);
       const indent = /\n( *)\S[^\n]*$/.exec(raw.trimEnd())?.[1]?.length ?? 0;
       found.push(raw.trim().replaceAll(`\n${" ".repeat(indent)}`, "\n"));
       return;
@@ -155,7 +204,12 @@ const { homepage } = JSON.parse(read(join(ROOT, "package.json"))) as { homepage:
 for (const file of globSync("*.md", { cwd: join(ROOT, "docs") }))
   write(
     join(DIST, "docs", file),
-    read(join(ROOT, "docs", file)).replaceAll("](templates/", `](${homepage}templates/`),
+    read(join(ROOT, "docs", file))
+      .replaceAll(/\]\(\.\.\/src\/components\/[\w-]+\/([\w-]+\.md)\)/g, "](components/$1)")
+      .replaceAll(
+        /\]\([./]+\/apps\/docs\/src\/templates\/([\w-]+)\.tsx\)/g,
+        `](${homepage}templates/$1/)`,
+      ),
   );
 cpSync(join(ROOT, "GUIDE.md"), join(DIST, "GUIDE.md"));
 for (const c of components) write(join(DIST, "docs/components", `${c.name}.md`), componentMd(c));

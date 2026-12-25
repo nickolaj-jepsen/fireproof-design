@@ -18,11 +18,11 @@ const links = (text: string): string =>
   text
     .replaceAll(/\]\(\.\.\/([\w-]+)\/\)/g, (_, name: string) => `](${url(`/components/${name}/`)})`)
     .replaceAll(
-      /\]\(components\/([\w-]+)\.md\)/g,
+      /\]\(\.\.\/src\/components\/[\w-]+\/([\w-]+)\.md\)/g,
       (_, name: string) => `](${url(`/components/${name}/`)})`,
     )
     .replaceAll(
-      /\]\(templates\/([\w-]+)\)/g,
+      /\]\([./]+\/apps\/docs\/src\/templates\/([\w-]+)\.tsx\)/g,
       (_, name: string) => `](${url(`/templates/${name}/`)})`,
     )
     .replaceAll(/\]\((?:docs\/)?([\w-]+)\.md\)/g, (_, name: string) => `](${url(`/${name}/`)})`);
@@ -33,7 +33,11 @@ export interface Rendered {
 }
 export async function markdown(text: string): Promise<Rendered> {
   const { code, metadata } = await processor.render(links(text));
-  return { html: code, headings: metadata.headings };
+  return {
+    // A line can break after a hyphen, which would leave the "--" of a property at the end of it.
+    html: code.replaceAll(/<code>(--[\w-]{1,30})<\/code>/g, '<code class="docs-word">$1</code>'),
+    headings: metadata.headings,
+  };
 }
 
 /** A line of Markdown, without the paragraph around it. */
