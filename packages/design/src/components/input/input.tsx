@@ -21,7 +21,7 @@ export function Input({ variant, className, ...rest }: InputProps) {
   );
 }
 
-/** Several lines of text. It grows with what is written in it. */
+/** Many lines of text. It grows with what is written in it. */
 export function Textarea({ variant, className, ...rest }: TextareaProps) {
   return (
     <textarea

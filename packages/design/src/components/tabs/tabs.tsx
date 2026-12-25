@@ -17,7 +17,7 @@ export function TabList({ label, className, ...rest }: TabListProps) {
 export interface TabProps extends Omit<ComponentProps<"a">, "href"> {
   /** The id of the panel it opens. */
   panel: string;
-  /** One or two words. */
+  /** 1 or 2 words. */
   children: ReactNode;
 }
 
@@ -53,7 +53,7 @@ export function TabPanel({ title, level = 3, className, children, ...rest }: Tab
 export interface TabItem {
   /** The id of the panel. A link to it, or to something in the panel, opens the tab. */
   id: string;
-  /** One or two words. They are on the tab, and the title of the panel where there is no script. */
+  /** 1 or 2 words. They are on the tab, and the title of the panel where there is no script. */
   label: ReactNode;
   content: ReactNode;
 }

@@ -29,6 +29,9 @@ Set `layout`, or `data-layout`:
 `--fp-panels-side` and `--fp-panels-column`. To split a part again, put another `Panels`, or `fp-panels`, in its place.
 The gaps stay the same.
 
+In a narrow place a long list pushes the other panel out of sight, and choosing a row then seems to do nothing. Give each
+thing an address of its own, and show only the list or only the thing there, with a link back.
+
 ## An app that fills the window
 
 With `fill`, or `data-fill`, the area is as tall as the window, and each panel scrolls on its own. A hairline shows up

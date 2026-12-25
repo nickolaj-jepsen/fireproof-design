@@ -4,7 +4,7 @@ Use a gallery for a few pictures of one thing: a part from 3 sides, an app in 2 
 ## Rules
 
 - **The best picture comes first.** Many people never see the second one.
-- **3 to 7 pictures.** With more, few people get to the end, and a page of plates is easier to look through.
+- **2 to 7 pictures.** With more, few people get to the end, and a page of plates is easier to look through.
 - **Give the pictures one shape.** Otherwise the captions stand at different heights, and the row is as tall as the
   tallest picture.
 - **Add the small pictures, `thumbs` or `fp-gallery-thumbs`, from 3 pictures up.** They show what there is, and one
@@ -21,4 +21,4 @@ Browsers that know `:target-current` mark the small picture of the one on show.
 ## For the keyboard and screen readers
 
 The row can take focus, and the arrow keys then scroll it. Its `label`, or `aria-label`, says what the pictures are of.
-The `alt` of a small picture is the name of its link, so keep it to a word or two: "Front", "Side".
+The `alt` of a small picture is the name of its link, so keep it to 1 or 2 words: "Front", "Side".

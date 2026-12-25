@@ -3,16 +3,15 @@ Use a button to do something on this page: save, copy, open a dialog. To send th
 
 ## Rules
 
-- **One `primary` button in a view.** It is the largest area of accent on the page, so a second one leaves the reader
-  to guess. A view with no clear main action has none.
+- **One `primary` button in a view, and it comes first**, then the way out, then the rest. It is the largest area of accent
+  on the page, so a second one leaves the reader to guess. A view with no clear main action has none.
 - **Start with a verb, and name the thing if it isn't obvious:** "Save", "Download 4K", "Delete recordings".
-- **The main action comes first**, then the way out, then the rest.
 - **Use `underline` inside rows and notices.** A frame inside a frame is a box in a box.
 - **A button that turns a view on and off has `aria-pressed`**, and its words stay the same: "3D", not "Leave 3D". For a
   setting that is saved, use a [switch](../switch/).
 - **Show an action that isn't available**, with the reason beside it. Hiding it makes people look for it.
-- **`icon` is for the few drawings everyone knows:** copy, download, close. It still needs a label, which is hidden and
-  read out. A `title` shows it on hover.
+- **`icon` is for the few drawings everyone knows**, which the [icon](../icon/) guide lists. It still needs a label, which
+  is hidden and read out. A `title` shows it on hover.
 - **Repeat the verb when something is destroyed.** The words carry the warning, so there is no red button.
 
 ## Button or link

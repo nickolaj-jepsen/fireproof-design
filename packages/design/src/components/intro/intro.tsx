@@ -6,7 +6,7 @@ export interface IntroProps extends Omit<ComponentProps<"header">, "title" | "ch
   title: ReactNode;
   /** Set for a title that is typed, such as a package or a command. */
   code?: boolean;
-  /** One or two sentences that say what this is. */
+  /** 1 or 2 sentences that say what this is. */
   lead?: ReactNode;
   /** Short facts: a state, a version, a date. Give each its own element. */
   meta?: ReactNode;

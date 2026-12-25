@@ -16,7 +16,7 @@ reference for everything below.
 - Take every color, size, space and line height from a token. `dist/css/tokens.css` lists them. No raw colors, no
   shadows, no gradients.
 - Write plain nested CSS. The build puts it in the layer `fp.components`, so a site's own CSS always wins.
-- Keep the 8px rhythm: a line of text, a row and a control are each a multiple of 8px. A hairline is a border, and
+- Keep the rhythm: a line of text, a row and a control are each a multiple of 8px, and of 4px in compact. A hairline is a border, and
   the padding on its side is `var(--fp-hair)` smaller.
 - Hover and focus change a color, a background or an underline. Nothing changes size or place.
 - What goes past the words, such as a fill, a ring or a mark, goes `var(--fp-reach)` past them.
@@ -32,7 +32,7 @@ reference for everything below.
 - Properties that are not public start with `--_`.
 - Mono for what is typed, counted or copied, with `font-variant-ligatures: none`. Serif for the rest. Align a row that
   mixes them on the baseline.
-- `icon("name")` in a mask stands for a drawing from `src/icons.ts`.
+- `icon("name")` in a mask stands for a drawing from `src/icons.ts`. Add one there when many places need it.
 - Forced colors drop backgrounds. When a background carries meaning, give it a border or an outline there.
 
 ## React
@@ -71,15 +71,18 @@ reference for everything below.
 
 - No top heading. Open with what to use it for, and what to use instead for the neighbor case.
 - Rules are bold, then the reason. 3 to 7 of them.
+- Link to another component as `../name/`, and from `docs/` to its guide in `src/`. The build turns both into pages.
 - Give the prop first, then the class or the attribute: "in `FieldActions`, or `fp-field-actions`".
 - Sentence case, short sentences, no em dashes, no middle dots, digits for every number. "A few" or "many", not
   "several".
 
 ## Checking it
 
+Run these in `packages/design`. The pictures need Chromium: `nix develop` has it, or set `CHROMIUM` to yours.
+
 ```sh
-node scripts/css.ts                     # types of the class names, after a change to a .module.css
-FP_ONLY=<name> pnpm exec vitest run     # the contract
+node scripts/css.ts                                              # types of the class names, after a change to a .module.css
+FP_ONLY=<name> pnpm exec vitest run components                   # the contract
 pnpm exec tsc -p .
 node scripts/shot.ts <name> --out /tmp/shots                     # pictures in both themes, wide and phone
 node scripts/shot.ts <name> --out /tmp/shots --surface panels --density compact
@@ -87,3 +90,5 @@ node scripts/shot.ts <name> --out /tmp/shots --surface panels --density compact
 
 `shot.ts` also reports contrast and other accessibility problems, a page that scrolls sideways, and anything that moves
 under the pointer. Look at the pictures: it can't tell whether something looks right.
+
+All of this uses Chromium. After a change to layout, focus or a script, look at the page in Firefox yourself.

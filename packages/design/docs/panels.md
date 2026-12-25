@@ -3,7 +3,7 @@ change.
 
 ## Panels
 
-`data-surface="panels"` turns the page into floating panels with 8px corners on a darker ground. Use it for an app or a page
+`data-surface="panels"` turns the page into floating panels with 8px corners, on a ground of another shade. Use it for an app or a page
 with many sections that are used side by side: a dashboard, a list with its details, an editor.
 
 ```html
@@ -15,7 +15,7 @@ with many sections that are used side by side: a dashboard, a list with its deta
 - **Nothing inside a panel is another box.** Set things apart with a hairline or space.
 - **Don't mix panels and plain parts on a page.** A single panel on a plain page looks like an advertisement.
 
-[Panels](components/panels.md) lays them out.
+[Panels](../src/components/panels/panels.md) lays them out.
 
 ## Density
 

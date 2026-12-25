@@ -111,7 +111,7 @@ export default examples([
           <>
             <State state="running">In progress</State>
             <span>agents</span>
-            <span>12m</span>
+            <span>12 min</span>
           </>
         }
       />
@@ -121,7 +121,7 @@ export default examples([
   <div class="fp-intro-meta">
     <span class="fp-state" data-state="running">In progress</span>
     <span>agents</span>
-    <span>12m</span>
+    <span>12 min</span>
   </div>
 </header>`,
   },

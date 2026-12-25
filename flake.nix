@@ -19,7 +19,7 @@
             pkgs.nodejs_24
             pkgs.pnpm
           ];
-          # The checks draw pages in both. Playwright's own downloads do not run on NixOS.
+          # The checks draw pages in Chromium. Playwright's own downloads do not run on NixOS.
           CHROMIUM = pkgs.lib.optionalString pkgs.stdenv.hostPlatform.isLinux (pkgs.lib.getExe pkgs.chromium);
         };
 

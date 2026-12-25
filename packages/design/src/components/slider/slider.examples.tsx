@@ -21,7 +21,7 @@ export default examples([
   {
     name: "With its value",
     about:
-      "The value stands after the track. Set how wide it can get, and the track keeps its length.",
+      "The value stands after the track. Set how wide it can get, the same for all of them, and the tracks keep one length.",
     react: (
       <FieldGroup style={narrow}>
         <Field
@@ -37,6 +37,7 @@ export default examples([
             step={5}
             defaultValue={15}
             unit="%"
+            outputWidth="7ch"
             aria-describedby={describedBy("infill", "hint")}
           />
         </Field>
@@ -57,7 +58,7 @@ export default examples([
     html: `<div class="fp-field-group" style="max-width:24rem">
   <div class="fp-field">
     <label class="fp-field-label" for="infill">Infill</label>
-    <span class="fp-slider">
+    <span class="fp-slider" style="--fp-slider-output:7ch">
       <input type="range" id="infill" name="infill" min="0" max="100" step="5" value="15" aria-valuetext="15%" aria-describedby="infill-hint">
       <output for="infill" aria-live="off" data-fp-slider="%" data-fp-script>15%</output>
     </span>

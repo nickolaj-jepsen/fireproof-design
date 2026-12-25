@@ -64,7 +64,8 @@ export default examples([
   },
   {
     name: "Facts in a rail",
-    about: "The rail stays in view while the page scrolls. Where it doesn't fit, it goes below.",
+    about:
+      "The rail stays in view while the page scrolls. Where it doesn't fit, it goes below. On a page of its own the id is `main`, which is what `PageMain` sets.",
     react: (
       <Page>
         <PageMain id="main-facts">
@@ -93,7 +94,7 @@ export default examples([
               180 × 42 mm
             </Fact>
             <Fact label="Print time" mono>
-              2h 40m
+              2 h 40 min
             </Fact>
             <Fact label="Material">PETG</Fact>
           </Facts>
@@ -117,7 +118,7 @@ export default examples([
   <aside class="fp-page-rail" aria-label="Facts">
     <dl class="fp-facts">
       <div><dt>Size</dt><dd data-mono>180 × 42 mm</dd></div>
-      <div><dt>Print time</dt><dd data-mono>2h 40m</dd></div>
+      <div><dt>Print time</dt><dd data-mono>2 h 40 min</dd></div>
       <div><dt>Material</dt><dd>PETG</dd></div>
     </dl>
   </aside>
@@ -125,7 +126,8 @@ export default examples([
   },
   {
     name: "Pages in a rail at the start",
-    about: "First in the markup, so it goes above the main part where it doesn't fit beside it.",
+    about:
+      "First in the markup, so it goes above the main part where it doesn't fit beside it. Here too the id is `main` on a page of its own.",
     react: (
       <Page rail="start">
         <PageRail as="div">
@@ -171,7 +173,7 @@ export default examples([
   {
     name: "A title above both",
     about:
-      "For facts that should come right after the title on a phone. The page is the `main`, so the title is still in it.",
+      "For facts that should come right after the title on a phone. The page is the `main`, so the title is still in it, and it has the id `main` on a page of its own.",
     react: (
       <Page as="main" id="main-task">
         <Intro title="Move the settings onto their own page" />
@@ -181,7 +183,7 @@ export default examples([
               <State state="running">In progress</State>
             </Fact>
             <Fact label="Started" mono>
-              12m ago
+              12 min ago
             </Fact>
           </Facts>
         </PageRail>
@@ -200,7 +202,7 @@ export default examples([
   <div class="fp-page-rail">
     <dl class="fp-facts">
       <div><dt>State</dt><dd><span class="fp-state" data-state="running">In progress</span></dd></div>
-      <div><dt>Started</dt><dd data-mono>12m ago</dd></div>
+      <div><dt>Started</dt><dd data-mono>12 min ago</dd></div>
     </dl>
   </div>
   <div class="fp-page-main">

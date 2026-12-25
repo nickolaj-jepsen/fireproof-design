@@ -29,10 +29,10 @@ already has an `article` around the title and the text, prose stays a `div`.
 
 Set `size`, or `data-size`.
 
-| Size                 | Use it for                                    |
-| -------------------- | --------------------------------------------- |
-| Regular, the default | A page people came to read                    |
-| `small`              | Text in a panel, a dialog, a changelog or app |
+| Size                 | Use it for                                       |
+| -------------------- | ------------------------------------------------ |
+| Regular, the default | A page people came to read                       |
+| `small`              | Text in a panel, a dialog, a changelog or an app |
 
 ## Footnotes
 

@@ -15,7 +15,7 @@ The aim is WCAG 2.2 AA. Most of it comes with the components. This page says wha
 
 - **One `<h1>`, and headings in order.** Many people move through a page by its headings.
 - **Text for each picture that says something.** `alt=""` for one that only decorates.
-- **A label for each control**, through [field](components/field.md).
+- **A label for each control**, through [field](../src/components/field/field.md).
 - **`lang` on `<html>`**, or the screen reader reads it in the wrong language.
 - **Say what changed.** When something appears far from where the reader is, announce it with `role="status"`, or with
   `say()` from the scripts.
@@ -23,8 +23,8 @@ The aim is WCAG 2.2 AA. Most of it comes with the components. This page says wha
 
 ## The accent focus ring
 
-`data-focus="accent"` on `<html>` or a section makes the ring accent-colored. It has 3:1 against every background, but it
-looks like "chosen", so the default is black or white.
+`data-focus="accent"` on `<html>` or a section makes the ring accent-colored. It has 3:1 against the page and
+the panels, but it looks like "chosen", so the default is black or white.
 
 ## Not tested
 

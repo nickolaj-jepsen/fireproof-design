@@ -13,6 +13,10 @@ export default contract({
       default: "frame",
       about: "`underline` is for reading pages with few controls.",
     },
+    "aria-invalid": {
+      values: ["true"],
+      about: "For as long as there is an error.",
+    },
   },
   react: ["Input", "Textarea"],
 });

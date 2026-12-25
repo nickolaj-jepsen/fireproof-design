@@ -21,7 +21,8 @@ pictures and charts.
 
 ## The accent
 
-It marks 2 things: what is chosen or current, and the one main action. That's all. Links are text-colored with a gray
+It marks 2 things: what is chosen or current, and the one main action. The only other place is the bar before the name of
+the site. Links are text-colored with a gray
 underline, and the focus ring is black or white, so the accent keeps its meaning.
 
 - **Lines and words** use `accent-ink`. In light it's a darker shade, because the original is too pale on paper.
@@ -39,8 +40,8 @@ Success, warning, danger and info each have a color for words and lines, and a f
 
 | What                                  | At least | Checked by                                   |
 | ------------------------------------- | -------- | -------------------------------------------- |
-| Text on every background it's used on | 4.5:1    | `pnpm test`                                  |
-| Frames of controls, the focus ring    | 3:1      | `pnpm test`                                  |
+| Text on every background it's used on | 4.5:1    | every build                                  |
+| Frames of controls, the focus ring    | 3:1      | every build                                  |
 | Hairlines between rows                | none     | They only decorate. Space does the same job. |
 
 A role lists the backgrounds it may stand on. `text-quiet` on a stronger fill isn't one of them.
@@ -54,4 +55,4 @@ A page follows the system. `data-theme` keeps it in one theme, on `html` or on a
 ```
 
 Use `data-theme`, not the CSS property `color-scheme` on its own: some build tools rewrite `light-dark()` in a way that
-only follows the attribute. To let the reader choose, use the [theme picker](components/theme.md).
+only follows the attribute. To let the reader choose, use the [theme picker](../src/components/theme/theme.md).

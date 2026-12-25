@@ -1,5 +1,6 @@
 Everything stands on an 8px rhythm: a line of text, a row, a control and the space between them are multiples of 8, with a
-half step of 4 for the smallest gaps. Things next to each other then stay level all the way down.
+half step of 4 for the smallest gaps. Things next to each other then stay level all the way down. In compact density
+everything is smaller, and stands on the half step.
 
 ## Steps
 
@@ -33,9 +34,10 @@ words keep the edge they share with everything else. What scrolls or clips needs
 ## Widths
 
 `--fp-measure` (42rem) for reading, `--fp-column` (46rem) for a page's main column, `--fp-rail` (18rem) for what stands
-beside it, `--fp-wide` (76rem) for the whole page. [Page](components/page.md) puts them together.
+beside it, `--fp-wide` (76rem) for the whole page. [Page](../src/components/page/page.md) puts them together.
 
 ## Motion
 
-Only colors fade, in 120ms. Nothing slides, grows or bounces, so there is nothing to turn off for people who ask for less
-motion.
+Only colors fade, in 120ms. Nothing slides, grows or bounces. The one thing that moves is the bar of a
+[progress](../src/components/progress/progress.md) that doesn't know how far it is, and it stands still for people who ask
+for less motion.

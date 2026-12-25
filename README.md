@@ -45,7 +45,8 @@ Both give the same page. The React components are server components, and send no
 
 ## Limits
 
-- It's made for browsers from late 2025. Pages can be read back to mid-2024, without some of the comfort.
+- It's made for browsers from 2026, and works in those from late 2025, where a menu can open in the middle of the window.
+  Pages can be read back to mid-2024.
 - It's tested in Chromium and Firefox. It has not been tested in Safari or with a screen reader.
 - There is no date picker, toast, searchable select or chart.
 - Until 1.0, a new minor version can rename things. The [changelog](packages/design/CHANGELOG.md) says what to change.
@@ -56,7 +57,7 @@ You need Node 24 and pnpm, or `nix develop`.
 
 ```bash
 pnpm install
-pnpm dev     # the docs, at localhost:4321
+pnpm dev     # the docs, at localhost:4321/fireproof-design/
 pnpm check   # lint, types and tests
 ```
 

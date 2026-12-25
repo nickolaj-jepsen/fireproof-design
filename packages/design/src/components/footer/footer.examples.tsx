@@ -12,11 +12,11 @@ export default examples([
         <a href="#commit">
           <code>6a3cf7a</code>
         </a>{" "}
-        on 2026-12-25.
+        on Dec 25, 2026.
       </Footer>
     ),
     html: `<footer class="fp-footer">
-  <p class="fp-footer-text"><a href="#source">fireproof on GitHub</a>, built from <a href="#commit"><code>6a3cf7a</code></a> on 2026-12-25.</p>
+  <p class="fp-footer-text"><a href="#source">fireproof on GitHub</a>, built from <a href="#commit"><code>6a3cf7a</code></a> on Dec 25, 2026.</p>
 </footer>`,
   },
   {

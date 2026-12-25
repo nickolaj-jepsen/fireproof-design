@@ -14,7 +14,7 @@ export default examples([
           180 × 42 × 24 mm
         </Fact>
         <Fact label="Print time" mono>
-          2h 40m
+          2 h 40 min
         </Fact>
         <Fact label="Material">
           PETG, or PLA for anywhere warm and dry.{" "}
@@ -30,7 +30,7 @@ export default examples([
     ),
     html: `<dl class="fp-facts">
   <div><dt>Size</dt><dd data-mono>180 × 42 × 24 mm</dd></div>
-  <div><dt>Print time</dt><dd data-mono>2h 40m</dd></div>
+  <div><dt>Print time</dt><dd data-mono>2 h 40 min</dd></div>
   <div><dt>Material</dt><dd>PETG, or PLA for anywhere warm and dry. <a class="fp-link" href="#test-piece">Print the test piece</a> to see which one holds your bags.</dd></div>
   <div><dt>State</dt><dd><span class="fp-state" data-state="warning">Not yet printed</span></dd></div>
   <div><dt>Updated</dt><dd data-mono><time datetime="2026-11-30">2026-11-30</time></dd></div>

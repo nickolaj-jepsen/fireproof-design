@@ -37,6 +37,31 @@ The hooks are too weak in PLA.</textarea>
 </div>`,
   },
   {
+    name: "With an error",
+    about: "The words say what is wrong and what to do. The red edge shows where.",
+    react: (
+      <Field
+        id="width"
+        label="Width"
+        error="80 cm doesn't fit on the plate. Use 25 cm or less."
+        style={narrow}
+      >
+        <Input
+          id="width"
+          name="width"
+          defaultValue="80 cm"
+          aria-invalid="true"
+          aria-describedby="width-error"
+        />
+      </Field>
+    ),
+    html: `<div class="fp-field" style="max-width:24rem">
+  <label class="fp-field-label" for="width">Width</label>
+  <input class="fp-input" id="width" name="width" type="text" value="80 cm" aria-invalid="true" aria-describedby="width-error">
+  <p class="fp-field-error" id="width-error">80 cm doesn't fit on the plate. Use 25 cm or less.</p>
+</div>`,
+  },
+  {
     name: "Underline",
     react: (
       <Field id="email" label="Email" style={narrow}>

@@ -24,5 +24,5 @@ Turn the text of each version into HTML and put it in small [prose](../prose/) i
 
 ## Headings
 
-A version is an `h3` and a kind is an `h4`, for a changelog under an `h2`. When the page itself is the changelog, set
-`level` one higher on both.
+A version is an `h3` and a kind is an `h4`, for a changelog under an `h2`. When the page itself is the changelog, make them
+an `h2` and an `h3`: `level={2}` on `Release` and `level={3}` on `Changes`.

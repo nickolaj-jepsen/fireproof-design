@@ -47,15 +47,15 @@ export default examples([
       <List columns="minmax(0, 1fr) auto auto">
         <ListRow name="Fix the login redirect" href="#login">
           <State state="waiting">Needs review</State>
-          <ListEnd>4m</ListEnd>
+          <ListEnd>4 min</ListEnd>
         </ListRow>
         <ListRow name="Update the icons" href="#icons">
           <State state="running">In progress</State>
-          <ListEnd>12m</ListEnd>
+          <ListEnd>12 min</ListEnd>
         </ListRow>
         <ListRow name="Remove the old theme" href="#theme">
           <State state="done">Done</State>
-          <ListEnd>3h</ListEnd>
+          <ListEnd>3 h</ListEnd>
         </ListRow>
       </List>
     ),
@@ -63,17 +63,17 @@ export default examples([
   <li class="fp-list-row">
     <a class="fp-list-name" href="#login">Fix the login redirect</a>
     <span class="fp-state" data-state="waiting">Needs review</span>
-    <span class="fp-list-end">4m</span>
+    <span class="fp-list-end">4 min</span>
   </li>
   <li class="fp-list-row">
     <a class="fp-list-name" href="#icons">Update the icons</a>
     <span class="fp-state" data-state="running">In progress</span>
-    <span class="fp-list-end">12m</span>
+    <span class="fp-list-end">12 min</span>
   </li>
   <li class="fp-list-row">
     <a class="fp-list-name" href="#theme">Remove the old theme</a>
     <span class="fp-state" data-state="done">Done</span>
-    <span class="fp-list-end">3h</span>
+    <span class="fp-list-end">3 h</span>
   </li>
 </ul>`,
   },

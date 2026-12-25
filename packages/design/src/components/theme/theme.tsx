@@ -4,11 +4,11 @@ import { Segmented, SegmentedOption } from "../segmented/segmented.tsx";
 export interface ThemePickerProps extends ComponentProps<"fieldset"> {
   /** The question, for a screen reader. */
   label?: string;
-  /** The words for the three choices, in another language or as a shorter text. */
+  /** The words for the 3 choices, in another language or as a shorter text. */
   system?: string;
   light?: string;
   dark?: string;
-  /** The name of the radios. Set it when there are two pickers on a page. */
+  /** The name of the radios. Set it when there are 2 pickers on a page. */
   name?: string;
 }
 

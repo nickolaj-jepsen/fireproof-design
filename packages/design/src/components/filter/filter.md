@@ -32,14 +32,35 @@ hidden, and the message has its place.
 
 ## With a choice beside it
 
-A [segmented](../segmented/) choice, such as "All, Printed, In progress", needs no script. Hide the others in CSS, and the
-filter searches and counts only what is left:
+A [segmented](../segmented/) choice, such as "All, Printed, In progress", needs no script. It stands between the head and
+the list. Give each row an attribute that says which it is:
+
+```html
+<div class="fp-segmented" role="radiogroup" aria-label="State">
+  <label class="fp-segmented-item"
+    ><input type="radio" name="print" value="all" checked />All</label
+  >
+  <label class="fp-segmented-item"
+    ><input type="radio" name="print" value="printed" />Printed</label
+  >
+</div>
+<ul role="list" class="fp-list" id="parts">
+  <li class="fp-list-row" data-print="printed">…</li>
+</ul>
+```
+
+Then hide the others in CSS, and the filter searches and counts only what is left:
 
 ```css
-main:has(input[value="printed"]:checked) [data-state]:not([data-state="printed"]) {
+main:has(input[value="printed"]:checked) #parts > :not([data-print="printed"]) {
   display: none;
 }
 ```
+
+## With the search in the address
+
+The page is drawn with the whole list, and jumps when the script applies the search. To avoid it, put the script in the
+`<head>` with `blocking="render"`. The page then waits for it, so do that only where the search is in the address.
 
 ## Without script
 
@@ -62,4 +83,4 @@ Give the plural in `things`, and the words around it:
 
 ## For screen readers
 
-The count is read out when the reader stops typing: "12 of 40". Escape clears the field.
+The count is read out when the reader stops typing: "12 of 40". Escape clears the field, and the whole count is read out.

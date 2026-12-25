@@ -121,20 +121,20 @@ export default examples([
         <Panel title="To review">
           <List columns="minmax(0, 1fr) auto">
             <ListRow name="Fix the login redirect" href="#login">
-              <ListEnd>4m</ListEnd>
+              <ListEnd>4 min</ListEnd>
             </ListRow>
             <ListRow name="Pick a color for errors" href="#errors">
-              <ListEnd>31m</ListEnd>
+              <ListEnd>31 min</ListEnd>
             </ListRow>
           </List>
         </Panel>
         <Panel title="In progress">
           <List columns="minmax(0, 1fr) auto">
             <ListRow name="Update the icons" href="#icons">
-              <ListEnd>12m</ListEnd>
+              <ListEnd>12 min</ListEnd>
             </ListRow>
             <ListRow name="Remove the old theme" href="#theme">
-              <ListEnd>1h</ListEnd>
+              <ListEnd>1 h</ListEnd>
             </ListRow>
           </List>
         </Panel>
@@ -142,11 +142,11 @@ export default examples([
           <List columns="minmax(0, 1fr) auto auto">
             <ListRow name="Print the drawer divider" href="#divider">
               <State state="failed">Failed</State>
-              <ListEnd>2h</ListEnd>
+              <ListEnd>2 h</ListEnd>
             </ListRow>
             <ListRow name="Export the bag comb" href="#export">
               <State state="done">Done</State>
-              <ListEnd>3h</ListEnd>
+              <ListEnd>3 h</ListEnd>
             </ListRow>
           </List>
         </Panel>
@@ -161,11 +161,11 @@ export default examples([
       <ul role="list" class="fp-list" style="--fp-list-columns:minmax(0, 1fr) auto">
         <li class="fp-list-row">
           <a class="fp-list-name" href="#login">Fix the login redirect</a>
-          <span class="fp-list-end">4m</span>
+          <span class="fp-list-end">4 min</span>
         </li>
         <li class="fp-list-row">
           <a class="fp-list-name" href="#errors">Pick a color for errors</a>
-          <span class="fp-list-end">31m</span>
+          <span class="fp-list-end">31 min</span>
         </li>
       </ul>
     </div>
@@ -178,11 +178,11 @@ export default examples([
       <ul role="list" class="fp-list" style="--fp-list-columns:minmax(0, 1fr) auto">
         <li class="fp-list-row">
           <a class="fp-list-name" href="#icons">Update the icons</a>
-          <span class="fp-list-end">12m</span>
+          <span class="fp-list-end">12 min</span>
         </li>
         <li class="fp-list-row">
           <a class="fp-list-name" href="#theme">Remove the old theme</a>
-          <span class="fp-list-end">1h</span>
+          <span class="fp-list-end">1 h</span>
         </li>
       </ul>
     </div>
@@ -197,12 +197,12 @@ export default examples([
         <li class="fp-list-row">
           <a class="fp-list-name" href="#divider">Print the drawer divider</a>
           <span class="fp-state" data-state="failed">Failed</span>
-          <span class="fp-list-end">2h</span>
+          <span class="fp-list-end">2 h</span>
         </li>
         <li class="fp-list-row">
           <a class="fp-list-name" href="#export">Export the bag comb</a>
           <span class="fp-state" data-state="done">Done</span>
-          <span class="fp-list-end">3h</span>
+          <span class="fp-list-end">3 h</span>
         </li>
       </ul>
     </div>

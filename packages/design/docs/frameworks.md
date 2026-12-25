@@ -10,6 +10,20 @@ in any language that gives the same HTML looks and works the same.
     <script>
       /* themeInit, only with the theme picker */
     </script>
+    <link
+      rel="preload"
+      href="/fireproof/fonts/source-serif-4-latin-opsz-normal.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link
+      rel="preload"
+      href="/fireproof/fonts/openmono-regular.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
     <link rel="stylesheet" href="/fireproof/css/fonts.css" />
     <link rel="stylesheet" href="/fireproof/css/all.css" />
     <script type="module" src="/fireproof/scripts/auto.js"></script>
@@ -17,7 +31,8 @@ in any language that gives the same HTML looks and works the same.
 ```
 
 Copy `dist/` to where your site serves it from, and keep `css/` and `fonts/` beside each other. `all.css` holds everything.
-To send less, use `core.css` and a file for each component you use, such as `button.css`.
+To send less, use `core.css` and a file for each component you use, such as `button.css`. The 2 fonts are
+[loaded first](type.md), or the first visit is in the fallback.
 
 ## React
 
@@ -31,7 +46,7 @@ import { Scripts } from "@fireproofed/design/react/scripts";
 Each component brings its own stylesheet, and the bundler leaves out the ones you don't use. All of them are server
 components. They have no state and send no script to the browser. `<Scripts />` is the one exception: put it once in the
 layout, for copying, filtering, tabs, the theme, the contents marker, the value of a slider, the small pictures of a
-gallery, the focus after a menu, and dialogs in older browsers.
+gallery, the focus around a menu, and dialogs in older browsers. Also [load the fonts first](type.md).
 
 Next.js follows imports from the index well. If your bundler keeps too much, import from the component:
 `@fireproofed/design/react/button`.
@@ -125,7 +140,20 @@ All of the CSS is in layers, and your own is outside them, so it always wins wit
 }
 ```
 
-Change a token before you change a component. Everything then changes with it.
+Change a token before you change a component. Everything then changes with it:
+
+```css
+:root {
+  --fp-serif: "Atkinson Hyperlegible Next", sans-serif;
+}
+:root,
+[data-theme] {
+  --fp-accent: light-dark(#2f6fb1, #6ba3dc);
+}
+```
+
+A color goes on `[data-theme]` too, because a part of a page with a theme of its own sets all of its colors again. A size or
+a space goes on `[data-density]` too, for the same reason.
 
 ## Nix
 

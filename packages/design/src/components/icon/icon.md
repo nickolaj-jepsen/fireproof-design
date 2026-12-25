@@ -7,8 +7,7 @@ points at it.
   row of many. Anything else gets misread, and a touch screen has no tooltip to explain it.
 - **One icon, one meaning.** `download` always saves a file. If 2 actions could share an icon, neither gets one.
 - **Never emoji.** They look different on every system and bring colors of their own.
-- **Draw a missing one on the same grid:** 16px square, a 1.4px line, square ends. Set `--fp-icon-shape` to it, or
-  add it to `src/icons.ts` when others need it too.
+- **Draw a missing one on the same grid:** 16px square, a 1.4px line, square ends. Set `--fp-icon-shape` to it.
 
 ## Size
 

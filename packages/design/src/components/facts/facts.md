@@ -3,7 +3,7 @@ use a [table](../table/). For settings that can be changed, use a [field](../fie
 
 ## Rules
 
-- **A label is a word or two, and the value is as short as it can be.** A whole sentence belongs in the text.
+- **A label is 1 or 2 words, and the value is as short as it can be.** A whole sentence belongs in the text.
 - **Put the fact people come for first.** The rest can follow in the order they would ask.
 - **Keep the same order on every page** of the same kind, so people learn where to look.
 - **Leave out a fact that isn't known**, or say "Not known" when people would wonder.

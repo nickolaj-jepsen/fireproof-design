@@ -8,6 +8,8 @@ order. When there is no order that people follow, use a [list](../list/) of rela
   the word does.
 - **Say what the order is when it isn't clear**, with `label`, or in `fp-pager-label`: "Older" and "Newer" for posts.
 - **2 links and no more.** The way up to the whole series is in the [breadcrumbs](../breadcrumbs/) at the top.
+- **It comes last.** With a rail, put it in the [page](../page/) after the rail and not in the main part. On a phone the
+  rail goes below the main part, and would otherwise come after it.
 - **Give it no margin.** It brings its own space above, because it belongs to the page and not to the last section.
 
 ## For screen readers

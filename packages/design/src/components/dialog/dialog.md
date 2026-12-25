@@ -35,3 +35,6 @@ the `close` event. To send something to a server, use a normal form there instea
 
 `aria-labelledby` gives it its name. Focus starts on the first thing that can have it, which is the close button. Put
 `autofocus` on the field when there is one, and never on the button that destroys something.
+
+React writes `autoFocus` into the HTML on a server only. In an app that is drawn in the browser, set the attribute
+yourself: `ref={(el) => el?.setAttribute("autofocus", "")}`.

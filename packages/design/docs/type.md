@@ -13,6 +13,7 @@ commands, files, versions, sizes, states, and the labels of controls.
 | `prose`    | 19 / 32     | Reading                                  |
 | `ui`       | 16 / 24     | Lists, tables, forms                     |
 | `small`    | 15 / 24     | Hints and captions                       |
+| `code`     | 16 / 24     | Mono: listings and commands              |
 | `label`    | 15 / 24     | Mono: controls, states, facts            |
 | `tag`      | 13 / 20     | Mono: tags                               |
 
@@ -28,7 +29,7 @@ Each is a pair, `--fp-size-ui` and `--fp-line-ui`. Use both, or the rhythm break
 
 ## Other fonts
 
-A site can bring its own. Set the 2 properties, and leave `fonts.css` out:
+A site can bring its own. Set these 3 properties, and leave `fonts.css` out:
 
 ```css
 :root {
@@ -49,10 +50,23 @@ shape while someone reads it. Preload the 2 files that the first screen needs:
 ```html
 <link
   rel="preload"
-  href="/fonts/source-serif-4-latin-opsz-normal.woff2"
+  href="/fireproof/fonts/source-serif-4-latin-opsz-normal.woff2"
   as="font"
   type="font/woff2"
   crossorigin
 />
-<link rel="preload" href="/fonts/openmono-regular.woff2" as="font" type="font/woff2" crossorigin />
+<link
+  rel="preload"
+  href="/fireproof/fonts/openmono-regular.woff2"
+  as="font"
+  type="font/woff2"
+  crossorigin
+/>
+```
+
+A bundler gives the files other names. With Vite and Astro, import the address and use that as the `href`:
+
+```ts
+import serif from "@fireproofed/design/fonts/source-serif-4-latin-opsz-normal.woff2?url";
+import mono from "@fireproofed/design/fonts/openmono-regular.woff2?url";
 ```

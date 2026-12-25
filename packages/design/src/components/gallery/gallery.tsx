@@ -6,7 +6,7 @@ export interface GalleryThumb {
   /** The id of the plate it goes to. */
   id: string;
   src: string;
-  /** What the picture shows, in a word or two. */
+  /** What the picture shows, in 1 or 2 words. */
   alt: string;
 }
 export interface GalleryProps extends ComponentProps<"div"> {

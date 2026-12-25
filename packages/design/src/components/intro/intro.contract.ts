@@ -9,7 +9,7 @@ export default contract({
   parts: {
     title:
       "The name of the page. The one `h1` on it. A name that is typed, such as a package, a command or a file, is in a `code` in it.",
-    lead: "One or two sentences that say what this is.",
+    lead: "1 or 2 sentences that say what this is.",
     meta: "Short facts, each in its own element: a state, a version, a date.",
     actions: "What the page is for: an action, and underlined buttons beside it.",
   },

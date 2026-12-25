@@ -16,7 +16,7 @@ export default examples([
             <>
               <State state="running">In progress</State>
               <span>agents</span>
-              <span>12m</span>
+              <span>12 min</span>
             </>
           }
         />
@@ -27,7 +27,7 @@ export default examples([
             <>
               <State state="failed">Failed</State>
               <span>CADastrophe</span>
-              <span>2h</span>
+              <span>2 h</span>
             </>
           }
         />
@@ -39,7 +39,7 @@ export default examples([
     <div class="fp-item-meta">
       <span class="fp-state" data-state="running">In progress</span>
       <span>agents</span>
-      <span>12m</span>
+      <span>12 min</span>
     </div>
   </li>
   <li class="fp-item">
@@ -47,7 +47,7 @@ export default examples([
     <div class="fp-item-meta">
       <span class="fp-state" data-state="failed">Failed</span>
       <span>CADastrophe</span>
-      <span>2h</span>
+      <span>2 h</span>
     </div>
   </li>
 </ul>`,

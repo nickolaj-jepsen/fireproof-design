@@ -81,7 +81,7 @@ export default examples([
               <State state="running">In progress</State>
             </td>
             <td>Schedule</td>
-            <td data-align="end">2m</td>
+            <td data-align="end">2 min</td>
           </tr>
           <tr aria-current="true">
             <th scope="row">
@@ -91,7 +91,7 @@ export default examples([
               <State state="failed">Failed</State>
             </td>
             <td>Schedule</td>
-            <td data-align="end">14m</td>
+            <td data-align="end">14 min</td>
           </tr>
           <tr>
             <th scope="row">
@@ -101,7 +101,7 @@ export default examples([
               <State state="done">Done</State>
             </td>
             <td>By hand</td>
-            <td data-align="end">11m</td>
+            <td data-align="end">11 min</td>
           </tr>
         </tbody>
       </Table>
@@ -117,19 +117,19 @@ export default examples([
         <th scope="row"><a href="#run-214">214</a></th>
         <td><span class="fp-state" data-state="running">In progress</span></td>
         <td>Schedule</td>
-        <td data-align="end">2m</td>
+        <td data-align="end">2 min</td>
       </tr>
       <tr aria-current="true">
         <th scope="row"><a href="#run-213">213</a></th>
         <td><span class="fp-state" data-state="failed">Failed</span></td>
         <td>Schedule</td>
-        <td data-align="end">14m</td>
+        <td data-align="end">14 min</td>
       </tr>
       <tr>
         <th scope="row"><a href="#run-212">212</a></th>
         <td><span class="fp-state" data-state="done">Done</span></td>
         <td>By hand</td>
-        <td data-align="end">11m</td>
+        <td data-align="end">11 min</td>
       </tr>
     </tbody>
   </table>

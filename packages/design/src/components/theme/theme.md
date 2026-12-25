@@ -20,8 +20,9 @@ further down, the page shows in the wrong theme for a moment.
 ```tsx
 import { Scripts } from "@fireproofed/design/react/scripts";
 import { themeInit } from "@fireproofed/design/scripts";
+import type { ReactNode } from "react";
 
-export default function Layout({ children }) {
+export default function Layout({ children }: { children: ReactNode }) {
   return (
     <html lang="en" suppressHydrationWarning>
       <head>

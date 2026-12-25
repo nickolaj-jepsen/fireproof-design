@@ -16,12 +16,26 @@ import { Button, Notice } from "@fireproofed/design/react";
 ```
 
 Each component brings its own stylesheet, and the ones you don't use are left out. None of them sends script to the
-browser. Copying, filtering, tabs and the theme picker need the small shared scripts: render `<Scripts />` once, or call
+browser. Copying, filtering, tabs, the theme picker and a few more need the small shared scripts: render `<Scripts />` once, or call
 `start()` from `@fireproofed/design/scripts`.
 
 ## In plain HTML
 
 ```html
+<link
+  rel="preload"
+  href="/fireproof/fonts/source-serif-4-latin-opsz-normal.woff2"
+  as="font"
+  type="font/woff2"
+  crossorigin
+/>
+<link
+  rel="preload"
+  href="/fireproof/fonts/openmono-regular.woff2"
+  as="font"
+  type="font/woff2"
+  crossorigin
+/>
 <link rel="stylesheet" href="/fireproof/css/fonts.css" />
 <link rel="stylesheet" href="/fireproof/css/all.css" />
 <script type="module" src="/fireproof/scripts/auto.js"></script>
@@ -29,7 +43,8 @@ browser. Copying, filtering, tabs and the theme picker need the small shared scr
 <a class="fp-button" href="/start">Read the install steps</a>
 ```
 
-Copy `dist/` to where your site serves it from.
+Copy `dist/` to where your site serves it from. Without the first 2 lines, the first visit is in the fallback fonts. For
+bundlers, see `dist/docs/type.md`.
 
 ## What's inside
 
@@ -43,6 +58,7 @@ Copy `dist/` to where your site serves it from.
 | `components.json`              | Every component as data: markup, attributes, examples        |
 | `dist/AGENTS.md`, `dist/docs/` | The guides, and a short index for agents                     |
 
-Browsers from late 2025 get everything. Older ones, back to the middle of 2024, can read every page.
+Browsers from 2026 get everything. In those from late 2025, a menu can open in the middle of the window. Older ones, back
+to the middle of 2024, can read every page.
 
 GPL-3.0-or-later. Source Serif 4 and OpenMono come with their own licenses, in `dist/fonts/`.
