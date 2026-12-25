@@ -1,0 +1,33 @@
+Use a menu for the actions people need now and then, so that the 1 or 2 they need often can stand in the open. To pick a
+value use a [select](../select/), and to move around a site use a [nav](../nav/).
+
+## Rules
+
+- **Keep the main action out of it.** What is in a menu has to be known before it can be found.
+- **3 to 8 items.** With 2, show them as buttons. With more, there are 2 kinds of thing, or it should be a page.
+- **Each one starts with a verb.** If it opens a dialog, it says the same as the title there.
+- **What destroys something comes last, in a group of its own.** The words say it, "Delete the task", and a
+  [dialog](../dialog/) asks when it can't be undone. No red: it would be the first thing people see.
+- **Say what the button opens:** "Actions" or "Sort by", with a `chevron-down` after the word. An icon with 3 dots alone
+  is only for the end of a row in a list.
+- **No menu in a menu.**
+
+## A list, not a `role="menu"`
+
+It's a list of buttons and links in a popover. `role="menu"` promises that the arrow keys work, and screen readers then
+turn off their own keys, so it needs a lot of script to be better than this. In a list, Tab goes from one to the next,
+and people hear how many there are.
+
+## Opening and closing
+
+The browser does all of it: the button says whether the menu is open, Escape or a click outside closes it, and only one
+is open at a time. `popoverTarget`, or `popovertarget` in HTML, holds the id of the menu, on the button and on
+each item. `popovertargetaction="hide"` closes the menu when an item is chosen, and `MenuItem` sets it. An item with an
+`href` is a link, and `link` draws it with the link of your router.
+
+An item that opens a [dialog](../dialog/) has `command` and `commandfor` instead, and the dialog closes the menu. This
+is what the shared script is for: when the dialog closes, the item that opened it is out of sight, so the script gives
+the focus back to the button of the menu.
+
+The menu stands under its button, or over it when there is no room below. In browsers from before 2026 it can open in
+the middle of the window.

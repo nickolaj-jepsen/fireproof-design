@@ -19,7 +19,7 @@ export default examples([
 </div>`,
   },
   {
-    name: "Several lines",
+    name: "Many lines",
     about: "It grows with the text.",
     react: (
       <Field id="notes" label="Notes (optional)" style={narrow}>

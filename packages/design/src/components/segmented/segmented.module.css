@@ -1,0 +1,122 @@
+.root {
+  display: flex;
+  flex-wrap: wrap;
+  /* The ground shows through the gaps as the hairlines, also between two lines. */
+  gap: var(--fp-hair);
+  width: fit-content;
+  max-width: 100%;
+  border: var(--fp-hair) solid var(--fp-rule-control);
+  border-radius: var(--fp-radius-control);
+  background: var(--fp-rule-strong);
+
+  /* Cut to the round corners of a panel, but never cut the focus ring. */
+  &:not(:has(:focus-visible)) {
+    overflow: clip;
+  }
+
+  @media (forced-colors: active) {
+    background: CanvasText;
+  }
+}
+
+.item {
+  position: relative;
+  flex: 1 1 auto;
+  padding: calc((var(--fp-control) - var(--fp-line-label)) / 2 - var(--fp-hair)) var(--fp-space-3);
+  background: var(--fp-bg);
+  color: var(--fp-text-soft);
+  font-family: var(--fp-mono);
+  font-size: var(--fp-size-label);
+  font-variant-ligatures: none;
+  line-height: var(--fp-line-label);
+  text-align: center;
+  cursor: pointer;
+  transition:
+    background-color var(--fp-fade),
+    color var(--fp-fade);
+
+  /* Four short choices then still make one line. */
+  @media (max-width: 40rem) {
+    padding-inline: var(--fp-space-2);
+  }
+
+  /* Not drawn, but still where a finger or a screen reader looks for it. */
+  & > input[type="radio"] {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    cursor: inherit;
+  }
+
+  &:hover {
+    background: var(--fp-bg-fill);
+    color: var(--fp-text);
+  }
+
+  &:is(:has(> input:checked), [aria-current]:where(:not([aria-current="false"]))) {
+    background: var(--fp-bg);
+    color: var(--fp-text-strong);
+
+    &::after {
+      content: "";
+      position: absolute;
+      inset-inline: 0;
+      inset-block-end: 0;
+      height: var(--fp-mark);
+      background: var(--fp-accent-ink);
+
+      @media (forced-colors: active) {
+        background: Highlight;
+      }
+    }
+  }
+
+  /* Right on the edge: 2px away it would cross the words beside it. */
+  &:is(:has(> input:focus-visible), :focus-visible) {
+    z-index: 1;
+    outline: var(--fp-mark) solid var(--fp-focus);
+    outline-offset: 0;
+  }
+
+  &:has(> input:disabled) {
+    background: var(--fp-bg);
+    color: var(--fp-text-quiet);
+    cursor: not-allowed;
+
+    &::after {
+      background: var(--fp-rule-control);
+    }
+    @media (forced-colors: active) {
+      color: GrayText;
+
+      &::after {
+        background: GrayText;
+      }
+    }
+  }
+
+  .root[data-variant="underline"] > & {
+    flex: 0 1 auto;
+    padding: calc((var(--fp-control) - var(--fp-line-label)) / 2) 0;
+    background: none;
+
+    &:hover:not(:has(> input:disabled)) {
+      color: var(--fp-text-strong);
+    }
+    &::after {
+      inset-block-end: calc((var(--fp-control) - var(--fp-line-label)) / 2);
+    }
+    &:is(:has(> input:focus-visible), :focus-visible) {
+      outline-offset: var(--fp-mark);
+    }
+  }
+}
+
+.root[data-variant="underline"] {
+  gap: 0 var(--fp-space-5);
+  border: 0;
+  background: none;
+  overflow: visible;
+}

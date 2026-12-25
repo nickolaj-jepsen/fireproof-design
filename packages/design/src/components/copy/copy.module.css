@@ -1,0 +1,104 @@
+/* Both labels are in one cell, so the button is as wide as the longer one and nothing beside it moves. */
+.root {
+  position: relative;
+  display: inline-grid;
+  align-content: center;
+  align-items: baseline;
+  justify-items: var(--fp-copy-align, start);
+  min-height: var(--fp-control);
+  padding: 0;
+  border: 0;
+  border-radius: var(--fp-radius-control);
+  background: none;
+  color: var(--fp-text);
+  font-family: var(--fp-mono);
+  font-size: var(--fp-size-label);
+  font-variant-ligatures: none;
+  line-height: var(--fp-line-label);
+  text-indent: 0;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color var(--fp-fade),
+    color var(--fp-fade);
+
+  &:hover {
+    color: var(--fp-text-strong);
+  }
+}
+
+.label,
+.done {
+  grid-area: 1 / 1;
+}
+.label {
+  text-decoration-line: underline;
+  text-decoration-color: var(--fp-rule-control);
+  text-decoration-thickness: var(--fp-hair);
+  text-underline-offset: 0.3em;
+
+  .root:hover & {
+    text-decoration-color: currentColor;
+  }
+}
+.done {
+  display: inline-flex;
+  align-items: baseline;
+  gap: var(--fp-space-2);
+  color: var(--fp-success);
+  visibility: hidden;
+}
+
+/* The check mark, before the word or in place of the icon. */
+.done::before,
+.root[data-variant="icon"]::before {
+  content: "";
+  flex: none;
+  align-self: center;
+  width: 0.8em;
+  height: 0.8em;
+  background: currentColor;
+  mask: icon("mark-done") center / contain no-repeat;
+
+  @media (forced-colors: active) {
+    forced-color-adjust: none;
+    background: ButtonText;
+  }
+}
+
+.root[data-fp-copied] {
+  /* Out of sight and not gone: it is the name of the button. */
+  & > .label {
+    opacity: 0;
+  }
+  & > .done {
+    visibility: visible;
+  }
+}
+
+.root[data-variant="icon"] {
+  justify-items: center;
+  width: var(--fp-control);
+
+  &::before {
+    width: var(--fp-icon);
+    height: var(--fp-icon);
+  }
+  &:not([data-fp-copied])::before {
+    mask-image: icon("copy");
+  }
+  &:hover {
+    background: var(--fp-bg-fill);
+  }
+  &[data-fp-copied] {
+    color: var(--fp-success);
+  }
+
+  & > * {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+}

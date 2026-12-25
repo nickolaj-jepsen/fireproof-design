@@ -1,33 +1,41 @@
 import type { ComponentProps, ReactNode } from "react";
-import { cx, unless } from "../../lib.ts";
+import { cx, type LinkElement, unless } from "../../lib.ts";
 import { Icon, type IconName } from "../icon/icon.tsx";
 import styles from "./button.module.css";
 
-export interface ButtonStyle {
+type Variant = "frame" | "primary" | "underline";
+/** The icon can only be left out where the label shows. */
+type Look = { variant?: Variant; icon?: IconName } | { variant?: Variant | "icon"; icon: IconName };
+type Own = Look & {
   /**
    * `frame` for most actions, `primary` for the one a form or dialog is for, `underline` inside rows and
    * notices, `icon` for a well-known icon on its own.
    */
-  variant?: "frame" | "primary" | "underline" | "icon";
-}
-interface Own extends ButtonStyle {
-  icon?: IconName;
+  variant?: Variant | "icon";
   /** The label. With `variant="icon"` it is hidden, and a screen reader still says it. */
   children: ReactNode;
-}
-type AsButton = Own & Omit<ComponentProps<"button">, keyof Own> & { href?: undefined };
-type AsLink = Own & Omit<ComponentProps<"a">, keyof Own> & { href: string };
-export type ButtonProps = AsButton | AsLink;
-
-/** The attributes of a button, for an element of your own such as a router's link. */
-export const buttonProps = ({ variant, className }: ButtonStyle & { className?: string } = {}) => ({
-  className: cx(styles.root, className),
-  "data-variant": unless("frame", variant),
-});
+};
+type AsButton = Omit<ComponentProps<"button">, "children"> & { href?: undefined; link?: undefined };
+type AsLink = Omit<ComponentProps<"a">, "children"> & {
+  href: string;
+  /** Draws the link, such as the one of your router. */
+  link?: LinkElement;
+};
+export type ButtonProps = Own & (AsButton | AsLink);
 
 /** Runs an action, or goes somewhere when it has an `href`. */
-export function Button({ variant, icon, className, children, ...rest }: ButtonProps) {
-  const style = buttonProps({ variant, className });
+export function Button({
+  variant,
+  icon,
+  className,
+  children,
+  link: A = "a",
+  ...rest
+}: ButtonProps) {
+  const style = {
+    className: cx(styles.root, className),
+    "data-variant": unless("frame", variant),
+  };
   const content = (
     <>
       {icon && <Icon name={icon} />}
@@ -36,13 +44,13 @@ export function Button({ variant, icon, className, children, ...rest }: ButtonPr
   );
   if (rest.href !== undefined) {
     return (
-      <a {...(rest as ComponentProps<"a">)} {...style}>
+      <A {...rest} {...style}>
         {content}
-      </a>
+      </A>
     );
   }
   return (
-    <button type="button" {...(rest as ComponentProps<"button">)} {...style}>
+    <button type="button" {...rest} {...style}>
       {content}
     </button>
   );

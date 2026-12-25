@@ -1,0 +1,39 @@
+Use it to pick one of 2 to 5 when each is 1 or 2 words: a shape, a view, which state to show. When the choices need
+explaining, use [radios](../radio/). When there are more, use a [select](../select/). To turn a thing on or off, use a
+[switch](../switch/).
+
+## Rules
+
+- **Keep each choice to 1 or 2 words.** All of them have to be read at a glance.
+- **The same kind of words:** "Draft, Normal, Fine". Not a noun, a verb and a number.
+- **One is always chosen.** For "no filter", make the first one "All".
+- **Put it right above what it changes**, and keep it there. It looks the same whatever is chosen, so nothing moves.
+- **On 2 lines is fine on a phone.** On 2 lines on a wide screen, there are too many.
+- **One in a row.** Next to another, it looks like one with 2 chosen.
+
+## Frame or underline
+
+Use the frame among buttons and inputs. Use `underline` in a bar that has a line of its own, such as the
+[masthead](../masthead/), and on reading pages with few controls.
+
+## Radios or links
+
+If the reader would share the view or go back to it, give it an address and use links: `SegmentedLink` in a
+`SegmentedNav`, or `fp-segmented-item` on an `<a>` in a `<nav>`. Mark the one they are on with `current`, or
+`aria-current="page"`. `link` draws it with the link of your router.
+
+Otherwise use radios: `SegmentedOption` in a `Segmented`, or `fp-segmented-item` on a `<label>`. CSS can follow them
+without script:
+
+```css
+main:has(input[value="parts"]:checked) .assembled {
+  display: none;
+}
+```
+
+## For the keyboard and screen readers
+
+Radios are 1 stop: Tab goes to the chosen one, and the arrow keys choose. Links are a stop each.
+
+`label` says what is being chosen. In HTML that is `aria-label`, with `role="radiogroup"` around radios. In a
+[field set](../field/) leave out both: its label says it already.

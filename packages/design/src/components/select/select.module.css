@@ -1,0 +1,172 @@
+/* Around the select, because a select can't hold the caret itself in every browser. */
+.root {
+  position: relative;
+  display: block;
+
+  &::after {
+    content: "";
+    position: absolute;
+    inset-block: 0;
+    inset-inline-end: var(--fp-space-2);
+    width: var(--fp-icon);
+    background: var(--fp-text-soft);
+    mask: icon("chevron-down") center / contain no-repeat;
+    pointer-events: none;
+
+    @media (forced-colors: active) {
+      forced-color-adjust: none;
+      background: ButtonText;
+    }
+  }
+
+  & > select {
+    display: block;
+    width: 100%;
+    min-height: var(--fp-control);
+    padding-block: calc((var(--fp-control) - var(--fp-line-label)) / 2 - var(--fp-hair));
+    padding-inline: calc(var(--fp-space-3) - var(--fp-hair))
+      calc(var(--fp-icon) + 2 * var(--fp-space-2));
+    overflow: hidden;
+    border: var(--fp-hair) solid var(--fp-rule-control);
+    border-radius: var(--fp-radius-control);
+    background: var(--fp-bg);
+    color: var(--fp-text);
+    font-family: var(--fp-mono);
+    font-size: var(--fp-size-label);
+    font-variant-ligatures: none;
+    line-height: var(--fp-line-label);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    appearance: none;
+    cursor: pointer;
+    transition: border-color var(--fp-fade);
+
+    &:hover {
+      border-color: var(--fp-text-soft);
+    }
+    &[aria-invalid="true"] {
+      border-color: var(--fp-danger);
+    }
+    &:disabled {
+      border-color: var(--fp-rule);
+      color: var(--fp-text-quiet);
+      cursor: not-allowed;
+      opacity: 1;
+
+      @media (forced-colors: active) {
+        border-color: GrayText;
+      }
+    }
+  }
+
+  &:has(> select:disabled)::after {
+    background: var(--fp-rule-control);
+
+    @media (forced-colors: active) {
+      background: GrayText;
+    }
+  }
+
+  &[data-variant="underline"] {
+    &::after {
+      inset-inline-end: 0;
+    }
+    & > select {
+      padding-inline: 0 calc(var(--fp-icon) + var(--fp-space-2));
+      border-width: var(--fp-hair) 0;
+      border-block-start-color: transparent;
+      border-radius: 0;
+      background: none;
+
+      /* Forced colors draw every border, also the ones that are not there. */
+      @media (forced-colors: active) {
+        border-block-start-color: Canvas;
+      }
+    }
+  }
+}
+
+/* The list too, where a browser lets us draw it. The others show their own. */
+@supports (appearance: base-select) {
+  .root > select {
+    /* text-overflow does not reach the text here. A long answer wraps instead, and only its first line shows. */
+    align-items: flex-start;
+    height: var(--fp-control);
+    padding-block: 0;
+    line-height: calc(var(--fp-control) - 2 * var(--fp-hair));
+    overflow-wrap: anywhere;
+    white-space: normal;
+    appearance: base-select;
+
+    &::picker-icon {
+      display: none;
+    }
+
+    &::picker(select) {
+      min-inline-size: anchor-size(self-inline);
+      max-inline-size: min(100vi, 28rem);
+      margin-block: var(--fp-space-1);
+      padding: var(--fp-space-1) 0;
+      border: var(--fp-hair) solid var(--fp-rule-strong);
+      border-radius: var(--fp-radius-panel);
+      background: var(--fp-bg);
+      color: var(--fp-text);
+      line-height: var(--fp-line-label);
+      appearance: base-select;
+    }
+
+    & optgroup {
+      padding-block-start: calc(var(--fp-control) - var(--fp-line-label));
+      color: var(--fp-text-soft);
+      font-weight: var(--fp-weight-text);
+      /* The browser sets the name of a group in by 0.5em, out of our reach. This brings it to the edge of the
+         options. */
+      text-indent: calc(var(--fp-space-3) - var(--fp-hair) - 0.5em);
+    }
+
+    & option {
+      display: flex;
+      align-items: baseline;
+      gap: var(--fp-space-3);
+      min-height: var(--fp-control);
+      padding: calc((var(--fp-control) - var(--fp-line-label)) / 2)
+        calc(var(--fp-space-3) - var(--fp-hair));
+      color: var(--fp-text);
+      text-indent: 0;
+      cursor: pointer;
+
+      &::checkmark {
+        content: "";
+        order: 1;
+        flex: none;
+        align-self: center;
+        width: 0.75rem;
+        height: 0.75rem;
+        margin-inline-start: auto;
+        background: var(--fp-accent-ink);
+        mask: icon("mark-done") center / contain no-repeat;
+
+        @media (forced-colors: active) {
+          forced-color-adjust: none;
+          background: CanvasText;
+        }
+      }
+      &:checked {
+        color: var(--fp-text-strong);
+      }
+      &:is(:hover, :focus-visible) {
+        background: var(--fp-bg-fill);
+        color: var(--fp-text-strong);
+      }
+      /* Inside, where the edge of the list can't cut it. */
+      &:focus-visible {
+        outline-offset: calc(-1 * var(--fp-mark));
+      }
+      &:disabled {
+        background: none;
+        color: var(--fp-text-quiet);
+        cursor: not-allowed;
+      }
+    }
+  }
+}

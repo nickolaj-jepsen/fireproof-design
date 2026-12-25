@@ -1,0 +1,77 @@
+.root {
+  min-width: 12rem;
+  max-width: min(24rem, 100vw - 2 * var(--fp-gutter));
+  max-height: calc(100svh - 2 * var(--fp-gutter));
+  padding: 0;
+  overflow: auto;
+  border: var(--fp-hair) solid var(--fp-rule-strong);
+  border-radius: var(--fp-radius-panel);
+  background: var(--fp-bg);
+  color: var(--fp-text);
+
+  /* Under the button that opened it, and on the side where there is room. A browser that can't do this shows it in
+     the middle of the window, which is where a popover is by itself. */
+  @supports (position-area: block-end) {
+    &:popover-open {
+      inset: auto;
+      margin: var(--fp-space-1) 0;
+      position-area: block-end span-inline-end;
+      position-try-fallbacks:
+        flip-block,
+        flip-inline,
+        flip-block flip-inline;
+    }
+  }
+}
+
+.group {
+  padding-block: var(--fp-space-1);
+
+  & + & {
+    border-block-start: var(--fp-hair) solid var(--fp-rule);
+  }
+}
+
+.item {
+  display: flex;
+  align-items: baseline;
+  gap: var(--fp-space-2);
+  width: 100%;
+  min-height: var(--fp-control);
+  padding: calc((var(--fp-control) - var(--fp-line-label)) / 2) var(--fp-space-3);
+  border: 0;
+  background: none;
+  color: var(--fp-text);
+  font-family: var(--fp-mono);
+  font-size: var(--fp-size-label);
+  font-variant-ligatures: none;
+  line-height: var(--fp-line-label);
+  text-align: start;
+  cursor: pointer;
+  transition:
+    background-color var(--fp-fade),
+    color var(--fp-fade);
+
+  &:hover {
+    background: var(--fp-bg-fill);
+    color: var(--fp-text-strong);
+  }
+  /* Inside, or the edge of the menu cuts it off. */
+  &:focus-visible {
+    outline-offset: calc(-1 * var(--fp-mark));
+  }
+
+  &:is(:disabled, [aria-disabled="true"]) {
+    background: none;
+    color: var(--fp-text-quiet);
+    cursor: not-allowed;
+
+    @media (forced-colors: active) {
+      color: GrayText;
+
+      & > [data-icon] {
+        background: GrayText;
+      }
+    }
+  }
+}

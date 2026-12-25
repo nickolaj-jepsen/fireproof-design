@@ -40,7 +40,9 @@
     padding-inline: 0;
     border-inline: 0;
     border-color: transparent;
-    text-decoration: underline var(--fp-hair) var(--fp-rule-control);
+    text-decoration-line: underline;
+    text-decoration-color: var(--fp-rule-control);
+    text-decoration-thickness: var(--fp-hair);
     text-underline-offset: 0.3em;
 
     &:hover {
@@ -55,6 +57,25 @@
     border-color: transparent;
   }
 
+  /* On, for a button that turns something on and off. It is what is chosen, so it has the line of a tab. */
+  &[aria-pressed="true"] {
+    position: relative;
+    color: var(--fp-text-strong);
+
+    &::after {
+      content: "";
+      position: absolute;
+      inset-inline: calc(-1 * var(--fp-hair));
+      inset-block-end: calc(-1 * var(--fp-hair));
+      height: var(--fp-mark);
+      background: var(--fp-accent-ink);
+
+      @media (forced-colors: active) {
+        background: Highlight;
+      }
+    }
+  }
+
   /* Off, but still readable: the reader has to see what they cannot do. */
   &:is(:disabled, [aria-disabled="true"]) {
     border-color: var(--fp-rule);
@@ -66,6 +87,24 @@
 
     &:is([data-variant="underline"], [data-variant="icon"]) {
       border-color: transparent;
+    }
+  }
+
+  @media (forced-colors: active) {
+    &:is(:disabled, [aria-disabled="true"]) {
+      border-color: GrayText;
+      color: GrayText;
+
+      & > [data-icon] {
+        background: GrayText;
+      }
+    }
+    /* Forced colors draw every border, also the ones that are not there. */
+    &:is([data-variant="underline"], [data-variant="icon"]) {
+      &,
+      &:is(:disabled, [aria-disabled="true"]) {
+        border-color: Canvas;
+      }
     }
   }
 }

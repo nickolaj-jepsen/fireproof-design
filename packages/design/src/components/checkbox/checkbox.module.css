@@ -1,0 +1,132 @@
+.root {
+  /* Not a token: the box is as large in a compact place, and its words need the same distance. */
+  --_indent: calc(var(--fp-icon) + var(--fp-reach));
+  /* With the gap of a field set, a row of options is as tall as a control. */
+  --_target: max(1.5rem, calc(var(--fp-control) - var(--fp-space-1)));
+
+  display: flow-root;
+  width: fit-content;
+  padding-block: calc((var(--_target) - var(--fp-line-ui)) / 2);
+  padding-inline-start: var(--_indent);
+  color: var(--fp-text);
+  font-size: var(--fp-size-ui);
+  line-height: var(--fp-line-ui);
+  cursor: pointer;
+
+  @media (pointer: coarse) {
+    --_target: var(--fp-control);
+  }
+
+  /* A box without words, such as in a row of a table. The empty character gives it a baseline to line up on. */
+  &:has(> input:is([aria-label], [aria-labelledby])) {
+    @media not (pointer: coarse) {
+      --_target: 1.5rem;
+    }
+    &::after {
+      content: "\200b";
+    }
+  }
+
+  /* It floats into the space at the start, so the text is ordinary text that wraps and holds other elements. */
+  & > input {
+    float: inline-start;
+    display: grid;
+    place-content: center;
+    width: var(--fp-icon);
+    height: var(--fp-icon);
+    margin-block-start: calc((var(--fp-line-ui) - var(--fp-icon)) / 2);
+    margin-inline: calc(-1 * var(--_indent)) var(--fp-reach);
+    border: var(--fp-hair) solid var(--fp-rule-control);
+    border-radius: var(--fp-radius-control);
+    background: var(--fp-bg);
+    appearance: none;
+    cursor: inherit;
+    print-color-adjust: exact;
+    transition:
+      background-color var(--fp-fade),
+      border-color var(--fp-fade);
+
+    &::before {
+      content: "";
+      width: 0.75rem;
+      height: 0.75rem;
+      background: var(--fp-text-on-accent);
+      mask: icon("mark-done") center / contain no-repeat;
+    }
+    &:indeterminate::before {
+      width: 0.5rem;
+      height: var(--fp-mark);
+      mask: none;
+    }
+    &:not(:checked, :indeterminate)::before {
+      content: none;
+    }
+    &:is(:checked, :indeterminate) {
+      border-color: var(--fp-accent);
+      background: var(--fp-accent);
+    }
+
+    &[aria-invalid="true"] {
+      border-color: var(--fp-danger);
+    }
+  }
+
+  &:hover > input:enabled {
+    &:not(:checked, :indeterminate, [aria-invalid="true"]) {
+      border-color: var(--fp-text-soft);
+    }
+    &:is(:checked, :indeterminate) {
+      border-color: var(--fp-accent-hover);
+      background: var(--fp-accent-hover);
+    }
+  }
+
+  /* The ring goes around all that can be pressed. */
+  &:has(> input:focus-visible) {
+    outline: var(--fp-mark) solid var(--fp-focus);
+    outline-offset: var(--fp-mark);
+
+    & > input {
+      outline: none;
+    }
+  }
+
+  &:has(> input:disabled) {
+    color: var(--fp-text-quiet);
+    cursor: not-allowed;
+
+    & > input {
+      border-color: var(--fp-rule);
+      background: none;
+
+      &::before {
+        background: var(--fp-text-quiet);
+      }
+    }
+  }
+
+  /* Forced colors drop our fill. The browser's own box says it better than a frame alone. */
+  @media (forced-colors: active) {
+    &:has(> input:disabled) {
+      color: GrayText;
+    }
+    & > input {
+      appearance: auto;
+
+      &::before {
+        content: none;
+      }
+    }
+  }
+}
+
+.hint {
+  display: block;
+  color: var(--fp-text-soft);
+  font-size: var(--fp-size-small);
+  line-height: var(--fp-line-small);
+
+  .root:has(> input:disabled) > & {
+    color: inherit;
+  }
+}

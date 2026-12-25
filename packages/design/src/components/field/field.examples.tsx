@@ -1,6 +1,8 @@
 import { examples } from "../../contract.ts";
+import { Button } from "../button/button.tsx";
 import { Input } from "../input/input.tsx";
-import { describedBy, Field, FieldGroup, FieldSet } from "./field.tsx";
+import { Segmented, SegmentedOption } from "../segmented/segmented.tsx";
+import { describedBy, Field, FieldActions, FieldGroup, FieldSet } from "./field.tsx";
 
 export default examples([
   {
@@ -56,6 +58,16 @@ export default examples([
         <Field id="path" label="Export path" layout="row" hint="Relative to the project.">
           <Input id="path" defaultValue="out/stl" aria-describedby={describedBy("path", "hint")} />
         </Field>
+        <FieldSet label="Format" layout="row">
+          <Segmented>
+            <SegmentedOption name="format" value="stl" defaultChecked>
+              STL
+            </SegmentedOption>
+            <SegmentedOption name="format" value="3mf">
+              3MF
+            </SegmentedOption>
+          </Segmented>
+        </FieldSet>
       </FieldGroup>
     ),
     html: `<div class="fp-field-group">
@@ -68,10 +80,17 @@ export default examples([
     <input class="fp-input" id="path" type="text" value="out/stl" aria-describedby="path-hint">
     <p class="fp-field-hint" id="path-hint">Relative to the project.</p>
   </div>
+  <fieldset class="fp-field" data-layout="row">
+    <legend class="fp-field-label">Format</legend>
+    <div class="fp-segmented">
+      <label class="fp-segmented-item"><input type="radio" name="format" value="stl" checked>STL</label>
+      <label class="fp-segmented-item"><input type="radio" name="format" value="3mf">3MF</label>
+    </div>
+  </fieldset>
 </div>`,
   },
   {
-    name: "Several controls, one question",
+    name: "A few controls, one question",
     about: "A fieldset, whose legend is read out before each control.",
     react: (
       <FieldSet label="Print size in millimeters">
@@ -88,5 +107,32 @@ export default examples([
     <input class="fp-input" type="text" aria-label="Depth" inputmode="decimal" value="42">
   </div>
 </fieldset>`,
+  },
+  {
+    name: "The end of a form",
+    about: "The main action comes first, and only one of them is primary.",
+    react: (
+      <form action="#saved" style={{ maxWidth: "24rem" }}>
+        <Field id="title" label="Title">
+          <Input id="title" name="title" />
+        </Field>
+        <FieldActions>
+          <Button type="submit" variant="primary">
+            Save
+          </Button>
+          <Button>Cancel</Button>
+        </FieldActions>
+      </form>
+    ),
+    html: `<form action="#saved" style="max-width:24rem">
+  <div class="fp-field">
+    <label class="fp-field-label" for="title">Title</label>
+    <input class="fp-input" id="title" type="text" name="title">
+  </div>
+  <div class="fp-field-actions">
+    <button type="submit" class="fp-button" data-variant="primary">Save</button>
+    <button type="button" class="fp-button">Cancel</button>
+  </div>
+</form>`,
   },
 ]);

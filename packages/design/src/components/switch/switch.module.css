@@ -1,0 +1,173 @@
+.root {
+  --_width: calc(2 * var(--fp-icon));
+  --_indent: calc(var(--_width) + var(--fp-space-3));
+  /* With the gap of a field set, a row of them is as tall as a control. */
+  --_target: max(1.5rem, calc(var(--fp-control) - var(--fp-space-1)));
+
+  display: flow-root;
+  width: fit-content;
+  padding-block: calc((var(--_target) - var(--fp-line-ui)) / 2);
+  padding-inline-start: var(--_indent);
+  color: var(--fp-text);
+  font-size: var(--fp-size-ui);
+  line-height: var(--fp-line-ui);
+  cursor: pointer;
+
+  @media (pointer: coarse) {
+    --_target: var(--fp-control);
+  }
+
+  /* Without words, such as in a row of a table. The empty character gives it a baseline to line up on. */
+  &:has(> input:is([aria-label], [aria-labelledby]))::after {
+    content: "\200b";
+  }
+
+  /* It floats into the space at the start, so the text is ordinary text that wraps and holds other elements. */
+  & > input {
+    float: inline-start;
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    width: var(--_width);
+    height: var(--fp-icon);
+    margin-block-start: calc((var(--fp-line-ui) - var(--fp-icon)) / 2);
+    margin-inline: calc(-1 * var(--_indent)) var(--fp-space-3);
+    padding: calc(var(--fp-mark) - var(--fp-hair));
+    border: var(--fp-hair) solid var(--fp-rule-control);
+    border-radius: var(--fp-radius-control);
+    background: var(--fp-bg);
+    appearance: none;
+    cursor: inherit;
+    print-color-adjust: exact;
+    transition:
+      background-color var(--fp-fade),
+      border-color var(--fp-fade);
+
+    /* The knob. */
+    &::before {
+      content: "";
+      flex: none;
+      width: calc(var(--fp-icon) - 2 * var(--fp-mark));
+      height: calc(var(--fp-icon) - 2 * var(--fp-mark));
+      border-radius: max(0px, calc(var(--fp-radius-control) - var(--fp-mark)));
+      background: var(--fp-rule-control);
+    }
+
+    &:checked {
+      justify-content: flex-end;
+      border-color: var(--fp-accent);
+      background: var(--fp-accent);
+
+      &::before {
+        background: var(--fp-text-on-accent);
+      }
+    }
+  }
+
+  &:hover > input:enabled {
+    border-color: var(--fp-text-soft);
+
+    &:checked {
+      border-color: var(--fp-accent-hover);
+      background: var(--fp-accent-hover);
+    }
+  }
+
+  /* The ring goes around all that can be pressed. */
+  &:has(> input:focus-visible) {
+    outline: var(--fp-mark) solid var(--fp-focus);
+    outline-offset: var(--fp-mark);
+
+    & > input {
+      outline: none;
+    }
+  }
+
+  &:has(> input:disabled) {
+    color: var(--fp-text-quiet);
+    cursor: not-allowed;
+
+    & > input {
+      border-color: var(--fp-rule);
+      background: none;
+
+      &::before {
+        background: var(--fp-rule-strong);
+      }
+      &:checked::before {
+        background: var(--fp-text-quiet);
+      }
+    }
+  }
+
+  /* A setting on a line of its own, as tall as a field in the same group. */
+  &[data-layout="row"] {
+    width: auto;
+    padding-block: calc(var(--fp-space-3) + (var(--fp-control) - var(--fp-line-ui)) / 2)
+      calc(var(--fp-space-3) + (var(--fp-control) - var(--fp-line-ui)) / 2 - var(--fp-hair));
+    padding-inline: 0 calc(var(--_width) + var(--fp-space-4));
+    border-block-end: var(--fp-hair) solid var(--fp-rule);
+    color: var(--fp-text-strong);
+    font-weight: var(--fp-weight-strong);
+
+    /* A row has its own space, also where the blocks around it have some between them. */
+    & + & {
+      margin-block-start: 0;
+    }
+    & > input {
+      float: inline-end;
+      margin-inline: var(--fp-space-4) calc(-1 * (var(--_width) + var(--fp-space-4)));
+    }
+    &:has(> input:focus-visible) {
+      outline-offset: 0;
+    }
+    &:has(> input:disabled) {
+      color: var(--fp-text-quiet);
+    }
+  }
+
+  @media (forced-colors: active) {
+    & > input {
+      forced-color-adjust: none;
+      border-color: CanvasText;
+      background: Canvas;
+
+      &::before {
+        background: CanvasText;
+      }
+      &:checked {
+        border-color: Highlight;
+        background: Highlight;
+
+        &::before {
+          background: HighlightText;
+        }
+      }
+    }
+    &:has(> input:disabled) {
+      color: GrayText;
+
+      & > input {
+        border-color: GrayText;
+        background: Canvas;
+
+        &::before,
+        &:checked::before {
+          background: GrayText;
+        }
+      }
+    }
+  }
+}
+
+.hint {
+  display: block;
+  color: var(--fp-text-soft);
+  font-size: var(--fp-size-small);
+  font-weight: var(--fp-weight-text);
+  line-height: var(--fp-line-small);
+
+  .root:has(> input:disabled) > & {
+    color: inherit;
+  }
+}

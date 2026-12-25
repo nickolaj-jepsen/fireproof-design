@@ -33,10 +33,24 @@ legend.label {
     .label {
       padding-block: calc((var(--fp-control) - var(--fp-line-ui)) / 2);
     }
+    /* A legend that floats is an ordinary part of the grid. */
+    & > legend.label {
+      float: inline-start;
+      margin-block-end: 0;
+    }
     & > :not(.label) {
       grid-column: 2;
     }
   }
+}
+
+/* What ends a form. */
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--fp-space-3);
+  margin-block-start: var(--fp-space-5);
 }
 
 /* Fields under each other share one label column. */

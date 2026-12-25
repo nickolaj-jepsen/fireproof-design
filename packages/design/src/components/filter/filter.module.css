@@ -1,0 +1,124 @@
+.root {
+  display: grid;
+  grid-template-columns: minmax(0, 20rem) minmax(0, 1fr);
+  align-items: baseline;
+  font-size: var(--fp-size-ui);
+  line-height: var(--fp-line-ui);
+
+  /* What it searches. Without script the filter is not there, and neither is its space. */
+  @media not (scripting: none) {
+    & + * {
+      margin-block-start: var(--fp-space-3);
+    }
+  }
+}
+
+/* The input fills it and brings the frame. The drawings lie on top, at its two ends. */
+.field {
+  grid-area: 1 / 1;
+  display: grid;
+  align-items: center;
+
+  & > * {
+    grid-area: 1 / 1;
+  }
+  & > [data-icon] {
+    justify-self: start;
+    margin-inline-start: calc((var(--fp-control) - var(--fp-icon)) / 2);
+    color: var(--fp-text-soft);
+    pointer-events: none;
+  }
+  & > input {
+    align-self: baseline;
+    padding-inline: var(--fp-control);
+
+    /* Room for "12 of 1024" and the button that clears it. */
+    &:not(:placeholder-shown) {
+      padding-inline-end: calc(var(--fp-control) + 10ch);
+    }
+
+    /* The button beside it does the same, and looks the same in every browser. */
+    &::-webkit-search-cancel-button {
+      display: none;
+    }
+  }
+}
+
+.clear {
+  display: grid;
+  place-items: center;
+  justify-self: end;
+  width: var(--fp-control);
+  height: var(--fp-control);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--fp-text-soft);
+  cursor: pointer;
+  transition: color var(--fp-fade);
+
+  &:hover {
+    color: var(--fp-text-strong);
+  }
+  &:focus-visible {
+    outline-offset: calc(-2 * var(--fp-mark));
+  }
+  /* It keeps its place while there is nothing to clear. */
+  input:placeholder-shown ~ & {
+    visibility: hidden;
+  }
+}
+
+.key {
+  justify-self: end;
+  width: var(--fp-control);
+  color: var(--fp-text-quiet);
+  font-size: var(--fp-size-label);
+  text-align: center;
+  pointer-events: none;
+
+  input:is(:focus, :not(:placeholder-shown)) ~ & {
+    visibility: hidden;
+  }
+  @media (pointer: coarse) {
+    visibility: hidden;
+  }
+}
+
+/* At the end of the field while there is something in it. How many there are in all stands in the head of the list. */
+.count {
+  grid-area: 1 / 1;
+  justify-self: end;
+  margin-inline-end: var(--fp-control);
+  pointer-events: none;
+  color: var(--fp-text-soft);
+  font-family: var(--fp-mono);
+  font-size: var(--fp-size-label);
+  font-variant-ligatures: none;
+  font-variant-numeric: tabular-nums;
+  line-height: var(--fp-line-label);
+  white-space: nowrap;
+
+  .field:has(> input:placeholder-shown) + & {
+    visibility: hidden;
+  }
+}
+
+/* It stands where the list was: its first line is as far down as the name in a first row. */
+.none {
+  margin-block-start: 0;
+  padding-block: calc((var(--fp-row) - var(--fp-line-ui)) / 2);
+  font-size: var(--fp-size-ui);
+  line-height: var(--fp-line-ui);
+  overflow-wrap: anywhere;
+
+  .root > & {
+    grid-column: 1 / -1;
+    margin-block-start: var(--fp-space-3);
+  }
+
+  /* A control is taller than a line. It must not push the lines apart. */
+  & > button {
+    margin-block: calc((var(--fp-line-ui) - var(--fp-control)) / 2);
+  }
+}

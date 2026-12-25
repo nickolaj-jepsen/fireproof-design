@@ -1,4 +1,6 @@
 .root {
+  --_none: transparent;
+
   display: block;
   width: 100%;
   min-height: var(--fp-control);
@@ -26,7 +28,7 @@
   &[data-variant="underline"] {
     padding-inline: 0;
     border-inline-color: transparent;
-    border-block-start-color: transparent;
+    border-block-start-color: var(--_none);
     border-inline-width: 0;
     border-radius: 0;
     background: none;
@@ -36,7 +38,7 @@
     border-color: var(--fp-danger);
 
     &[data-variant="underline"] {
-      border-block-start-color: transparent;
+      border-block-start-color: var(--_none);
     }
   }
 
@@ -44,12 +46,22 @@
     border-color: var(--fp-rule);
 
     &[data-variant="underline"] {
-      border-block-start-color: transparent;
+      border-block-start-color: var(--_none);
     }
   }
   &:disabled {
     color: var(--fp-text-quiet);
     cursor: not-allowed;
+
+    @media (forced-colors: active) {
+      border-color: GrayText;
+      color: GrayText;
+    }
+  }
+
+  /* Forced colors draw every border, also the ones that are not there. */
+  @media (forced-colors: active) {
+    --_none: Canvas;
   }
 }
 

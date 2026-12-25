@@ -1,0 +1,122 @@
+/* One row, however many there are: the ones that don't fit are reached by scrolling the row sideways. */
+.list {
+  /* Room for the focus ring around the words, which start on the edge of the panel below. It also keeps two tabs
+     further apart than two words, so it is the same in every density. */
+
+  position: relative;
+  display: flex;
+  gap: var(--fp-space-2);
+  margin-inline-start: calc(-1 * var(--fp-reach));
+  /* The mark of the chosen tab lies on the hairline of the panel. */
+  margin-block-end: calc(-1 * var(--fp-hair));
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.tab {
+  position: relative;
+  display: block;
+  padding: calc((var(--fp-row) - var(--fp-line-label)) / 2) var(--fp-reach);
+  color: var(--fp-text-soft);
+  font-family: var(--fp-mono);
+  font-size: var(--fp-size-label);
+  font-variant-ligatures: none;
+  line-height: var(--fp-line-label);
+  white-space: nowrap;
+  transition: color var(--fp-fade);
+
+  &:hover {
+    color: var(--fp-text-strong);
+  }
+  /* The row cuts off what is outside it. */
+  &:focus-visible {
+    outline-offset: calc(-1 * var(--fp-mark));
+  }
+
+  /* Bold mono is as wide as regular, so the other tabs stay where they are. */
+  &[aria-selected="true"] {
+    color: var(--fp-text-strong);
+    font-weight: var(--fp-weight-name);
+
+    &::after {
+      content: "";
+      position: absolute;
+      inset-block-end: 0;
+      inset-inline: var(--fp-reach);
+      border-block-end: var(--fp-mark) solid var(--fp-accent-ink);
+
+      @media (forced-colors: active) {
+        border-color: Highlight;
+      }
+    }
+  }
+}
+
+.panel {
+  padding-block-start: var(--fp-space-4);
+  border-block-start: var(--fp-hair) solid var(--fp-rule);
+
+  .root[data-variant="underline"] > & {
+    border-block-start-color: transparent;
+    padding-block-start: var(--fp-space-2);
+
+    /* Forced colors draw every border, also the ones that are not there. */
+    @media (forced-colors: active) {
+      border-block-start-color: Canvas;
+    }
+  }
+
+  /* Without script they stand under each other. */
+  & + & {
+    margin-block-start: var(--fp-space-5);
+  }
+  .root:has(> [role="tablist"]) > & {
+    margin-block-start: 0;
+
+    & > .title {
+      display: none;
+    }
+  }
+  /* `until-found` hides what is in it, and not the box itself. */
+  .root > &[hidden] {
+    padding: 0;
+    border: 0;
+  }
+
+  /* Until the script has run, the page looks as it will after: only the first panel, without its title. If the
+     script never comes, all of them show up after three seconds. */
+  @media (scripting: enabled) {
+    .root:not(:has(> [role="tablist"])) > & + &,
+    .root:not(:has(> [role="tablist"])) > & > .title {
+      animation: 3s global(fp-tabs-wait);
+    }
+  }
+}
+
+/* Without weight, so that a block with a margin of its own keeps it. The title has its own space below. */
+:where(.panel > * + *:not(.title + *)) {
+  margin-block-start: var(--fp-space-4);
+}
+:where(.panel > p + p) {
+  margin-block-start: var(--fp-space-2);
+}
+
+.title {
+  margin-block-end: var(--fp-space-2);
+  color: var(--fp-text-strong);
+  font-size: var(--fp-size-h3);
+  font-weight: var(--fp-weight-strong);
+  line-height: var(--fp-line-h3);
+}
+
+@keyframes :global(fp-tabs-wait) {
+  from,
+  to {
+    height: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    overflow: clip;
+    visibility: hidden;
+  }
+}

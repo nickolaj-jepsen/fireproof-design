@@ -1,0 +1,102 @@
+.root {
+  display: flex;
+  align-items: center;
+  gap: var(--fp-space-3);
+  min-height: var(--fp-control);
+
+  & > input {
+    --_track: var(--fp-rule-control);
+    --_thumb: var(--fp-accent);
+    --_ring: var(--fp-focus);
+    --_width: 0.5rem;
+    --_height: 1rem;
+
+    flex: 1;
+    /* A slider has a width of its own that it would not go under. */
+    min-width: 0;
+    height: var(--fp-control);
+    background: none;
+    appearance: none;
+    cursor: pointer;
+
+    &:hover {
+      --_thumb: var(--fp-accent-hover);
+    }
+    &:disabled {
+      --_track: var(--fp-rule);
+      --_thumb: var(--fp-rule-control);
+
+      cursor: not-allowed;
+    }
+    @media (forced-colors: active) {
+      --_track: CanvasText;
+      --_thumb: Highlight;
+      --_ring: CanvasText;
+
+      forced-color-adjust: none;
+
+      &:disabled {
+        --_track: GrayText;
+        --_thumb: GrayText;
+      }
+    }
+
+    /* Each part is written twice: a browser drops a whole rule that names a part it does not have. */
+    &::-webkit-slider-runnable-track {
+      height: var(--fp-mark);
+      background: var(--_track);
+    }
+    &::-moz-range-track {
+      height: var(--fp-mark);
+      background: var(--_track);
+    }
+    &::-webkit-slider-thumb {
+      width: var(--_width);
+      height: var(--_height);
+      /* Here it hangs from the top of the track. */
+      margin-block-start: calc((var(--fp-mark) - var(--_height)) / 2);
+      border: 0;
+      border-radius: calc(var(--fp-radius-control) / 2);
+      background: var(--_thumb);
+      appearance: none;
+    }
+    &::-moz-range-thumb {
+      width: var(--_width);
+      height: var(--_height);
+      border: 0;
+      border-radius: calc(var(--fp-radius-control) / 2);
+      background: var(--_thumb);
+    }
+
+    /* The ring goes around the thumb, which is what moves. */
+    &:focus-visible {
+      outline: none;
+
+      &::-webkit-slider-thumb {
+        outline: var(--fp-mark) solid var(--_ring);
+        outline-offset: var(--fp-mark);
+      }
+      &::-moz-range-thumb {
+        outline: var(--fp-mark) solid var(--_ring);
+        outline-offset: var(--fp-mark);
+      }
+    }
+  }
+
+  /* As wide as its longest value, so the track keeps its length. */
+  & > output {
+    flex: none;
+    min-width: var(--fp-slider-output, 4ch);
+    color: var(--fp-text);
+    font-family: var(--fp-mono);
+    font-size: var(--fp-size-label);
+    font-variant-ligatures: none;
+    font-variant-numeric: tabular-nums;
+    line-height: var(--fp-line-label);
+    text-align: end;
+    white-space: nowrap;
+  }
+  &:has(> input:disabled) > output {
+    color: var(--fp-text-quiet);
+  }
+}

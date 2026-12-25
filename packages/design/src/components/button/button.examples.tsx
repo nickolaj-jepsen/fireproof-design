@@ -82,6 +82,22 @@ export default examples([
 </div>`,
   },
   {
+    name: "On and off",
+    about: "The words stay the same, and `aria-pressed` says whether it is on.",
+    react: (
+      <div style={row}>
+        <Button icon="cube" aria-pressed="true">
+          3D
+        </Button>
+        <Button aria-pressed="false">Print bed</Button>
+      </div>
+    ),
+    html: `<div ${rowHtml}>
+  <button type="button" class="fp-button" aria-pressed="true"><span class="fp-icon" data-icon="cube"></span>3D</button>
+  <button type="button" class="fp-button" aria-pressed="false">Print bed</button>
+</div>`,
+  },
+  {
     name: "Not available",
     about:
       "`aria-disabled` keeps it in reach of the keyboard, so the reason can be read out with it.",

@@ -1,0 +1,76 @@
+.root {
+  display: inline-flex;
+  align-items: baseline;
+  gap: var(--fp-space-2);
+  /* The line is as tall as a control, except on a touch screen, where a control is taller. */
+  padding: calc((max(var(--fp-control), var(--fp-line-h3)) - var(--fp-line-h3)) / 2) 0;
+  border: 0;
+  background: none;
+  color: var(--fp-text-strong);
+  font-family: var(--fp-serif);
+  font-size: var(--fp-size-h3);
+  font-weight: var(--fp-weight-strong);
+  line-height: var(--fp-line-h3);
+  text-align: start;
+  cursor: pointer;
+
+  /* A drawing keeps an eighth of its box empty at the side. Without that its line meets the edge of the text
+     above and below. It stays on the first line when the words take two. */
+  & > [data-icon] {
+    --fp-icon: max(0.9em, 1rem);
+
+    align-self: start;
+    margin-block-start: calc((var(--fp-line-h3) - var(--fp-icon)) / 2);
+    margin-inline-start: -0.125em;
+    color: var(--fp-accent-ink);
+  }
+
+  &:hover > .label {
+    text-decoration-color: currentColor;
+  }
+
+  &:is(:disabled, [aria-disabled="true"]) {
+    color: var(--fp-text-quiet);
+    cursor: not-allowed;
+
+    & > [data-icon] {
+      color: inherit;
+    }
+    & > .label {
+      text-decoration-line: none;
+    }
+    @media (forced-colors: active) {
+      color: GrayText;
+
+      & > [data-icon] {
+        background: GrayText;
+      }
+    }
+  }
+}
+
+.label {
+  text-decoration-line: underline;
+  text-decoration-color: var(--fp-accent-ink);
+  text-decoration-thickness: var(--fp-mark);
+  text-underline-offset: 0.25em;
+  transition: text-decoration-color var(--fp-fade);
+}
+
+.note {
+  margin-inline-start: var(--fp-space-1);
+  color: var(--fp-text-soft);
+  font-family: var(--fp-mono);
+  font-size: var(--fp-size-label);
+  font-variant-ligatures: none;
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--fp-weight-text);
+  white-space: nowrap;
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--fp-space-1) var(--fp-space-6);
+}

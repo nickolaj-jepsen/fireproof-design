@@ -4,7 +4,7 @@ export default contract({
   name: "input",
   title: "Input",
   group: "controls",
-  summary: "Takes text, in one line or several.",
+  summary: "Takes text, in one line or many.",
   element: "input or textarea",
   attributes: {
     "data-variant": {
