@@ -1,0 +1,89 @@
+.root {
+  font-size: var(--fp-size-small);
+  line-height: var(--fp-line-small);
+
+  /* Above the text it lists, on a phone or without a rail. */
+  &:not(:last-child) {
+    margin-block-end: var(--fp-space-8);
+  }
+
+  /* The browser's own mark, until the script takes over. */
+  &:not([data-fp-contents="on"]) {
+    scroll-target-group: auto;
+  }
+
+  /* As many columns as fit: one in a rail or on a phone, more above a wide text. A heading stays with those
+     under it. */
+  & > ul {
+    columns: 15rem;
+    column-gap: var(--fp-space-6);
+
+    & > li {
+      break-inside: avoid;
+    }
+  }
+  & ul ul {
+    --_indent: var(--fp-space-4);
+
+    /* The page starts below this list there, so it is kept short. */
+    @media (max-width: 40rem) {
+      display: none;
+    }
+  }
+}
+
+.title {
+  padding-block: calc((var(--fp-control) - var(--fp-line-small)) / 2);
+  color: var(--fp-text-strong);
+  font-weight: var(--fp-weight-strong);
+}
+
+/* The words keep the edge of what is above the list. The mark stands before it, in one line for both levels. */
+.link {
+  --_mark: transparent;
+
+  display: block;
+  margin-inline-start: calc(-1 * var(--fp-reach));
+  padding-block: calc((var(--fp-control) - var(--fp-line-small)) / 2);
+  padding-inline-start: calc(var(--fp-reach) + var(--_indent, 0px) - var(--fp-mark));
+  border-inline-start: var(--fp-mark) solid var(--_mark);
+  color: var(--fp-text-soft);
+  overflow-wrap: anywhere;
+  text-decoration-line: underline;
+  text-decoration-color: transparent;
+  text-decoration-thickness: var(--fp-hair);
+  text-underline-offset: 0.25em;
+  transition:
+    color var(--fp-fade),
+    text-decoration-color var(--fp-fade);
+
+  &:hover {
+    color: var(--fp-text-strong);
+    text-decoration-color: var(--fp-text-soft);
+  }
+  /* The links touch, so a ring outside one would lie on the next. */
+  &:focus-visible {
+    outline-offset: calc(-1 * var(--fp-mark));
+  }
+
+  /* Not bolder: bold serif is wider, and a line that breaks somewhere else would move the ones below it. */
+  &[aria-current="true"] {
+    --_mark: var(--fp-accent-ink);
+
+    color: var(--fp-text-strong);
+  }
+  .root:not([data-fp-contents="on"]) &:target-current {
+    --_mark: var(--fp-accent-ink);
+
+    color: var(--fp-text-strong);
+  }
+
+  /* Forced colors draw every border, also the ones that are not there. */
+  @media (forced-colors: active) {
+    border-color: Canvas;
+
+    &[aria-current="true"] {
+      border-color: Highlight;
+    }
+  }
+}

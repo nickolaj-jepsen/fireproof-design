@@ -1,0 +1,39 @@
+.root {
+  color: var(--fp-text-soft);
+  font-size: var(--fp-size-ui);
+  line-height: var(--fp-line-ui);
+
+  & ol {
+    display: flex;
+    flex-wrap: wrap;
+  }
+  /* The empty text after the slash keeps it from being read out. The first line is for a browser without it. */
+  & li + li::before {
+    content: "/";
+    content: "/" / "";
+    margin-inline: var(--fp-space-2);
+    color: var(--fp-rule-control);
+  }
+
+  & [aria-current] {
+    color: var(--fp-text);
+  }
+
+  & a {
+    /* Taller to click than the line it is in. Inline, so nothing moves: its own height is 1.37em. */
+    padding-block: calc((max(1.5rem, var(--fp-control)) - 1.37em) / 2);
+    color: inherit;
+    text-decoration-line: underline;
+    text-decoration-color: transparent;
+    text-decoration-thickness: var(--fp-hair);
+    text-underline-offset: 0.2em;
+    transition:
+      color var(--fp-fade),
+      text-decoration-color var(--fp-fade);
+
+    &:hover {
+      color: var(--fp-text-strong);
+      text-decoration-color: currentColor;
+    }
+  }
+}

@@ -1,0 +1,84 @@
+/* The words stand on the same edge as what is above and below the list. The fill reaches past them, and as far
+   in every density: the mark needs that much room before the words. */
+.root {
+  --_inset: var(--fp-nav-inset, var(--fp-reach));
+
+  margin-inline: calc(-1 * var(--_inset));
+  font-family: var(--fp-mono);
+  font-size: var(--fp-size-label);
+  font-variant-ligatures: none;
+  line-height: var(--fp-line-label);
+}
+
+.link {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  column-gap: var(--fp-space-3);
+  align-items: baseline;
+  padding: calc((var(--fp-control) - var(--fp-line-label)) / 2) var(--_inset);
+  border-radius: var(--fp-radius-control);
+  color: var(--fp-text-soft);
+  overflow-wrap: anywhere;
+  transition:
+    background-color var(--fp-fade),
+    color var(--fp-fade);
+
+  &:hover {
+    background: var(--fp-bg-raised);
+    color: var(--fp-text-strong);
+  }
+  /* The links touch, so a ring outside one would lie on the next. */
+  &:focus-visible {
+    outline-offset: calc(-1 * var(--fp-mark));
+  }
+
+  /* Bold mono is as wide as regular, so the words stay where they are. */
+  &[aria-current]:not([aria-current="false"]) {
+    overflow: clip;
+    background: var(--fp-bg-fill);
+    color: var(--fp-text-strong);
+    font-weight: var(--fp-weight-name);
+
+    &::before {
+      content: "";
+      position: absolute;
+      inset-block: 0;
+      inset-inline-start: 0;
+      width: calc(var(--fp-mark) + var(--fp-hair));
+      background: var(--fp-accent-ink);
+
+      @media (forced-colors: active) {
+        forced-color-adjust: none;
+        background: Highlight;
+      }
+    }
+  }
+}
+
+.count {
+  color: var(--fp-text-soft);
+  font-weight: var(--fp-weight-text);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.group {
+  &:not(:first-child) {
+    margin-block-start: var(--fp-space-4);
+  }
+  /* Links after a group start again, and are not part of it. */
+  & + li:not(.group) {
+    margin-block-start: var(--fp-space-4);
+  }
+}
+
+.title {
+  display: block;
+  padding: calc((var(--fp-control) - var(--fp-line-small)) / 2) var(--_inset);
+  color: var(--fp-text-strong);
+  font-family: var(--fp-serif);
+  font-size: var(--fp-size-small);
+  font-weight: var(--fp-weight-strong);
+  line-height: var(--fp-line-small);
+}

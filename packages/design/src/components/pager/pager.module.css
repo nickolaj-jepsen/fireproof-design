@@ -1,0 +1,52 @@
+/* Two halves, so that a long title on one side never takes room from the other. */
+.root {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: var(--fp-space-5);
+  margin-block-start: var(--fp-space-8);
+  padding-block-start: calc(var(--fp-space-4) - var(--fp-hair));
+  border-block-start: var(--fp-hair) solid var(--fp-rule);
+}
+
+.link {
+  /* The target is as tall as the longer of the two, and no wider than its words. */
+  justify-self: start;
+
+  &[rel~="next"] {
+    grid-column: 2;
+    justify-self: end;
+    text-align: end;
+  }
+}
+
+.label {
+  display: flex;
+  align-items: baseline;
+  gap: var(--fp-space-2);
+  color: var(--fp-text-soft);
+  font-size: var(--fp-size-small);
+  line-height: var(--fp-line-small);
+
+  .link[rel~="next"] > & {
+    justify-content: end;
+  }
+}
+
+.title {
+  display: block;
+  overflow-wrap: anywhere;
+  color: var(--fp-text-strong);
+  font-size: var(--fp-size-h3);
+  font-weight: var(--fp-weight-strong);
+  line-height: var(--fp-line-h3);
+  text-decoration-line: underline;
+  text-decoration-color: var(--fp-rule-control);
+  text-decoration-thickness: var(--fp-hair);
+  text-underline-offset: 0.2em;
+  text-wrap: balance;
+  transition: text-decoration-color var(--fp-fade);
+
+  .link:hover > & {
+    text-decoration-color: currentColor;
+  }
+}

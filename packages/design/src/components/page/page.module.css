@@ -1,0 +1,82 @@
+/* The page is a container, so it is the room it has that decides whether the rail fits, and not the window. A
+   container can't ask about itself, so its columns are always there and the parts choose how to use them. */
+.root {
+  container-type: inline-size;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-auto-flow: dense;
+  align-content: start;
+  align-items: start;
+  gap: var(--fp-space-8) var(--fp-space-9);
+  /* Centered by its margins, it would shrink to nothing in a body that is a flexbox. */
+  width: 100%;
+  max-width: calc(var(--fp-wide) + 2 * var(--fp-gutter));
+  margin-inline: auto;
+  padding: var(--fp-space-8) var(--fp-gutter) var(--fp-space-10);
+  font-size: var(--fp-size-prose);
+  line-height: var(--fp-line-prose);
+
+  @media (max-width: 40rem) {
+    padding-block-start: var(--fp-space-6);
+  }
+
+  &[data-rail="start"] {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+
+  & > * {
+    grid-column: 1 / -1;
+    min-width: 0;
+  }
+  /* A title above both columns: the gap is the space under it. */
+  & > :not(.main, .rail) {
+    margin-block-end: 0;
+  }
+  &:has(> .rail) > .main {
+    max-width: var(--fp-column);
+  }
+}
+/* Without weight, so that a block with a margin of its own keeps it. */
+:where(:is(.main, .rail) > * + *) {
+  margin-block-start: var(--fp-space-5);
+}
+
+.rail {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: var(--fp-space-6);
+  max-width: var(--fp-column);
+  font-size: var(--fp-size-ui);
+  line-height: var(--fp-line-ui);
+}
+
+/* A window of 80rem, less the space at the sides and a scrollbar. */
+@container (min-width: 72rem) {
+  .root > .main {
+    .root:has(> .rail) > & {
+      grid-column: 1;
+    }
+    .root[data-rail="start"]:has(> .rail) > & {
+      grid-column: 2;
+    }
+  }
+  .root > .rail {
+    /* Room for a focus ring, and for a nav whose fill reaches past its text. The scrolling would cut them off. */
+    --_room: var(--fp-space-4);
+
+    grid-column: 2;
+    position: sticky;
+    inset-block-start: calc(var(--fp-mast) + var(--fp-space-6) - var(--_room));
+    width: calc(var(--fp-rail) + 2 * var(--_room));
+    max-height: calc(100dvh - var(--fp-mast) - 2 * var(--fp-space-6) + 2 * var(--_room));
+    margin: calc(-1 * var(--_room));
+    padding: var(--_room);
+    overflow-y: auto;
+    scrollbar-width: thin;
+
+    .root[data-rail="start"] > & {
+      grid-column: 1;
+    }
+  }
+}

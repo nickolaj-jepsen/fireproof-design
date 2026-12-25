@@ -1,0 +1,84 @@
+.root {
+  margin-block-start: var(--fp-space-10);
+
+  &:first-child {
+    margin-block-start: 0;
+  }
+}
+/* Without weight, so that a block with a margin of its own keeps it. */
+:where(.root > :not(.head) + *) {
+  margin-block-start: var(--fp-space-5);
+}
+
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--fp-space-1) var(--fp-space-3);
+  margin-block-end: var(--fp-space-5);
+  padding-block-end: calc(var(--fp-space-2) - var(--fp-hair));
+  border-block-end: var(--fp-hair) solid var(--fp-rule-strong);
+
+  /* Rows bring their own space, and hang from the line. */
+  &:has(
+    + :is(
+      [class~="fp-list"],
+      [class~="fp-item-list"],
+      [class~="fp-table"],
+      [class~="fp-details"],
+      [class~="fp-empty"]
+    )
+  ) {
+    margin-block-end: 0;
+  }
+  &:has(
+    + :is([class~="fp-field-group"], form > [class~="fp-field-group"]:first-child)
+      > [data-layout="row"],
+    + [class~="fp-switch"][data-layout="row"]
+  ) {
+    margin-block-end: 0;
+  }
+  /* Cards reach past the line on both sides, so they stand clear of it. */
+  &:has(+ [class~="fp-item-list"] > [data-variant="card"]) {
+    margin-block-end: var(--fp-space-5);
+  }
+  /* These start with a hairline of their own. It goes under this one. */
+  &:has(+ :is([class~="fp-facts"], [class~="fp-changelog"])) {
+    position: relative;
+    z-index: 1;
+    margin-block-end: calc(-1 * var(--fp-hair));
+  }
+}
+
+.title {
+  color: var(--fp-text-strong);
+  font-size: var(--fp-size-title);
+  font-weight: var(--fp-weight-strong);
+  line-height: var(--fp-line-title);
+  text-wrap: balance;
+}
+
+.count {
+  color: var(--fp-text-soft);
+  font-family: var(--fp-mono);
+  font-size: var(--fp-size-label);
+  font-variant-ligatures: none;
+  font-variant-numeric: tabular-nums;
+  line-height: var(--fp-line-label);
+}
+
+/* What comes before it pushes it to the end, so when it wraps it starts at the edge like everything else. */
+.title:not(:has(+ .count)),
+.count {
+  margin-inline-end: auto;
+}
+.end {
+  color: var(--fp-text-soft);
+  font-size: var(--fp-size-ui);
+  line-height: var(--fp-line-ui);
+
+  /* Taller to click than the line it is in. Inline, so nothing moves: its own height is 1.37em. */
+  & > :is(a:not([class]), [class~="fp-link"]) {
+    padding-block: calc((max(1.5rem, var(--fp-control)) - 1.37em) / 2);
+  }
+}

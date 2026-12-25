@@ -1,0 +1,52 @@
+.root {
+  margin-block-end: var(--fp-space-8);
+
+  &:last-child {
+    margin-block-end: 0;
+  }
+}
+
+.title {
+  max-width: var(--fp-column);
+  color: var(--fp-text-strong);
+  font-size: var(--fp-size-h1);
+  font-weight: var(--fp-weight-strong);
+  line-height: var(--fp-line-h1);
+  text-wrap: balance;
+
+  /* A name that is typed. The lines keep the height of the title around it. */
+  & > code {
+    overflow-wrap: anywhere;
+    font-size: var(--fp-size-h1-mono);
+    font-weight: var(--fp-weight-name);
+  }
+}
+
+.lead {
+  max-width: var(--fp-measure);
+  margin-block-start: var(--fp-space-2);
+  font-size: var(--fp-size-lead);
+  line-height: var(--fp-line-lead);
+  text-wrap: pretty;
+}
+
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: var(--fp-space-5);
+  margin-block-start: var(--fp-space-4);
+  color: var(--fp-text-soft);
+  font-family: var(--fp-mono);
+  font-size: var(--fp-size-label);
+  font-variant-ligatures: none;
+  font-variant-numeric: tabular-nums;
+  line-height: var(--fp-line-label);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--fp-space-1) var(--fp-space-6);
+  margin-block-start: var(--fp-space-5);
+}

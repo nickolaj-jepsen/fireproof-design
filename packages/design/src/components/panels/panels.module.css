@@ -1,0 +1,124 @@
+.root {
+  container-type: inline-size;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--fp-space-2);
+  padding: var(--fp-space-2);
+
+  &[data-layout="sidebar"] {
+    grid-template-columns: var(--fp-panels-side, 13rem) minmax(0, 1fr);
+  }
+  &[data-layout="grid"] {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--fp-panels-column, 20rem)), 1fr));
+  }
+
+  /* An area in an area is one more way to split it, so the gap around it is already there. */
+  .root > & {
+    padding: 0;
+  }
+
+  /* The columns can't ask how wide their own area is, but what is in them can: here each one takes them all. */
+  &[data-layout="sidebar"] > * {
+    @container (max-width: 34rem) {
+      grid-column: 1 / -1;
+    }
+  }
+
+  /* About the window and not the place, because the window is what it fills. */
+  @media (min-width: 40rem) {
+    &[data-fill] {
+      height: var(--fp-panels-height, 100dvh);
+      grid-auto-rows: minmax(0, 1fr);
+
+      /* A bar across the top is as tall as what is in it. */
+      &:has(> [data-span="all"]:first-child) {
+        grid-template-rows: auto;
+      }
+      & .root {
+        grid-auto-rows: minmax(0, 1fr);
+      }
+      & .body {
+        overflow: auto;
+        overscroll-behavior: contain;
+      }
+    }
+  }
+}
+
+.panel {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr);
+  /* What reaches the edge follows the corner. */
+  overflow: clip;
+  border-radius: var(--fp-radius-panel);
+  background: var(--fp-bg);
+  font-size: var(--fp-size-ui);
+  line-height: var(--fp-line-ui);
+
+  &[data-span="all"] {
+    grid-column: 1 / -1;
+  }
+
+  /* The gap between two grounds is gone there. */
+  @media (forced-colors: active) {
+    outline: var(--fp-hair) solid CanvasText;
+  }
+}
+
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 var(--fp-space-4);
+  min-height: calc(var(--fp-control) + 2 * var(--fp-space-2));
+  padding: var(--fp-space-2) var(--fp-space-4);
+
+  /* On one line with the title. A control is taller than that line, and must not make the head taller. */
+  & > :not(.title) {
+    margin-block: calc(-1 * var(--fp-space-1));
+  }
+  & > [data-variant="icon"] {
+    align-self: center;
+  }
+}
+
+.title {
+  flex: 1;
+  min-width: min-content;
+  color: var(--fp-text-strong);
+  font-size: var(--fp-size-h3);
+  font-weight: var(--fp-weight-strong);
+  line-height: var(--fp-line-h3);
+}
+
+/* Without weight, so that a block with a margin of its own keeps it. */
+:where(.body > * + *) {
+  margin-block-start: var(--fp-space-4);
+}
+.body {
+  grid-row: 2;
+  padding: 0 var(--fp-space-4) var(--fp-space-4);
+  /* The hairline under the head. The first layer is the ground and moves with the text, so it covers the line
+     until something has gone under the head. */
+  background:
+    linear-gradient(var(--fp-bg), var(--fp-bg)) 0 0 / 100% var(--fp-hair) no-repeat local,
+    linear-gradient(var(--fp-rule), var(--fp-rule)) 0 0 / 100% var(--fp-hair) no-repeat scroll;
+
+  &:first-child {
+    padding-block-start: var(--fp-space-4);
+  }
+  &[data-flush] {
+    padding: 0;
+    background: none;
+
+    .head + & {
+      border-block-start: var(--fp-hair) solid var(--fp-rule);
+    }
+  }
+
+  /* The panel cuts off what is outside it, and that is where the ring would be. */
+  &:focus-visible {
+    outline-offset: calc(-1 * var(--fp-mark));
+  }
+}

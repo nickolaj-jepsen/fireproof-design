@@ -1,0 +1,141 @@
+/* The ground goes from side to side, so nothing shows beside the bar when the page scrolls under it. What is on
+   it, and its hairline, keep to the edges of the page. */
+.root {
+  --_side: max(var(--fp-gutter), (100% - var(--fp-wide)) / 2);
+
+  container-type: inline-size;
+  position: sticky;
+  z-index: var(--fp-layer-bar);
+  inset-block-start: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-content: center;
+  align-items: center;
+  justify-content: space-between;
+  column-gap: var(--fp-space-5);
+  /* On a phone the end stands before the links. The Tab key goes the way it looks. */
+  reading-flow: flex-visual;
+  min-height: var(--fp-mast);
+  /* At least 8px between the words and the edges, also when the links have a row of their own. */
+  padding: max(0px, 0.5rem - (var(--fp-control) - var(--fp-line-label)) / 2) var(--_side);
+  background: var(--fp-bg);
+  font-family: var(--fp-mono);
+  font-size: var(--fp-size-label);
+  font-variant-ligatures: none;
+  line-height: var(--fp-line-label);
+
+  &::after {
+    content: "";
+    position: absolute;
+    inset-block-end: 0;
+    inset-inline: var(--_side);
+    border-block-end: var(--fp-hair) solid var(--fp-rule-strong);
+  }
+
+  /* Above panels it is a bar of its own. Its words stand on the edge of the words in the panels. */
+  [data-surface="panels"] & {
+    --_side: calc(var(--fp-space-2) + var(--fp-space-4));
+
+    &::after {
+      content: none;
+    }
+  }
+
+  &[data-position="static"] {
+    position: relative;
+  }
+  /* On a phone held sideways it would take a fifth of the screen. */
+  @media (max-height: 30rem) {
+    position: relative;
+  }
+}
+
+/* Over the name when it shows, so nothing has to move for it. The focus ring is its frame. */
+.skip {
+  reading-order: -1;
+  position: absolute;
+  z-index: 1;
+  inset-block-start: calc((var(--fp-mast) - var(--fp-control)) / 2);
+  inset-inline-start: var(--_side);
+  padding: calc((var(--fp-control) - var(--fp-line-label)) / 2) var(--fp-space-3);
+  border-radius: var(--fp-radius-control);
+  background: var(--fp-bg);
+  color: var(--fp-text-strong);
+
+  &:not(:focus, :active) {
+    clip-path: inset(50%);
+  }
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--fp-space-2);
+  padding-block: calc((var(--fp-control) - var(--fp-line-label)) / 2);
+  color: var(--fp-text-strong);
+  font-weight: var(--fp-weight-name);
+}
+/* A border, which forced colors keep. */
+.mark {
+  flex: none;
+  height: 1.25rem;
+  border-inline-start: 5px solid var(--fp-accent);
+}
+
+.nav {
+  display: flex;
+  flex-wrap: wrap;
+  /* Tighter only on the narrowest phones, where five short links then still make one row. */
+  column-gap: clamp(var(--fp-space-2), 22cqi - 3.3rem, var(--fp-space-5));
+
+  & a {
+    padding-block: calc((var(--fp-control) - var(--fp-line-label)) / 2);
+    color: var(--fp-text-soft);
+    text-decoration-line: none;
+    white-space: nowrap;
+    transition: color var(--fp-fade);
+
+    &:hover {
+      color: var(--fp-text-strong);
+    }
+    &[aria-current]:not([aria-current="false"]) {
+      color: var(--fp-text-strong);
+      text-decoration-line: underline;
+      text-decoration-color: var(--fp-accent-ink);
+      text-decoration-thickness: var(--fp-mark);
+      text-underline-offset: 0.5em;
+    }
+  }
+
+  @container (min-width: 40rem) {
+    margin-inline-start: auto;
+  }
+  /* Narrow: beside the name when there is room, else in a row of their own. With something at the end there never
+     is, so that goes beside the name. */
+  @container (max-width: 40rem) {
+    &:has(+ .end) {
+      flex-basis: 100%;
+      order: 1;
+    }
+  }
+}
+
+.end {
+  display: flex;
+  align-items: center;
+  gap: var(--fp-space-1);
+
+  /* The drawing of an icon button ends where the hairline does. */
+  &:has(> [data-variant="icon"]:last-child) {
+    margin-inline-end: calc((var(--fp-icon) - var(--fp-control)) / 2);
+  }
+  /* A search field takes what is left beside the name, and no more than it needs. */
+  &:has([type="search"]) {
+    flex: 1 1 8rem;
+    max-width: 16rem;
+
+    & > * {
+      flex: 1;
+    }
+  }
+}

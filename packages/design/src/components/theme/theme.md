@@ -1,0 +1,73 @@
+Use it on a site people come back to or stay in for long. "System" is chosen until they say something else, and it's
+right for most. Leave the picker out of a small site: without it, the page follows the system.
+
+## Rules
+
+- **Put it at the end of the [footer](../footer/)**, or in the sidebar of an app. It is set once and then left alone.
+- **One on a page is enough.** If there are 2, give the radios of the second another `name`. The script finds them by
+  `data-fp-theme`.
+- **Keep all 3 choices.** With only "Light" and "Dark", nobody can go back to following the system.
+- **Look at your pictures in both themes.** A drawing with black lines disappears in the dark.
+
+## Without a flash
+
+The choice is kept in the browser, and the server does not know it. So one line of script has to set the theme before
+the page is drawn. It's `themeInit`, and it goes in the `<head>`, above the stylesheets. In a file of its own, or
+further down, the page shows in the wrong theme for a moment.
+
+**React.** The line changes `<html>` before React sees it, so tell React to expect that:
+
+```tsx
+import { Scripts } from "@fireproofed/design/react/scripts";
+import { themeInit } from "@fireproofed/design/scripts";
+
+export default function Layout({ children }) {
+  return (
+    <html lang="en" suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: themeInit }} />
+      </head>
+      <body>
+        {children}
+        <Scripts />
+      </body>
+    </html>
+  );
+}
+```
+
+**Astro.** `is:inline` keeps Astro from moving it to a file:
+
+```astro
+---
+import { themeInit } from "@fireproofed/design/scripts";
+---
+
+<head>
+  <script is:inline set:html={themeInit} />
+</head>
+```
+
+**Plain HTML.** This is the same line, written out:
+
+```html
+<script>
+  try {
+    var t = localStorage.getItem("fp-theme");
+    if (t === "light" || t === "dark") document.documentElement.dataset.theme = t;
+  } catch (e) {}
+</script>
+```
+
+A site with a content security policy has to allow it, by its hash or a nonce.
+
+## How it works
+
+`start()` from the scripts, which `<Scripts />` and `auto.js` call, listens to the radios inside `[data-fp-theme]`. It
+sets `data-theme` on `<html>`, or removes it for "System", and other open tabs follow. Without script the picker can't
+work, so `data-fp-script` hides it.
+
+## For screen readers
+
+It's a field set with 3 radios. The legend, "Theme" unless you set `label`, is hidden, because the words "System",
+"Light" and "Dark" say enough to those who see them together.

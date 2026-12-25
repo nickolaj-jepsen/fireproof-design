@@ -1,0 +1,62 @@
+/* As wide as the page, by its margins, so that the hairline and the text have the same edges. */
+.root {
+  container-type: inline-size;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  column-gap: var(--fp-space-6);
+  margin-inline: max(var(--fp-gutter), (100% - var(--fp-wide)) / 2);
+  padding-block: calc(var(--fp-space-5) - var(--fp-hair)) var(--fp-space-8);
+  border-block-start: var(--fp-hair) solid var(--fp-rule);
+  /* Not quiet: on the backdrop of panels that is too faint to read. */
+  color: var(--fp-text-soft);
+  font-size: var(--fp-size-small);
+  line-height: var(--fp-line-small);
+
+  & a:not([class]) {
+    color: var(--fp-text);
+  }
+}
+
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  grid-column: 1;
+  gap: 0 var(--fp-space-5);
+
+  /* Taller to click than the line they are in, without taking more room. */
+  & > a {
+    --_more: calc((max(1.5rem, var(--fp-control)) - var(--fp-line-small)) / 2);
+
+    margin-block: calc(-1 * var(--_more));
+    padding-block: var(--_more);
+  }
+}
+.text {
+  grid-column: 1;
+  max-width: var(--fp-measure);
+  text-wrap: pretty;
+
+  .links + & {
+    margin-block-start: var(--fp-space-1);
+  }
+}
+.end {
+  grid-row: 1 / span 2;
+  grid-column: 2;
+  align-self: start;
+  /* A control is taller than a line of text. Its words stand on the first one. */
+  margin-block: calc((var(--fp-line-small) - var(--fp-control)) / 2);
+}
+
+/* Narrow: under each other, and still from the same edge. */
+@container (max-width: 34rem) {
+  .links,
+  .text {
+    grid-column: 1 / -1;
+  }
+  .end {
+    grid-row: auto;
+    grid-column: 1 / -1;
+    margin-block: var(--fp-space-3) 0;
+  }
+}

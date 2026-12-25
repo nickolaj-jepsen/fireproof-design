@@ -1,0 +1,211 @@
+import { examples } from "../../contract.ts";
+import { Action } from "../action/action.tsx";
+import { Breadcrumb, Breadcrumbs } from "../breadcrumbs/breadcrumbs.tsx";
+import { Fact, Facts } from "../facts/facts.tsx";
+import { Intro } from "../intro/intro.tsx";
+import { List, ListEnd, ListRow, ListText } from "../list/list.tsx";
+import { Nav, NavLink } from "../nav/nav.tsx";
+import { Section } from "../section/section.tsx";
+import { State } from "../state/state.tsx";
+import { Page, PageMain, PageRail } from "./page.tsx";
+
+export default examples([
+  {
+    name: "Without a rail",
+    about: "The main part is as wide as the page. Text in it keeps its own measure.",
+    react: (
+      <Page>
+        <PageMain>
+          <Intro
+            title="Parts for the workshop"
+            lead="Small things that keep a workshop in order. Print them as they are, or change the sizes first."
+          />
+          <Section title="Parts" count={2}>
+            <List>
+              <ListRow name="Bag comb" href="#bag-comb">
+                <ListText>Keeps 6 bags apart on a pegboard</ListText>
+                <ListEnd>2026-11-30</ListEnd>
+              </ListRow>
+              <ListRow name="Cable clip" href="#cable-clip">
+                <ListText>Holds one cable to the edge of a desk</ListText>
+                <ListEnd>2026-10-04</ListEnd>
+              </ListRow>
+            </List>
+          </Section>
+        </PageMain>
+      </Page>
+    ),
+    html: `<div class="fp-page">
+  <main class="fp-page-main" id="main">
+    <header class="fp-intro">
+      <h1 class="fp-intro-title">Parts for the workshop</h1>
+      <p class="fp-intro-lead">Small things that keep a workshop in order. Print them as they are, or change the sizes first.</p>
+    </header>
+    <section class="fp-section">
+      <div class="fp-section-head">
+        <h2 class="fp-section-title">Parts</h2>
+        <span class="fp-section-count">2</span>
+      </div>
+      <ul role="list" class="fp-list">
+        <li class="fp-list-row">
+          <a class="fp-list-name" href="#bag-comb">Bag comb</a>
+          <span class="fp-list-text">Keeps 6 bags apart on a pegboard</span>
+          <span class="fp-list-end">2026-11-30</span>
+        </li>
+        <li class="fp-list-row">
+          <a class="fp-list-name" href="#cable-clip">Cable clip</a>
+          <span class="fp-list-text">Holds one cable to the edge of a desk</span>
+          <span class="fp-list-end">2026-10-04</span>
+        </li>
+      </ul>
+    </section>
+  </main>
+</div>`,
+  },
+  {
+    name: "Facts in a rail",
+    about: "The rail stays in view while the page scrolls. Where it doesn't fit, it goes below.",
+    react: (
+      <Page>
+        <PageMain id="main-facts">
+          <Intro
+            breadcrumbs={
+              <Breadcrumbs>
+                <Breadcrumb href="#parts">Parts</Breadcrumb>
+              </Breadcrumbs>
+            }
+            title="Bag comb"
+            lead="A strip for a pegboard that keeps 6 bags apart, so you can see what you have."
+            actions={
+              <Action icon="download" href="#bag-comb.stl">
+                Download STL
+              </Action>
+            }
+          />
+          <p>
+            Print the small test piece first. It takes 20 minutes and shows which size holds your
+            bags without tearing them. Then print one strip for every 6 bags.
+          </p>
+        </PageMain>
+        <PageRail aria-label="Facts">
+          <Facts>
+            <Fact label="Size" mono>
+              180 × 42 mm
+            </Fact>
+            <Fact label="Print time" mono>
+              2h 40m
+            </Fact>
+            <Fact label="Material">PETG</Fact>
+          </Facts>
+        </PageRail>
+      </Page>
+    ),
+    html: `<div class="fp-page">
+  <main class="fp-page-main" id="main-facts">
+    <header class="fp-intro">
+      <nav class="fp-breadcrumbs" aria-label="Breadcrumbs">
+        <ol role="list">
+          <li><a href="#parts">Parts</a></li>
+        </ol>
+      </nav>
+      <h1 class="fp-intro-title">Bag comb</h1>
+      <p class="fp-intro-lead">A strip for a pegboard that keeps 6 bags apart, so you can see what you have.</p>
+      <div class="fp-intro-actions"><a class="fp-action" href="#bag-comb.stl"><span class="fp-icon" data-icon="download"></span><span class="fp-action-label">Download STL</span></a></div>
+    </header>
+    <p>Print the small test piece first. It takes 20 minutes and shows which size holds your bags without tearing them. Then print one strip for every 6 bags.</p>
+  </main>
+  <aside class="fp-page-rail" aria-label="Facts">
+    <dl class="fp-facts">
+      <div><dt>Size</dt><dd data-mono>180 × 42 mm</dd></div>
+      <div><dt>Print time</dt><dd data-mono>2h 40m</dd></div>
+      <div><dt>Material</dt><dd>PETG</dd></div>
+    </dl>
+  </aside>
+</div>`,
+  },
+  {
+    name: "Pages in a rail at the start",
+    about: "First in the markup, so it goes above the main part where it doesn't fit beside it.",
+    react: (
+      <Page rail="start">
+        <PageRail as="div">
+          <Nav label="Guides">
+            <NavLink href="#first">Print your first part</NavLink>
+            <NavLink href="#material" current>
+              Choose a material
+            </NavLink>
+            <NavLink href="#sizes">Change the sizes</NavLink>
+          </Nav>
+        </PageRail>
+        <PageMain id="main-guides">
+          <Intro
+            title="Choose a material"
+            lead="PLA is easy to print. PETG is stronger, and bends before it breaks."
+          />
+          <p>
+            Use PETG for anything that holds weight. The hooks of the bag comb are too weak in PLA,
+            and give way after a few weeks.
+          </p>
+        </PageMain>
+      </Page>
+    ),
+    html: `<div class="fp-page" data-rail="start">
+  <div class="fp-page-rail">
+    <nav class="fp-nav" aria-label="Guides">
+      <ul role="list">
+        <li><a class="fp-nav-link" href="#first">Print your first part</a></li>
+        <li><a class="fp-nav-link" href="#material" aria-current="page">Choose a material</a></li>
+        <li><a class="fp-nav-link" href="#sizes">Change the sizes</a></li>
+      </ul>
+    </nav>
+  </div>
+  <main class="fp-page-main" id="main-guides">
+    <header class="fp-intro">
+      <h1 class="fp-intro-title">Choose a material</h1>
+      <p class="fp-intro-lead">PLA is easy to print. PETG is stronger, and bends before it breaks.</p>
+    </header>
+    <p>Use PETG for anything that holds weight. The hooks of the bag comb are too weak in PLA, and give way after a few weeks.</p>
+  </main>
+</div>`,
+  },
+  {
+    name: "A title above both",
+    about:
+      "For facts that should come right after the title on a phone. The page is the `main`, so the title is still in it.",
+    react: (
+      <Page as="main" id="main-task">
+        <Intro title="Move the settings onto their own page" />
+        <PageRail as="div">
+          <Facts>
+            <Fact label="State">
+              <State state="running">In progress</State>
+            </Fact>
+            <Fact label="Started" mono>
+              12m ago
+            </Fact>
+          </Facts>
+        </PageRail>
+        <PageMain as="div">
+          <p>
+            The menu has 14 choices now, and most people open it for the same 2. Those stay. The
+            rest get a page, with a search field at the top.
+          </p>
+        </PageMain>
+      </Page>
+    ),
+    html: `<main class="fp-page" id="main-task">
+  <header class="fp-intro">
+    <h1 class="fp-intro-title">Move the settings onto their own page</h1>
+  </header>
+  <div class="fp-page-rail">
+    <dl class="fp-facts">
+      <div><dt>State</dt><dd><span class="fp-state" data-state="running">In progress</span></dd></div>
+      <div><dt>Started</dt><dd data-mono>12m ago</dd></div>
+    </dl>
+  </div>
+  <div class="fp-page-main">
+    <p>The menu has 14 choices now, and most people open it for the same 2. Those stay. The rest get a page, with a search field at the top.</p>
+  </div>
+</main>`,
+  },
+]);
