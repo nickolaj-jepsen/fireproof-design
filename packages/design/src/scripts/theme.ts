@@ -16,33 +16,47 @@ function stored(): Choice {
   }
 }
 
-function show(choice: Choice): void {
+let choice: Choice = "system";
+
+function set(): void {
   if (choice === "system") delete document.documentElement.dataset.theme;
   else document.documentElement.dataset.theme = choice;
-  for (const radio of document.querySelectorAll<HTMLInputElement>(
-    "[data-fp-theme] input[type=radio]",
-  )) {
-    radio.checked = radio.value === choice;
-  }
+}
+
+/** Checks the right radios. Without a picker the theme is the site's own, and nothing here may touch it. */
+function mark(): void {
+  const radios = document.querySelectorAll<HTMLInputElement>("[data-fp-theme] input[type=radio]");
+  for (const radio of radios) radio.checked = radio.value === choice;
+  // A router can put a new <html> in place of the one with the choice on it.
+  if (radios.length && choice !== "system" && document.documentElement.dataset.theme !== choice)
+    set();
 }
 
 /** Radios inside `[data-fp-theme]`, valued system, light and dark, set the theme of the page and store it. */
 export function theme(): void {
-  show(stored());
+  choice = stored();
+  mark();
   document.addEventListener("change", (event) => {
     const radio = event.target as HTMLInputElement;
     if (!radio.closest("[data-fp-theme]")) return;
-    const choice = radio.value as Choice;
+    choice = radio.value as Choice;
     try {
       if (choice === "system") localStorage.removeItem(KEY);
       else localStorage.setItem(KEY, choice);
     } catch {
       // Storage is blocked: the choice still holds for this page.
     }
-    show(choice);
+    set();
+    mark();
   });
+  // For a picker that is drawn later.
+  new MutationObserver(mark).observe(document.documentElement, { childList: true, subtree: true });
   // Another tab changed it.
   addEventListener("storage", (event) => {
-    if (event.key === KEY || event.key === null) show(stored());
+    if (event.key !== KEY && event.key !== null) return;
+    if (!document.querySelector("[data-fp-theme]")) return;
+    choice = stored();
+    set();
+    mark();
   });
 }

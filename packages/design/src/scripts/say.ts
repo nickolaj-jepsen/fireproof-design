@@ -12,6 +12,9 @@ export function listen(): void {
 export function say(text: string): void {
   if (!region) return;
   region.textContent = "";
+  // Everything outside an open dialog is silent, so the region goes where the reader is.
+  const place = [...document.querySelectorAll("dialog:modal")].at(-1) ?? document.body;
+  if (region.parentElement !== place) place.append(region);
   // The same words twice in a row are only read twice when the region was empty in between.
   requestAnimationFrame(() => {
     if (region) region.textContent = text;

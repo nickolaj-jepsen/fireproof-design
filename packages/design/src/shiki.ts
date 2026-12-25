@@ -75,4 +75,28 @@ export const fireproof = {
   ],
 };
 
+interface Element {
+  properties: Record<string, unknown>;
+}
+interface Context {
+  addClassToHast(node: Element, name: string): unknown;
+}
+
+/** A transformer that gives what Shiki draws the classes and attributes of the code component. */
+export const listing = (label = "Code") => ({
+  name: "fireproof",
+  pre(this: Context, node: Element): void {
+    this.addClassToHast(node, "fp-code-body");
+    Object.assign(node.properties, { role: "group", "aria-label": label, tabindex: "0" });
+    // The component has both, in either theme.
+    delete node.properties.style;
+  },
+  code(node: Element): void {
+    node.properties["data-fp-copy-source"] = "";
+  },
+  line(this: Context, node: Element): void {
+    this.addClassToHast(node, "fp-code-line");
+  },
+});
+
 export default fireproof;
