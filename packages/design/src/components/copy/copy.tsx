@@ -1,10 +1,11 @@
 import type { ComponentProps, ReactNode } from "react";
 import { cx, unless } from "../../lib.ts";
+import { Scripts } from "../scripts/scripts.tsx";
 import styles from "./copy.module.css";
 
 export interface CopyButtonProps extends Omit<ComponentProps<"button">, "value"> {
-  /** What to copy. Without it, the text of the `data-fp-copy-source` nearest to the button. */
-  value?: string;
+  /** What to copy. An empty one copies the text of the `data-fp-copy-source` nearest to the button. */
+  value: string;
   /** `icon` hides the label, for a row of many. */
   variant?: "underline" | "icon";
   /** What it says for 2 seconds after. */
@@ -17,7 +18,7 @@ export interface CopyButtonProps extends Omit<ComponentProps<"button">, "value">
 
 /** Copies a value, and says so where it stands. */
 export function CopyButton({
-  value = "",
+  value,
   variant,
   done = "Copied",
   className,
@@ -39,6 +40,7 @@ export function CopyButton({
       <span className={styles.done} aria-hidden="true">
         {done}
       </span>
+      <Scripts />
     </button>
   );
 }

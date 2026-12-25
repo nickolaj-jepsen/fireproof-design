@@ -81,7 +81,7 @@ const index = reactFiles()
   .join("");
 write(join(DIST, "index.js"), index);
 write(join(DIST, "index.d.ts"), index);
-for (const file of globSync("components/*/*.js", { cwd: DIST })) {
+for (const file of globSync("{components/*/*,*}.js", { cwd: DIST })) {
   if (file.endsWith(".module.css.js")) continue;
   const text = read(join(DIST, file));
   write(join(DIST, file), text.replace(/(from "\.[^"]*\.module\.css)"/g, '$1.js"'));

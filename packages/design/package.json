@@ -34,6 +34,10 @@
       "types": "./dist/components/*/*.d.ts",
       "default": "./dist/components/*/*.js"
     },
+    "./react/markdown": {
+      "types": "./dist/markdown.d.ts",
+      "default": "./dist/markdown.js"
+    },
     "./scripts": {
       "types": "./dist/scripts/index.d.ts",
       "default": "./dist/scripts/index.js"
@@ -41,6 +45,10 @@
     "./scripts/*": {
       "types": "./dist/scripts/*.d.ts",
       "default": "./dist/scripts/*.js"
+    },
+    "./rehype": {
+      "types": "./dist/rehype.d.ts",
+      "default": "./dist/rehype.js"
     },
     "./shiki": {
       "types": "./dist/shiki.d.ts",
@@ -74,7 +82,14 @@
     "postcss-modules-scope": "^3.2.1",
     "react": "catalog:",
     "react-dom": "catalog:",
+    "react-markdown": "^10.1.0",
+    "rehype-stringify": "^10.0.1",
+    "remark-gfm": "^4.0.1",
+    "remark-parse": "^11.0.0",
+    "remark-rehype": "^11.1.2",
+    "shiki": "^4.8.2",
     "typescript": "catalog:",
+    "unified": "^11.0.5",
     "vite": "^8.4.6",
     "vitest": "catalog:"
   },

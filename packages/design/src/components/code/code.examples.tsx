@@ -1,26 +1,22 @@
 import { examples } from "../../contract.ts";
-import { Code, CodeLine } from "./code.tsx";
+import { Code } from "./code.tsx";
+import { highlight } from "./highlight.examples.ts";
 
 export default examples([
   {
     name: "With a name and a copy button",
-    about: "The colors come from a highlighter that writes the `--fp-code-` tokens.",
+    about: "`highlight` is made from Shiki once, for the whole site.",
     react: (
-      <Code name="src/theme.ts" copy>
-        <span style={{ color: "var(--fp-code-comment)" }}>
-          {"/** The colors of a theme, by name. */"}
-        </span>
-        {"\n"}
-        <span style={{ color: "var(--fp-code-keyword)" }}>export function</span>{" "}
-        <span style={{ color: "var(--fp-code-function)" }}>read</span>
-        {"(name: "}
-        <span style={{ color: "var(--fp-code-type)" }}>string</span>
-        {") {\n  "}
-        <span style={{ color: "var(--fp-code-keyword)" }}>return</span>
-        {" themes[name] ?? "}
-        <span style={{ color: "var(--fp-code-string)" }}>{'"ember"'}</span>
-        {";\n}"}
-      </Code>
+      <Code
+        name="src/theme.ts"
+        copy
+        lang="ts"
+        code={`/** The colors of a theme, by name. */
+export function read(name: string) {
+  return themes[name] ?? "ember";
+}`}
+        highlight={highlight}
+      />
     ),
     html: `<div class="fp-code">
   <div class="fp-code-head">
@@ -31,9 +27,9 @@ export default examples([
     </button>
   </div>
   <pre class="fp-code-body" role="group" aria-label="src/theme.ts" tabindex="0"><code data-fp-copy-source><span style="color:var(--fp-code-comment)">/** The colors of a theme, by name. */</span>
-<span style="color:var(--fp-code-keyword)">export function</span> <span style="color:var(--fp-code-function)">read</span>(name: <span style="color:var(--fp-code-type)">string</span>) {
-  <span style="color:var(--fp-code-keyword)">return</span> themes[name] ?? <span style="color:var(--fp-code-string)">"ember"</span>;
-}</code></pre>
+<span style="color:var(--fp-code-keyword)">export function </span><span style="color:var(--fp-code-function)">read</span><span style="color:var(--fp-code-punctuation)">(</span><span style="color:var(--fp-code-tag)">name</span><span style="color:var(--fp-code-punctuation)">: </span><span style="color:var(--fp-code-type)">string</span><span style="color:var(--fp-code-punctuation)">) {</span>
+  <span style="color:var(--fp-code-keyword)">return</span> themes<span style="color:var(--fp-code-punctuation)">[</span>name<span style="color:var(--fp-code-punctuation)">] ?? </span><span style="color:var(--fp-code-string)">"ember"</span><span style="color:var(--fp-code-punctuation)">;</span>
+<span style="color:var(--fp-code-punctuation)">}</span></code></pre>
 </div>`,
   },
   {
@@ -41,7 +37,7 @@ export default examples([
     about: "Nobody copies it, so it needs no head. It still needs a label.",
     react: (
       <Code
-        label="What the build prints"
+        aria-label="What the build prints"
         code={`bag-comb.3mf      248 kB   41 g   2 h 10 min
 cable-clip.3mf     31 kB    3 g       15 min`}
       />
@@ -54,13 +50,14 @@ cable-clip.3mf     31 kB    3 g       15 min</code></pre>
   {
     name: "A marked line",
     react: (
-      <Code name="bag-comb.scad" copy>
-        <CodeLine>slots = 3;</CodeLine>
-        {"\n"}
-        <CodeLine mark="marked">thickness = 4; // The thickest bag that fits</CodeLine>
-        {"\n"}
-        <CodeLine>layer = 0.2;</CodeLine>
-      </Code>
+      <Code
+        name="bag-comb.scad"
+        copy
+        code={`slots = 3;
+thickness = 4; // The thickest bag that fits
+layer = 0.2;`}
+        marks={{ 2: "marked" }}
+      />
     ),
     html: `<div class="fp-code">
   <div class="fp-code-head">
@@ -79,19 +76,17 @@ cable-clip.3mf     31 kB    3 g       15 min</code></pre>
     name: "What changed",
     about: "The button copies the result, without the lines that were removed.",
     react: (
-      <Code name="settings.json" copy>
-        <CodeLine>{"{"}</CodeLine>
-        {"\n"}
-        <CodeLine mark="removed">{'  "theme": "dark",'}</CodeLine>
-        {"\n"}
-        <CodeLine mark="added">{'  "theme": "system",'}</CodeLine>
-        {"\n"}
-        <CodeLine mark="added">{'  "accent": "ember",'}</CodeLine>
-        {"\n"}
-        <CodeLine>{'  "density": "compact"'}</CodeLine>
-        {"\n"}
-        <CodeLine>{"}"}</CodeLine>
-      </Code>
+      <Code
+        name="settings.json"
+        copy
+        code={`{
+  "theme": "dark",
+  "theme": "system",
+  "accent": "ember",
+  "density": "compact"
+}`}
+        marks={{ 2: "removed", 3: "added", 4: "added" }}
+      />
     ),
     html: `<div class="fp-code">
   <div class="fp-code-head">

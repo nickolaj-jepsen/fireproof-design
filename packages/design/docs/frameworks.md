@@ -40,13 +40,39 @@ To send less, use `core.css` and a file for each component you use, such as `but
 import "@fireproofed/design/css/fonts.css";
 import "@fireproofed/design/css/core.css";
 import { Button, Notice } from "@fireproofed/design/react";
-import { Scripts } from "@fireproofed/design/react/scripts";
 ```
 
-Each component brings its own stylesheet, and the bundler leaves out the ones you don't use. All of them are server
-components. They have no state and send no script to the browser. `<Scripts />` is the one exception: put it once in the
-layout, for copying, filtering, tabs, the theme, the contents marker, the value of a slider, the large view of a
-gallery, the focus around a menu, and dialogs in older browsers. Also [load the fonts first](type.md).
+Each component brings its own stylesheet, and the bundler leaves out the ones you don't use. Also
+[load the fonts first](type.md).
+
+All of them work in a server component, and most send nothing to the browser. The ones that need script bring a small
+shared one, for copying, filtering, tabs, the theme, the contents marker, the value of a slider, the large view of a
+gallery, menus and dialogs. It's started once, and a page without them doesn't get it.
+
+### State
+
+The browser keeps what is typed and chosen, and a form sends it. When your own state has to hold it, give the value and what
+changes it:
+
+| Component                                                       | State                                                    |
+| --------------------------------------------------------------- | -------------------------------------------------------- |
+| `Input`, `Textarea`, `Checkbox`, `Switch`, `Radio`              | `value` or `checked`, with `onChange`, as in plain React |
+| `Select`, `Segmented`, `RadioGroup`, `Slider`, `Filter`, `Tabs` | `value` with `onValueChange(value)`                      |
+| [`Dialog`](../src/components/dialog/dialog.md)                  | `open` with `onClose`                                    |
+
+`className` and `style` go on the outside of a component. `ref` and everything else go on the part people use, such as the
+`<input>`.
+
+### Ids
+
+Ids are made from the `name` and a number. Next.js can count the same number twice, in a layout and in the page inside it, or
+in 2 parts that are cached by themselves. That only matters when both have a field with the same `name`. Give one of them an
+`id` then.
+
+### Tests
+
+Vitest can't read a stylesheet in a package by itself. Add `test: { server: { deps: { inline: ["@fireproofed/design"] } } }`
+to its settings. jsdom doesn't know `showModal`, so test a dialog in a browser.
 
 Next.js follows imports from the index well. If your bundler keeps too much, import from the component:
 `@fireproofed/design/react/button`.
@@ -91,13 +117,8 @@ Markup for a prop goes in a slot with the name of the prop:
 
 A prop that takes a list can't hold markup in Astro. `Tabs` has `TabList`, `Tab` and `TabPanel` for that.
 
-Or write the classes yourself, and import `@fireproofed/design/css/all.css`. For code blocks:
-
-```js
-import { fireproof } from "@fireproofed/design/shiki";
-
-export default defineConfig({ markdown: { shikiConfig: { theme: fireproof } } });
-```
+Or write the classes yourself, and import `@fireproofed/design/css/all.css`. For Markdown pages and their code, see
+[Markdown](markdown.md).
 
 ## Svelte, Solid, Vue and others
 

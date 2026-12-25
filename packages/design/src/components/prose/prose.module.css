@@ -271,7 +271,8 @@
     margin-block-start: var(--_prose-gap);
   }
   &:where(li + li, li > :is(ul, ol, pre)),
-  &:where(li > p) + :where(*) {
+  &:where(li > p) + :where(*),
+  &:where(li) > :where(div[class*="fp-"]) {
     margin-block-start: var(--_prose-step);
   }
   &:where(* + figcaption) {

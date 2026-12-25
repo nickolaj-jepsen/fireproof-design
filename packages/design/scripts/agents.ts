@@ -42,7 +42,10 @@ export function componentMd(c: Component): string {
   return [
     `# ${c.title}`,
     c.summary,
-    c.guide.trim().replaceAll(/\]\(\.\.\/([\w-]+)\/\)/g, "]($1.md)"),
+    c.guide
+      .trim()
+      .replaceAll(/\]\(\.\.\/([\w-]+)\/\)/g, "]($1.md)")
+      .replaceAll(/\]\((?:\.\.\/)+docs\/([\w-]+)\.md\)/g, "](../$1.md)"),
     "## Markup",
     `${c.classes.root ? `The class \`fp-${c.name}\` goes on: ${c.element}` : `It is a ${c.element}`}. React: ${c.react.map((r) => `\`${r}\``).join(", ")}.`,
     c.uses?.length && `It also needs the stylesheet of ${c.uses.map(link).join(", ")}.`,
@@ -92,7 +95,11 @@ writes the same HTML. Read the page of a component before you use it.
 
 - CSS: \`@fireproofed/design/css/fonts.css\` and \`css/core.css\`. React components bring their own stylesheet. In plain
   HTML use \`css/all.css\`.
-- React: \`import { Button } from "@fireproofed/design/react"\`. Put \`<Scripts />\` once in the layout.
+- React: \`import { Button } from "@fireproofed/design/react"\`. What needs script starts it. Elsewhere call \`start()\` from
+  \`@fireproofed/design/scripts\` once in the browser.
+- Controls take \`label\`, \`hint\` and \`error\` themselves and make their own ids. Choices take \`options\`. State goes in
+  \`value\` with \`onValueChange\`, and for a dialog in \`open\` with \`onClose\`.
+- Text in Markdown: [markdown](docs/markdown.md). Never write a second renderer.
 - Other frameworks: [frameworks](docs/frameworks.md). All of it as data: \`components.json\`, \`tokens.json\`.
 - Switches, on any element: \`data-theme="light|dark"\`, \`data-density="compact"\`, \`data-surface="panels"\`,
   \`data-focus="accent"\`.
@@ -104,6 +111,6 @@ ${(Object.keys(GROUPS) as Group[]).map((g) => `### ${GROUPS[g]}\n\n${rows(g)}`).
 ## The rest
 
 [Principles](docs/principles.md), [color](docs/color.md), [type](docs/type.md), [space](docs/space.md),
-[panels and density](docs/panels.md), [accessibility](docs/accessibility.md).
+[panels and density](docs/panels.md), [Markdown](docs/markdown.md), [accessibility](docs/accessibility.md).
 `;
 }

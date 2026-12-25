@@ -1,3 +1,5 @@
+import type { CodeToken, Highlight } from "./highlight.ts";
+
 /**
  * Code highlighting for Shiki, in Astro, VitePress or on its own. Each color is a custom property, so one
  * build of the page is right in both themes.
@@ -98,5 +100,43 @@ export const listing = (label = "Code") => ({
     this.addClassToHast(node, "fp-code-line");
   },
 });
+
+/** What this uses of a highlighter from Shiki, so that the package doesn't need Shiki itself. */
+interface Shiki {
+  getLoadedLanguages(): string[];
+  codeToTokens(
+    code: string,
+    options: { lang: never; theme: never },
+  ): { tokens: { content: string; color?: string; fontStyle?: number }[][] };
+}
+
+const same = (a: CodeToken, b: CodeToken): boolean =>
+  a.color === b.color && a.bold === b.bold && a.italic === b.italic;
+
+/**
+ * Makes the `highlight` of `Code` from a highlighter that has the fireproof theme. A language it hasn't loaded stays
+ * plain text.
+ */
+export const highlighter =
+  (shiki: Shiki): Highlight =>
+  (code, lang) => {
+    if (!shiki.getLoadedLanguages().includes(lang)) return undefined;
+    const options = { lang: lang as never, theme: fireproof.name as never };
+    return shiki.codeToTokens(code, options).tokens.map((line) => {
+      const tokens: CodeToken[] = [];
+      for (const { content, color: value, fontStyle = 0 } of line) {
+        const token: CodeToken = { content };
+        if (value !== fireproof.fg) token.color = value;
+        // Shiki counts them as bits, and gives -1 for none.
+        if (fontStyle > 0 && fontStyle & 1) token.italic = true;
+        if (fontStyle > 0 && fontStyle & 2) token.bold = true;
+        const last = tokens.at(-1);
+        // Words of one color, and the space after a word, need no element of their own.
+        if (last && (same(last, token) || !content.trim())) last.content += content;
+        else tokens.push(token);
+      }
+      return tokens;
+    });
+  };
 
 export default fireproof;

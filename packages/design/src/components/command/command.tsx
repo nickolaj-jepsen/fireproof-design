@@ -19,7 +19,7 @@ export function Command({ command, copyLabel, copy, className, ...rest }: Comman
       <code className={styles.text} data-fp-copy-source="">
         {words(command)}
       </code>
-      {copy ?? <CopyButton aria-label={copyLabel} />}
+      {copy ?? <CopyButton value="" aria-label={copyLabel} />}
     </div>
   );
 }

@@ -1,0 +1,86 @@
+/** Mistakes that the types have to refuse, and a few uses they have to take. `tsc` reads it, and nothing runs it. */
+import {
+  Button,
+  Checkbox,
+  Code,
+  CopyButton,
+  Dialog,
+  Field,
+  Filter,
+  Input,
+  Menu,
+  Nav,
+  RadioGroup,
+  Segmented,
+  Select,
+  Slider,
+  Table,
+  Tabs,
+} from "@fireproofed/design/react";
+
+declare const size: "s" | "m";
+declare const setSize: (size: "s" | "m") => void;
+declare const act: () => void;
+
+export const right = [
+  <Input id="named-elsewhere" />,
+  <Input type="search" aria-label="Search" onChange={(e) => e.currentTarget.value} />,
+  <Segmented aria-label="Size" options={["s", "m"]} value={size} onValueChange={setSize} />,
+  <Select aria-label="Size" options={["", { value: "s", label: "Small" }]} defaultValue="s" />,
+  <Select label="Size" name="size" defaultValue="s">
+    <optgroup label="Small">
+      <option>s</option>
+    </optgroup>
+  </Select>,
+  <Slider label="Grain" value={3} onValueChange={(n) => n.toFixed()} format={(n) => `${n} of 5`} />,
+  <Filter list="parts" things="parts" />,
+  <Filter things="parts" value="" onValueChange={act} shown={1} all={2} />,
+  <Button command="--rename" commandfor="name" onClick={act}>
+    Rename
+  </Button>,
+];
+
+export const wrong = [
+  // @ts-expect-error nothing says what it is for
+  <Input name="to" />,
+  // @ts-expect-error a hint needs a label that shows
+  <Input aria-label="Name" hint="A few words." />,
+  // @ts-expect-error a form can't send it without a name
+  <Segmented label="Size" options={["s", "m"]} />,
+  // @ts-expect-error not one of the options
+  <Segmented name="size" label="Size" options={["s", "m"]} defaultValue="l" />,
+  // @ts-expect-error the choice could never change
+  <RadioGroup name="size" label="Size" options={["s", "m"]} value="s" />,
+  // @ts-expect-error `onValueChange` has the value
+  <Segmented name="size" label="Size" options={["s", "m"]} onChange={act} />,
+  // @ts-expect-error state has to hear that it closed
+  <Dialog title="Delete it?" open />,
+  // @ts-expect-error nothing could open it
+  <Dialog title="Delete it?">It is gone then.</Dialog>,
+  // @ts-expect-error a repeated id would open the wrong menu
+  <Menu label="Actions">Rename</Menu>,
+  // @ts-expect-error nothing would write the words when it moves
+  <Slider label="Grain" format={(n) => `${n} of 5`} />,
+  // @ts-expect-error how many match?
+  <Filter things="parts" value="" onValueChange={act} />,
+  // @ts-expect-error a table needs a name
+  <Table>rows</Table>,
+  // @ts-expect-error a box needs one as well
+  <Checkbox name="done" />,
+  <Field label="Color">
+    {/* @ts-expect-error the control has to get its id */}
+    <input type="color" />
+  </Field>,
+  // @ts-expect-error the choice could never change
+  <Tabs aria-label="Install with" tabs={[]} value="npm" />,
+  // @ts-expect-error a command for nothing
+  <Button command="show-modal">Delete</Button>,
+  // @ts-expect-error there is no such command
+  <Button command="showModal" commandfor="delete" />,
+  // @ts-expect-error nothing to copy
+  <CopyButton>Copy</CopyButton>,
+  // @ts-expect-error only text can be highlighted
+  <Code lang="ts">const a = 1;</Code>,
+  // @ts-expect-error a list of links needs a name
+  <Nav>links</Nav>,
+];

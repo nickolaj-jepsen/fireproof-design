@@ -29,7 +29,7 @@ export default examples([
     react: (
       <div style={{ display: "flex", alignItems: "baseline", gap: "var(--fp-space-4)" }}>
         <code data-fp-copy-source="">oklch(63% 0.13 37)</code>
-        <CopyButton />
+        <CopyButton value="" />
       </div>
     ),
     html: `<div style="display:flex;align-items:baseline;gap:var(--fp-space-4)">

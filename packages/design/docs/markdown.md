@@ -1,0 +1,102 @@
+Write the text in Markdown, and let the tool you use already read it. This package draws the result: code gets its colors,
+its name and a copy button, a wide table scrolls inside itself, and a link to another site says so. It has no parser of its
+own.
+
+| Markdown                                | Becomes                                                                                 |
+| --------------------------------------- | --------------------------------------------------------------------------------------- |
+| A block of code with a language         | [Code](../src/components/code/code.md) with the language as its name, and a copy button |
+| The same with `title="src/theme.ts"`    | Code with that name                                                                     |
+| A block without a language, or `text`   | Code without a head                                                                     |
+| One line of `sh`                        | [Command](../src/components/command/command.md)                                         |
+| A table                                 | [Table](../src/components/table/table.md), with right-aligned numbers at the end        |
+| A link that starts with `http`          | [Link](../src/components/link/link.md) to another site                                  |
+| A heading                               | The same, or lower with `level`                                                         |
+| Text, lists, quotes, pictures and notes | What it was. [Prose](../src/components/prose/prose.md) styles it                        |
+
+## In React
+
+Use [react-markdown](https://github.com/remarkjs/react-markdown), and give it these components:
+
+```tsx
+import { Prose } from "@fireproofed/design/react";
+import { markdownComponents } from "@fireproofed/design/react/markdown";
+import Markdown from "react-markdown";
+import remarkGfm from "remark-gfm";
+import { highlight } from "./highlight";
+
+const components = markdownComponents({ highlight });
+
+export const Text = ({ children }: { children: string }) => (
+  <Prose>
+    <Markdown remarkPlugins={[remarkGfm]} components={components}>
+      {children}
+    </Markdown>
+  </Prose>
+);
+```
+
+Call `markdownComponents` once, outside of your component. Inside, React would draw all of the text again each time.
+
+MDX takes the same ones: `<Post components={components} />`. In a server component none of this goes to the browser, apart
+from the script that copies.
+
+To draw something in your own way, add it after them: `components={{ ...components, img: Photo }}`.
+
+## In Astro, and without React
+
+`rehypeFireproof` does the same to the HTML, in every tool that takes rehype plugins:
+
+```js
+import { unified } from "@astrojs/markdown-remark";
+import { rehypeFireproof } from "@fireproofed/design/rehype";
+import { defineConfig } from "astro/config";
+import { highlight } from "./src/highlight.ts";
+
+export default defineConfig({
+  markdown: {
+    syntaxHighlight: false,
+    processor: unified({ rehypePlugins: [[rehypeFireproof, { highlight }]] }),
+  },
+});
+```
+
+The page needs `css/prose.css`, and `code.css`, `copy.css`, `command.css`, `table.css` and `link.css` for what the text
+has. `all.css` has them all. Put the text in a `fp-prose`, and [start the scripts](frameworks.md) for the copy button.
+
+Code that another plugin has colored before this one keeps its colors, and gets the frame.
+
+## Colors in code
+
+[Shiki](https://shiki.style) finds the words, and the theme in this package gives them colors from the page. They are right
+in both themes, so the code is read once. Make `highlight` once for the whole site, with the languages you use:
+
+```ts
+import { fireproof, highlighter } from "@fireproofed/design/shiki";
+import { createHighlighter } from "shiki";
+
+export const highlight = highlighter(
+  await createHighlighter({ themes: [fireproof], langs: ["ts", "sh", "json"] }),
+);
+```
+
+The same function goes in a [Code](../src/components/code/code.md) that you write yourself. Do it in the build or on the
+server: in the browser, Shiki alone is about 100 kB.
+
+## Options
+
+Both take the same ones, and the React one also takes `link`, for the links that stay on the site.
+
+| Option      | What it does                                                                            |
+| ----------- | --------------------------------------------------------------------------------------- |
+| `highlight` | Colors the code. Without it, the code is plain                                          |
+| `level`     | The level a `##` gets. 3 when the text stands under a heading of the page. 2 unless set |
+| `words`     | "Copy", "Copied" and what a screen reader says, for a text in another language          |
+| `link`      | Draws the links that stay on the site, such as [the one of your router](frameworks.md)  |
+
+## What to watch for
+
+- **Text from strangers.** react-markdown leaves out raw HTML and dangerous addresses. Another tool may not, and the rehype
+  plugin only adds what is in the table above. Clean the HTML before it.
+- **The top heading.** The page has one already. Leave a `#` at the start of the text out before you draw it.
+- **Ids on headings.** Add [rehype-slug](https://github.com/rehypejs/rehype-slug) for links and for
+  [contents](../src/components/contents/contents.md). Astro does it by itself.
