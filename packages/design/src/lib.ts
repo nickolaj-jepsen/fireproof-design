@@ -1,5 +1,7 @@
 import type { ComponentProps, ComponentType, ReactNode, Ref, RefCallback } from "react";
 
+export { type Current, currentAs, unless } from "./attributes.ts";
+
 declare module "react" {
   // React writes both to the page, but its types don't have them yet.
   interface ButtonHTMLAttributes<T> {
@@ -23,17 +25,6 @@ declare module "react" {
  */
 export type LinkElement = "a" | ComponentType<ComponentProps<"a"> & { href: string }>;
 
-/**
- * Whether this is the current one. `true` becomes "page" where the links are pages, and "true" where they are
- * things. Give the word yourself when it's the other one, such as for a page above the one the reader is on.
- */
-export type Current = boolean | "page" | "true";
-
-export const currentAs = (
-  word: "page" | "true",
-  current: Current | undefined,
-): "page" | "true" | undefined => (current === true ? word : current || undefined);
-
 /** What a screen reader calls it: words that don't show, or the id of what says it on the page already. */
 export type Announced = { "aria-label": string } | { "aria-labelledby": string };
 
@@ -43,10 +34,6 @@ export type Named = Announced | { children: ReactNode };
 /** Joins class names and leaves out what is not set. */
 export const cx = (...names: (string | false | null | undefined)[]): string =>
   names.filter(Boolean).join(" ");
-
-/** An attribute's value, or nothing when it is the default, so the markup stays as short as the HTML docs. */
-export const unless = <T>(fallback: T, value: T | undefined): T | undefined =>
-  value === fallback ? undefined : value;
 
 /** One answer. A string is both its value and its words. */
 export type Option =
