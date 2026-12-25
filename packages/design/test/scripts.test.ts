@@ -27,6 +27,24 @@ describe.skipIf(!process.env.CHROMIUM)("in a browser", () => {
   });
   afterAll(() => browser?.close());
 
+  test("the scripts run once when they are on the page twice", async () => {
+    const page = await open(await example("copy", "Icon alone"), {
+      head: `<script type="module" src="/again/scripts/auto.js"></script>`,
+    });
+    await page.waitForLoadState("networkidle");
+    expect(await page.getByRole("status").count()).toBe(1);
+    const say = 'import("/again/scripts/index.js").then((all) => all.say("Saved"))';
+    await page.evaluate(say);
+    await expect.poll(() => page.getByRole("status").innerText()).toBe("Saved");
+  });
+
+  test("a page can say something when no component on it does", async () => {
+    const page = await open("");
+    await page.evaluate(`document.querySelector("[role=status]").remove()`);
+    await page.evaluate('import("/again/scripts/say.js").then(({ say }) => say("Saved"))');
+    await expect.poll(() => page.getByRole("status").innerText()).toBe("Saved");
+  });
+
   describe("filter", () => {
     const shown = (page: Page) => page.locator("#parts > li:visible .fp-list-name").allInnerTexts();
 
@@ -36,6 +54,15 @@ describe.skipIf(!process.env.CHROMIUM)("in a browser", () => {
       expect(await shown(page)).toEqual(["Bag comb"]);
       expect(await page.locator("[data-fp-filter-count]").innerText()).toBe("1 of 4");
       await expect.poll(() => page.getByRole("status").innerText()).toBe("1 of 4");
+    });
+
+    test("does not search the script that a component brought into a row", async () => {
+      const html = await example("filter", "Above a list");
+      const row = '<li class="fp-list-row">';
+      const page = await open(html.replace(row, `${row}<script>/* clipboard */</script>`));
+      expect(await page.locator("#parts > li script").count()).toBe(1);
+      await page.getByRole("searchbox").fill("clipboard");
+      expect(await shown(page)).toEqual([]);
     });
 
     test("repeats a search without a match, and offers a way out", async () => {

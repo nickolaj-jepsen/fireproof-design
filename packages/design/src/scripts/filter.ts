@@ -26,9 +26,17 @@ function itemsOf(list: HTMLElement): HTMLElement[] {
   return [...list.children] as HTMLElement[];
 }
 
+/** The text of an item, without the code that a component in it brought along. */
+function textOf(item: HTMLElement): string {
+  let text = item.textContent;
+  for (const { textContent } of item.querySelectorAll("script, style"))
+    if (textContent) text = text.replace(textContent, () => "");
+  return text;
+}
+
 const wordsOf = (item: HTMLElement): string =>
   [
-    item.textContent,
+    textOf(item),
     item.dataset.fpFilterWords,
     ...[...item.querySelectorAll("img")].map((img) => img.alt),
   ].join(" ");

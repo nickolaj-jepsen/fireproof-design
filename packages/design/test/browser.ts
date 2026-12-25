@@ -44,7 +44,8 @@ export async function openPage(
       });
     return route.fulfill({
       contentType: TYPES[extname(pathname)] ?? "text/plain",
-      body: files[pathname] ?? readFileSync(join(DIST, pathname)),
+      // The same files from another address, as Astro serves some of them while developing.
+      body: files[pathname] ?? readFileSync(join(DIST, pathname.replace("/again/", "/"))),
     });
   });
   await page.goto(SITE + path);
