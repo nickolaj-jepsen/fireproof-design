@@ -15,7 +15,7 @@ export default examples([
     name: "Every state",
     react: (
       <div style={row}>
-        <State state="waiting">Needs you</State>
+        <State state="waiting">Needs review</State>
         <State state="failed">Failed</State>
         <State state="running">In progress</State>
         <State state="done">Done</State>
@@ -27,7 +27,7 @@ export default examples([
       </div>
     ),
     html: `<div ${rowHtml}>
-  <span class="fp-state" data-state="waiting">Needs you</span>
+  <span class="fp-state" data-state="waiting">Needs review</span>
   <span class="fp-state" data-state="failed">Failed</span>
   <span class="fp-state" data-state="running">In progress</span>
   <span class="fp-state" data-state="done">Done</span>
@@ -64,7 +64,7 @@ export default examples([
     react: (
       <div style={row}>
         <State variant="tint" state="waiting">
-          Needs you
+          Needs review
         </State>
         <State variant="tint" state="failed">
           Failed
@@ -79,7 +79,7 @@ export default examples([
       </div>
     ),
     html: `<div ${rowHtml}>
-  <span class="fp-state" data-state="waiting" data-variant="tint">Needs you</span>
+  <span class="fp-state" data-state="waiting" data-variant="tint">Needs review</span>
   <span class="fp-state" data-state="failed" data-variant="tint">Failed</span>
   <span class="fp-state" data-state="running" data-variant="tint">In progress</span>
   <span class="fp-state" data-state="done" data-variant="tint">Done</span>

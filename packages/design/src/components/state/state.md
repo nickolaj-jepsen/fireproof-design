@@ -6,12 +6,14 @@ fine and nobody asked. A row of green checks hides the one red cross.
 - **The word always says it.** Color and mark help people scan, and neither is enough alone: red and the accent are
   close, and some readers can't tell them apart.
 - **Yellow for a warning, never orange.** Orange can't be told from the accent.
-- **One variant in a list.** Mixing marks and tints makes two things out of one.
+- **One variant in a list.** Mixing marks and tints makes 2 things out of one.
 - **A tag isn't a button.** It never reacts to the pointer. To filter by state, use a
   [segmented choice](../segmented/).
 - **Say what is known.** While something loads, say "Loading" and not "0" or "Done".
 
 ## Which variant
+
+Set it with `variant`, or `data-variant`.
 
 | Variant           | Use it for                                             |
 | ----------------- | ------------------------------------------------------ |

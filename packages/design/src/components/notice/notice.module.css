@@ -17,10 +17,10 @@
   &[data-tone="danger"] {
     --_line: var(--fp-danger);
   }
-
-  & > p + p {
-    margin-block-start: var(--fp-space-2);
-  }
+}
+/* Without weight, so that a block with a margin of its own keeps it. */
+:where(.root > * + *) {
+  margin-block-start: var(--fp-space-2);
 }
 
 .title {
@@ -28,13 +28,16 @@
   font-weight: var(--fp-weight-strong);
 
   /* The words follow it without a gap: the title is their first line. */
-  .root > & + p {
+  & + * {
     margin-block-start: 0;
   }
 }
 
+/* Its buttons are taller than their words, which is space enough. */
 .actions {
   display: flex;
   flex-wrap: wrap;
+  align-items: baseline;
   gap: 0 var(--fp-space-5);
+  margin-block-start: 0;
 }

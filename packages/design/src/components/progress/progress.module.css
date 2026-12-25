@@ -1,0 +1,85 @@
+.root {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: baseline;
+  column-gap: var(--fp-space-4);
+  font-size: var(--fp-size-ui);
+  line-height: var(--fp-line-ui);
+
+  /* A little further from the words than the bar alone: a "g" would touch it. */
+  & > .bar {
+    grid-column: 1 / -1;
+    margin-block: calc((1rem - 2 * var(--fp-mark) - 2 * var(--fp-hair)) / 2);
+  }
+}
+
+.value {
+  color: var(--fp-text-soft);
+  font-family: var(--fp-mono);
+  font-size: var(--fp-size-label);
+  font-variant-ligatures: none;
+  font-variant-numeric: tabular-nums;
+  line-height: var(--fp-line-label);
+  text-align: end;
+}
+
+.bar {
+  --_fill: var(--fp-info);
+
+  display: block;
+  width: 100%;
+  /* With its margins it takes 8px of the page. */
+  height: calc(2 * var(--fp-mark) + 2 * var(--fp-hair));
+  margin-block: calc((0.5rem - 2 * var(--fp-mark) - 2 * var(--fp-hair)) / 2);
+  overflow: hidden;
+  border: var(--fp-hair) solid var(--fp-rule-control);
+  border-radius: var(--fp-radius-control);
+  background: none;
+  appearance: none;
+
+  @media (forced-colors: active) {
+    --_fill: Highlight;
+
+    forced-color-adjust: none;
+    border-color: CanvasText;
+  }
+
+  &::-webkit-progress-bar {
+    background: none;
+  }
+  &::-webkit-progress-value {
+    background: var(--_fill);
+  }
+  &::-moz-progress-bar {
+    background: var(--_fill);
+  }
+
+  /* How far is not known: dashes, which read as "not measured" also when they stand still. */
+  &:indeterminate {
+    --_dash: var(--fp-space-4);
+
+    background: repeating-linear-gradient(
+        90deg,
+        var(--_fill) 0 calc(var(--_dash) / 2),
+        transparent 0 var(--_dash)
+      )
+      0 0 / calc(100% + var(--_dash)) 100%;
+
+    &::-webkit-progress-value {
+      background: none;
+    }
+    &::-moz-progress-bar {
+      background: none;
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      animation: global(fp-progress-along) 1.6s linear infinite;
+    }
+  }
+}
+
+/* Named by hand: the build would list it with the classes. */
+@keyframes :global(fp-progress-along) {
+  from {
+    background-position-x: calc(-1 * var(--_dash));
+  }
+}

@@ -1,0 +1,23 @@
+.root {
+  max-width: var(--fp-measure);
+  /* The first line stands where the name in a list's first row would. */
+  padding-block: calc((var(--fp-row) - var(--fp-line-ui)) / 2);
+  color: var(--fp-text-soft);
+  font-size: var(--fp-size-ui);
+  line-height: var(--fp-line-ui);
+}
+
+.title {
+  color: var(--fp-text-strong);
+  font-weight: var(--fp-weight-strong);
+}
+
+.text {
+  text-wrap: pretty;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--fp-space-5);
+}

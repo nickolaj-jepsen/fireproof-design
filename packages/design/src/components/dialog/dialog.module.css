@@ -1,0 +1,124 @@
+.root {
+  /* From the top and not in the middle: the keyboard of a phone covers the lower half, and when an error makes the
+     dialog longer, what is above it stays where it was. */
+  --_top: max(var(--fp-gutter), 12svh);
+
+  width: min(var(--fp-dialog-width, 32rem), 100% - 2 * var(--fp-gutter));
+  max-width: none;
+  max-height: calc(100svh - var(--_top) - var(--fp-gutter));
+  margin: var(--_top) auto auto;
+  padding: 0;
+  overflow: hidden;
+  border: var(--fp-hair) solid var(--fp-rule-strong);
+  border-radius: var(--fp-radius-panel);
+  background: var(--fp-bg);
+  color: var(--fp-text);
+  font-family: var(--fp-serif);
+  font-size: var(--fp-size-ui);
+  line-height: var(--fp-line-ui);
+
+  &[open] {
+    display: flex;
+    flex-direction: column;
+  }
+  /* Black in both themes. Paper needs less of it to step back. */
+  &::backdrop {
+    background: light-dark(
+      color-mix(in srgb, var(--fp-text-on-accent) 35%, transparent),
+      color-mix(in srgb, var(--fp-text-on-accent) 60%, transparent)
+    );
+  }
+
+  /* A form around the body and the actions must not get between them and the height of the dialog. */
+  & > form {
+    display: contents;
+  }
+
+  @media (max-width: 40rem) {
+    --_top: var(--fp-gutter);
+  }
+}
+
+/* The veil doesn't reach the room that is kept for the scrollbar, and only the color of the page is drawn there, not
+   its image. So the color is what the veil makes of the page, and the image is the page as it was. */
+html:has(.root:modal) {
+  --_page: var(--fp-bg);
+
+  overflow: hidden;
+  background: linear-gradient(var(--_page), var(--_page))
+    light-dark(
+      color-mix(in srgb, var(--fp-text-on-accent) 35%, var(--_page)),
+      color-mix(in srgb, var(--fp-text-on-accent) 60%, var(--_page))
+    );
+
+  &:is([data-surface="panels"], :has(> body[data-surface="panels"])) {
+    --_page: var(--fp-bg-backdrop);
+  }
+}
+
+.head {
+  display: flex;
+  flex: none;
+  align-items: start;
+  justify-content: space-between;
+  gap: var(--fp-space-4);
+  padding: var(--fp-space-4) var(--fp-space-5) 0;
+
+  /* The drawing of a button without a frame ends on the edge of the text, and the button reaches past it. */
+  & > button {
+    flex: none;
+    margin-inline-end: calc((var(--fp-icon) - var(--fp-control)) / 2);
+    margin-block: calc((var(--fp-line-h3) - var(--fp-control)) / 2);
+  }
+}
+
+.title {
+  color: var(--fp-text-strong);
+  font-size: var(--fp-size-h3);
+  font-weight: var(--fp-weight-strong);
+  line-height: var(--fp-line-h3);
+  text-wrap: pretty;
+}
+
+.body {
+  flex: 0 1 auto;
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: var(--fp-space-2) var(--fp-space-5) var(--fp-space-4);
+  text-wrap: pretty;
+
+  /* One that can be longer than the screen: the keyboard can scroll it, and the text has an edge to go under. */
+  &[tabindex] {
+    margin-block-start: calc(var(--fp-space-3) - var(--fp-hair));
+    padding-block: var(--fp-space-4);
+    border-block: var(--fp-hair) solid var(--fp-rule);
+
+    &:last-child {
+      border-block-end: 0;
+    }
+    &:focus-visible {
+      outline-offset: calc(-1 * var(--fp-mark));
+    }
+  }
+}
+
+/* Without weight, so that a block with a margin of its own keeps it. */
+:where(.body > * + *) {
+  margin-block-start: var(--fp-space-4);
+}
+:where(.body > p + p) {
+  margin-block-start: var(--fp-space-2);
+}
+
+.actions {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  gap: var(--fp-space-3);
+  padding: var(--fp-space-3) var(--fp-space-5) calc(var(--fp-space-5) - var(--fp-hair));
+
+  .body[tabindex] + & {
+    padding-block-start: var(--fp-space-4);
+  }
+}
