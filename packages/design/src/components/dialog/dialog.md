@@ -48,5 +48,5 @@ is the `value` of the button. It has closed by then, so the state has to follow.
 ## For screen readers
 
 `aria-labelledby` gives it its name. Focus starts on the first thing that can have it, which is the close button. Put
-`autofocus` on the field when there is one, and never on the button that destroys something. With `open`, focus starts in
-the first field by itself, because React doesn't write `autoFocus` in the browser.
+`autofocus` on the field when there is one, and never on the button that destroys something. In React with `open`, focus
+starts in the first field by itself, because React doesn't write `autoFocus` in the browser.

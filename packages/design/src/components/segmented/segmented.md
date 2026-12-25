@@ -20,7 +20,7 @@ Use the frame among buttons and inputs. Use `underline` in a bar that has a line
 
 If the reader would share the view or go back to it, give it an address and use links: `SegmentedLink` in a
 `SegmentedNav`, or `fp-segmented-item` on an `<a>` in a `<nav>`. Mark the one they are on with `current`, or
-`aria-current="page"`. `link` draws it with the link of your router.
+`aria-current="page"`. In React, `link` draws it with the link of your router.
 
 Otherwise use radios: a `Segmented` with `options`, or `fp-segmented-item` on a `<label>`.
 
@@ -29,7 +29,8 @@ Otherwise use radios: a `Segmented` with `options`, or `fp-segmented-item` on a 
 <Segmented aria-label="View" value={view} onValueChange={setView} options={["parts", "assembled"]} />
 ```
 
-The first one is chosen unless `defaultValue` says another. `name` can only be left out when your state holds the value.
+The first one is chosen unless `defaultValue`, or `value` in Astro, says another. `name` can only be left out in React, when
+your state holds the value.
 
 CSS can follow the choice without script:
 

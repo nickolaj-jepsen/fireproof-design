@@ -14,6 +14,21 @@ shell, use a [command](../command/). Inside a sentence, a plain `<code>` is enou
 - **It stands on the page's own ground.** The colors of the code are made for it, and some can't be read on a darker
   one.
 
+## Lines by hand
+
+Put a line break between 2 `CodeLine`s, `{"\n"}`. In Astro the text has to stand on the same line as its tags, and a line
+that starts with spaces goes in braces, or a formatter takes them away:
+
+```astro
+<Code name="theme.json">
+  <CodeLine>{"{"}</CodeLine>
+  {"\n"}
+  <CodeLine mark="added">{'  "theme": "dark"'}</CodeLine>
+  {"\n"}
+  <CodeLine>{"}"}</CodeLine>
+</Code>
+```
+
 ## Colors
 
 Give `Code` the language and a `highlight`, and it colors the words. [Shiki](https://shiki.style) finds them, with the theme

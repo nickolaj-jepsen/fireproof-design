@@ -16,8 +16,8 @@ Use a button to do something on this page: save, copy, open a dialog. To send th
 
 ## Button or link
 
-With an `href` it is an `<a>`, so people can copy the address or open it in a new tab. `link` draws that one with the
-link of your router. Without an `href` it is a `<button>`.
+With an `href` it is an `<a>`, so people can copy the address or open it in a new tab. In React, `link` draws that
+one with the link of your router. Without an `href` it is a `<button>`.
 
 ## For the keyboard
 

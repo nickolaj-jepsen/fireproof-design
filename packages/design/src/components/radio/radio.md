@@ -14,7 +14,7 @@ Use radios when the reader picks one of 2 to 7 and has to compare them first. Wh
 - **Give each one a `hint`, or `fp-radio-hint`, or none of them.** It says what the choice means or costs, and is read
   out with it.
 
-## In React
+## As a component
 
 `RadioGroup` takes the choices as `options`, each with a `value`, a `label` and maybe a `hint`:
 
@@ -30,7 +30,7 @@ Use radios when the reader picks one of 2 to 7 and has to compare them first. Wh
 />
 ```
 
-`onValueChange` gives the chosen value. A single `Radio` is for a row of a table, and for a choice that holds markup in an
+In Astro it's `value` in place of `defaultValue`. In React, `onValueChange` gives the chosen value. A single `Radio` is for a row of a table, and for a choice that holds markup in an
 `.astro` file.
 
 ## For the keyboard

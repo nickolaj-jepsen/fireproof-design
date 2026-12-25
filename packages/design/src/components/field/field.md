@@ -1,5 +1,5 @@
 A field holds a control and its label together, and has a fixed place for a hint and an error. In HTML it's a `fp-field`
-around every control that takes an answer. In React, [input](../input/), [select](../select/) and the others draw it
+around every control that takes an answer. As components, [input](../input/), [select](../select/) and the others draw it
 themselves when they get a `label`.
 
 A few controls that answer one question, such as a width and a height, go in a `FieldSet`: the same class on a
@@ -58,10 +58,26 @@ const [sent, save] = useActionState(savePart, {});
 </Field>
 ```
 
-That doesn't work in an `.astro` file, where you write the HTML instead.
+## In Astro
+
+```astro
+<Input name="height" label="Layer height" hint="In millimeters." error={errors.height} />
+```
+
+It's the same, but the id is the `name` as it is. Set the `id` when 2 controls on a page have the same name, such as in 2
+forms, and on a `Textarea` or a `Select` with its label in a slot. A `FieldSet` needs an `id`, a `name` or a `prefix` for a
+hint or an error.
+
+`Field` goes around a control of your own, and you point to the hint and the error yourself:
+
+```astro
+<Field id="color" label="Color" hint="The filament that is loaded.">
+  <input type="color" id="color" name="color" aria-describedby="color-hint" />
+</Field>
+```
 
 ## For screen readers
 
 The hint and the error are read out with the control because its `aria-describedby` names them: `<id>-error` and
 `<id>-hint`, where `<id>` is the id of the control. Set `aria-invalid="true"` on the control when there is an error, and
-take it off when it's fixed. React does all of this.
+take it off when it's fixed. The components do all of this.

@@ -12,6 +12,8 @@ Use a plate for one picture in a page: a photo, a screenshot, a drawing, a video
   screen.
 - **Set `ground`, or `data-ground`, only for a picture without a background.** Use `raised` when the picture is hard to
   see on the page, and `none` for a line drawing. A photo needs neither.
+- **Put anything else inside**, in place of `src`: a video, an `svg`, or an `Image` of Astro or Next.js. `src` is an
+  address, so for a picture that you import in Astro it is `fog.src`.
 - **Link to the full size when people want the details**, such as for a wallpaper or a drawing with sizes. A picture
   that shows everything already is not a link.
 - **Set `maxHeight`, or `--fp-plate-height`, for a tall picture**, such as a phone's screen: at `70svh` it's all in

@@ -6,8 +6,8 @@ of others, a [state](../state/) is enough: "In progress".
 - **Name the step:** "Rendering wallpapers", not "Loading".
 - **Give a number people can use.** "4 of 12" says more than "33%". A percentage is for what has no unit, such as an
   upload.
-- **Leave `value` out when you don't know it.** A bar that stops at 99% is a lie people remember. In React a `max` of 0
-  does the same, such as before the files are counted.
+- **Leave `value` out when you don't know it.** A bar that stops at 99% is a lie people remember. In `Progress` a `max`
+  of 0 does the same, such as before the files are counted.
 - **Show nothing for the first second.** A bar that comes and goes makes a quick thing feel slow.
 - **When it's done, take it away** and show the result, or say it once: "Rendered 12 wallpapers".
 - **When it fails, take it away too**, and use a [notice](../notice/) that says how far it got.

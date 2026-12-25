@@ -34,7 +34,7 @@ your own button. The `id` can't be made up for you, because with 2 of the same t
 </Menu>
 ```
 
-An item with an `href` is a link, and `link` draws it with the link of your router. An item that opens a
+An item with an `href` is a link, and in React `link` draws it with the link of your router. An item that opens a
 [dialog](../dialog/) has `command` and `commandfor`, or sets your state.
 
 The menu stands under its button, or over it when there is no room below. In browsers from before 2026 it can open in

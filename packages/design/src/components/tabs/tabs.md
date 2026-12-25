@@ -17,11 +17,12 @@ The first element is a list of links, and each goes to the id of a panel. The pa
 that says the same as its tab. That is a list of links and some sections, which works as it is. The script makes tabs of
 it and hides the headings.
 
-In React, give `Tabs` an `aria-label` and the `tabs` as data. Or write the parts inside it, for panels with a lot in them
-and in Astro: a `TabList` with a `Tab` for each `TabPanel`. The `panel` of a tab is the `id` of its panel.
+Give `Tabs` an `aria-label` and the `tabs` as data. In React the `content` of each is in there too, and in Astro it goes in
+the slot with the `id` of the tab. Or write the parts inside it, for panels with a lot in them: a `TabList` with a `Tab` for
+each `TabPanel`. The `panel` of a tab is the `id` of its panel.
 
-When something else on the page opens a tab too, let your state hold the `id` of the open one, in `value` and
-`onValueChange`. React then does what the script does otherwise.
+In React, when something else on the page opens a tab too, let your state hold the `id` of the open one, in `value` and
+`onValueChange`. It then does without the script.
 
 The blocks in a panel get the space between them from the panel. A block with a margin of its own keeps it.
 

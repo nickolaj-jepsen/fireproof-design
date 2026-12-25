@@ -1,13 +1,28 @@
 # Fireproof
 
 A design system for sites and tools that stay quiet until something matters: tokens for a light and a dark theme, a
-stylesheet for each component, and React server components that write the same HTML.
+stylesheet for each component, and Astro and React components that write the same HTML.
 
 ```sh
 pnpm add @fireproofed/design
 ```
 
-## In React or Astro
+## In Astro
+
+```astro
+---
+import "@fireproofed/design/css/fonts.css";
+import "@fireproofed/design/css/core.css";
+import Button from "@fireproofed/design/astro/Button.astro";
+---
+
+<Button href="/start">Read the install steps</Button>
+```
+
+Each component brings its own stylesheet, and the few that need a script bring that too. A page gets those of the components
+it uses, and nothing else. They are written for Astro 7 and need no React.
+
+## In React
 
 ```tsx
 import "@fireproofed/design/css/fonts.css";
@@ -51,6 +66,7 @@ bundlers, see `dist/docs/type.md`.
 | Path                           | What it is                                                   |
 | ------------------------------ | ------------------------------------------------------------ |
 | `css/*`                        | `core.css`, one file for each component, or all in `all.css` |
+| `astro/*`                      | Astro components, one file for each                          |
 | `react`, `react/*`             | React server components                                      |
 | `scripts`, `scripts/*`         | What HTML and CSS can't do, for any framework                |
 | `react/markdown`, `rehype`     | Markdown drawn with the components, with or without React    |

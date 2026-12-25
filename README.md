@@ -1,7 +1,7 @@
 # Fireproof
 
 A design system for quiet, readable sites and apps: hairlines, square corners, a serif for reading and a mono for what you
-type. It has a light and a dark theme, and works as plain HTML and CSS, in React, and in anything else that writes HTML.
+type. It has a light and a dark theme, and works as plain HTML and CSS, in Astro, in React, and in anything else that writes HTML.
 
 I made it because the same design had been copied into 3 of my sites, and each copy had started to drift.
 
@@ -11,7 +11,19 @@ I made it because the same design had been copied into 3 of my sites, and each c
 npm install @fireproofed/design
 ```
 
-In React, Next.js or Astro:
+In Astro:
+
+```astro
+---
+import "@fireproofed/design/css/fonts.css";
+import "@fireproofed/design/css/core.css";
+import Button from "@fireproofed/design/astro/Button.astro";
+---
+
+<Button variant="primary">Save</Button>
+```
+
+In React or Next.js:
 
 ```tsx
 import "@fireproofed/design/css/fonts.css";
@@ -30,13 +42,13 @@ In plain HTML:
 <button type="button" class="fp-button" data-variant="primary">Save</button>
 ```
 
-Both give the same page. The React components are server components, and send no script to the browser.
+All 3 give the same page. A component is drawn on the server, and only the few that need a script send one to the browser.
 
 ## What is in it
 
 - **Tokens** in the [DTCG](https://www.designtokens.org/) format, for both themes, 2 densities and panels
 - **CSS** in one file for each component, or all in one
-- **React components** that write the same HTML
+- **Astro and React components** that write the same HTML
 - **Small scripts** for what HTML can't do alone: copying, filtering, tabs, the theme picker and a few more
 - **A guide** with principles, patterns, templates and a tone of voice
 - **`theme.json` and a Nix flake**, for a terminal, an editor or a desktop

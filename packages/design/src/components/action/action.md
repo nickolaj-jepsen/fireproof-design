@@ -21,7 +21,8 @@ In an [intro](../intro/), use its `actions`. Use `ActionRow`, or `fp-action-row`
 ## Link or button
 
 Give it an `href` when it goes to a page or a file. It's then an `<a>`: it works without script, and people can copy the
-address or open it in a new tab. `link` draws it with the link of your router. Without an `href` it's a `<button>`, for
+address or open it in a new tab. In React, `link` draws it with the link of your router.
+Without an `href` it's a `<button>`, for
 what happens on this page.
 
 An action that isn't available is a button with `aria-disabled="true"`, and the hint says why. That does not stop a

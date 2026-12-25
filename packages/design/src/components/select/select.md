@@ -17,8 +17,9 @@ something has to be typed, use an [input](../input/).
 It's a real select. In a browser that lets us draw the list, it follows the theme and marks the chosen option with the
 accent. Elsewhere the system shows its own, which works just as well.
 
-`Select` takes the answers as `options`, or as `<option>` elements when they are in groups. `onValueChange` gives the
-chosen one, and TypeScript knows which there are:
+`Select` takes the answers as `options`, or as `<option>` elements when they are in groups. In Astro,
+`value` says which one is chosen from the start, or `selected` on an `<option>`. In React, `onValueChange` gives the chosen
+one, and TypeScript knows which there are:
 
 ```tsx
 <Select label="Quality" name="quality" options={["draft", "normal", "fine"]} defaultValue="normal" />

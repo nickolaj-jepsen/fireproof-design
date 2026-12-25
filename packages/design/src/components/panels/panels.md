@@ -42,7 +42,7 @@ scrolling areas on a phone get in the way of each other.
 ## For the keyboard and screen readers
 
 A body that scrolls and has links or controls in it can be reached through them. One with only text needs
-`tabindex="0"`, `role="region"` and a name, or someone without a mouse can't scroll it. In React they go in `bodyProps`.
+`tabindex="0"`, `role="region"` and a name, or someone without a mouse can't scroll it. `Panel` takes them in `bodyProps`.
 
 When the panels are all of the page, make them the `<main>` with the id `main`, or set `as="main"`, so that "Skip to
 content" has somewhere to go. A panel is a `<section>`. `as` makes it an `<aside>`, which needs an `aria-label`, or a

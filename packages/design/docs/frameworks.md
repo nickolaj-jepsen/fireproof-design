@@ -1,5 +1,5 @@
-The HTML is the design system. The stylesheets, the scripts and the React components are all written against it, so a page
-in any language that gives the same HTML looks and works the same.
+The HTML is the design system. The stylesheets, the scripts, and the Astro and React components are all written against it,
+so a page in any language that gives the same HTML looks and works the same.
 
 ## Plain HTML
 
@@ -91,34 +91,68 @@ A link that wants something else than `href`, such as `to`, needs a small compon
 
 ## Astro
 
-Use the React components without a `client:` directive. They become plain HTML in the build:
-
 ```astro
 ---
 import "@fireproofed/design/css/fonts.css";
 import "@fireproofed/design/css/core.css";
-import { Button } from "@fireproofed/design/react";
+import Button from "@fireproofed/design/astro/Button.astro";
+import Item from "@fireproofed/design/astro/Item.astro";
+import ItemList from "@fireproofed/design/astro/ItemList.astro";
+import State from "@fireproofed/design/astro/State.astro";
 ---
 
+<ItemList>
+  <Item name="spellfix" href="/spellfix" text="Suggests fixes for misspelled words.">
+    <State slot="meta" state="done">Installed</State>
+  </Item>
+</ItemList>
 <Button href="/start">Read the install steps</Button>
-<script>
-  import { start } from "@fireproofed/design/scripts";
-  start();
-</script>
 ```
 
-Markup for a prop goes in a slot with the name of the prop:
+Put the 2 stylesheets in the layout, and also [load the fonts first](type.md). The components are written for Astro 7, and
+need no React. They have the same names and props as in React, apart from this:
+
+- **One import for each component,** from a path of its own. There is no index, because Astro puts the CSS of everything a
+  page can reach on that page, also of what it never draws.
+- **Markup goes in a slot** with the name of the prop, as `meta` does above. For more than one element, use a
+  `<Fragment slot="meta">`. A slot wins over the prop, unless it turns out to be empty. For HTML that you have as text, put a
+  `<Fragment set:html={html} />` in it.
+- **Attributes have the names of HTML:** `class`, `for`, and `value` and `checked` in place of `defaultValue` and
+  `defaultChecked`.
+- **Ids aren't made up.** A control with a `label` takes its `name` for one, unless it gets an `id`. A `Table` with a
+  `caption` and a `Progress` need an `id`, and so does a `FieldSet` with a hint or an error.
+- **Scripts come along.** A component that needs one brings its own, and only to the pages it's drawn on. A page can call
+  `start()` too, but that sends all of them. Only the theme picker needs a line in the `<head>`, as in
+  [its guide](../src/components/theme/theme.md).
+- **There is no `link` prop, and no state.** Astro's router works with a plain `<a>`, and a script of the page listens to
+  the controls as to any others.
+
+Props for a size, such as `minWidth` and `columns`, become a `style` attribute. With a Content Security Policy they need
+`style-src-attr 'unsafe-inline'`.
+
+A component that draws a list from data takes the markup of each entry in a slot with the name of that entry. In `Tabs`
+that is the id:
 
 ```astro
-<Item name="spellfix" href="/spellfix" text="Suggests fixes for misspelled words.">
-  <State slot="meta" state="done">Installed</State>
-</Item>
+<Tabs
+  aria-label="Install with"
+  tabs={[
+    { id: "nix", label: "Nix" },
+    { id: "npm", label: "npm" },
+  ]}
+>
+  <Command slot="nix" command="nix profile install nixpkgs#ember" />
+  <Command slot="npm" command="npm install --global ember" />
+</Tabs>
 ```
 
-A prop that takes a list can't hold markup in Astro. `Tabs` has `TabList`, `Tab` and `TabPanel` for that.
+Astro removes line breaks between elements, as JSX does. Where a space counts, write `{" "}`. With another `compressHTML`
+than the default there can be a space where the design has none, also between 2 `CodeLine`s.
 
-Or write the classes yourself, and import `@fireproofed/design/css/all.css`. For Markdown pages and their code, see
-[Markdown](markdown.md).
+The React components work in Astro too, without a `client:` directive. Use them only for a page that is in React already.
+Such a page has to call `start()` from `@fireproofed/design/scripts` in a `<script>`, or tabs, copy buttons and the others
+that need one do nothing.
+For Markdown pages and their code, see [Markdown](markdown.md).
 
 ## Svelte, Solid, Vue and others
 

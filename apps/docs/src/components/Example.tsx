@@ -33,7 +33,7 @@ export const idOf = (name: string): string =>
     .replaceAll(/^-|-$/g, "");
 
 /**
- * One example: drawn from its HTML, which is the contract, with the source of both versions under it. `about` is
+ * One example: drawn from its HTML, which is the contract, with the source of each version under it. `about` is
  * already HTML.
  */
 export function Example({
@@ -71,6 +71,18 @@ export function Example({
                 label={`${example.name}, HTML`}
                 lang="html"
                 text={example.html}
+              />
+            ),
+          },
+          {
+            id: `${id}-astro`,
+            label: "Astro",
+            content: (
+              <Source
+                name={`${component}.astro`}
+                label={`${example.name}, Astro`}
+                lang="astro"
+                text={example.astro}
               />
             ),
           },

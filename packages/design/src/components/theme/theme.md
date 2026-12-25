@@ -33,7 +33,8 @@ export default function Layout({ children }: { children: ReactNode }) {
 }
 ```
 
-**Astro.** `is:inline` keeps Astro from moving it to a file:
+**Astro.** `is:inline` keeps Astro from moving it to a file. `data-astro-rerun` runs it again after `<ClientRouter />` has
+changed the page, which otherwise takes the theme away:
 
 ```astro
 ---
@@ -41,7 +42,7 @@ import { themeInit } from "@fireproofed/design/scripts";
 ---
 
 <head>
-  <script is:inline set:html={themeInit} />
+  <script is:inline data-astro-rerun set:html={themeInit} />
 </head>
 ```
 
@@ -60,8 +61,8 @@ A site with a content security policy has to allow it, by its hash or a nonce.
 
 ## How it works
 
-`start()` from the scripts, which the React component and `auto.js` call, listens to the radios inside `[data-fp-theme]`. It
-sets `data-theme` on `<html>`, or removes it for "System", and other open tabs follow. Without script the picker can't
+The shared script listens to the radios inside `[data-fp-theme]`. The components bring it, and elsewhere `auto.js` or
+`start()` does. It sets `data-theme` on `<html>`, or removes it for "System", and other open tabs follow. Without script the picker can't
 work, so `data-fp-script` hides it.
 
 ## For screen readers

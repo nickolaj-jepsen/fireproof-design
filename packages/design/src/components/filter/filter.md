@@ -95,8 +95,8 @@ Give the plural in `things`, and the words around it:
 | `message`    | `FilterNone` | `No wallpapers match “{term}”.` |
 | `clearLabel` | `FilterNone` | `Clear the search`              |
 
-`Filter` draws a `FilterNone` by itself. Give it your own in `none`. In HTML the words are in the markup, and
-`data-fp-filter-count` holds the wording of the count.
+`Filter` draws a `FilterNone` by itself. Give it your own in `none`, which is a slot in Astro. In HTML the words are
+in the markup, and `data-fp-filter-count` holds the wording of the count.
 
 ## For screen readers
 

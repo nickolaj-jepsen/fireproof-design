@@ -18,7 +18,7 @@ Use a link to go to another page, or to another place on this one. To do somethi
 In a sentence, an `<a>` without a class looks the same as `Link`, or `fp-link`. That is for links from Markdown. Use the
 class for `quiet` and `external`, or where a component around it takes the line away.
 
-`link` draws it with the link of your router.
+In React, `link` draws it with the link of your router.
 
 ## For screen readers
 

@@ -3,13 +3,15 @@
 A component is one folder in `src/components/`. Read `button`, `list`, `notice` and `field` first: they are the
 reference for everything below.
 
-| File                  | What it holds                                                                                 |
-| --------------------- | --------------------------------------------------------------------------------------------- |
-| `<name>.module.css`   | The styles. `.root` is published as `fp-<name>` and `.part` as `fp-<name>-<part>`.            |
-| `<name>.tsx`          | The React components.                                                                         |
-| `<name>.contract.ts`  | What is public: the class names, the attributes, the custom properties, the scripts it needs. |
-| `<name>.examples.tsx` | Each example in React and in HTML. A test holds the two to the same markup.                   |
-| `<name>.md`           | The guide: when to use it, the rules with their reasons, and what assistive technology needs. |
+| File                    | What it holds                                                                                 |
+| ----------------------- | --------------------------------------------------------------------------------------------- |
+| `<name>.module.css`     | The styles. `.root` is published as `fp-<name>` and `.part` as `fp-<name>-<part>`.            |
+| `<name>.contract.ts`    | What is public: the class names, the attributes, the custom properties, the scripts it needs. |
+| `<name>.tsx`            | The React components.                                                                         |
+| `<Name>.astro`          | The same components for Astro, a file for each.                                               |
+| `<name>.examples.tsx`   | Each example in React and in HTML. A test holds the two to the same markup.                   |
+| `<name>.examples.astro` | The same examples in Astro, by the same names. A test holds them to that HTML too.            |
+| `<name>.md`             | The guide: when to use it, the rules with their reasons, and what assistive technology needs. |
 
 ## Styles
 
@@ -62,6 +64,30 @@ reference for everything below.
 - What needs a name for a screen reader asks for it in its types. `test/types.tsx` has the mistakes that types refuse.
 - React writes `commandfor`, `command` and `popoverTarget` through to the DOM.
 
+## Astro
+
+Written by hand, because what is quick in Astro is not what a translation of React gives. `item`, `button` and `copy` are
+the reference. `src/astro.ts` has the helpers.
+
+- Write `<a>` and `<span>` out in 2 branches. `<Tag>` with a name in a variable takes a slow path in Astro, and only a
+  heading that is not on its usual level is worth it.
+- No `await` between the `---`. It makes Astro wait for the component before it draws what comes after.
+- What can be a slot or a prop goes through `fill()`, and through `part()` when its element is only there with something in
+  it. A `<slot>` with the prop as its fallback shows nothing when the slot turns out to be empty.
+- Something a component can't do without is checked with `need()` or `needSlot()`.
+- A control reads its label, hint and error with `read()`, which says whether it stands in a field and makes the ids.
+- A component without a bare `<slot />` types its `children` as `OnlySlots`. `never` refuses 2 slots at once.
+- A component that has its `class` on another element than `{...rest}` puts `{...scope(rest, more)}` there too, or a scoped
+  `<style>` of the page doesn't reach it.
+- Write class names in full, `class="fp-item-name"`, and import the stylesheet only for its effect. Import nothing that isn't
+  drawn: each import is CSS on the page.
+- `{...rest}` goes first in the tag. Of 2 equal attributes the first one counts, so what a page may change is a default
+  between the `---`, as `type = "button"` is.
+- A `<script>` calls `run()` with only what the component needs. Put it inside the outer element, where no selector counts
+  the children. Never put markup with a script in a variable or a list: the compiler then drops it without a word.
+- Props are named as in React, and attributes as in HTML.
+- An example shows its whole source on the site, so it has nothing but imports between the `---`.
+
 ## The contract
 
 - Name every attribute a page has to write, also `role`, `aria-label`, `tabindex` and `data-fp-*`: in `element`, in the
@@ -91,8 +117,8 @@ Run these in `packages/design`. The pictures need Chromium: `nix develop` has it
 
 ```sh
 node scripts/css.ts                                              # types of the class names, after a change to a .module.css
-FP_ONLY=<name> pnpm exec vitest run components                   # the contract
-pnpm exec tsc -p .
+FP_ONLY=<name> pnpm exec vitest run components astro             # the contract, and Astro against React and the HTML
+pnpm exec tsc -p . --runExternalCode                             # that flag is for the .astro files
 node scripts/shot.ts <name> --out /tmp/shots                     # pictures in both themes, wide and phone
 node scripts/shot.ts <name> --out /tmp/shots --surface panels --density compact
 ```

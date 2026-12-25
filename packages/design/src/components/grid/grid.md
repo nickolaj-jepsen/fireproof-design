@@ -15,6 +15,11 @@ quicker to read and takes less space. For a few pictures of one thing, use a [ga
 - **Use `fit="contain"`, or `data-fit="contain"`, for parts and drawings**, where a cut edge would hide something.
   Photos fill the frame.
 
+## With Astro's Image
+
+With `responsiveStyles` in the config, Astro sets a size on each `Image` that wins over the one of the frame. Give it
+`layout="none"` here, and in a [gallery](../gallery/).
+
 ## For screen readers
 
 The name is the link, so a picture beside it has an empty `alt`. Write one only when the picture shows something the

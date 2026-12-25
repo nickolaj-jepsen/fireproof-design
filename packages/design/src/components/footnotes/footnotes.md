@@ -5,7 +5,7 @@ it is a warning, use a [notice](../notice/).
 
 - **The text has to make sense without it.** Most people never open a note.
 - **Put the number after the comma or the period**, with no space before it. It then stays with the word when the line
-  breaks.
+  breaks. In Astro, keep the sentence in a `<p>`, or a line break before `FootnoteRef` becomes a space.
 - **Never put it right after a number.** "40" with a small 1 looks like "401".
 - **Number them in the order they appear**, from 1. The list counts by itself, and the number in the text has to match.
 - **Keep a note to 1 or 2 sentences.** A longer one is a section that wants a heading.

@@ -24,6 +24,14 @@ Photos of one shape look better without the space. Set `fit="cover"` and `ratio=
 With 2 to 6 sets, such as a part and what it's made of, there is a choice above the pictures. Each set remembers which
 picture was chosen. `actions` puts buttons beside the choice.
 
+## Something else than a file
+
+A video, or an `Image` of Astro or Next.js, takes the place of the large picture. In React it is the `picture` of its
+entry. In Astro it goes in a slot with the name of the picture, `picture:Front`, and a caption with markup in
+`caption:Front`. With sets the name of the set comes first: `picture:Night:Harbor`. The entry then has no `src`, and needs
+a `thumb`. Give it `full` as well when it should open in the large view. All 3 are addresses, so for a picture that you
+import in Astro they are `front.src`.
+
 ## The large view
 
 "Expand", or a click on the picture, opens it as large as the window. The arrow keys, the buttons and a swipe go to the

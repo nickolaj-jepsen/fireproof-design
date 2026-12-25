@@ -11,9 +11,17 @@ reads it, and where they are while they do. For links to other pages, use a [nav
 
 ## The headings
 
-Give `headings` what a Markdown tool gives: a list of `{ depth, slug, text }`. Astro's `getHeadings()` returns just
-that. With another tool, rehype-slug puts an `id` on each heading, and that `id` is the `slug`. Leave out the depths you
-don't want in the list.
+Give `headings` what a Markdown tool gives: a list of `{ depth, slug, text }`. In Astro that is
+`headings` from `render(entry)`, or `getHeadings()` of a Markdown file. There a heading with markup goes in a slot named
+after its `slug`. With another tool, rehype-slug puts an `id` on each heading, and that `id` is the `slug`.
+
+Leave out the depths you don't want in the list, and in a text with footnotes also the hidden heading above them:
+
+```astro
+<Contents headings={headings.filter((h) => h.depth < 4 && h.slug !== "footnote-label")} />
+```
+
+Vite can warn about `:target-current` when it makes the CSS smaller. The rule arrives as it should.
 
 ## In a narrow page
 

@@ -9,6 +9,7 @@ name, a line of facts, and a sentence if it needs one.
 - **Set `metaWidth`, or `--fp-item-meta`, on the list** when the facts have different lengths. They then line up as
   columns.
 - **No dots or slashes between facts.** The space does it.
+- **An item always stands in a list**, also when there is only one: `ItemList`, or a `ul` with `fp-item-list`.
 
 ## Beside what is open
 

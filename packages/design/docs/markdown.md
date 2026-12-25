@@ -44,7 +44,8 @@ To draw something in your own way, add it after them: `components={{ ...componen
 
 ## In Astro, and without React
 
-`rehypeFireproof` does the same to the HTML, in every tool that takes rehype plugins:
+`rehypeFireproof` does the same to the HTML, in every tool that takes rehype plugins. For Astro, also install
+`@astrojs/markdown-remark`:
 
 ```js
 import { unified } from "@astrojs/markdown-remark";
@@ -61,7 +62,8 @@ export default defineConfig({
 ```
 
 The page needs `css/prose.css`, and `code.css`, `copy.css`, `command.css`, `table.css` and `link.css` for what the text
-has. `all.css` has them all. Put the text in a `fp-prose`, and [start the scripts](frameworks.md) for the copy button.
+has. `all.css` has them all. Put the text in a `fp-prose`, and [start the scripts](frameworks.md) for the copy button. In
+Astro, [`Prose`](../src/components/prose/prose.md) brings its own stylesheet, but not those of what is in the text.
 
 Code that another plugin has colored before this one keeps its colors, and gets the frame.
 

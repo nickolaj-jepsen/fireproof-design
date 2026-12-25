@@ -18,7 +18,7 @@ Any component can go between the paragraphs. It keeps its own look, and prose se
 inside a component is not touched.
 
 A plain table scrolls by itself on a phone, but the keyboard can't reach that everywhere. Put a wide one in a
-[table](../table/).
+[table](../table/), and let [`rehypeFireproof`](../../../docs/markdown.md) do that for the ones in Markdown.
 
 ## Which element
 
@@ -37,4 +37,17 @@ Set `size`, or `data-size`.
 ## Footnotes
 
 Prose needs the stylesheet of [footnotes](../footnotes/), which also styles the ones that GitHub-flavored Markdown
-makes.
+makes. In Astro it comes along.
+
+## From Markdown
+
+In Astro, put the `<Content />` of an entry in it, or HTML that you have as text:
+
+```astro
+<Prose as="article">
+  <Content />
+</Prose>
+<Prose size="small">
+  <Fragment set:html={html} />
+</Prose>
+```
