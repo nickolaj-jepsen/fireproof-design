@@ -1,0 +1,19 @@
+---
+import "@fireproofed/design/css/fonts.css";
+import "@fireproofed/design/css/core.css";
+import { Code } from "astro:components";
+import { Button, State } from "@fireproofed/design/react";
+import { fireproof } from "@fireproofed/design/shiki";
+---
+
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Astro</title>
+  </head>
+  <body>
+    <Button variant="primary">Save</Button>
+    <State state="done">Done</State>
+    <Code code={'const size = "4K"; // the largest'} lang="ts" theme={fireproof} />
+  </body>
+</html>

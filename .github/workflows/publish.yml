@@ -1,0 +1,31 @@
+name: Publish
+
+# A tag such as v0.1.0 publishes that version. npm trusts this workflow by name (Trusted Publishing), so there is
+# no token to keep. Set it up once in the settings of the package on npmjs.com.
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      id-token: write
+    environment: npm
+    env:
+      CHROMIUM: /usr/bin/google-chrome
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+      - name: The tag is the version in package.json
+        run: test "v$(node -p 'require("./packages/design/package.json").version')" = "$GITHUB_REF_NAME"
+      - run: pnpm check
+      - run: pnpm test:consumers
+      - run: pnpm --filter @fireproofed/design publish --access public --provenance --no-git-checks

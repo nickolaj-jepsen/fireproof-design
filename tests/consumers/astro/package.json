@@ -1,0 +1,14 @@
+{
+  "name": "consumer-astro",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "astro build"
+  },
+  "dependencies": {
+    "@astrojs/react": "7.1.11",
+    "astro": "7.5.3",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  }
+}
