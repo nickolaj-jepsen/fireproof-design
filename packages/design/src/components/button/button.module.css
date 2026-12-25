@@ -1,0 +1,71 @@
+.root {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--fp-space-2);
+  min-height: var(--fp-control);
+  padding: calc((var(--fp-control) - var(--fp-line-label)) / 2 - var(--fp-hair))
+    calc(var(--fp-space-3) - var(--fp-hair));
+  border: var(--fp-hair) solid var(--fp-rule-control);
+  border-radius: var(--fp-radius-control);
+  background: none;
+  color: var(--fp-text);
+  font-family: var(--fp-mono);
+  font-size: var(--fp-size-label);
+  font-variant-ligatures: none;
+  line-height: var(--fp-line-label);
+  text-align: center;
+  cursor: pointer;
+  transition:
+    background-color var(--fp-fade),
+    color var(--fp-fade);
+
+  &:hover {
+    background: var(--fp-bg-fill);
+    color: var(--fp-text-strong);
+  }
+
+  &[data-variant="primary"] {
+    border-color: transparent;
+    background: var(--fp-accent);
+    color: var(--fp-text-on-accent);
+    font-weight: var(--fp-weight-name);
+
+    &:hover {
+      background: var(--fp-accent-hover);
+    }
+  }
+
+  &[data-variant="underline"] {
+    padding-inline: 0;
+    border-inline: 0;
+    border-color: transparent;
+    text-decoration: underline var(--fp-hair) var(--fp-rule-control);
+    text-underline-offset: 0.3em;
+
+    &:hover {
+      background: none;
+      text-decoration-color: currentColor;
+    }
+  }
+
+  &[data-variant="icon"] {
+    width: var(--fp-control);
+    padding: 0;
+    border-color: transparent;
+  }
+
+  /* Off, but still readable: the reader has to see what they cannot do. */
+  &:is(:disabled, [aria-disabled="true"]) {
+    border-color: var(--fp-rule);
+    background: none;
+    color: var(--fp-text-quiet);
+    font-weight: inherit;
+    text-decoration-color: transparent;
+    cursor: not-allowed;
+
+    &:is([data-variant="underline"], [data-variant="icon"]) {
+      border-color: transparent;
+    }
+  }
+}

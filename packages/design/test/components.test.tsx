@@ -1,0 +1,113 @@
+/**
+ * Holds every component to its contract: React gives the documented HTML, every class and value that exists is
+ * described and shown, and the CSS takes its values from tokens. FP_ONLY=button,state checks only those.
+ */
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import { renderToStaticMarkup } from "react-dom/server";
+import { describe, expect, test } from "vitest";
+import { sheet } from "../scripts/css.ts";
+import { tokensCss } from "../scripts/tokens.ts";
+import type { Contract, Example } from "../src/contract.ts";
+import { outline } from "./html.ts";
+
+const only = process.env.FP_ONLY?.split(",");
+const contracts = import.meta.glob<{ default: Contract }>("../src/components/*/*.contract.ts");
+const lists = import.meta.glob<{ default: Example[] }>("../src/components/*/*.examples.tsx");
+const modules = import.meta.glob<Record<string, unknown>>([
+  "../src/components/*/*.tsx",
+  "!../src/components/*/*.examples.tsx",
+]);
+
+const nameOf = (path: string): string => path.split("/").at(-2) ?? "";
+const names = Object.keys(contracts)
+  .map(nameOf)
+  .filter((n) => !only || only.includes(n))
+  .toSorted();
+const at = (name: string, file: string): string => `../src/components/${name}/${name}.${file}`;
+const sheets = new Map((await sheet()).map((s) => [s.name, s]));
+const tokens = new Set([...tokensCss().matchAll(/(--fp-[\w-]+):/g)].map((m) => m[1] ?? ""));
+const UTILITIES = ["fp-visually-hidden"];
+
+describe.each(names)("%s", async (name) => {
+  const contract = (await contracts[at(name, "contract.ts")]?.())?.default as Contract;
+  const list = (await lists[at(name, "examples.tsx")]?.())?.default as Example[];
+  const css = sheets.get(name);
+  const seen = list.map((e) => outline(e.html).seen);
+  const classes = new Set(seen.flatMap((s) => [...s.classes]));
+  const attributes = new Set(seen.flatMap((s) => [...s.attributes]));
+
+  test("has the name of its folder and a guide", () => {
+    expect(contract.name).toBe(name);
+    const guide = readFileSync(join(import.meta.dirname, at(name, "md")), "utf8");
+    expect(guide).not.toMatch(/^# /m);
+    expect(contract.summary).toMatch(/^[A-Z].*\.$/);
+    expect(contract.summary.length).toBeLessThanOrEqual(100);
+  });
+
+  test.each(list.map((e) => [e.name, e] as const))("React gives the HTML of: %s", (_, example) => {
+    expect(outline(renderToStaticMarkup(example.react)).text).toBe(outline(example.html).text);
+  });
+
+  test("describes every class it has, and has every class it describes", () => {
+    const parts = Object.keys(css?.classes ?? {}).filter((c) => c !== "root");
+    expect(parts.toSorted()).toEqual(Object.keys(contract.parts ?? {}).toSorted());
+  });
+
+  test("shows every class", () => {
+    const missing = Object.values(css?.classes ?? {}).filter((c) => !classes.has(c));
+    expect(missing).toEqual([]);
+  });
+
+  test("shows only classes that exist, and names the components it uses", () => {
+    const allowed = new Set([
+      ...UTILITIES,
+      ...[name, ...(contract.uses ?? [])].flatMap((n) =>
+        Object.values(sheets.get(n)?.classes ?? {}),
+      ),
+    ]);
+    const own = [...classes].filter((c) => c.startsWith("fp-") && !allowed.has(c));
+    // Examples may put other components inside. Those have to exist too.
+    const all = new Set([...sheets.values()].flatMap((s) => Object.values(s.classes)));
+    expect(own.filter((c) => !all.has(c))).toEqual([]);
+  });
+
+  test("shows every value of every attribute", () => {
+    const missing = Object.entries(contract.attributes ?? {}).flatMap(
+      ([attribute, { values, default: fallback }]) => {
+        if (values === "boolean" || values === "text")
+          return [...attributes].some((a) => a === attribute || a.startsWith(`${attribute}=`))
+            ? []
+            : [attribute];
+        return values
+          .filter((v) => v !== fallback && !attributes.has(`${attribute}=${v}`))
+          .map((v) => `${attribute}=${v}`);
+      },
+    );
+    expect(missing).toEqual([]);
+  });
+
+  test("exports the React components it names", async () => {
+    const module = await modules[at(name, "tsx")]?.();
+    expect(Object.keys(module ?? {}).toSorted()).toEqual([...contract.react].toSorted());
+  });
+
+  test("takes its values from tokens", () => {
+    // The drawings are data, and hold a color that never shows.
+    const text = (css?.css ?? "")
+      .replace(/url\("data:[^"]*"\)/g, "")
+      .replace(/\/\*[\s\S]*?\*\//g, "");
+    expect(text.match(/#[0-9a-f]{3,8}\b|\b(?:rgb|hsl|oklch|oklab|lch|lab)a?\(/gi) ?? []).toEqual(
+      [],
+    );
+    expect(text.match(/\b(?:box-shadow|text-shadow|filter):/g) ?? []).toEqual([]);
+    const own = new Set([
+      ...Object.keys(contract.properties ?? {}),
+      ...[...sheets.values()].flatMap((s) =>
+        [...s.css.matchAll(/(--fp-[\w-]+):/g)].map((m) => m[1] ?? ""),
+      ),
+    ]);
+    const used = [...text.matchAll(/var\((--fp-[\w-]+)/g)].map((m) => m[1] ?? "");
+    expect(used.filter((p) => !tokens.has(p) && !own.has(p))).toEqual([]);
+  });
+});

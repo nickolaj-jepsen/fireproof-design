@@ -1,0 +1,86 @@
+.root {
+  --_ink: var(--fp-text-soft);
+  --_fill: var(--fp-bg-fill);
+  --_on-fill: var(--fp-text);
+
+  display: inline-flex;
+  align-items: center;
+  gap: var(--fp-space-2);
+  color: var(--_ink);
+  font-family: var(--fp-mono);
+  font-size: var(--fp-size-label);
+  font-variant-ligatures: none;
+  font-weight: var(--fp-weight-text);
+  line-height: var(--fp-line-label);
+  white-space: nowrap;
+
+  /* The mark. The word beside it says the same, so nothing is lost without it. */
+  &[data-state]::before {
+    content: "";
+    flex: none;
+    width: 0.8em;
+    height: 0.8em;
+    background: currentColor;
+    mask: var(--_mark) center / contain no-repeat;
+
+    @media (forced-colors: active) {
+      forced-color-adjust: none;
+      background: CanvasText;
+    }
+  }
+
+  &[data-state="done"] {
+    --_ink: var(--fp-success);
+    --_fill: var(--fp-success-fill);
+    --_on-fill: var(--fp-success-on-fill);
+    --_mark: icon("mark-done");
+  }
+  &[data-state="failed"] {
+    --_ink: var(--fp-danger);
+    --_fill: var(--fp-danger-fill);
+    --_on-fill: var(--fp-danger-on-fill);
+    --_mark: icon("mark-failed");
+  }
+  &[data-state="running"] {
+    --_ink: var(--fp-info);
+    --_fill: var(--fp-info-fill);
+    --_on-fill: var(--fp-info-on-fill);
+    --_mark: icon("mark-running");
+  }
+  &:is([data-state="waiting"], [data-state="warning"]) {
+    --_ink: var(--fp-warning);
+    --_fill: var(--fp-warning-fill);
+    --_on-fill: var(--fp-warning-on-fill);
+    --_mark: icon("mark-waiting");
+  }
+  &[data-state="warning"] {
+    --_mark: icon("mark-warning");
+  }
+  &:is([data-state="queued"], [data-state="off"]) {
+    --_mark: icon("mark-queued");
+  }
+  &[data-state="on"] {
+    --_mark: icon("mark-on");
+  }
+
+  &:is([data-variant="tag"], [data-variant="tint"]) {
+    padding-inline: var(--fp-space-2);
+    border-radius: var(--fp-radius-control);
+    font-size: var(--fp-size-tag);
+    line-height: var(--fp-line-tag);
+
+    &::before {
+      content: none;
+    }
+  }
+  &[data-variant="tag"] {
+    border: var(--fp-hair) solid currentColor;
+  }
+  /* As tall as the framed tag, which has a hairline on each side. */
+  &[data-variant="tint"] {
+    border: var(--fp-hair) solid transparent;
+    background: var(--_fill);
+    background-clip: border-box;
+    color: var(--_on-fill);
+  }
+}

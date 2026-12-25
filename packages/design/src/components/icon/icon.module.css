@@ -1,0 +1,21 @@
+/* The drawings themselves are added by the build, one rule per icon in src/icons.ts. */
+.root {
+  display: inline-block;
+  flex: none;
+  width: var(--fp-icon);
+  height: var(--fp-icon);
+  background: currentColor;
+  mask: var(--fp-icon-shape) center / contain no-repeat;
+
+  @media (forced-colors: active) {
+    forced-color-adjust: none;
+    background: CanvasText;
+
+    :any-link & {
+      background: LinkText;
+    }
+    :is(button, summary) & {
+      background: ButtonText;
+    }
+  }
+}

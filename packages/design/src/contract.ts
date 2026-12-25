@@ -1,0 +1,55 @@
+import type { ReactNode } from "react";
+
+export type Group = "page" | "content" | "controls" | "feedback";
+
+export interface Attribute {
+  /** The React prop that sets it. Left out when the names are the same. */
+  prop?: string;
+  /** The values it takes, `boolean` when it is there or not, or `text` for anything else. */
+  values: readonly string[] | "boolean" | "text";
+  /** What it means when it is not there. */
+  default?: string;
+  about: string;
+}
+
+/**
+ * What a component is, whatever draws it. The class names, attributes and markup listed here are public: a
+ * wrapper for another framework is right when it gives the HTML of the examples.
+ */
+export interface Contract {
+  /** The folder, the stylesheet, and the class after `fp-`. */
+  name: string;
+  title: string;
+  group: Group;
+  /** What it does, in one sentence. */
+  summary: string;
+  /** The element its class goes on. */
+  element: string;
+  /** What each class after `fp-<name>-` is for. */
+  parts?: Record<string, string>;
+  /** Attributes that belong to the component, on its root unless `about` says otherwise. */
+  attributes?: Record<string, Attribute>;
+  /** Custom properties a page may set. */
+  properties?: Record<string, string>;
+  /** Other components whose stylesheets it needs. */
+  uses?: readonly string[];
+  /** The shared scripts it needs. Everything else about it works without script. */
+  scripts?: readonly string[];
+  /** The React components it exports. */
+  react: readonly string[];
+}
+
+export interface Example {
+  name: string;
+  /** What the example shows that its name does not say. */
+  about?: string;
+  /** The React version. The docs show its source. */
+  react: ReactNode;
+  /** The same thing in plain HTML, written by hand: this is the contract, and a test compares the two. */
+  html: string;
+  /** Attributes for the frame the docs draw it in, such as `data-density`. */
+  frame?: Record<string, string>;
+}
+
+export const contract = (c: Contract): Contract => c;
+export const examples = (list: Example[]): Example[] => list;
