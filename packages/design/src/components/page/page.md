@@ -3,8 +3,8 @@ at the sides, and has a place for a rail. An app that fills the window uses [pan
 
 ## Rules
 
-- **Text stays in the main column.** With a rail it is 46rem wide, about as long as a line can be and still be easy to
-  read. Don't stretch it to fill the page.
+- **Text stays in the main column.** With a rail it is 46rem wide, or 42rem when it holds only [prose](../prose/), which is
+  about as long as a line can be and still be easy to read. Don't stretch it to fill the page.
 - **No rail means full width.** Use that for a gallery or a list. Running text still needs [prose](../prose/), which has
   its own measure.
 - **A rail is for what helps while reading:** facts, the contents, other pages. What the reader has to see goes in the
@@ -17,8 +17,9 @@ at the sides, and has a place for a rail. An app that fills the window uses [pan
 
 ## The rail
 
-It is beside the main part when the page has room for both, in a window of about 80rem. It then stays in view, and
-scrolls by itself when it is taller than the window. This follows the width of the page, not of the screen.
+It is beside the main part when the page has room for both, in a window of about 74rem. At the end it starts right after
+the main column and goes on to the edge of the page, so the empty space is outside of both and not between them. It stays
+in view, and scrolls by itself when it is taller than the window. This follows the width of the page, not of the screen.
 
 ## A title above both columns
 

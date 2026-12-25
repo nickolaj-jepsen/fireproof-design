@@ -1,5 +1,5 @@
 .root {
-  margin-block-start: var(--fp-space-10);
+  margin-block-start: var(--fp-space-8);
 
   &:first-child {
     margin-block-start: 0;

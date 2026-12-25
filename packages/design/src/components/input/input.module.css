@@ -49,6 +49,15 @@
       border-block-start-color: var(--_none);
     }
   }
+  /* The caret already says where the reader is, so a brighter line is enough. Forced colors draw the outline. */
+  &:focus-visible {
+    border-color: var(--fp-focus);
+    outline-color: transparent;
+
+    &[data-variant="underline"] {
+      border-block-start-color: var(--_none);
+    }
+  }
   &:disabled {
     color: var(--fp-text-quiet);
     cursor: not-allowed;

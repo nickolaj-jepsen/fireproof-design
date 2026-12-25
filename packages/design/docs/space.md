@@ -12,10 +12,11 @@ everything is smaller, and stands on the half step.
 | Buttons side by side              | `space-3`, 12px  |
 | Paragraphs                        | `space-4`, 16px  |
 | Columns, fields under each other  | `space-5`, 24px  |
-| A heading and what came before it | `space-8`, 48px  |
-| Sections                          | `space-10`, 80px |
+| Sections, and a heading in a text | `space-8`, 48px  |
+| The end of a page and its footer  | `space-9`, 64px  |
 
-**More space above a heading than below it.** The heading then belongs to what follows.
+**More space above a heading than below it.** The heading then belongs to what follows. 48px is enough for that. With more,
+the parts of a page look like they have nothing to do with each other.
 
 ## A hairline takes its pixel from the space beside it
 
@@ -33,8 +34,9 @@ words keep the edge they share with everything else. What scrolls or clips needs
 
 ## Widths
 
-`--fp-measure` (42rem) for reading, `--fp-column` (46rem) for a page's main column, `--fp-rail` (18rem) for what stands
-beside it, `--fp-wide` (76rem) for the whole page. [Page](../src/components/page/page.md) puts them together.
+`--fp-measure` (42rem) for reading, `--fp-column` (46rem) for a page's main column, `--fp-rail` (18rem) for links before
+it, `--fp-wide` (76rem) for the whole page. What stands after the main column starts 64px from it and goes on to the edge of
+the page. [Page](../src/components/page/page.md) puts them together.
 
 ## Motion
 
