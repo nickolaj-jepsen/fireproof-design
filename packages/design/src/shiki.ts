@@ -6,6 +6,11 @@ import type { CodeToken, Highlight } from "./highlight.ts";
  */
 const color = (name: string): string => `var(--fp-code-${name})`;
 
+interface Rule {
+  scope?: string[];
+  settings: { foreground?: string; background?: string; fontStyle?: string };
+}
+
 export const fireproof = {
   name: "fireproof",
   // Shiki wants one of the two. The colors follow the page either way.
@@ -74,7 +79,7 @@ export const fireproof = {
     { scope: ["markup.italic"], settings: { fontStyle: "italic" } },
     { scope: ["markup.deleted", "invalid"], settings: { foreground: color("invalid") } },
     { scope: ["markup.inserted"], settings: { foreground: color("keyword") } },
-  ],
+  ] satisfies Rule[] as Rule[],
 };
 
 interface Element {
@@ -107,7 +112,9 @@ interface Shiki {
   codeToTokens(
     code: string,
     options: { lang: never; theme: never },
-  ): { tokens: { content: string; color?: string; fontStyle?: number }[][] };
+  ): {
+    tokens: { content: string; color?: string | undefined; fontStyle?: number | undefined }[][];
+  };
 }
 
 const same = (a: CodeToken, b: CodeToken): boolean =>
