@@ -1,0 +1,19 @@
+{
+  "size": {
+    "control": {
+      "$type": "dimension",
+      "$value": {
+        "value": 2.5,
+        "unit": "rem"
+      },
+      "$description": "Room for a finger."
+    },
+    "row": {
+      "$type": "dimension",
+      "$value": {
+        "value": 3,
+        "unit": "rem"
+      }
+    }
+  }
+}

@@ -1,0 +1,1055 @@
+{
+  "color": {
+    "$type": "color",
+    "$description": "Every raw color. Flexoki (stephango.com/flexoki, MIT) as published, plus the accent, which is Fireproof's own. Roles point here; nothing else holds a color value.",
+    "paper": {
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [1.0, 0.9882, 0.9412],
+        "hex": "#FFFCF0"
+      }
+    },
+    "black": {
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [0.0627, 0.0588, 0.0588],
+        "hex": "#100F0F"
+      }
+    },
+    "gray": {
+      "50": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.949, 0.9412, 0.898],
+          "hex": "#F2F0E5"
+        }
+      },
+      "100": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.902, 0.8941, 0.851],
+          "hex": "#E6E4D9"
+        }
+      },
+      "150": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.8549, 0.8471, 0.8078],
+          "hex": "#DAD8CE"
+        }
+      },
+      "200": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.8078, 0.8039, 0.7647],
+          "hex": "#CECDC3"
+        }
+      },
+      "300": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.7176, 0.7098, 0.6745],
+          "hex": "#B7B5AC"
+        }
+      },
+      "400": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.6235, 0.6157, 0.5882],
+          "hex": "#9F9D96"
+        }
+      },
+      "500": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.5294, 0.5216, 0.502],
+          "hex": "#878580"
+        }
+      },
+      "600": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.4353, 0.4314, 0.4118],
+          "hex": "#6F6E69"
+        }
+      },
+      "700": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.3412, 0.3373, 0.3255],
+          "hex": "#575653"
+        }
+      },
+      "800": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.251, 0.2431, 0.2353],
+          "hex": "#403E3C"
+        }
+      },
+      "850": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.2039, 0.2, 0.1922],
+          "hex": "#343331"
+        }
+      },
+      "900": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.1569, 0.1529, 0.149],
+          "hex": "#282726"
+        }
+      },
+      "950": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.1098, 0.1059, 0.102],
+          "hex": "#1C1B1A"
+        }
+      },
+      "on-dark": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.5647, 0.5569, 0.5373],
+          "hex": "#908E89"
+        },
+        "$description": "Step nudged lighter, only as far as text needs on the dark surfaces."
+      },
+      "on-light": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.4157, 0.4118, 0.3922],
+          "hex": "#6A6964"
+        },
+        "$description": "Step nudged darker, only as far as text needs on the light surfaces."
+      },
+      "line-on-dark": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.4627, 0.4549, 0.4353],
+          "hex": "#76746F"
+        },
+        "$description": "Edge of a control: 3:1 on both dark surfaces."
+      },
+      "line-on-light": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.502, 0.4941, 0.4745],
+          "hex": "#807E79"
+        },
+        "$description": "Edge of a control: 3:1 on every light surface."
+      }
+    },
+    "accent": {
+      "$description": "400 is the accent. 600 is the same hue, dark enough for words on paper.",
+      "50": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.9922, 0.898, 0.8392],
+          "hex": "#FDE5D6"
+        }
+      },
+      "100": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.9843, 0.8196, 0.7412],
+          "hex": "#FBD1BD"
+        }
+      },
+      "150": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.9725, 0.7412, 0.6431],
+          "hex": "#F8BDA4"
+        }
+      },
+      "200": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.9529, 0.6627, 0.5529],
+          "hex": "#F3A98D"
+        }
+      },
+      "300": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.8784, 0.5412, 0.4314],
+          "hex": "#E08A6E"
+        }
+      },
+      "400": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.8118, 0.4157, 0.298],
+          "hex": "#CF6A4C"
+        }
+      },
+      "500": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.749, 0.3569, 0.251],
+          "hex": "#BF5B40"
+        }
+      },
+      "600": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.6941, 0.302, 0.1843],
+          "hex": "#B14D2F"
+        }
+      },
+      "700": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.5765, 0.251, 0.1725],
+          "hex": "#93402C"
+        }
+      },
+      "800": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.4196, 0.2078, 0.1569],
+          "hex": "#6B3528"
+        }
+      },
+      "850": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.3294, 0.1529, 0.1098],
+          "hex": "#54271C"
+        }
+      },
+      "900": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.2392, 0.1216, 0.0902],
+          "hex": "#3D1F17"
+        }
+      },
+      "950": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.149, 0.0902, 0.0745],
+          "hex": "#261713"
+        }
+      }
+    },
+    "red": {
+      "50": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [1.0, 0.8824, 0.8353],
+          "hex": "#FFE1D5"
+        }
+      },
+      "100": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [1.0, 0.7922, 0.7333],
+          "hex": "#FFCABB"
+        }
+      },
+      "150": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.9922, 0.698, 0.6353],
+          "hex": "#FDB2A2"
+        }
+      },
+      "200": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.9725, 0.6039, 0.5412],
+          "hex": "#F89A8A"
+        }
+      },
+      "300": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.9098, 0.4392, 0.3725],
+          "hex": "#E8705F"
+        }
+      },
+      "400": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.8196, 0.302, 0.2549],
+          "hex": "#D14D41"
+        }
+      },
+      "500": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.7529, 0.2431, 0.2078],
+          "hex": "#C03E35"
+        }
+      },
+      "600": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.6863, 0.1882, 0.1608],
+          "hex": "#AF3029"
+        }
+      },
+      "700": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.5804, 0.1569, 0.1333],
+          "hex": "#942822"
+        }
+      },
+      "800": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.4235, 0.1255, 0.1098],
+          "hex": "#6C201C"
+        }
+      },
+      "850": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.3333, 0.1059, 0.0941],
+          "hex": "#551B18"
+        }
+      },
+      "900": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.2431, 0.0902, 0.0824],
+          "hex": "#3E1715"
+        }
+      },
+      "950": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.149, 0.0745, 0.0706],
+          "hex": "#261312"
+        }
+      },
+      "on-dark": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.9137, 0.3882, 0.3333],
+          "hex": "#E96355"
+        },
+        "$description": "Step nudged lighter, only as far as text needs on the dark surfaces."
+      }
+    },
+    "orange": {
+      "50": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [1.0, 0.9059, 0.8078],
+          "hex": "#FFE7CE"
+        }
+      },
+      "100": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.9961, 0.8275, 0.6863],
+          "hex": "#FED3AF"
+        }
+      },
+      "150": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.9882, 0.7569, 0.5725],
+          "hex": "#FCC192"
+        }
+      },
+      "200": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.9765, 0.6824, 0.4667],
+          "hex": "#F9AE77"
+        }
+      },
+      "300": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.9255, 0.5451, 0.2863],
+          "hex": "#EC8B49"
+        }
+      },
+      "400": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.8549, 0.4392, 0.1725],
+          "hex": "#DA702C"
+        }
+      },
+      "500": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.7961, 0.3804, 0.1255],
+          "hex": "#CB6120"
+        }
+      },
+      "600": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.7373, 0.3216, 0.0824],
+          "hex": "#BC5215"
+        }
+      },
+      "700": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.6157, 0.2627, 0.0627],
+          "hex": "#9D4310"
+        }
+      },
+      "800": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.4431, 0.1961, 0.051],
+          "hex": "#71320D"
+        }
+      },
+      "850": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.349, 0.1608, 0.051],
+          "hex": "#59290D"
+        }
+      },
+      "900": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.251, 0.1255, 0.051],
+          "hex": "#40200D"
+        }
+      },
+      "950": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.1529, 0.0941, 0.0549],
+          "hex": "#27180E"
+        }
+      },
+      "on-dark": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.8588, 0.4431, 0.1765],
+          "hex": "#DB712D"
+        },
+        "$description": "Step nudged lighter, only as far as text needs on the dark surfaces."
+      },
+      "on-light": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.7176, 0.302, 0.051],
+          "hex": "#B74D0D"
+        },
+        "$description": "Step nudged darker, only as far as text needs on the light surfaces."
+      }
+    },
+    "yellow": {
+      "50": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.9804, 0.9333, 0.7765],
+          "hex": "#FAEEC6"
+        }
+      },
+      "100": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.9647, 0.8863, 0.6275],
+          "hex": "#F6E2A0"
+        }
+      },
+      "150": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.9451, 0.8392, 0.4941],
+          "hex": "#F1D67E"
+        }
+      },
+      "200": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.9255, 0.7961, 0.3765],
+          "hex": "#ECCB60"
+        }
+      },
+      "300": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.8745, 0.7059, 0.1922],
+          "hex": "#DFB431"
+        }
+      },
+      "400": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.8157, 0.6353, 0.0824],
+          "hex": "#D0A215"
+        }
+      },
+      "500": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.7451, 0.5725, 0.0275],
+          "hex": "#BE9207"
+        }
+      },
+      "600": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.6784, 0.5137, 0.0039],
+          "hex": "#AD8301"
+        }
+      },
+      "700": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.5569, 0.4196, 0.0039],
+          "hex": "#8E6B01"
+        }
+      },
+      "800": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.4, 0.302, 0.0039],
+          "hex": "#664D01"
+        }
+      },
+      "850": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.3137, 0.2392, 0.0078],
+          "hex": "#503D02"
+        }
+      },
+      "900": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.2275, 0.1765, 0.0157],
+          "hex": "#3A2D04"
+        }
+      },
+      "950": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.1412, 0.1176, 0.0314],
+          "hex": "#241E08"
+        }
+      },
+      "on-light": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.5412, 0.4078, 0.0118],
+          "hex": "#8A6803"
+        },
+        "$description": "Step nudged darker, only as far as text needs on the light surfaces."
+      }
+    },
+    "green": {
+      "50": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.9294, 0.9333, 0.8118],
+          "hex": "#EDEECF"
+        }
+      },
+      "100": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.8667, 0.8863, 0.698],
+          "hex": "#DDE2B2"
+        }
+      },
+      "150": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.8039, 0.8353, 0.5922],
+          "hex": "#CDD597"
+        }
+      },
+      "200": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.7451, 0.7882, 0.4941],
+          "hex": "#BEC97E"
+        }
+      },
+      "300": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.6275, 0.6863, 0.3294],
+          "hex": "#A0AF54"
+        }
+      },
+      "400": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.5294, 0.6039, 0.2235],
+          "hex": "#879A39"
+        }
+      },
+      "500": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.4627, 0.5529, 0.1294],
+          "hex": "#768D21"
+        }
+      },
+      "600": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.4, 0.502, 0.0431],
+          "hex": "#66800B"
+        }
+      },
+      "700": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.3255, 0.4118, 0.0275],
+          "hex": "#536907"
+        }
+      },
+      "800": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.2392, 0.298, 0.0275],
+          "hex": "#3D4C07"
+        }
+      },
+      "850": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.1922, 0.2392, 0.0275],
+          "hex": "#313D07"
+        }
+      },
+      "900": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.1451, 0.1765, 0.0353],
+          "hex": "#252D09"
+        }
+      },
+      "950": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.102, 0.1176, 0.0471],
+          "hex": "#1A1E0C"
+        }
+      },
+      "on-light": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.3686, 0.4627, 0.0],
+          "hex": "#5E7600"
+        },
+        "$description": "Step nudged darker, only as far as text needs on the light surfaces."
+      }
+    },
+    "cyan": {
+      "50": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.8667, 0.9451, 0.8941],
+          "hex": "#DDF1E4"
+        }
+      },
+      "100": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.749, 0.9098, 0.851],
+          "hex": "#BFE8D9"
+        }
+      },
+      "150": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.6353, 0.8706, 0.8078],
+          "hex": "#A2DECE"
+        }
+      },
+      "200": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.5294, 0.8275, 0.7647],
+          "hex": "#87D3C3"
+        }
+      },
+      "300": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.3529, 0.7412, 0.6745],
+          "hex": "#5ABDAC"
+        }
+      },
+      "400": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.2275, 0.6627, 0.6235],
+          "hex": "#3AA99F"
+        }
+      },
+      "500": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.1843, 0.5882, 0.5529],
+          "hex": "#2F968D"
+        }
+      },
+      "600": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.1412, 0.5137, 0.4824],
+          "hex": "#24837B"
+        }
+      },
+      "700": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.1098, 0.4235, 0.4],
+          "hex": "#1C6C66"
+        }
+      },
+      "800": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.0863, 0.3098, 0.2902],
+          "hex": "#164F4A"
+        }
+      },
+      "850": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.0784, 0.2471, 0.2353],
+          "hex": "#143F3C"
+        }
+      },
+      "900": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.0706, 0.1843, 0.1725],
+          "hex": "#122F2C"
+        }
+      },
+      "950": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.0627, 0.1216, 0.1137],
+          "hex": "#101F1D"
+        }
+      },
+      "on-light": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.0863, 0.4784, 0.451],
+          "hex": "#167A73"
+        },
+        "$description": "Step nudged darker, only as far as text needs on the light surfaces."
+      }
+    },
+    "blue": {
+      "50": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.8824, 0.9255, 0.9216],
+          "hex": "#E1ECEB"
+        }
+      },
+      "100": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.7765, 0.8667, 0.9098],
+          "hex": "#C6DDE8"
+        }
+      },
+      "150": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.6706, 0.8118, 0.8863],
+          "hex": "#ABCFE2"
+        }
+      },
+      "200": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.5725, 0.749, 0.8588],
+          "hex": "#92BFDB"
+        }
+      },
+      "300": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.4, 0.6275, 0.7843],
+          "hex": "#66A0C8"
+        }
+      },
+      "400": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.2627, 0.5216, 0.7451],
+          "hex": "#4385BE"
+        }
+      },
+      "500": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.1922, 0.4431, 0.698],
+          "hex": "#3171B2"
+        }
+      },
+      "600": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.1255, 0.3686, 0.651],
+          "hex": "#205EA6"
+        }
+      },
+      "700": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.102, 0.3098, 0.549],
+          "hex": "#1A4F8C"
+        }
+      },
+      "800": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.0863, 0.2314, 0.4],
+          "hex": "#163B66"
+        }
+      },
+      "850": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.0745, 0.1882, 0.3176],
+          "hex": "#133051"
+        }
+      },
+      "900": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.0706, 0.1451, 0.2314],
+          "hex": "#12253B"
+        }
+      },
+      "950": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.0627, 0.102, 0.1412],
+          "hex": "#101A24"
+        }
+      },
+      "on-dark": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.3176, 0.5765, 0.8],
+          "hex": "#5193CC"
+        },
+        "$description": "Step nudged lighter, only as far as text needs on the dark surfaces."
+      }
+    },
+    "purple": {
+      "50": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.9412, 0.9176, 0.9255],
+          "hex": "#F0EAEC"
+        }
+      },
+      "100": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.8863, 0.851, 0.9137],
+          "hex": "#E2D9E9"
+        }
+      },
+      "150": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.8275, 0.7922, 0.902],
+          "hex": "#D3CAE6"
+        }
+      },
+      "200": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.7686, 0.7255, 0.8784],
+          "hex": "#C4B9E0"
+        }
+      },
+      "300": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.651, 0.6, 0.8157],
+          "hex": "#A699D0"
+        }
+      },
+      "400": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.5451, 0.4941, 0.7843],
+          "hex": "#8B7EC8"
+        }
+      },
+      "500": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.451, 0.3686, 0.7098],
+          "hex": "#735EB5"
+        }
+      },
+      "600": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.3686, 0.251, 0.6157],
+          "hex": "#5E409D"
+        }
+      },
+      "700": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.3098, 0.2118, 0.5216],
+          "hex": "#4F3685"
+        }
+      },
+      "800": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.2353, 0.1647, 0.3843],
+          "hex": "#3C2A62"
+        }
+      },
+      "850": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.1922, 0.1373, 0.3059],
+          "hex": "#31234E"
+        }
+      },
+      "900": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.149, 0.1098, 0.2235],
+          "hex": "#261C39"
+        }
+      },
+      "950": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.102, 0.0863, 0.1373],
+          "hex": "#1A1623"
+        }
+      },
+      "on-dark": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.5686, 0.5176, 0.8078],
+          "hex": "#9184CE"
+        },
+        "$description": "Step nudged lighter, only as far as text needs on the dark surfaces."
+      }
+    },
+    "magenta": {
+      "50": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.9961, 0.8941, 0.898],
+          "hex": "#FEE4E5"
+        }
+      },
+      "100": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.9882, 0.8118, 0.8549],
+          "hex": "#FCCFDA"
+        }
+      },
+      "150": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.9765, 0.7255, 0.8118],
+          "hex": "#F9B9CF"
+        }
+      },
+      "200": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.9569, 0.6431, 0.7608],
+          "hex": "#F4A4C2"
+        }
+      },
+      "300": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.8941, 0.4902, 0.6588],
+          "hex": "#E47DA8"
+        }
+      },
+      "400": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.8078, 0.3647, 0.5922],
+          "hex": "#CE5D97"
+        }
+      },
+      "500": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.7176, 0.2706, 0.5137],
+          "hex": "#B74583"
+        }
+      },
+      "600": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.6275, 0.1843, 0.4353],
+          "hex": "#A02F6F"
+        }
+      },
+      "700": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.5294, 0.1569, 0.3686],
+          "hex": "#87285E"
+        }
+      },
+      "800": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.3922, 0.1216, 0.2745],
+          "hex": "#641F46"
+        }
+      },
+      "850": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.3098, 0.1059, 0.2235],
+          "hex": "#4F1B39"
+        }
+      },
+      "900": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.2235, 0.0902, 0.1686],
+          "hex": "#39172B"
+        }
+      },
+      "950": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.1412, 0.0745, 0.1137],
+          "hex": "#24131D"
+        }
+      },
+      "on-dark": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.851, 0.4039, 0.6314],
+          "hex": "#D967A1"
+        },
+        "$description": "Step nudged lighter, only as far as text needs on the dark surfaces."
+      }
+    }
+  }
+}

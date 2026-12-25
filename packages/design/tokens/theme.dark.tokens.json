@@ -1,0 +1,334 @@
+{
+  "role": {
+    "$type": "color",
+    "$description": "Color roles in the dark theme. The two theme files hold the same names, and the build fails if they do not.",
+    "bg": {
+      "$value": "{color.gray.950}",
+      "$description": "The page, and everything that sits on it without a surface of its own."
+    },
+    "bg-raised": {
+      "$value": "{color.gray.900}",
+      "$description": "A card. The only surface besides the page that holds running text."
+    },
+    "bg-fill": {
+      "$value": "{color.gray.850}",
+      "$description": "Behind a hovered or selected thing."
+    },
+    "bg-fill-strong": {
+      "$value": "{color.gray.800}",
+      "$description": "A hovered thing that already has a fill."
+    },
+    "bg-backdrop": {
+      "$value": "{color.gray.850}",
+      "$description": "Behind floating panels."
+    },
+    "text-strong": {
+      "$value": "{color.gray.50}",
+      "$description": "Headings, names, and what is chosen.",
+      "$extensions": {
+        "fireproofed.contrast": {
+          "min": 4.5,
+          "on": ["bg", "bg-raised", "bg-fill", "bg-fill-strong"]
+        }
+      }
+    },
+    "text": {
+      "$value": "{color.gray.150}",
+      "$description": "Running text.",
+      "$extensions": {
+        "fireproofed.contrast": {
+          "min": 4.5,
+          "on": ["bg", "bg-raised", "bg-fill", "bg-fill-strong"]
+        }
+      }
+    },
+    "text-soft": {
+      "$value": "{color.gray.300}",
+      "$description": "Secondary text: labels, descriptions, what is not chosen.",
+      "$extensions": {
+        "fireproofed.contrast": {
+          "min": 4.5,
+          "on": ["bg", "bg-raised", "bg-fill"]
+        }
+      }
+    },
+    "text-quiet": {
+      "$value": "{color.gray.on-dark}",
+      "$description": "The least of it: counts, hints, comments. Never on a fill.",
+      "$extensions": {
+        "fireproofed.contrast": {
+          "min": 4.5,
+          "on": ["bg", "bg-raised"]
+        }
+      }
+    },
+    "text-on-accent": {
+      "$value": "{color.black}",
+      "$description": "Text on the accent fill, in both themes.",
+      "$extensions": {
+        "fireproofed.contrast": {
+          "min": 4.5,
+          "on": ["accent", "accent-hover"]
+        }
+      }
+    },
+    "accent": {
+      "$value": "{color.accent.400}",
+      "$description": "The accent as a fill or a mark. Never words.",
+      "$extensions": {
+        "fireproofed.contrast": {
+          "min": 3,
+          "on": ["bg", "bg-raised"]
+        }
+      }
+    },
+    "accent-hover": {
+      "$value": "{color.accent.300}",
+      "$description": "The accent fill under the pointer."
+    },
+    "accent-ink": {
+      "$value": "{color.accent.400}",
+      "$description": "The accent as a line or a word on the page.",
+      "$extensions": {
+        "fireproofed.contrast": {
+          "min": 4.5,
+          "on": ["bg"]
+        }
+      }
+    },
+    "rule": {
+      "$value": "{color.gray.800}",
+      "$description": "A hairline between things. Decoration, so it has no contrast to meet."
+    },
+    "rule-strong": {
+      "$value": "{color.gray.700}",
+      "$description": "The hairline under a head, and around what floats."
+    },
+    "rule-control": {
+      "$value": "{color.gray.line-on-dark}",
+      "$description": "The edge of a control, and the line under a link.",
+      "$extensions": {
+        "fireproofed.contrast": {
+          "min": 3,
+          "on": ["bg", "bg-raised"]
+        }
+      }
+    },
+    "focus": {
+      "$value": "{color.gray.50}",
+      "$description": "The focus ring.",
+      "$extensions": {
+        "fireproofed.contrast": {
+          "min": 3,
+          "on": ["bg", "bg-raised", "bg-fill"]
+        }
+      }
+    },
+    "info": {
+      "$value": "{color.blue.on-dark}",
+      "$description": "Running, in progress.",
+      "$extensions": {
+        "fireproofed.contrast": {
+          "min": 4.5,
+          "on": ["bg", "bg-raised"]
+        }
+      }
+    },
+    "info-fill": {
+      "$value": "{color.blue.850}",
+      "$description": "Behind an info tag."
+    },
+    "info-on-fill": {
+      "$value": "{color.blue.200}",
+      "$description": "Text on the info fill.",
+      "$extensions": {
+        "fireproofed.contrast": {
+          "min": 4.5,
+          "on": ["info-fill"]
+        }
+      }
+    },
+    "success": {
+      "$value": "{color.green.400}",
+      "$description": "Done, and worked.",
+      "$extensions": {
+        "fireproofed.contrast": {
+          "min": 4.5,
+          "on": ["bg", "bg-raised"]
+        }
+      }
+    },
+    "success-fill": {
+      "$value": "{color.green.850}",
+      "$description": "Behind a success tag."
+    },
+    "success-on-fill": {
+      "$value": "{color.green.200}",
+      "$description": "Text on the success fill.",
+      "$extensions": {
+        "fireproofed.contrast": {
+          "min": 4.5,
+          "on": ["success-fill"]
+        }
+      }
+    },
+    "warning": {
+      "$value": "{color.yellow.400}",
+      "$description": "Needs a person, or a second look.",
+      "$extensions": {
+        "fireproofed.contrast": {
+          "min": 4.5,
+          "on": ["bg", "bg-raised"]
+        }
+      }
+    },
+    "warning-fill": {
+      "$value": "{color.yellow.850}",
+      "$description": "Behind a warning tag."
+    },
+    "warning-on-fill": {
+      "$value": "{color.yellow.200}",
+      "$description": "Text on the warning fill.",
+      "$extensions": {
+        "fireproofed.contrast": {
+          "min": 4.5,
+          "on": ["warning-fill"]
+        }
+      }
+    },
+    "danger": {
+      "$value": "{color.red.on-dark}",
+      "$description": "Failed, or cannot be undone.",
+      "$extensions": {
+        "fireproofed.contrast": {
+          "min": 4.5,
+          "on": ["bg", "bg-raised"]
+        }
+      }
+    },
+    "danger-fill": {
+      "$value": "{color.red.850}",
+      "$description": "Behind a danger tag."
+    },
+    "danger-on-fill": {
+      "$value": "{color.red.200}",
+      "$description": "Text on the danger fill.",
+      "$extensions": {
+        "fireproofed.contrast": {
+          "min": 4.5,
+          "on": ["danger-fill"]
+        }
+      }
+    },
+    "code-text": {
+      "$value": "{color.gray.150}",
+      "$description": "Code, unless a role below says otherwise.",
+      "$extensions": {
+        "fireproofed.contrast": {
+          "min": 4.5,
+          "on": ["bg", "bg-raised"]
+        }
+      }
+    },
+    "code-comment": {
+      "$value": "{color.gray.on-dark}",
+      "$description": "Comments.",
+      "$extensions": {
+        "fireproofed.contrast": {
+          "min": 4.5,
+          "on": ["bg", "bg-raised"]
+        }
+      }
+    },
+    "code-punctuation": {
+      "$value": "{color.gray.300}",
+      "$description": "Punctuation and operators.",
+      "$extensions": {
+        "fireproofed.contrast": {
+          "min": 4.5,
+          "on": ["bg", "bg-raised"]
+        }
+      }
+    },
+    "code-keyword": {
+      "$value": "{color.green.400}",
+      "$description": "Keywords.",
+      "$extensions": {
+        "fireproofed.contrast": {
+          "min": 4.5,
+          "on": ["bg", "bg-raised"]
+        }
+      }
+    },
+    "code-string": {
+      "$value": "{color.cyan.400}",
+      "$description": "Strings.",
+      "$extensions": {
+        "fireproofed.contrast": {
+          "min": 4.5,
+          "on": ["bg", "bg-raised"]
+        }
+      }
+    },
+    "code-function": {
+      "$value": "{color.orange.on-dark}",
+      "$description": "Functions.",
+      "$extensions": {
+        "fireproofed.contrast": {
+          "min": 4.5,
+          "on": ["bg", "bg-raised"]
+        }
+      }
+    },
+    "code-type": {
+      "$value": "{color.yellow.400}",
+      "$description": "Types.",
+      "$extensions": {
+        "fireproofed.contrast": {
+          "min": 4.5,
+          "on": ["bg", "bg-raised"]
+        }
+      }
+    },
+    "code-number": {
+      "$value": "{color.purple.on-dark}",
+      "$description": "Numbers and constants.",
+      "$extensions": {
+        "fireproofed.contrast": {
+          "min": 4.5,
+          "on": ["bg", "bg-raised"]
+        }
+      }
+    },
+    "code-variable": {
+      "$value": "{color.blue.on-dark}",
+      "$description": "Properties, attributes and variables that stand out.",
+      "$extensions": {
+        "fireproofed.contrast": {
+          "min": 4.5,
+          "on": ["bg", "bg-raised"]
+        }
+      }
+    },
+    "code-tag": {
+      "$value": "{color.magenta.on-dark}",
+      "$description": "Tags and decorators.",
+      "$extensions": {
+        "fireproofed.contrast": {
+          "min": 4.5,
+          "on": ["bg", "bg-raised"]
+        }
+      }
+    },
+    "code-invalid": {
+      "$value": "{color.red.on-dark}",
+      "$description": "Errors and removed lines.",
+      "$extensions": {
+        "fireproofed.contrast": {
+          "min": 4.5,
+          "on": ["bg", "bg-raised"]
+        }
+      }
+    }
+  }
+}
