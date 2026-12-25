@@ -1,0 +1,94 @@
+.root {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0 var(--fp-space-4);
+  padding-block: var(--fp-space-2);
+  font-size: var(--fp-size-ui);
+  line-height: var(--fp-line-ui);
+  color: var(--fp-text-soft);
+
+  & > * {
+    grid-column: 1;
+  }
+  & :is(a, button, input, label, select):not(.name) {
+    position: relative;
+    z-index: 1;
+  }
+
+  &[data-variant="card"] {
+    padding-inline: var(--fp-space-4);
+    border-radius: var(--fp-radius-panel);
+    background: var(--fp-bg-raised);
+    transition: background-color var(--fp-fade);
+
+    &:has(> .name:any-link):hover {
+      background: var(--fp-bg-fill);
+    }
+  }
+}
+
+.name {
+  overflow-wrap: anywhere;
+  color: var(--fp-text-strong);
+  font-size: var(--fp-size-h3);
+  font-weight: var(--fp-weight-strong);
+  line-height: var(--fp-line-h3);
+  text-decoration: underline var(--fp-hair) transparent;
+  text-underline-offset: 0.2em;
+  transition: text-decoration-color var(--fp-fade);
+
+  &:any-link::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+  }
+  &:any-link:focus-visible {
+    outline: none;
+
+    &::after {
+      outline: var(--fp-mark) solid var(--fp-focus);
+    }
+  }
+}
+.root:hover > .name:any-link {
+  text-decoration-color: var(--fp-text-soft);
+}
+
+.text {
+  text-wrap: pretty;
+}
+
+/* Short facts, side by side. A shared minimum width lines them up from one item to the next. */
+.details {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--fp-space-4);
+  font-family: var(--fp-mono);
+  font-size: var(--fp-size-label);
+  font-variant-ligatures: none;
+  font-variant-numeric: tabular-nums;
+  line-height: var(--fp-line-label);
+
+  & > * {
+    min-width: var(--fp-item-detail, auto);
+  }
+}
+
+.actions {
+  display: flex;
+  gap: var(--fp-space-4);
+  align-items: center;
+  grid-column: 2;
+  grid-row: 1;
+}
+
+.list {
+  display: grid;
+
+  /* The text in a card stays on the edge of the text around the list. */
+  &:has(> [data-variant="card"]) {
+    gap: var(--fp-space-1);
+    margin-inline: calc(-1 * var(--fp-space-4));
+  }
+}

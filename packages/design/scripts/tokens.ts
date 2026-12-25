@@ -225,6 +225,8 @@ export function tokensCss(): string {
 @layer fp.tokens {
   :root {
     color-scheme: light dark;
+    /* The space beside a page. It follows the window, which a token file cannot say. */
+    --fp-gutter: clamp(1rem, 4vw, 3rem);
   }
   [data-theme="light"] {
     color-scheme: only light;

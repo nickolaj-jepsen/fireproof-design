@@ -1,6 +1,6 @@
 .root {
   display: inline-flex;
-  align-items: center;
+  align-items: baseline;
   justify-content: center;
   gap: var(--fp-space-2);
   min-height: var(--fp-control);

@@ -1,0 +1,40 @@
+.root {
+  padding-inline-start: calc(var(--fp-space-4) - var(--fp-mark));
+  border-inline-start: var(--fp-mark) solid var(--_line, var(--fp-rule-control));
+  font-size: var(--fp-size-ui);
+  line-height: var(--fp-line-ui);
+  text-wrap: pretty;
+
+  &[data-tone="info"] {
+    --_line: var(--fp-info);
+  }
+  &[data-tone="success"] {
+    --_line: var(--fp-success);
+  }
+  &[data-tone="warning"] {
+    --_line: var(--fp-warning);
+  }
+  &[data-tone="danger"] {
+    --_line: var(--fp-danger);
+  }
+
+  & > p + p {
+    margin-block-start: var(--fp-space-2);
+  }
+}
+
+.title {
+  color: var(--fp-text-strong);
+  font-weight: var(--fp-weight-strong);
+
+  /* The words follow it without a gap: the title is their first line. */
+  .root > & + p {
+    margin-block-start: 0;
+  }
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--fp-space-5);
+}

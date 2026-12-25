@@ -2,6 +2,8 @@
 .root {
   display: inline-block;
   flex: none;
+  /* In a row aligned on its baseline the icon keeps to the middle, and the words set the line. */
+  align-self: center;
   width: var(--fp-icon);
   height: var(--fp-icon);
   background: currentColor;

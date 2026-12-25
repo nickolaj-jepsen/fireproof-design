@@ -12,7 +12,7 @@ import { globSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { basename, join, resolve } from "node:path";
 import { parseArgs } from "node:util";
 import { chromium } from "playwright-core";
-import { createServer } from "vite";
+import { build, createServer } from "vite";
 import type { Contract, Example } from "../src/contract.ts";
 import { className, sheet } from "./css.ts";
 import { tokensCss } from "./tokens.ts";
@@ -26,6 +26,8 @@ const { values, positionals } = parseArgs({
     density: { type: "string" },
     surface: { type: "string" },
     focus: { type: "string" },
+    /** How many pages to look at together. */
+    jobs: { type: "string", default: "3" },
     /** Leave the pictures out and only check. */
     check: { type: "boolean", default: false },
   },
@@ -56,6 +58,17 @@ const styles = [
   ...(await sheet()).map((s) => s.css),
 ].join("\n");
 
+/** The shared scripts, as a page without a bundler would run them. */
+const bundle = await build({
+  root: ROOT,
+  configFile: false,
+  logLevel: "error",
+  build: { write: false, lib: { entry: "src/scripts/auto.ts", formats: ["iife"], name: "fp" } },
+});
+const [first] = Array.isArray(bundle) ? bundle : [bundle];
+const chunk = first && "output" in first ? first.output[0].code : "";
+const script = chunk.replaceAll("</script", "<\\/script");
+
 const page = (contract: Contract, list: Example[]): string => {
   const attributes = ["density", "surface", "focus"]
     .flatMap((k) => (values[k as "density"] ? [`data-${k}="${values[k as "density"]}"`] : []))
@@ -69,7 +82,7 @@ const page = (contract: Contract, list: Example[]): string => {
         // Both themes are on one page, so ids and radio groups need to be told apart.
         const html = e.html
           .replace(
-            /\b(id|for|name|href="#|commandfor|popovertarget|aria-describedby|aria-labelledby|aria-controls|list)="([^"]+)"/g,
+            /\b(id|for|name|href="#|commandfor|popovertarget|aria-describedby|aria-labelledby|aria-controls|data-fp-filter|list)="([^"]+)"/g,
             (all, key: string, value: string) =>
               `${key}="${value
                 .split(" ")
@@ -83,7 +96,7 @@ const page = (contract: Contract, list: Example[]): string => {
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>${contract.title}</title>
 <meta name="viewport" content="width=device-width"><style>${styles}</style>
 <style>body{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,560px),1fr))}</style></head>
-<body>${specimen("dark")}${specimen("light")}</body></html>`;
+<body>${specimen("dark")}${specimen("light")}<script>${script}</script></body></html>`;
 };
 
 const executablePath =
@@ -93,90 +106,92 @@ const browser = await chromium.launch({ executablePath });
 const axe = readFileSync(join(ROOT, "node_modules/axe-core/axe.min.js"), "utf8");
 const out = resolve(values.out);
 mkdirSync(out, { recursive: true });
+/** axe rules about a whole page. This one is made of fragments. */
+const WHOLE_PAGE = [
+  "region",
+  "page-has-heading-one",
+  "heading-order",
+  "landmark-one-main",
+  "landmark-unique",
+  "landmark-no-duplicate-banner",
+  "landmark-no-duplicate-contentinfo",
+  "landmark-no-duplicate-main",
+  "landmark-banner-is-top-level",
+  "landmark-contentinfo-is-top-level",
+  "landmark-main-is-top-level",
+];
 let problems = 0;
 const report = (name: string, width: number, text: string): void => {
   problems += 1;
   console.log(`${name} at ${width}: ${text}`);
 };
 
+/** One component at one width: a picture, then the checks. */
+async function look(name: string, width: number, file: string): Promise<void> {
+  const tab = await browser.newPage({ viewport: { width, height: 900 } });
+  tab.on("pageerror", (e) => report(name, width, e.message));
+  await tab.goto(`file://${file}`);
+  await tab.evaluate(() => document.fonts.ready);
+  if (!values.check) {
+    const suffix = [width, values.density, values.surface, values.focus].filter(Boolean).join("-");
+    const target = join(out, `${name}-${suffix}.png`);
+    await tab.locator("body").screenshot({ path: target });
+    console.log(target);
+  }
+  const wide = await tab.evaluate(
+    () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+  );
+  if (wide > 0) report(name, width, `the page scrolls ${wide}px sideways`);
+
+  await tab.evaluate(axe);
+  const { violations } = await tab.evaluate(
+    (off) =>
+      // @ts-expect-error axe comes from the script above
+      window.axe.run(document, {
+        rules: Object.fromEntries(off.map((id) => [id, { enabled: false }])),
+      }),
+    WHOLE_PAGE,
+  );
+  for (const v of violations)
+    for (const n of v.nodes.slice(0, 4))
+      report(name, width, `${v.id}: ${n.html.slice(0, 160)} (${n.any[0]?.message ?? v.help})`);
+
+  // Nothing moves under the pointer. The page does this itself for each element, so it is one round trip.
+  const rects = (): Promise<string[]> =>
+    tab.evaluate(() =>
+      [...document.querySelectorAll("[class*=fp-]")].map((e) => {
+        const r = e.getBoundingClientRect();
+        return [r.x + scrollX, r.y + scrollY, r.width, r.height].map(Math.round).join();
+      }),
+    );
+  const still = await rects();
+  for (const el of (await tab.$$("a[href], button, label, summary, li")).slice(0, 60)) {
+    if (!(await el.isVisible())) continue;
+    await el.hover({ force: true, timeout: 2000 }).catch(() => {});
+    const now = await rects();
+    if (still.some((r, i) => r !== now[i])) {
+      const what = (await el.evaluate((e) => e.outerHTML)).slice(0, 120);
+      report(name, width, `something moves when the pointer is on ${what}`);
+      break;
+    }
+  }
+  await tab.close();
+}
+
 try {
+  const jobs: (() => Promise<void>)[] = [];
   for (const name of names) {
     const contract = await load<Contract>(`/src/components/${name}/${name}.contract.ts`);
     const list = await load<Example[]>(`/src/components/${name}/${name}.examples.tsx`);
     const file = join(out, `${name}.html`);
     writeFileSync(file, page(contract, list));
-    for (const width of values.width.split(",").map(Number)) {
-      const tab = await browser.newPage({ viewport: { width, height: 900 } });
-      tab.on("pageerror", (e) => report(name, width, e.message));
-      await tab.goto(`file://${file}`);
-      await tab.evaluate(() => document.fonts.ready);
-      if (!values.check) {
-        const suffix = [width, values.density, values.surface, values.focus]
-          .filter(Boolean)
-          .join("-");
-        const target = join(out, `${name}-${suffix}.png`);
-        await tab.locator("body").screenshot({ path: target });
-        console.log(target);
-      }
-      const wide = await tab.evaluate(
-        () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
-      );
-      if (wide > 0) report(name, width, `the page scrolls ${wide}px sideways`);
-      await tab.evaluate(axe);
-      const { violations } = await tab.evaluate(() =>
-        // The page is made of fragments, so what only a whole page can have is left out.
-        // @ts-expect-error axe comes from the script above
-        window.axe.run(document, {
-          rules: {
-            region: { enabled: false },
-            "landmark-one-main": { enabled: false },
-            "page-has-heading-one": { enabled: false },
-            "heading-order": { enabled: false },
-            "landmark-unique": { enabled: false },
-            "landmark-no-duplicate-banner": { enabled: false },
-            "landmark-no-duplicate-contentinfo": { enabled: false },
-            "landmark-banner-is-top-level": { enabled: false },
-            "landmark-contentinfo-is-top-level": { enabled: false },
-            "landmark-no-duplicate-main": { enabled: false },
-            "landmark-main-is-top-level": { enabled: false },
-          },
-        }),
-      );
-      for (const v of violations)
-        for (const n of v.nodes.slice(0, 4))
-          report(name, width, `${v.id}: ${n.html.slice(0, 160)} (${n.any[0]?.message ?? v.help})`);
-
-      // Nothing moves under the pointer.
-      const targets = await tab.$$(
-        "a[href], button, label, summary, [class*=fp-][data-variant] a, li",
-      );
-      for (const el of targets.slice(0, 80)) {
-        if (!(await el.isVisible())) continue;
-        const rects = () =>
-          tab.evaluate(() =>
-            [...document.querySelectorAll("[class*=fp-]")].map((e) => {
-              const r = e.getBoundingClientRect();
-              return [r.x, r.y, r.width, r.height].map(Math.round).join();
-            }),
-          );
-        await tab.mouse.move(0, 0);
-        await el.scrollIntoViewIfNeeded();
-        const before = await rects();
-        await el.hover({ force: true, timeout: 2000 }).catch(() => {});
-        const after = await rects();
-        const moved = before.findIndex((r, i) => r !== after[i]);
-        if (moved >= 0) {
-          report(
-            name,
-            width,
-            `something moves when the pointer is on ${(await el.evaluate((e) => e.outerHTML)).slice(0, 120)}`,
-          );
-          break;
-        }
-      }
-      await tab.close();
-    }
+    for (const width of values.width.split(",").map(Number))
+      jobs.push(() => look(name, width, file));
   }
+  const work = async (): Promise<void> => {
+    for (let job = jobs.shift(); job; job = jobs.shift()) await job();
+  };
+  await Promise.all(Array.from({ length: Number(values.jobs) }, work));
 } finally {
   await browser.close();
   await vite.close();

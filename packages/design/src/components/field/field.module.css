@@ -1,0 +1,56 @@
+.root {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--fp-space-1);
+  font-size: var(--fp-size-ui);
+  line-height: var(--fp-line-ui);
+}
+.label {
+  color: var(--fp-text-strong);
+  font-weight: var(--fp-weight-strong);
+}
+/* The browser keeps a legend out of the grid, so the gap has to come from the legend. */
+legend.label {
+  margin-block-end: var(--fp-space-1);
+}
+.hint {
+  color: var(--fp-text-soft);
+  font-size: var(--fp-size-small);
+  line-height: var(--fp-line-small);
+}
+.error {
+  color: var(--fp-danger);
+  font-size: var(--fp-size-small);
+  line-height: var(--fp-line-small);
+}
+
+/* Label beside the control, where there is room for both. */
+.root[data-layout="row"] {
+  @container (min-width: 30rem) {
+    grid-template-columns: var(--fp-field-label, 10rem) minmax(0, 1fr);
+    column-gap: var(--fp-space-4);
+
+    .label {
+      padding-block: calc((var(--fp-control) - var(--fp-line-ui)) / 2);
+    }
+    & > :not(.label) {
+      grid-column: 2;
+    }
+  }
+}
+
+/* Fields under each other share one label column. */
+.group {
+  container-type: inline-size;
+  display: grid;
+  gap: var(--fp-space-5);
+
+  &:has(> [data-layout="row"]) {
+    gap: 0;
+
+    & > .root {
+      padding-block: var(--fp-space-3) calc(var(--fp-space-3) - var(--fp-hair));
+      border-block-end: var(--fp-hair) solid var(--fp-rule);
+    }
+  }
+}

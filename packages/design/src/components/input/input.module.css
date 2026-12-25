@@ -1,0 +1,61 @@
+.root {
+  display: block;
+  width: 100%;
+  min-height: var(--fp-control);
+  padding: calc((var(--fp-control) - var(--fp-line-label)) / 2 - var(--fp-hair))
+    calc(var(--fp-space-3) - var(--fp-hair));
+  border: var(--fp-hair) solid var(--fp-rule-control);
+  border-radius: var(--fp-radius-control);
+  background: var(--fp-bg);
+  color: var(--fp-text);
+  font-family: var(--fp-mono);
+  font-size: var(--fp-size-label);
+  font-variant-ligatures: none;
+  line-height: var(--fp-line-label);
+  appearance: none;
+  transition: border-color var(--fp-fade);
+
+  &::placeholder {
+    color: var(--fp-text-quiet);
+    opacity: 1;
+  }
+  &:hover {
+    border-color: var(--fp-text-soft);
+  }
+
+  &[data-variant="underline"] {
+    padding-inline: 0;
+    border-inline-color: transparent;
+    border-block-start-color: transparent;
+    border-inline-width: 0;
+    border-radius: 0;
+    background: none;
+  }
+
+  &[aria-invalid="true"] {
+    border-color: var(--fp-danger);
+
+    &[data-variant="underline"] {
+      border-block-start-color: transparent;
+    }
+  }
+
+  &:is(:disabled, [readonly]) {
+    border-color: var(--fp-rule);
+
+    &[data-variant="underline"] {
+      border-block-start-color: transparent;
+    }
+  }
+  &:disabled {
+    color: var(--fp-text-quiet);
+    cursor: not-allowed;
+  }
+}
+
+/* As tall as what is in it, from three lines up. */
+textarea.root {
+  min-height: calc(3 * var(--fp-line-label) + var(--fp-control) - var(--fp-line-label));
+  resize: vertical;
+  field-sizing: content;
+}
