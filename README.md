@@ -53,7 +53,7 @@ All 3 give the same page. A component is drawn on the server, and only the few t
 - **CSS** in one file for each component, or all in one
 - **Astro and React components** that write the same HTML
 - **Small scripts** for what HTML can't do alone: copying, filtering, tabs, the theme picker and a few more
-- **A guide** with principles, patterns, templates and a tone of voice
+- **A guide and agent index** (`GUIDE.md`, `AGENTS.md`, `docs/*`, `components.json`, `tokens.json`) with principles, patterns, templates and a tone of voice
 - **`theme.json` and a Nix flake**, for a terminal, an editor or a desktop
 
 [See every component and template](https://nickolaj-jepsen.github.io/fireproof-design/), or

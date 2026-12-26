@@ -31,8 +31,8 @@ import { Button, Notice } from "@fireproofed/design/react";
 ```
 
 Each component brings its own stylesheet, and the ones you don't use are left out. None of them sends script to the
-browser, apart from a small shared one for copying, filtering, tabs, the theme picker and a few more. Astro and other
-frameworks start that themselves, with `start()` from `@fireproofed/design/scripts`.
+browser, apart from the few interactive components, which each bring only their own small script. Other frameworks start
+all of them with `start()` from `@fireproofed/design/scripts`.
 
 ## In plain HTML
 
@@ -70,17 +70,17 @@ bundlers, see `dist/docs/type.md`.
 
 ## What's inside
 
-| Path                           | What it is                                                   |
-| ------------------------------ | ------------------------------------------------------------ |
-| `css/*`                        | `core.css`, one file for each component, or all in `all.css` |
-| `astro/*`                      | Astro components, one file for each                          |
-| `react`, `react/*`             | React server components                                      |
-| `scripts`, `scripts/*`         | What HTML and CSS can't do, for any framework                |
-| `react/markdown`, `rehype`     | Markdown drawn with the components, with or without React    |
-| `shiki`                        | A theme for code blocks, and what colors them                |
-| `tokens/*`, `theme.json`       | The tokens in the DTCG format, and the colors as plain data  |
-| `components.json`              | Every component as data: markup, attributes, examples        |
-| `dist/AGENTS.md`, `dist/docs/` | The guides, and a short index for agents                     |
+| Path                              | What it is                                                      |
+| --------------------------------- | --------------------------------------------------------------- |
+| `css/*`                           | `core.css`, one file for each component, or all in `all.css`    |
+| `astro/*`                         | Astro components, one file for each                             |
+| `react`, `react/*`                | React server components                                         |
+| `scripts`, `scripts/*`            | What HTML and CSS can't do, for any framework                   |
+| `react/markdown`, `rehype`        | Markdown drawn with the components, with or without React       |
+| `shiki`                           | A theme for code blocks, and what colors them                   |
+| `tokens/*`, `theme.json`          | The tokens in the DTCG format, and the colors as plain data     |
+| `components.json`, `tokens.json`  | Every component and token as data: markup, attributes, contrast |
+| `AGENTS.md`, `GUIDE.md`, `docs/*` | The guides, and a short index for agents                        |
 
 Browsers from 2026 get everything. In those from late 2025, a menu can open in the middle of the window. Older ones, back
 to the middle of 2024, can read every page.
