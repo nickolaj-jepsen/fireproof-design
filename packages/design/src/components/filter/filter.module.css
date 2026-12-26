@@ -110,15 +110,14 @@
 }
 
 /* It stands where the list was: its first line is as far down as the name in a first row. */
-.none {
+:global([data-fp-filter-none]) {
   margin-block-start: 0;
   padding-block: calc((var(--fp-row) - var(--fp-line-ui)) / 2);
   font-size: var(--fp-size-ui);
   line-height: var(--fp-line-ui);
   overflow-wrap: anywhere;
 
-  .root > & {
-    grid-column: 1 / -1;
+  .root + [hidden] + & {
     margin-block-start: var(--fp-space-3);
   }
   /* With a choice between the head and the list, the list has space above it. */
@@ -126,8 +125,33 @@
     margin-block-start: var(--fp-space-5);
   }
 
-  /* A control is taller than a line. It must not push the lines apart. */
+  /* A control is taller than a line. It must not push the lines apart. Styled directly so filter.ts needs no other component classes. */
   & > button {
+    display: inline-flex;
+    align-items: baseline;
+    justify-content: center;
+    gap: var(--fp-space-2);
+    min-height: var(--fp-control);
     margin-block: calc((var(--fp-line-ui) - var(--fp-control)) / 2);
+    padding: calc((var(--fp-control) - var(--fp-line-label)) / 2 - var(--fp-hair)) 0;
+    border: var(--fp-hair) solid transparent;
+    border-inline: 0;
+    background: none;
+    color: var(--fp-text);
+    font-family: var(--fp-mono);
+    font-size: var(--fp-size-label);
+    font-variant-ligatures: none;
+    line-height: var(--fp-line-label);
+    text-decoration-line: underline;
+    text-decoration-color: var(--fp-rule-control);
+    text-decoration-thickness: var(--fp-hair);
+    text-underline-offset: 0.3em;
+    cursor: pointer;
+    transition: color var(--fp-fade);
+
+    &:hover {
+      color: var(--fp-text-strong);
+      text-decoration-color: currentColor;
+    }
   }
 }

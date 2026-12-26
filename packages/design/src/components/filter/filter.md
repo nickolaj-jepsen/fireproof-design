@@ -21,8 +21,8 @@ The items are the children of the element it names, or the rows in the body of a
 each with `data-fp-filter-item`. A group without a match is hidden, and closed [details](../details/) with a match are
 opened until the search is cleared.
 
-The count, the message and the buttons that clear can stand anywhere on the page, as long as they are nearer to this field
-than to another one.
+The script creates the message right after the list when nothing matches, and removes it when the field leaves the page.
+It works the same whether the filter is above the list or in the head of its [section](../section/).
 
 ## When React draws the list
 
@@ -34,18 +34,11 @@ const [search, setSearch] = useState("");
 const shown = jobs.filter((job) => matches(search, job.name, job.state));
 
 <Filter things="jobs" value={search} onValueChange={setSearch} shown={shown.length} all={jobs.length} />
-<List>{shown.map((job) => …)}</List>;
+{shown.length ? <List>{shown.map((job) => …)}</List> : <Empty title={`No jobs match “${search.trim()}”.`} />}
 ```
 
 `matches` is what the script uses too: every word, in any order, whatever the case and the accents. "Select all" then
 selects what is on the screen, which it can't when the script has only hidden the rest.
-
-## In a head
-
-As the `end` of a [section](../section/) it takes no room of its own. The message is too long for the head, so give the
-filter `none={false}` and put a `FilterNone`, or `fp-filter-none`, right after the list. When nothing matches the list is
-hidden, and the message has its place. With the search in state, draw it yourself when nothing matches, with `term` and
-`onClear`.
 
 ## With a choice beside it
 
@@ -85,18 +78,17 @@ The filter needs it, so `data-fp-script` takes it off the page, and the whole li
 
 ## In another language
 
-Give the plural in `things`, and the words around it:
+Give the plural in `things`, and the rest in `words`:
 
-| Prop         | On           | Unless set                      |
-| ------------ | ------------ | ------------------------------- |
-| `label`      | `Filter`     | `Search wallpapers`             |
-| `count`      | `Filter`     | `{shown} of {all}`              |
-| `clearLabel` | `Filter`     | `Clear`                         |
-| `message`    | `FilterNone` | `No wallpapers match “{term}”.` |
-| `clearLabel` | `FilterNone` | `Clear the search`              |
+| Key           | Unless set                      |
+| ------------- | ------------------------------- |
+| `label`       | `Search wallpapers`             |
+| `count`       | `{shown} of {all}`              |
+| `clear`       | `Clear`                         |
+| `empty`       | `No wallpapers match “{term}”.` |
+| `clearSearch` | `Clear the search`              |
 
-`Filter` draws a `FilterNone` by itself. Give it your own in `none`, which is a slot in Astro. In HTML the words are
-in the markup, and `data-fp-filter-count` holds the wording of the count.
+In HTML the wording goes in `data-fp-filter-count`, `data-fp-filter-empty` and `data-fp-filter-clear-text`.
 
 ## For screen readers
 

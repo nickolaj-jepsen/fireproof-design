@@ -14,7 +14,6 @@ export default contract({
     key: "The `/` at the end of an empty field, when that key goes to it. A `kbd` with `aria-hidden=true`.",
     count:
       'How many match: "12 of 40". A `span` with `data-fp-filter-count`, empty until there is something in the field.',
-    none: "What it says when nothing matches. A `p` with `data-fp-filter-none` and `hidden`, last in the filter. After the list instead when the filter is in a head.",
   },
   attributes: {
     "data-fp-filter": {
@@ -22,6 +21,11 @@ export default contract({
       values: "text",
       about:
         "On the input: the id of the list, grid or table. Its items are its children, or the rows in the body of a table.",
+    },
+    "data-fp-filter-things": {
+      prop: "things",
+      values: "text",
+      about: "On the input: the plural name used when nothing matches.",
     },
     "data-fp-filter-url": {
       prop: "url",
@@ -34,15 +38,9 @@ export default contract({
       about: "On the input: the key `/` goes to it. As a prop it is there or not.",
     },
     "data-fp-filter-count": {
-      prop: "count",
       values: "text",
       default: "{shown} of {all}",
       about: "On what shows the count: its wording, for a page in another language.",
-    },
-    "data-fp-filter-none": { values: "boolean", about: "On what shows when nothing matches." },
-    "data-fp-filter-term": {
-      values: "boolean",
-      about: "On an empty `span` in that text, which repeats the search.",
     },
     "data-fp-filter-clear": { values: "boolean", about: "On a button that clears the search." },
     "data-fp-filter-item": {
@@ -55,7 +53,7 @@ export default contract({
       about: "On an item: more words that find it, which are not in its text.",
     },
   },
-  uses: ["button", "icon", "input"],
+  uses: ["icon", "input"],
   scripts: ["filter"],
-  react: ["Filter", "FilterNone", "matches"],
+  react: ["Filter", "matches"],
 });

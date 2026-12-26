@@ -2,7 +2,7 @@ import { examples } from "../../contract.ts";
 import { Details } from "../details/details.tsx";
 import { List, ListEnd, ListRow, ListText } from "../list/list.tsx";
 import { Section } from "../section/section.tsx";
-import { Filter, FilterNone } from "./filter.tsx";
+import { Filter } from "./filter.tsx";
 
 export default examples([
   {
@@ -34,11 +34,10 @@ export default examples([
     html: `<div class="fp-filter" data-fp-script>
   <div class="fp-filter-field">
     <span class="fp-icon" data-icon="search"></span>
-    <input class="fp-input" type="search" aria-label="Search parts" placeholder="Search parts" autocomplete="off" data-fp-filter="parts">
+    <input class="fp-input" type="search" aria-label="Search parts" placeholder="Search parts" autocomplete="off" data-fp-filter="parts" data-fp-filter-things="parts">
     <button type="button" class="fp-filter-clear" title="Clear" data-fp-filter-clear><span class="fp-icon" data-icon="close"></span><span class="fp-visually-hidden">Clear</span></button>
   </div>
   <span class="fp-filter-count" data-fp-filter-count></span>
-  <p class="fp-filter-none" data-fp-filter-none hidden>No parts match “<span data-fp-filter-term></span>”. <button type="button" class="fp-button" data-variant="underline" data-fp-filter-clear>Clear the search</button></p>
 </div>
 <ul role="list" class="fp-list" id="parts">
   <li class="fp-list-row" data-fp-filter-words="holder kitchen">
@@ -83,11 +82,10 @@ export default examples([
     html: `<div class="fp-filter" data-fp-script>
   <div class="fp-filter-field">
     <span class="fp-icon" data-icon="search"></span>
-    <input class="fp-input" type="search" value="fjrod" aria-label="Search wallpapers" placeholder="Search wallpapers" autocomplete="off" data-fp-filter="wallpapers">
+    <input class="fp-input" type="search" value="fjrod" aria-label="Search wallpapers" placeholder="Search wallpapers" autocomplete="off" data-fp-filter="wallpapers" data-fp-filter-things="wallpapers">
     <button type="button" class="fp-filter-clear" title="Clear" data-fp-filter-clear><span class="fp-icon" data-icon="close"></span><span class="fp-visually-hidden">Clear</span></button>
   </div>
   <span class="fp-filter-count" data-fp-filter-count></span>
-  <p class="fp-filter-none" data-fp-filter-none hidden>No wallpapers match “<span data-fp-filter-term></span>”. <button type="button" class="fp-button" data-variant="underline" data-fp-filter-clear>Clear the search</button></p>
 </div>
 <ul role="list" class="fp-list" id="wallpapers" style="--fp-list-columns:minmax(0, 1fr) auto">
   <li class="fp-list-row">
@@ -126,12 +124,11 @@ export default examples([
     html: `<div class="fp-filter" data-fp-script>
   <div class="fp-filter-field">
     <span class="fp-icon" data-icon="search"></span>
-    <input class="fp-input" type="search" aria-label="Search plugins" placeholder="Search plugins" autocomplete="off" aria-keyshortcuts="/" data-fp-filter="plugins" data-fp-filter-url="q">
+    <input class="fp-input" type="search" aria-label="Search plugins" placeholder="Search plugins" autocomplete="off" aria-keyshortcuts="/" data-fp-filter="plugins" data-fp-filter-things="plugins" data-fp-filter-url="q">
     <kbd class="fp-filter-key" aria-hidden="true">/</kbd>
     <button type="button" class="fp-filter-clear" title="Clear" data-fp-filter-clear><span class="fp-icon" data-icon="close"></span><span class="fp-visually-hidden">Clear</span></button>
   </div>
   <span class="fp-filter-count" data-fp-filter-count></span>
-  <p class="fp-filter-none" data-fp-filter-none hidden>No plugins match “<span data-fp-filter-term></span>”. <button type="button" class="fp-button" data-variant="underline" data-fp-filter-clear>Clear the search</button></p>
 </div>
 <div id="plugins">
   <details class="fp-details" open>
@@ -156,13 +153,13 @@ export default examples([
   },
   {
     name: "In the head of a section",
-    about: "What it says when nothing matches goes after the list, and takes its place.",
+    about: "The script adds the message right after the list when nothing matches.",
     react: (
       <Section
         id="gallery"
         title="Wallpapers"
         count={3}
-        end={<Filter list="gallery-list" things="wallpapers" none={false} defaultValue="harbor" />}
+        end={<Filter list="gallery-list" things="wallpapers" defaultValue="harbor" />}
       >
         <List id="gallery-list" columns="minmax(0, 1fr) auto">
           <ListRow name="Fog on the fjord" href="#fog-2">
@@ -175,7 +172,6 @@ export default examples([
             <ListEnd>2026-10-02</ListEnd>
           </ListRow>
         </List>
-        <FilterNone things="wallpapers" />
       </Section>
     ),
     html: `<section class="fp-section" id="gallery" aria-labelledby="gallery-title">
@@ -186,7 +182,7 @@ export default examples([
       <div class="fp-filter" data-fp-script>
         <div class="fp-filter-field">
           <span class="fp-icon" data-icon="search"></span>
-          <input class="fp-input" type="search" value="harbor" aria-label="Search wallpapers" placeholder="Search wallpapers" autocomplete="off" data-fp-filter="gallery-list">
+          <input class="fp-input" type="search" value="harbor" aria-label="Search wallpapers" placeholder="Search wallpapers" autocomplete="off" data-fp-filter="gallery-list" data-fp-filter-things="wallpapers">
           <button type="button" class="fp-filter-clear" title="Clear" data-fp-filter-clear><span class="fp-icon" data-icon="close"></span><span class="fp-visually-hidden">Clear</span></button>
         </div>
         <span class="fp-filter-count" data-fp-filter-count></span>
@@ -207,7 +203,6 @@ export default examples([
       <span class="fp-list-end">2026-10-02</span>
     </li>
   </ul>
-  <p class="fp-filter-none" data-fp-filter-none hidden>No wallpapers match “<span data-fp-filter-term></span>”. <button type="button" class="fp-button" data-variant="underline" data-fp-filter-clear>Clear the search</button></p>
 </section>`,
   },
 ]);

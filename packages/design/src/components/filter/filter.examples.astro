@@ -6,7 +6,6 @@ import ListRow from "../list/ListRow.astro";
 import ListText from "../list/ListText.astro";
 import Section from "../section/Section.astro";
 import Filter from "./Filter.astro";
-import FilterNone from "./FilterNone.astro";
 ---
 
 <fp-example name="Above a list">
@@ -63,7 +62,7 @@ import FilterNone from "./FilterNone.astro";
 
 <fp-example name="In the head of a section">
   <Section id="gallery" title="Wallpapers" count={3}>
-    <Filter slot="end" list="gallery-list" things="wallpapers" none={false} value="harbor" />
+    <Filter slot="end" list="gallery-list" things="wallpapers" value="harbor" />
     <List id="gallery-list" columns="minmax(0, 1fr) auto">
       <ListRow name="Fog on the fjord" href="#fog-2">
         <ListEnd>2026-11-02</ListEnd>
@@ -75,6 +74,5 @@ import FilterNone from "./FilterNone.astro";
         <ListEnd>2026-10-02</ListEnd>
       </ListRow>
     </List>
-    <FilterNone things="wallpapers" />
   </Section>
 </fp-example>

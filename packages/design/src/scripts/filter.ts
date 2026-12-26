@@ -86,6 +86,9 @@ const listOf = (field: HTMLElement): HTMLElement | null =>
 
 /** The lists that were searched, and what looks for changes in each. */
 const watched = new Map<HTMLElement, MutationObserver>();
+/** Empty-state paragraphs created by this script, keyed by the list they follow. */
+const nones = new Map<HTMLElement, HTMLElement>();
+
 function watch(list: HTMLElement): void {
   if (watched.has(list)) return;
   // A framework may have drawn the field again since, so it is looked up each time.
@@ -96,16 +99,45 @@ function watch(list: HTMLElement): void {
   observer.observe(list, { childList: true, subtree: true, characterData: true });
   watched.set(list, observer);
 }
+
 /** Nothing searches the list any more, so all of it is there again. */
 function release(list: HTMLElement): void {
   watched.get(list)?.disconnect();
   watched.delete(list);
+  nones.get(list)?.remove();
+  nones.delete(list);
   const all = itemsOf(list);
   for (const item of [list, ...all]) show(item);
   group(list, all, new Set(all), false);
   const left = fields().map(around);
   for (const none of document.querySelectorAll<HTMLElement>("[data-fp-filter-none]"))
     if (!left.some((area) => area.contains(none))) none.hidden = true;
+}
+
+function createNone(field: HTMLInputElement, list: HTMLElement): HTMLElement {
+  const things = field.dataset.fpFilterThings;
+  const empty =
+    field.dataset.fpFilterEmpty ||
+    (things ? `No ${things} match “{term}”.` : "Nothing matches “{term}”.");
+  const clearText = field.dataset.fpFilterClearText || "Clear the search";
+  const [before = "", after] = empty.split("{term}");
+  const p = document.createElement("p");
+  p.dataset.fpFilterNone = "";
+  p.hidden = true;
+  p.append(before);
+  if (after !== undefined) {
+    const term = document.createElement("span");
+    term.dataset.fpFilterTerm = "";
+    p.append(term, after);
+  }
+  const button = document.createElement("button");
+  button.type = "button";
+  button.dataset.fpFilterClear = "";
+  button.textContent = clearText;
+  p.append(" ", button);
+  list.after(p);
+  nones.set(list, p);
+  return p;
 }
 
 /** Shows only what matches, and gives back what to tell someone who can't see it. */
@@ -131,10 +163,11 @@ function apply(field: HTMLInputElement): string {
   const count = wording.replace("{shown}", String(shown)).replace("{all}", String(items.length));
   write(counter, searching ? count : "");
 
-  const message = area.querySelector<HTMLElement>("[data-fp-filter-none]");
+  let message = area.querySelector<HTMLElement>("[data-fp-filter-none]") ?? nones.get(list) ?? null;
+  if (!message && shown === 0 && searching) message = createNone(field, list);
   if (!message) return count;
   message.hidden = shown > 0 || !searching;
-  write(message.querySelector("[data-fp-filter-term]"), field.value.trim());
+  write(message.querySelector("[data-fp-filter-term]"), search);
   // The message stands where the list was. The head of an empty table would only be in the way.
   show(list);
   if (!message.hidden && !list.contains(message)) hide(list);
@@ -225,7 +258,12 @@ export function filter(): void {
     "click",
     (event) => {
       const button = (event.target as Element).closest("[data-fp-filter-clear]");
-      const field = button && fields().find((f) => around(f).contains(button));
+      const field =
+        button &&
+        fields().find((f) => {
+          const list = listOf(f);
+          return around(f).contains(button) || (list && nones.get(list)?.contains(button));
+        });
       if (field) clear(field);
     },
     true,

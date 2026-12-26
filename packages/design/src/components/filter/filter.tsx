@@ -1,12 +1,25 @@
-import type { ComponentProps, ReactNode, SyntheticEvent } from "react";
+import type { ComponentProps, SyntheticEvent } from "react";
 import { cx, unless } from "../../lib.ts";
-import { Button } from "../button/button.tsx";
 import { Icon } from "../icon/icon.tsx";
 import { Input } from "../input/input.tsx";
 import { Scripts } from "../scripts/scripts.tsx";
 import styles from "./filter.module.css";
 
 export { matches } from "../../matches.ts";
+
+/** The words of the filter itself, for another language. */
+export interface FilterWords {
+  /** "Search" and the things unless set. */
+  label: string;
+  /** How many match, in words. `{shown} of {all}` unless set. */
+  count: string;
+  /** What the button that clears the field is called. "Clear" unless set. */
+  clear: string;
+  /** What it says when nothing matches, with `{term}` for the search. `No {things} match “{term}”.` unless set. */
+  empty: string;
+  /** What the button in the empty message is called. "Clear the search" unless set. */
+  clearSearch: string;
+}
 
 interface Own extends Omit<
   ComponentProps<"input">,
@@ -18,12 +31,8 @@ interface Own extends Omit<
   label?: string;
   /** The key `/` goes to the field. For a page where searching is the main thing to do. */
   slash?: boolean;
-  /** How many match, in words. `{shown} of {all}` unless set. */
-  count?: string;
-  /** What the button that clears it is called. "Clear" unless set. */
-  clearLabel?: string;
-  /** What it says when nothing matches. A `FilterNone` unless set, and `false` when that stands after the list. */
-  none?: ReactNode;
+  /** Words for another language. */
+  words?: Partial<FilterWords>;
 }
 /** The list is on the page as it is, and the shared script hides what doesn't match. */
 interface OnPage {
@@ -59,13 +68,11 @@ const COUNT = "{shown} of {all}";
 export function Filter({
   list,
   things,
-  label = `Search ${things}`,
+  label,
   defaultValue,
   slash,
   url,
-  count = COUNT,
-  clearLabel = "Clear",
-  none,
+  words,
   value,
   onValueChange,
   shown,
@@ -76,11 +83,13 @@ export function Filter({
 }: FilterProps) {
   const held = value !== undefined;
   const term = value?.trim();
+  const fieldLabel = label ?? words?.label ?? `Search ${things}`;
+  const count = words?.count ?? COUNT;
+  const clearLabel = words?.clear ?? "Clear";
   const clear =
     onValueChange &&
     ((event: SyntheticEvent<HTMLElement>) => {
       onValueChange("");
-      // The button is gone once there is nothing to clear.
       event.currentTarget.closest(`.${styles.root}`)?.querySelector("input")?.focus();
     });
   return (
@@ -90,8 +99,8 @@ export function Filter({
         <Icon name="search" />
         <Input
           type="search"
-          aria-label={label}
-          placeholder={label}
+          aria-label={fieldLabel}
+          placeholder={fieldLabel}
           autoComplete="off"
           aria-keyshortcuts={slash ? "/" : undefined}
           {...rest}
@@ -110,7 +119,14 @@ export function Filter({
                   clear?.(event);
                 },
               }
-            : { defaultValue, "data-fp-filter": list, "data-fp-filter-url": url })}
+            : {
+                defaultValue,
+                "data-fp-filter": list,
+                "data-fp-filter-things": things,
+                "data-fp-filter-url": url,
+                "data-fp-filter-empty": words?.empty,
+                "data-fp-filter-clear-text": words?.clearSearch,
+              })}
         />
         {slash && (
           <kbd className={styles.key} aria-hidden="true">
@@ -140,57 +156,6 @@ export function Filter({
           {""}
         </span>
       )}
-      {(!held || (term && shown === 0)) &&
-        (none ?? <FilterNone things={things} term={term} onClear={clear} />)}
     </div>
-  );
-}
-
-export interface FilterNoneProps extends Omit<ComponentProps<"p">, "children"> {
-  /** What is in the list, as a plural: "wallpapers". */
-  things: string;
-  /** What it says, with `{term}` for the search. `No wallpapers match “{term}”.` unless set. */
-  message?: string;
-  /** What the button that clears the search is called. "Clear the search" unless set. */
-  clearLabel?: string;
-  /** The search, when your state holds it. Draw this only when nothing matches. */
-  term?: string;
-  /** Clears it, when your state holds it. */
-  onClear?: (event: SyntheticEvent<HTMLElement>) => void;
-}
-
-/** What a filter says when nothing matches, for one in a head: it goes after the list. */
-export function FilterNone({
-  things,
-  message = `No ${things} match “{term}”.`,
-  clearLabel = "Clear the search",
-  term,
-  onClear,
-  className,
-  ...rest
-}: FilterNoneProps) {
-  const [before, after] = message.split("{term}");
-  return (
-    <p
-      {...rest}
-      className={cx(styles.none, className)}
-      {...(term === undefined && { "data-fp-filter-none": "", hidden: true })}
-      suppressHydrationWarning
-    >
-      {before}
-      {after !== undefined &&
-        (term ?? (
-          <span data-fp-filter-term="" suppressHydrationWarning>
-            {""}
-          </span>
-        ))}
-      {after}{" "}
-      <Button
-        variant="underline"
-        {...(term === undefined ? { "data-fp-filter-clear": "" } : { onClick: onClear })}
-      >
-        {clearLabel}
-      </Button>
-    </p>
   );
 }
