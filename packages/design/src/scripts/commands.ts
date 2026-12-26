@@ -1,3 +1,5 @@
+import { named } from "./hash.ts";
+
 /** What a button's `command` does to the element its `commandfor` names. */
 function run(command: string | null, target: HTMLElement, value: string | undefined): void {
   if (target instanceof HTMLDialogElement) {
@@ -32,27 +34,26 @@ function closeBehind(): void {
   });
 }
 
-/** Whether a click on a link leaves this window as it is: it opens another one, or saves a file. */
+/** Whether a click on a link leaves this window as it is: it opens another one or an app, or saves a file. */
 const stays = (link: HTMLAnchorElement, event: MouseEvent): boolean =>
   event.ctrlKey ||
   event.metaKey ||
   event.shiftKey ||
   event.altKey ||
   link.hasAttribute("download") ||
+  !link.protocol.startsWith("http") ||
   !["", "_self"].includes(link.target);
 
 /** Whether a link only changes what is in the dialog, as a tab does and the large view of a gallery. */
 function within(link: HTMLAnchorElement): boolean {
   if (link.hasAttribute("data-fp-gallery-expand")) return true;
-  const href = link.getAttribute("href") ?? "";
-  const target = href.startsWith("#") && document.getElementById(decodeURIComponent(href.slice(1)));
+  const target = link.getAttribute("href")?.startsWith("#") ? named(link.hash) : null;
   return !!target && !!link.closest("dialog")?.contains(target);
 }
 
 /**
- * Choosing an item closes the menu, and a link closes the dialog it is in. The link of a router stays on the page, and a
- * dialog left open there blocks all of the next one. They close before anything else happens: the focus is then where a
- * dialog that the item opens gives it back to.
+ * Choosing an item closes the menu, and a link closes the dialog it is in. The menu closes before anything else
+ * happens: the focus is then where a dialog that the item opens gives it back to.
  */
 function closeChosen(): void {
   document.addEventListener(
@@ -62,7 +63,9 @@ function closeChosen(): void {
       const item = at.closest(".fp-menu:popover-open .fp-menu-item");
       if (item && item.ariaDisabled !== "true")
         item.closest<HTMLElement>(".fp-menu")?.hidePopover();
-      const link = at.closest<HTMLAnchorElement>(".fp-dialog:modal a[href]");
+      // The link of a router stays on the page, and a dialog left open there blocks all of the next one. One that the
+      // page's own state holds is up to the page: it may go back when it closes, and that would stop the link.
+      const link = at.closest<HTMLAnchorElement>(".fp-dialog:modal:not([data-fp-held]) a[href]");
       if (link && !stays(link, event) && !within(link)) link.closest("dialog")?.close();
     },
     true,
@@ -81,6 +84,34 @@ function forget(): void {
 }
 
 /**
+ * A framework can move an open dialog, or hide the page around it. It is then in the way without being seen, or stands
+ * open in the middle of the page.
+ */
+function closeStray(): void {
+  const open = new Set<HTMLDialogElement>();
+  const look = new MutationObserver(() =>
+    // A component that opens it again itself goes first.
+    queueMicrotask(() => {
+      for (const dialog of open)
+        if (dialog.open && !(dialog.matches(":modal") && dialog.checkVisibility())) dialog.close();
+    }),
+  );
+  document.addEventListener(
+    "toggle",
+    ({ target }) => {
+      if (!(target instanceof HTMLDialogElement)) return;
+      if (target.matches(":is(.fp-dialog, .fp-gallery-view):modal")) open.add(target);
+      else open.delete(target);
+      for (const dialog of open) if (!dialog.isConnected) open.delete(dialog);
+      look.disconnect();
+      if (open.size)
+        look.observe(document, { childList: true, subtree: true, attributeFilter: ["style"] });
+    },
+    true,
+  );
+}
+
+/**
  * Runs `commandfor` and `command` on a dialog or popover in browsers that do not know them yet. Closes a menu when
  * the focus leaves it, and looks after the focus when a menu opens a dialog.
  */
@@ -88,6 +119,7 @@ export function commands(): void {
   closeChosen();
   forget();
   closeBehind();
+  closeStray();
   if ("commandForElement" in HTMLButtonElement.prototype) return;
   document.addEventListener("click", (event) => {
     const button = (event.target as Element).closest<HTMLButtonElement>("button[commandfor]");

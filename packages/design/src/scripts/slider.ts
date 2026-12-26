@@ -7,7 +7,7 @@ function write(output: HTMLOutputElement): void {
   if (!(input instanceof HTMLInputElement)) return;
   const text = input.valueAsNumber.toFixed(decimals(input.step)) + output.dataset.fpSlider;
   if (output.textContent !== text) output.textContent = text;
-  input.setAttribute("aria-valuetext", text);
+  if (input.ariaValueText !== text) input.ariaValueText = text;
 }
 
 const writeAll = (): void => {
@@ -31,4 +31,11 @@ export function slider(): void {
   // The browser puts back what was set before a reload.
   writeAll();
   addEventListener("pageshow", writeAll);
+  // A framework writes the text for the value it knows, which is the one from the start.
+  new MutationObserver(writeAll).observe(document.documentElement, {
+    childList: true,
+    subtree: true,
+    characterData: true,
+    attributeFilter: ["min", "max", "step"],
+  });
 }

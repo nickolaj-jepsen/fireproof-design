@@ -1,4 +1,4 @@
-import { say } from "./say.ts";
+import { listen, say } from "./say.ts";
 
 const DONE_MS = 2000;
 
@@ -38,6 +38,7 @@ async function write(text: string, button: HTMLElement): Promise<boolean> {
  * `[data-fp-copy-source]` in the same component. `data-fp-copied` is on the button while it says so.
  */
 export function copy(): void {
+  listen();
   const timers = new WeakMap<HTMLElement, ReturnType<typeof setTimeout>>();
   document.addEventListener(
     "click",
