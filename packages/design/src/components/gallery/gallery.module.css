@@ -6,6 +6,21 @@
   color: var(--fp-text-soft);
   font-size: var(--fp-size-ui);
   line-height: var(--fp-line-ui);
+
+  &:not([data-fp-ready]) {
+    @media (scripting: enabled) {
+      & > .set:not(:first-of-type),
+      & > .item:not(:first-of-type),
+      & > .set > .item:not(:first-of-type) {
+        animation: 3s global(fp-gallery-wait);
+      }
+    }
+    @media (scripting: none) {
+      & .item + .item {
+        margin-block-start: var(--fp-space-5);
+      }
+    }
+  }
 }
 
 .bar {
@@ -16,34 +31,54 @@
   gap: var(--fp-space-2) var(--fp-space-4);
 
   /* Buttons stand at the end, also without a choice before them. */
-  & > :not([class~="fp-segmented"]) {
+  & > :not([data-fp-gallery-sets]) {
     margin-inline-start: auto;
   }
 }
 
-/* The large picture in the first row, its caption in the second, and the small pictures under them. */
 .set {
-  --_gap: var(--fp-space-3);
-
   display: grid;
-  /* 3 small pictures beside each other on a phone, with room for a word of 9 letters, and more where they fit. */
-  grid-template-columns: repeat(auto-fill, minmax(min(9rem, (100% - 2 * var(--_gap)) / 3), 1fr));
-  gap: var(--_gap);
-
-  @container (max-width: 34rem) {
-    --_gap: var(--fp-space-2);
-  }
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--fp-space-3);
 }
-/* Each picture brings all 3, and its own radio says whether it is the one on show. The first one is when none is chosen:
-   2 galleries whose radios got the same name share one choice. */
-.item {
-  display: contents;
+
+.root[data-fp-ready] {
+  & > .set[hidden] {
+    display: none;
+  }
+  & > .item,
+  & > .set > .item {
+    display: contents;
+  }
+  & > .item > .picture,
+  & > .set > .item > .picture {
+    grid-row: 1;
+    grid-column: 1 / -1;
+  }
+  & > .item > .caption,
+  & > .set > .item > .caption {
+    grid-row: 2;
+    grid-column: 1 / -1;
+  }
+  &:has(> .bar) > .item > .picture {
+    grid-row: 2;
+  }
+  &:has(> .bar) > .item > .caption {
+    grid-row: 3;
+  }
+  &:has(> .bar) > [data-fp-gallery-thumbs] {
+    grid-row: 4;
+  }
+  & .item:not([data-fp-active]) > .picture {
+    display: none;
+  }
+  & .item:not([data-fp-active]) > .caption {
+    visibility: hidden;
+  }
 }
 
 /* One height for every picture, so that nothing moves when the next one is chosen. */
 .picture {
-  grid-row: 1;
-  grid-column: 1 / -1;
   position: relative;
   height: min(var(--fp-gallery-height, clamp(18rem, 56svh, 36rem)), 100cqi);
   border-radius: var(--fp-radius-control);
@@ -65,10 +100,6 @@
     height: 100%;
     object-fit: contain;
   }
-  .item:has(> .thumb > input:not(:checked)):not(.set:not(:has(:checked)) > :first-child) > & {
-    display: none;
-  }
-  /* Only the script can open the large view from here. */
   @media not (scripting: none) {
     .item:has([data-fp-gallery-expand]) > & {
       cursor: zoom-in;
@@ -78,8 +109,6 @@
 
 /* The captions lie on top of each other, so the place is as tall as the longest of them. */
 .caption {
-  grid-row: 2;
-  grid-column: 1 / -1;
   display: flex;
   align-items: baseline;
   justify-content: space-between;
@@ -90,17 +119,139 @@
     max-width: var(--fp-measure);
     text-wrap: pretty;
   }
-  & > [class~="fp-button"] {
+}
+
+/* Script-created controls, styled directly from tokens so gallery.ts needs no other component classes. */
+.root :global([data-fp-gallery-expand]) {
+  flex: none;
+  display: inline-flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: var(--fp-space-2);
+  min-height: var(--fp-control);
+  margin-inline-start: auto;
+  margin-block: calc((var(--fp-line-ui) - var(--fp-control)) / 2);
+  padding: calc((var(--fp-control) - var(--fp-line-label)) / 2 - var(--fp-hair)) 0;
+  border: var(--fp-hair) solid transparent;
+  border-inline: 0;
+  color: var(--fp-text);
+  font-family: var(--fp-mono);
+  font-size: var(--fp-size-label);
+  font-variant-ligatures: none;
+  line-height: var(--fp-line-label);
+  text-decoration-line: underline;
+  text-decoration-color: var(--fp-rule-control);
+  text-decoration-thickness: var(--fp-hair);
+  text-underline-offset: 0.3em;
+  transition: color var(--fp-fade);
+
+  &::before {
+    content: "";
+    display: inline-block;
     flex: none;
-    margin-inline-start: auto;
-    margin-block: calc((var(--fp-line-ui) - var(--fp-control)) / 2);
+    align-self: center;
+    width: var(--fp-icon);
+    height: var(--fp-icon);
+    background: currentColor;
+    mask: icon("expand") center / contain no-repeat;
+    print-color-adjust: exact;
   }
-  .item:has(> .thumb > input:not(:checked)):not(.set:not(:has(:checked)) > :first-child) > & {
-    visibility: hidden;
+  &:hover {
+    color: var(--fp-text-strong);
+    text-decoration-color: currentColor;
   }
 }
 
-.thumb {
+.root :global([data-fp-gallery-sets]) {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--fp-hair);
+  width: fit-content;
+  max-width: 100%;
+  border: var(--fp-hair) solid var(--fp-rule-control);
+  border-radius: var(--fp-radius-control);
+  background: var(--fp-rule-strong);
+  print-color-adjust: exact;
+
+  &:not(:has(:focus-visible)) {
+    overflow: clip;
+  }
+  @media (forced-colors: active) {
+    background: CanvasText;
+  }
+
+  & > label {
+    position: relative;
+    flex: 1 1 auto;
+    padding: calc((var(--fp-control) - var(--fp-line-label)) / 2 - var(--fp-hair)) var(--fp-space-3);
+    background: var(--fp-bg);
+    color: var(--fp-text-soft);
+    font-family: var(--fp-mono);
+    font-size: var(--fp-size-label);
+    font-variant-ligatures: none;
+    line-height: var(--fp-line-label);
+    text-align: center;
+    cursor: pointer;
+    transition:
+      background-color var(--fp-fade),
+      color var(--fp-fade);
+
+    @media (max-width: 40rem) {
+      padding-inline: var(--fp-space-2);
+    }
+    & > input[type="radio"] {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      opacity: 0;
+      cursor: inherit;
+    }
+    &:hover {
+      background: var(--fp-bg-fill);
+      color: var(--fp-text);
+    }
+    &:has(> input:checked) {
+      background: var(--fp-bg);
+      color: var(--fp-text-strong);
+
+      &::after {
+        content: "";
+        position: absolute;
+        inset-inline: 0;
+        inset-block-end: 0;
+        height: var(--fp-mark);
+        background: var(--fp-accent-ink);
+
+        @media (forced-colors: active) {
+          background: Highlight;
+        }
+      }
+    }
+    &:has(> input:focus-visible) {
+      z-index: 3;
+      outline: var(--fp-mark) solid var(--fp-focus);
+      outline-offset: 0;
+    }
+  }
+}
+
+.root :global([data-fp-gallery-thumbs]) {
+  --_gap: var(--fp-space-3);
+
+  grid-row: 3;
+  grid-column: 1 / -1;
+  display: grid;
+  /* 3 small pictures beside each other on a phone, with room for a word of 9 letters, and more where they fit. */
+  grid-template-columns: repeat(auto-fill, minmax(min(9rem, (100% - 2 * var(--_gap)) / 3), 1fr));
+  gap: var(--_gap);
+
+  @container (max-width: 34rem) {
+    --_gap: var(--fp-space-2);
+  }
+}
+
+.root :global([data-fp-gallery-thumb]) {
   position: relative;
   isolation: isolate;
   display: block;
@@ -172,6 +323,7 @@
     outline-offset: var(--fp-mark);
   }
 }
+
 /* Photos of one shape: the large picture has it too, up to where its caption would leave the window. */
 .root[data-fit="cover"] {
   & .picture {
@@ -179,23 +331,14 @@
     max-height: min(70svh, var(--fp-gallery-height, 100svh));
     aspect-ratio: var(--fp-gallery-ratio, 1);
   }
-  & :is(.picture > *, .thumb > img) {
+  & .picture > *,
+  & :global([data-fp-gallery-thumb]) > img {
     object-fit: cover;
   }
 }
 
-/* The choice in the bar shows one of the sets. */
-.root:has(> .bar > * > :nth-child(1) > input:checked) > .set:not(:nth-child(1 of .set)),
-.root:has(> .bar > * > :nth-child(2) > input:checked) > .set:not(:nth-child(2 of .set)),
-.root:has(> .bar > * > :nth-child(3) > input:checked) > .set:not(:nth-child(3 of .set)),
-.root:has(> .bar > * > :nth-child(4) > input:checked) > .set:not(:nth-child(4 of .set)),
-.root:has(> .bar > * > :nth-child(5) > input:checked) > .set:not(:nth-child(5 of .set)),
-.root:has(> .bar > * > :nth-child(6) > input:checked) > .set:not(:nth-child(6 of .set)) {
-  display: none;
-}
-
 /* The large view covers the window. */
-.view {
+.root :global([data-fp-gallery-view]) {
   width: 100%;
   max-width: none;
   height: 100dvh;
@@ -212,12 +355,76 @@
     display: grid;
     grid-template-rows: auto minmax(0, 1fr);
   }
+
+  &:not(:has([data-fp-zoom])) [data-fp-gallery-zoom] {
+    visibility: hidden;
+  }
+
+  & button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: var(--fp-control);
+    height: var(--fp-control);
+    padding: 0;
+    border: var(--fp-hair) solid transparent;
+    border-radius: var(--fp-radius-control);
+    background: none;
+    color: var(--fp-text);
+    cursor: pointer;
+    transition:
+      background-color var(--fp-fade),
+      color var(--fp-fade);
+
+    &::before {
+      content: "";
+      display: inline-block;
+      width: var(--fp-icon);
+      height: var(--fp-icon);
+      background: currentColor;
+      mask: var(--_icon) center / contain no-repeat;
+      print-color-adjust: exact;
+    }
+    &:hover {
+      background: var(--fp-bg-fill);
+      color: var(--fp-text-strong);
+    }
+    &[aria-pressed="true"] {
+      position: relative;
+      color: var(--fp-text-strong);
+
+      &::after {
+        content: "";
+        position: absolute;
+        inset-inline: calc(-1 * var(--fp-hair));
+        inset-block-end: calc(-1 * var(--fp-hair));
+        height: var(--fp-mark);
+        background: var(--fp-accent-ink);
+
+        @media (forced-colors: active) {
+          background: Highlight;
+        }
+      }
+    }
+  }
+  & [data-fp-gallery-zoom] {
+    --_icon: icon("zoom");
+  }
+  & [data-fp-gallery-step="-1"] {
+    --_icon: icon("arrow-left");
+  }
+  & [data-fp-gallery-step="1"] {
+    --_icon: icon("arrow-right");
+  }
+  & [data-fp-gallery-close] {
+    --_icon: icon("close");
+  }
 }
-html:has(.view:modal) {
+html:has([data-fp-gallery-view]:modal) {
   overflow: hidden;
 }
 
-.head {
+.root :global([data-fp-gallery-head]) {
   display: flex;
   align-items: start;
   gap: var(--fp-space-3);
@@ -238,7 +445,7 @@ html:has(.view:modal) {
       min-height: calc(2 * var(--fp-line-ui));
       padding-block: 0;
     }
-    & > .count {
+    & > [data-fp-gallery-count] {
       margin-inline-end: auto;
     }
   }
@@ -246,7 +453,8 @@ html:has(.view:modal) {
     margin-inline-end: calc((var(--fp-icon) - var(--fp-control)) / 2);
   }
 }
-.count {
+
+.root :global([data-fp-gallery-count]) {
   flex: none;
   padding-block: calc((var(--fp-control) - var(--fp-line-label)) / 2);
   font-family: var(--fp-mono);
@@ -256,14 +464,9 @@ html:has(.view:modal) {
   line-height: var(--fp-line-label);
 }
 
-/* It keeps its place, so that the count doesn't move from one picture to the next. */
-.view:not(:has([data-fp-zoom])) [data-fp-gallery-zoom] {
-  visibility: hidden;
-}
-
 /* The picture has the whole place, and is drawn no larger than the file. A click shows it in full size, and what
    doesn't fit then scrolls. */
-.large {
+.root :global([data-fp-gallery-large]) {
   display: grid;
   overflow: auto;
   padding: 0 var(--fp-gutter) var(--fp-gutter);
@@ -293,5 +496,17 @@ html:has(.view:modal) {
       height: auto;
       cursor: zoom-out;
     }
+  }
+}
+
+@keyframes :global(fp-gallery-wait) {
+  from,
+  to {
+    height: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    overflow: clip;
+    visibility: hidden;
   }
 }

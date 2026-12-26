@@ -1,0 +1,34 @@
+---
+/** One picture, video, or drawing inside a `Gallery` or `GallerySet`. */
+import type { HTMLAttributes } from "astro/types";
+import { type Text, classes, fill } from "../../astro.ts";
+import "./gallery.module.css";
+
+export interface Props extends HTMLAttributes<"figure"> {
+  /** What it shows, in 1 or 2 words: "Front". It stands under the small picture. */
+  name: string;
+  /** A sentence about it, under the large picture. The name unless set. Or the slot `caption`. */
+  caption?: Text;
+  /** A small version of the file. The image inside unless set. */
+  thumb?: string | undefined;
+  /** A larger version of the file for the large view, or `false` to turn it off. The image inside unless set. */
+  full?: string | false | undefined;
+}
+
+const { name, caption, thumb, full, slot: _, class: more, ...rest } = Astro.props;
+---
+
+<figure
+  {...rest}
+  class={classes("fp-gallery-item", more)}
+  data-name={name}
+  data-thumb={thumb}
+  data-full={full === false ? "false" : full}
+>
+  <div class="fp-gallery-picture">
+    <slot />
+  </div>
+  <figcaption class="fp-gallery-caption">
+    <p set:html={fill(Astro.slots, "caption", caption ?? name)} />
+  </figcaption>
+</figure>

@@ -1,43 +1,7 @@
-import { type ComponentProps, type CSSProperties, type ReactNode, useId } from "react";
+import type { ComponentProps, CSSProperties, ReactNode, RefCallback } from "react";
 import { cx, unless } from "../../lib.ts";
-import { Button } from "../button/button.tsx";
-import { Segmented } from "../segmented/segmented.tsx";
 import { Scripts } from "../scripts/scripts.tsx";
 import styles from "./gallery.module.css";
-
-interface Common {
-  /** What it shows, in 1 or 2 words: "Front". It stands under the small picture. */
-  name: string;
-  /** A sentence about it, under the large picture. The name unless set. */
-  caption?: ReactNode;
-}
-interface File {
-  src: string;
-  /** What the picture shows, for someone who can't see it. */
-  alt: string;
-  /** A small version of the file. The file itself unless set. */
-  thumb?: string;
-  /** A larger version of the file, for the large view. The file itself unless set. */
-  full?: string;
-  picture?: undefined;
-}
-/** A video, or an image element of your framework, in place of `src`. */
-interface Drawn {
-  picture: ReactNode;
-  /** The small picture. */
-  thumb: string;
-  /** The address of the file, for the large view. Without it there is none, as for a video. */
-  full?: string;
-  src?: undefined;
-  alt?: undefined;
-}
-export type GalleryPicture = Common & (File | Drawn);
-
-export interface GallerySet {
-  /** 1 or 2 words. They are in the choice above the pictures. */
-  name: string;
-  pictures: readonly GalleryPicture[];
-}
 
 /** The words of the gallery itself, for another language. */
 export interface GalleryWords {
@@ -52,17 +16,8 @@ export interface GalleryWords {
   /** `{n} of {all}` */
   count: string;
 }
-const WORDS: GalleryWords = {
-  sets: "Show",
-  expand: "Expand",
-  previous: "Previous picture",
-  next: "Next picture",
-  zoom: "Full size",
-  close: "Close",
-  count: "{n} of {all}",
-};
 
-interface Own extends Omit<ComponentProps<"div">, "children"> {
+export interface GalleryProps extends ComponentProps<"div"> {
   /** What the pictures are of, for a screen reader: "Pictures of the bag comb". */
   "aria-label": string;
   /** Buttons for the whole gallery, above it at the end. */
@@ -74,33 +29,39 @@ interface Own extends Omit<ComponentProps<"div">, "children"> {
   /** How tall the large picture is. A little over half the window unless set. */
   height?: string;
   words?: Partial<GalleryWords>;
+  /** Called with the name of the picture when the reader picks one. */
+  onValueChange?: (name: string) => void;
 }
-export type GalleryProps = Own &
-  (
-    | { /** The best one first. */ pictures: readonly GalleryPicture[]; sets?: undefined }
-    | {
-        /** Up to 6 sets, with a choice between them. */ sets: readonly GallerySet[];
-        pictures?: undefined;
-      }
-  );
 
-/** One picture of a thing at a time, with small ones under it to choose from. */
+const listen =
+  (onValueChange: (name: string) => void): RefCallback<HTMLDivElement> =>
+  (root) => {
+    if (!root) return undefined;
+    const onChange = (event: Event) => {
+      const target = event.target;
+      if (
+        target instanceof HTMLInputElement &&
+        target.matches("[data-fp-gallery-thumbs] input[type=radio]")
+      )
+        onValueChange(target.value);
+    };
+    root.addEventListener("change", onChange);
+    return () => root.removeEventListener("change", onChange);
+  };
+
+/** One picture of a thing at a time, with small ones under it to choose from. Put `GalleryItem`s (or `GallerySet`s) inside. */
 export function Gallery({
-  "aria-label": label,
-  pictures,
-  sets = [{ name: label, pictures: pictures ?? [] }],
   actions,
   fit,
   ratio,
   height,
   words,
+  onValueChange,
   className,
   style,
+  children,
   ...rest
 }: GalleryProps) {
-  // The label goes in front: 2 parts of a page that a server draws one by one can count to the same number.
-  const id = `${label}${useId()}`;
-  const say = { ...WORDS, ...words };
   const own = {
     ...(ratio && { "--fp-gallery-ratio": ratio }),
     ...(height && { "--fp-gallery-height": height }),
@@ -108,112 +69,72 @@ export function Gallery({
   return (
     <div
       role="group"
-      aria-label={label}
       {...rest}
+      {...(onValueChange && { ref: listen(onValueChange) })}
       className={cx(styles.root, className)}
       style={ratio || height ? { ...own, ...style } : style}
       data-fit={unless("contain", fit)}
       data-fp-gallery=""
+      data-fp-words={words ? JSON.stringify(words) : undefined}
+      suppressHydrationWarning
     >
       <Scripts />
-      {(sets.length > 1 || actions) && (
-        <div className={styles.bar}>
-          {sets.length > 1 && (
-            <Segmented aria-label={say.sets} name={id} options={sets.map((set) => set.name)} />
-          )}
-          {actions}
-        </div>
-      )}
-      {sets.map((set, s) => (
-        <div key={set.name} className={styles.set}>
-          {set.pictures.map((p, i) => {
-            const full = p.full ?? p.src;
-            return (
-              <div key={p.name} className={styles.item}>
-                <div className={styles.picture}>
-                  {p.picture ?? (
-                    <img
-                      src={p.src}
-                      alt={p.alt}
-                      loading={s === 0 && i === 0 ? "eager" : "lazy"}
-                      suppressHydrationWarning
-                    />
-                  )}
-                </div>
-                <div className={styles.caption}>
-                  <p>{p.caption ?? p.name}</p>
-                  {full !== undefined && (
-                    <Button variant="underline" icon="expand" href={full} data-fp-gallery-expand="">
-                      {say.expand}
-                    </Button>
-                  )}
-                </div>
-                {set.pictures.length > 1 && (
-                  <label className={styles.thumb}>
-                    <input
-                      type="radio"
-                      name={`${id}-${s}`}
-                      value={p.name}
-                      defaultChecked={i === 0}
-                    />
-                    <img src={p.thumb ?? p.src} alt="" loading="lazy" suppressHydrationWarning />
-                    <span>{p.name}</span>
-                  </label>
-                )}
-              </div>
-            );
-          })}
-        </div>
-      ))}
-      {/* The script writes to all of this, maybe before React gets here. */}
-      <dialog className={styles.view} aria-label={label} suppressHydrationWarning>
-        <div className={styles.head}>
-          <p suppressHydrationWarning>{""}</p>
-          <p
-            className={styles.count}
-            data-fp-gallery-count={unless(WORDS.count, say.count) ?? ""}
-            suppressHydrationWarning
-          >
-            {""}
-          </p>
-          <Button
-            variant="icon"
-            icon="zoom"
-            title={say.zoom}
-            aria-pressed={false}
-            data-fp-gallery-zoom=""
-            suppressHydrationWarning
-          >
-            {say.zoom}
-          </Button>
-          <Button
-            variant="icon"
-            icon="arrow-left"
-            title={say.previous}
-            data-fp-gallery-step="-1"
-            suppressHydrationWarning
-          >
-            {say.previous}
-          </Button>
-          <Button
-            variant="icon"
-            icon="arrow-right"
-            title={say.next}
-            data-fp-gallery-step="1"
-            suppressHydrationWarning
-          >
-            {say.next}
-          </Button>
-          <form method="dialog">
-            <Button type="submit" variant="icon" icon="close" title={say.close}>
-              {say.close}
-            </Button>
-          </form>
-        </div>
-        <div className={styles.large} suppressHydrationWarning>
-          <img alt="" suppressHydrationWarning />
-        </div>
-      </dialog>
+      {actions && <div className={styles.bar}>{actions}</div>}
+      {children}
     </div>
+  );
+}
+
+export interface GallerySetProps extends ComponentProps<"div"> {
+  /** 1 or 2 words. They are in the choice above the pictures. */
+  name: string;
+  children: ReactNode;
+}
+
+/** One named set of pictures inside a `Gallery`. */
+export function GallerySet({ name, className, children, ...rest }: GallerySetProps) {
+  return (
+    <div {...rest} className={cx(styles.set, className)} data-name={name} suppressHydrationWarning>
+      {children}
+    </div>
+  );
+}
+
+export interface GalleryItemProps extends ComponentProps<"figure"> {
+  /** What it shows, in 1 or 2 words: "Front". It stands under the small picture. */
+  name: string;
+  /** A sentence about it, under the large picture. The name unless set. */
+  caption?: ReactNode;
+  /** A small version of the file. The image inside unless set. */
+  thumb?: string;
+  /** A larger version of the file for the large view, or `false` to turn it off. The image inside unless set. */
+  full?: string | false;
+  children: ReactNode;
+}
+
+/** One picture, video, or drawing inside a `Gallery` or `GallerySet`. */
+export function GalleryItem({
+  name,
+  caption,
+  thumb,
+  full,
+  className,
+  children,
+  ...rest
+}: GalleryItemProps) {
+  return (
+    <figure
+      {...rest}
+      className={cx(styles.item, className)}
+      data-name={name}
+      data-thumb={thumb}
+      data-full={full === false ? "false" : full}
+      suppressHydrationWarning
+    >
+      <div className={styles.picture}>{children}</div>
+      <figcaption className={styles.caption} suppressHydrationWarning>
+        <p>{caption ?? name}</p>
+      </figcaption>
+    </figure>
   );
 }

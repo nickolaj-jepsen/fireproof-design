@@ -1,0 +1,17 @@
+---
+/** One named set of pictures inside a `Gallery`. */
+import type { HTMLAttributes } from "astro/types";
+import { classes } from "../../astro.ts";
+import "./gallery.module.css";
+
+export interface Props extends HTMLAttributes<"div"> {
+  /** 1 or 2 words. They are in the choice above the pictures. */
+  name: string;
+}
+
+const { name, slot: _, class: more, ...rest } = Astro.props;
+---
+
+<div {...rest} class={classes("fp-gallery-set", more)} data-name={name}>
+  <slot />
+</div>

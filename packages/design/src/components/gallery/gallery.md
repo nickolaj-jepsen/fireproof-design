@@ -21,27 +21,25 @@ Photos of one shape look better without the space. Set `fit="cover"` and `ratio=
 
 ## Sets
 
-With 2 to 6 sets, such as a part and what it's made of, there is a choice above the pictures. Each set remembers which
-picture was chosen. `actions` puts buttons beside the choice.
+With 2 to 6 `GallerySet`s, such as a part and what it's made of, the script adds a choice above the pictures. Each set
+remembers which picture was chosen. `actions` puts buttons beside the choice.
 
 ## Something else than a file
 
-A video, or an `Image` of Astro or Next.js, takes the place of the large picture. In React it is the `picture` of its
-entry. In Astro it goes in a slot with the name of the picture, `picture:Front`, and a caption with markup in
-`caption:Front`. With sets the name of the set comes first: `picture:Night:Harbor`. The entry then has no `src`, and needs
-a `thumb`. Give it `full` as well when it should open in the large view. All 3 are addresses, so for a picture that you
-import in Astro they are `front.src`.
+Put an `img`, a `video`, or an `Image` of Astro or Next.js directly inside `GalleryItem`. Give `caption` markup as a
+prop in React or in the slot `caption` in Astro. Pass `thumb` for a separate small picture address, and `full` for a
+larger file address or `full={false}` to turn off the large view.
 
 ## The large view
 
 "Expand", or a click on the picture, opens it as large as the window. The arrow keys, the buttons and a swipe go to the
 next one. When the file is larger than the window, a click or the button "Full size" shows it as it is, and the arrow keys
-then scroll it. Escape or a click beside the picture closes it. Give `full` a larger version of the file when there is one.
+then scroll it. Escape or a click beside the picture closes it.
 
 ## What needs script
 
-Choosing a picture or a set is plain HTML and CSS: the small pictures are radios. The shared script adds the large view
-and the swipe. Without it, "Expand" is a link to the file.
+The shared script builds the small pictures, the choice between sets, the "Expand" link and the large view, and adds
+swiping. Without script, the items stand under each other with their captions.
 
 ## For the keyboard and screen readers
 

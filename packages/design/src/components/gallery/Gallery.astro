@@ -1,38 +1,9 @@
 ---
-/** One picture of a thing at a time, with small ones under it to choose from. */
+/** One picture of a thing at a time, with small ones under it to choose from. Put `GalleryItem`s (or `GallerySet`s) inside. */
 import type { HTMLAttributes } from "astro/types";
-import { type Text, classes, fill, needSlot, or, part, styles } from "../../astro.ts";
+import { classes, part, styles } from "../../astro.ts";
 import { unless } from "../../attributes.ts";
-import Button from "../button/Button.astro";
-import Segmented from "../segmented/Segmented.astro";
 import "./gallery.module.css";
-import { ownName } from "./names.ts";
-
-interface Common {
-  /** What it shows, in 1 or 2 words: "Front". It stands under the small picture. */
-  name: string;
-  /** A sentence about it, under the large picture. The name unless set. Or the slot `caption:<name>`. */
-  caption?: Text;
-}
-interface File {
-  src: string;
-  /** What the picture shows, for someone who can't see it. */
-  alt: string;
-  /** A small version of the file. The file itself unless set. */
-  thumb?: string | undefined;
-  /** A larger version of the file, for the large view. The file itself unless set. */
-  full?: string | undefined;
-}
-/** A video, or an `Image` of Astro, in the slot `picture:<name>` in place of `src`. */
-interface Drawn {
-  /** The small picture. */
-  thumb: string;
-  /** The address of the file, for the large view. Without it there is none, as for a video. */
-  full?: string | undefined;
-  src?: undefined;
-  alt?: undefined;
-}
-type Picture = Common & (File | Drawn);
 
 /** The words of the gallery itself, for another language. */
 interface Words {
@@ -48,11 +19,8 @@ interface Words {
   count: string;
 }
 
-/**
- * In the slot `actions`: buttons for the whole gallery, above it at the end. In `picture:Front` and `caption:Front`: markup
- * for the picture called "Front". With `sets` the name of the set comes first, as in `picture:Night:Harbor`.
- */
-interface Own extends Omit<HTMLAttributes<"div">, "children"> {
+/** In the slot `actions`: buttons for the whole gallery, above it at the end. */
+export interface Props extends HTMLAttributes<"div"> {
   /** What the pictures are of, for a screen reader: "Pictures of the bag comb". */
   "aria-label": string;
   /** `contain` shows the whole picture with space around it. `cover` is for photos of one shape. */
@@ -63,133 +31,33 @@ interface Own extends Omit<HTMLAttributes<"div">, "children"> {
   height?: string | undefined;
   words?: Partial<Words> | undefined;
 }
-type OneSet = {
-  /** The best one first. */
-  pictures: readonly Picture[];
-  sets?: undefined;
-};
-type Sets = {
-  /** Up to 6 sets, with a choice between them. The name of each is 1 or 2 words. */
-  sets: readonly { name: string; pictures: readonly Picture[] }[];
-  pictures?: undefined;
-};
-export type Props = Own & (OneSet | Sets);
 
 const {
-  "aria-label": label,
-  pictures = [],
-  sets,
   fit,
   ratio,
   height,
   words,
-  id,
   role = "group",
   slot: _,
   class: more,
   style,
   ...rest
 } = Astro.props;
-const { slots } = Astro;
-const all = sets ?? [{ name: label, pictures }];
-const own = id ?? ownName(Astro.request, [label, all]);
-const count = "{n} of {all}";
-const say = {
-  sets: "Show",
-  expand: "Expand",
-  previous: "Previous picture",
-  next: "Next picture",
-  zoom: "Full size",
-  close: "Close",
-  count,
-  ...words,
-};
 ---
 
 <div
   {...rest}
-  id={id}
   role={role}
-  aria-label={label}
   class={classes("fp-gallery", more)}
   style={styles({ "--fp-gallery-ratio": ratio, "--fp-gallery-height": height }, style)}
   data-fit={unless("contain", fit)}
   data-fp-gallery=""
+  data-fp-words={words ? JSON.stringify(words) : undefined}
 >
-  {all.length > 1 ? (
-    <div class="fp-gallery-bar">
-      <Segmented aria-label={say.sets} name={`${own}-sets`} options={all.map((set) => set.name)} />
-      <slot name="actions" />
-    </div>
-  ) : (
-    part(slots, "actions", undefined, (html) => <div class="fp-gallery-bar" set:html={html} />)
-  )}
-  {all.map((set, s) => (
-    <div class="fp-gallery-set">
-      {set.pictures.map((picture, i) => {
-        const { name, src, alt, caption, thumb, full } = picture;
-        const large = full ?? src;
-        const called = sets ? `${set.name}:${name}` : name;
-        if (!src) needSlot(slots, "Gallery", `picture:${called}`);
-        return (
-          <div class="fp-gallery-item">
-            <div class="fp-gallery-picture">
-              {or(
-                part(slots, `picture:${called}`, undefined, (html) => <Fragment set:html={html} />),
-                () => (
-                  <img src={src} alt={alt} loading={s === 0 && i === 0 ? "eager" : "lazy"} />
-                ),
-              )}
-            </div>
-            <div class="fp-gallery-caption">
-              <p set:html={fill(slots, `caption:${called}`, caption ?? name)} />
-              {large && (
-                <Button variant="underline" icon="expand" href={large} data-fp-gallery-expand="">
-                  {say.expand}
-                </Button>
-              )}
-            </div>
-            {set.pictures.length > 1 && (
-              <label class="fp-gallery-thumb">
-                <input type="radio" name={`${own}-${s}`} value={name} checked={i === 0} />
-                <img src={thumb ?? src} alt="" loading="lazy" />
-                <span>{name}</span>
-              </label>
-            )}
-          </div>
-        );
-      })}
-    </div>
+  {part(Astro.slots, "actions", undefined, (html) => (
+    <div class="fp-gallery-bar" set:html={html} />
   ))}
-  <dialog class="fp-gallery-view" aria-label={label}>
-    <div class="fp-gallery-head">
-      <p></p>
-      <p class="fp-gallery-count" data-fp-gallery-count={unless(count, say.count) ?? ""}></p>
-      <Button
-        variant="icon"
-        icon="zoom"
-        title={say.zoom}
-        aria-pressed="false"
-        data-fp-gallery-zoom=""
-      >
-        {say.zoom}
-      </Button>
-      <Button variant="icon" icon="arrow-left" title={say.previous} data-fp-gallery-step="-1">
-        {say.previous}
-      </Button>
-      <Button variant="icon" icon="arrow-right" title={say.next} data-fp-gallery-step="1">
-        {say.next}
-      </Button>
-      <form method="dialog">
-        <Button type="submit" variant="icon" icon="close" title={say.close}>
-          {say.close}
-        </Button>
-      </form>
-    </div>
-    <div class="fp-gallery-large">
-      <img alt="" />
-    </div>
-  </dialog>
+  <slot />
   <script>
     import { gallery } from "../../scripts/gallery.ts";
     import { run } from "../../scripts/run.ts";
