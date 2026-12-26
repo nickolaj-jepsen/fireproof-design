@@ -2,6 +2,8 @@
  * Uses the shared scripts the way a reader does, with a keyboard and a mouse in a real browser. It draws the
  * examples from `dist`, so build first. Without a browser these are skipped.
  */
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import type { Browser, Page } from "playwright-core";
 import { afterAll, beforeAll, describe, expect, test } from "vitest";
 import { CHROMIUM } from "../scripts/chromium.ts";
@@ -487,6 +489,86 @@ ${await example("gallery", "Photos in 2 sets")}`;
       expect(await shown(page)).toEqual(["The bar from its end, with 2 hooks behind it."]);
     });
 
+    test("a picture that swipes and one that doesn't is up to its large view, not to its tag", async () => {
+      const html = await example("gallery", "Pictures of one part");
+      const swiped = async (inside: string, on: string, expand = true) => {
+        const page = await open(
+          html
+            .replace(/(<div class="fp-gallery-picture">).*?<\/div>/, `$1${inside}</div>`)
+            .replace(expand ? /$^/ : /<a class="fp-button"[\s\S]*?<\/a>/, ""),
+        );
+        await page.locator(`.fp-gallery-picture:visible ${on}`).evaluate((target) => {
+          const touch = (clientX: number) =>
+            new Touch({ identifier: 1, target, clientX, clientY: 9 });
+          const more = { bubbles: true, changedTouches: [touch(100)] };
+          target.dispatchEvent(new TouchEvent("touchstart", { ...more, touches: [touch(300)] }));
+          target.dispatchEvent(new TouchEvent("touchend", more));
+        });
+        return page.getByRole("radio", { name: "Side" }).isChecked();
+      };
+      const svg = `<svg viewBox="0 0 9 9"><path d="M0 0h9v9H0z"/></svg>`;
+      expect(await swiped(`<figure><img src="data:," alt="A"></figure>`, "img")).toBe(true);
+      expect(await swiped(svg, "path")).toBe(true);
+      expect(await swiped(svg, "path", false)).toBe(false);
+      expect(await swiped(`<div><img src="data:," alt="A"></div>`, "img", false)).toBe(false);
+    });
+
+    test("a picture element and a canvas have the place of a plain picture", async () => {
+      const html = await example("gallery", "Photos in 2 sets");
+      const size = 'width="800" height="1200"';
+      const file = `data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' ${size.replaceAll('"', "'")}/>`;
+      const things = [
+        `<img src="${file}" ${size} alt="A">`,
+        `<picture><img src="${file}" ${size} alt="A"></picture>`,
+        `<canvas ${size}></canvas>`,
+      ];
+      const placeOf = async (thing: string, fit: string) => {
+        const page = await open(
+          html
+            .replace('data-fit="cover"', fit)
+            .replace(/(<div class="fp-gallery-picture">).*?<\/div>/, `$1${thing}</div>`),
+        );
+        return page
+          .locator(".fp-gallery-picture:visible")
+          .evaluate((frame) =>
+            [frame, frame.querySelector("img, canvas") ?? frame].map((e) =>
+              Math.round(e.getBoundingClientRect().height),
+            ),
+          );
+      };
+      for (const fit of ["", 'data-fit="cover"']) {
+        const [plain, ...others] = await Promise.all(things.map((thing) => placeOf(thing, fit)));
+        expect(plain?.[1]).toBe(plain?.[0]);
+        for (const other of others) expect(other).toEqual(plain);
+      }
+    });
+
+    test("a lone picture has no small one, also with a script beside it", async () => {
+      const html = await example("gallery", "Pictures of one part");
+      const [item = ""] =
+        /<div class="fp-gallery-item">[\s\S]*?<\/label>\s*<\/div>/.exec(html) ?? [];
+      const page = await open(
+        `<div class="fp-gallery" role="group" aria-label="A" data-fp-gallery><div class="fp-gallery-set">${item}<script></script></div></div>`,
+      );
+      expect(await page.locator(".fp-gallery-thumb").isVisible()).toBe(false);
+      expect(await shown(page)).toEqual(["A yellow bar with 3 slots."]);
+    });
+
+    test("the large view leaves a popover open, and keeps the colors that a site sets", async () => {
+      const page = await open(
+        `<style>:root { --fp-bg: rgb(1, 2, 3); }</style><button type="button" popovertarget="pop">Open</button>
+<div popover id="pop">${await example("gallery", "Pictures of one part")}</div>`,
+        { head: `<script>document.documentElement.dataset.theme = "dark";</script>` },
+      );
+      await page.getByRole("button", { name: "Open" }).click();
+      await page.getByRole("link", { name: "Expand" }).click();
+      const view = page.locator("dialog[open]");
+      expect(await view.evaluate((e) => getComputedStyle(e).backgroundColor)).toBe("rgb(1, 2, 3)");
+      await page.keyboard.press("Escape");
+      await expect.poll(() => view.count()).toBe(0);
+      expect(await page.locator("#pop:popover-open").count()).toBe(1);
+    });
+
     test("the large view counts only what it can show", async () => {
       const html = await example("gallery", "Pictures of one part");
       const links = /<a class="fp-button"[\s\S]*?<\/a>/g;
@@ -628,6 +710,90 @@ ${await example("gallery", "Photos in 2 sets")}`;
       true,
       true,
     ]);
+  });
+
+  test("a rail between 2 main parts is beside both, or between them on a phone", async () => {
+    const part = (name: string, text: string, lines = 9) =>
+      `<div class="fp-page-${name}" id="${name}">${text.repeat(lines)}</div>`;
+    const words = "<p>Text</p>";
+    const main = part("main", words);
+    const boxes = async (inside: string, side: string, width: number) => {
+      const page = await open(
+        `<main class="fp-page"${side}><h1>Title</h1>${inside}<p>End</p></main>`,
+      );
+      await page.setViewportSize({ width, height: 800 });
+      return page.locator(".fp-page > *").evaluateAll((all) =>
+        all.map((e) => {
+          const { left, top, bottom } = e.getBoundingClientRect();
+          return { left, top, bottom };
+        }),
+      );
+    };
+    for (const side of ["", ' data-rail="start"']) {
+      const inside = main + part("rail", words) + main;
+      const [, first, rail, second, end] = await boxes(inside, side, 1400);
+      expect(rail!.left > first!.left).toBe(side === "");
+      expect(second!.left).toBe(first!.left);
+      expect(second!.top - first!.bottom).toBeLessThan(80);
+      expect(end!.top).toBeGreaterThan(second!.bottom);
+      const narrow = await boxes(inside, side, 390);
+      expect(narrow.map((b) => b.top)).toEqual(narrow.map((b) => b.top).toSorted((a, b) => a - b));
+      expect(new Set(narrow.map((b) => b.left)).size).toBe(1);
+    }
+    // A rail that is taller than both leaves its room at the end.
+    const few = part("main", words, 3);
+    const [, short, , after] = await boxes(few + part("rail", words, 14) + few, "", 1400);
+    expect(after!.top - short!.bottom).toBeLessThan(80);
+    // After a title and with 1 main part, the rail takes no row more than it needs.
+    const [, only, , end] = await boxes(main + part("rail", ""), "", 1400);
+    expect(end!.top - only!.bottom).toBeLessThan(80);
+  });
+
+  test("the text in a field is large enough for a phone, and the field no taller for it", async () => {
+    const html = `<input class="fp-input" aria-label="A"><textarea class="fp-input" aria-label="B"></textarea>
+<span class="fp-select"><select aria-label="C"><option>40</option></select></span>`;
+    const sizes = (page: Page) =>
+      page
+        .locator("input, textarea, select")
+        .evaluateAll((all) =>
+          all.map((e) => [getComputedStyle(e).fontSize, (e as HTMLElement).offsetHeight]),
+        );
+    const context = await browser.newContext({ hasTouch: true, isMobile: true });
+    const phone = await context.newPage();
+    const css = readFileSync(join(import.meta.dirname, "../dist/css/all.css"), "utf8");
+    await phone.setContent(`<style>${css}</style>${html}`);
+    // What a control and 3 lines take there, whatever the size of the text.
+    expect(await sizes(phone)).toEqual([40, 88, 40].map((height) => ["16px", height]));
+    expect(await sizes(await open(html))).toEqual([32, 80, 32].map((height) => ["15px", height]));
+  });
+
+  test("the path of a file in a summary breaks where it has to", async () => {
+    const page = await open(
+      `<details class="fp-details"><summary class="fp-details-summary">packages/design/src/components/${"long-".repeat(9)}name.ts</summary></details>`,
+    );
+    await page.setViewportSize({ width: 390, height: 800 });
+    const over = () => {
+      const { scrollWidth, clientWidth } = document.documentElement;
+      return scrollWidth - clientWidth;
+    };
+    expect(await page.evaluate(over)).toBeLessThanOrEqual(0);
+  });
+
+  test("words with code in a summary run on as text, and break between words", async () => {
+    const summary = (words: string) =>
+      `<details class="fp-details"><summary class="fp-details-summary">${words}</summary></details>`;
+    const page = await open(
+      summary("Use <code>pnpm</code> to install it in a repository with many packages"),
+    );
+    await page.setViewportSize({ width: 390, height: 800 });
+    const [long] = await page.locator("summary").evaluateAll((all) =>
+      all.map((e) => {
+        const code = e.querySelector("code")?.getClientRects() ?? [];
+        return { height: e.getBoundingClientRect().height, pieces: code.length };
+      }),
+    );
+    // 2 lines, and the code in one piece.
+    expect(long).toEqual({ height: 64, pieces: 1 });
   });
 
   test("the contents mark the heading the reader is at", async () => {

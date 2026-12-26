@@ -41,6 +41,10 @@
     cursor: pointer;
     transition: border-color var(--fp-fade);
 
+    /* An iPhone zooms in on one with smaller text, and doesn't zoom out again. */
+    @media (pointer: coarse) {
+      font-size: max(1rem, var(--fp-size-label));
+    }
     &:hover {
       border-color: var(--fp-text-soft);
     }

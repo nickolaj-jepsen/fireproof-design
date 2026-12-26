@@ -17,6 +17,11 @@
   appearance: none;
   transition: border-color var(--fp-fade);
 
+  /* An iPhone zooms in on a field with smaller text, and doesn't zoom out again. */
+  @media (pointer: coarse) {
+    font-size: max(1rem, var(--fp-size-label));
+  }
+
   &::placeholder {
     color: var(--fp-text-quiet);
     opacity: 1;

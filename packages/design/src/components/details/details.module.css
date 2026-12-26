@@ -10,6 +10,7 @@
   /* On its own the chevron stands by the words. Among others they line up at the end. */
   &:is(& + &, :has(+ &)) > .summary {
     justify-content: space-between;
+    width: auto;
   }
   /* The hairline takes its pixel from the row. */
   & + & > .summary {
@@ -25,6 +26,8 @@
   padding-block: calc((var(--fp-row) - var(--fp-line-ui)) / 2);
   color: var(--fp-text-strong);
   font-weight: var(--fp-weight-strong);
+  /* It can be the path of a file. */
+  overflow-wrap: anywhere;
   text-decoration-line: underline;
   text-decoration-color: transparent;
   text-decoration-thickness: var(--fp-hair);
@@ -48,6 +51,19 @@
     @media (forced-colors: active) {
       forced-color-adjust: none;
       background: CanvasText;
+    }
+  }
+  /* Words with markup in them run on as text. In a flexbox each piece would be a column of its own. */
+  &:has(> *) {
+    position: relative;
+    display: block;
+    width: fit-content;
+    padding-inline-end: calc(var(--fp-icon) + var(--fp-space-2));
+
+    &::after {
+      position: absolute;
+      inset-block-start: calc((var(--fp-row) - var(--fp-line-ui)) / 2);
+      inset-inline-end: 0;
     }
   }
   /* Turned over at once: it says how things stand, and has nothing to act out. */

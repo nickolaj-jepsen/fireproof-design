@@ -43,6 +43,14 @@
     max-width: var(--_column);
   }
 }
+/* A rail between 2 main parts can be taller than both. The room that is left then goes under the second one. */
+.root:has(> .main ~ .rail ~ .main) {
+  grid-template-rows: auto min-content;
+
+  &:has(> :first-child:not(.main, .rail)) {
+    grid-template-rows: auto auto min-content;
+  }
+}
 /* Without weight, so that a block with a margin of its own keeps it. */
 :where(.main > * + *) {
   margin-block-start: var(--fp-space-5);
@@ -100,5 +108,9 @@
     .root[data-rail="start"] > & {
       grid-column: 1;
     }
+  }
+  /* On a phone it stands between 2 main parts, and here beside both. */
+  .root > .main ~ .rail:has(~ .main) {
+    grid-row-end: span 2;
   }
 }

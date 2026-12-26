@@ -88,7 +88,25 @@ export default function ItemPage() {
               />
             </GalleryItem>
           </Gallery>
-
+        </PageMain>
+        <PageRail as="div">
+          <Facts layout="stack">
+            <Fact label="Size" mono>
+              180 × 42 × 4 mm
+            </Fact>
+            <Fact label="Weight" mono>
+              21 g
+            </Fact>
+            <Fact label="Material">PLA or PETG</Fact>
+            <Fact label="Layer height" mono>
+              0.2 mm
+            </Fact>
+            <Fact label="Changed" mono>
+              <time dateTime="2026-12-09">2026-12-09</time>
+            </Fact>
+          </Facts>
+        </PageRail>
+        <PageMain as="div">
           <Section id="print" title="Print it">
             <Prose>
               <p>
@@ -156,23 +174,6 @@ export default function ItemPage() {
             </Details>
           </Section>
         </PageMain>
-        <PageRail as="div">
-          <Facts layout="stack">
-            <Fact label="Size" mono>
-              180 × 42 × 4 mm
-            </Fact>
-            <Fact label="Weight" mono>
-              21 g
-            </Fact>
-            <Fact label="Material">PLA or PETG</Fact>
-            <Fact label="Layer height" mono>
-              0.2 mm
-            </Fact>
-            <Fact label="Changed" mono>
-              <time dateTime="2026-12-09">2026-12-09</time>
-            </Fact>
-          </Facts>
-        </PageRail>
         <Pager aria-label="Parts">
           <PagerLink rel="prev" href="#lamp-foot">
             Lamp foot
