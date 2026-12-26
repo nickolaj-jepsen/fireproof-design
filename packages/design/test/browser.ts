@@ -1,7 +1,8 @@
-/** A page in a real browser, with the stylesheets and scripts of `dist`. CHROMIUM names the browser. */
+/** A page in a real browser, with the stylesheets and scripts of `dist`. */
 import { readFileSync } from "node:fs";
 import { extname, join } from "node:path";
 import { type Browser, chromium, type Page } from "playwright-core";
+import { CHROMIUM } from "../scripts/chromium.ts";
 import { themeInit } from "../src/scripts/theme.ts";
 
 const DIST = join(import.meta.dirname, "../dist");
@@ -12,8 +13,7 @@ const TYPES: Record<string, string> = {
   ".woff2": "font/woff2",
 };
 
-export const launch = (): Promise<Browser> =>
-  chromium.launch({ executablePath: process.env.CHROMIUM });
+export const launch = (): Promise<Browser> => chromium.launch({ executablePath: CHROMIUM });
 
 interface Options {
   path?: string;

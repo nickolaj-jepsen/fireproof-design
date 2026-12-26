@@ -4,6 +4,7 @@ import type { Browser, Page } from "playwright-core";
 import { renderToString } from "react-dom/server";
 import { build, type Rolldown } from "vite";
 import { afterAll, beforeAll, describe, expect, test } from "vitest";
+import { CHROMIUM } from "../scripts/chromium.ts";
 import { launch, openPage } from "./browser.ts";
 
 let browser: Browser;
@@ -28,7 +29,7 @@ const focus = (page: Page): Promise<string | undefined> =>
     return at instanceof HTMLInputElement ? at.name || at.type : at?.textContent?.trim();
   });
 
-describe.skipIf(!process.env.CHROMIUM)("React in a browser", () => {
+describe.skipIf(!CHROMIUM)("React in a browser", () => {
   beforeAll(async () => {
     const [launched, built] = await Promise.all([
       launch(),

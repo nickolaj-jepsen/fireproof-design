@@ -1,9 +1,10 @@
 /**
  * Uses the shared scripts the way a reader does, with a keyboard and a mouse in a real browser. It draws the
- * examples from `dist`, so build first. CHROMIUM names the browser, and without it these are skipped.
+ * examples from `dist`, so build first. Without a browser these are skipped.
  */
 import type { Browser, Page } from "playwright-core";
 import { afterAll, beforeAll, describe, expect, test } from "vitest";
+import { CHROMIUM } from "../scripts/chromium.ts";
 import type { Example } from "../src/contract.ts";
 import { launch, openPage, SITE } from "./browser.ts";
 
@@ -21,7 +22,7 @@ let browser: Browser;
 const open = (body: string, options?: { path?: string; head?: string }): Promise<Page> =>
   openPage(browser, body, options);
 
-describe.skipIf(!process.env.CHROMIUM)("in a browser", () => {
+describe.skipIf(!CHROMIUM)("in a browser", () => {
   beforeAll(async () => {
     browser = await launch();
   });

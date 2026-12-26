@@ -7,13 +7,13 @@
  *
  * CHROMIUM names the browser; without it, `chromium` on the PATH.
  */
-import { execFileSync } from "node:child_process";
 import { globSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { basename, join, resolve } from "node:path";
 import { parseArgs } from "node:util";
 import { chromium } from "playwright-core";
 import { build, createServer } from "vite";
 import type { Contract, Example } from "../src/contract.ts";
+import { CHROMIUM } from "./chromium.ts";
 import { className, sheet } from "./css.ts";
 import { tokensCss } from "./tokens.ts";
 
@@ -107,10 +107,7 @@ const page = (contract: Contract, list: Example[]): string => {
 <body>${specimen("dark")}${specimen("light")}<script>${script}</script></body></html>`;
 };
 
-const executablePath =
-  process.env.CHROMIUM ??
-  execFileSync("sh", ["-c", "command -v chromium"], { encoding: "utf8" }).trim();
-const browser = await chromium.launch({ executablePath });
+const browser = await chromium.launch({ executablePath: CHROMIUM });
 const axe = readFileSync(join(ROOT, "node_modules/axe-core/axe.min.js"), "utf8");
 const out = resolve(values.out);
 mkdirSync(out, { recursive: true });
