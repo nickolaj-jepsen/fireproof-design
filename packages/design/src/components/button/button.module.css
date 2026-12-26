@@ -76,6 +76,48 @@
     }
   }
 
+  /* Working: stays the same width, and marks the edge with dashes that read even when still. */
+  &[aria-busy="true"] {
+    --_busy: var(--fp-info);
+    --_dash: var(--fp-space-4);
+
+    position: relative;
+    cursor: progress;
+
+    &:hover {
+      background: none;
+      color: var(--fp-text);
+    }
+    &[data-variant="primary"] {
+      --_busy: var(--fp-text-on-accent);
+
+      &:hover {
+        background: var(--fp-accent);
+        color: var(--fp-text-on-accent);
+      }
+    }
+    &::after {
+      content: "";
+      position: absolute;
+      inset-inline: calc(-1 * var(--fp-hair));
+      inset-block-end: calc(-1 * var(--fp-hair));
+      height: var(--fp-mark);
+      background: repeating-linear-gradient(
+          90deg,
+          var(--_busy) 0 calc(var(--_dash) / 2),
+          transparent 0 var(--_dash)
+        )
+        0 0 / calc(100% + var(--_dash)) 100%;
+
+      @media (prefers-reduced-motion: no-preference) {
+        animation: global(fp-button-busy) 1.6s linear infinite;
+      }
+      @media (forced-colors: active) {
+        background: Highlight;
+      }
+    }
+  }
+
   /* Off, but still readable: the reader has to see what they cannot do. */
   &:is(:disabled, [aria-disabled="true"]) {
     border-color: var(--fp-rule);
@@ -106,5 +148,12 @@
         border-color: Canvas;
       }
     }
+  }
+}
+
+/* Named by hand: the build would list it with the classes. */
+@keyframes :global(fp-button-busy) {
+  from {
+    background-position-x: calc(-1 * var(--_dash));
   }
 }

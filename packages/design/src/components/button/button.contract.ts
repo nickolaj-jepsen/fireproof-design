@@ -23,6 +23,11 @@ export default contract({
       values: ["true", "false"],
       about: "On a button that turns something on and off: whether it is on.",
     },
+    "aria-busy": {
+      values: ["true"],
+      about:
+        "The action is running. Keeps the button in reach of the keyboard; the code that runs the action ignores a second press.",
+    },
   },
   uses: ["icon"],
   react: ["Button"],

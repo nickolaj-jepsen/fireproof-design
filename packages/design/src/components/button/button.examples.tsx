@@ -108,4 +108,20 @@ export default examples([
   <span id="why-not">Set a version first.</span>
 </div>`,
   },
+  {
+    name: "In progress",
+    about: "`aria-busy` marks an action that is running without moving the layout around it.",
+    react: (
+      <Row>
+        <Button variant="primary" aria-busy="true">
+          Saving
+        </Button>
+        <Button aria-busy="true">Building</Button>
+      </Row>
+    ),
+    html: `<div class="fp-row">
+  <button type="button" class="fp-button" data-variant="primary" aria-busy="true">Saving</button>
+  <button type="button" class="fp-button" aria-busy="true">Building</button>
+</div>`,
+  },
 ]);

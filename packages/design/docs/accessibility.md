@@ -3,8 +3,7 @@ The aim is WCAG 2.2 AA. Most of it comes with the components. This page says wha
 ## What you get
 
 - Text and controls have enough contrast in both themes, checked in every build.
-- Everything works with the keyboard, and the focus is always visible: a ring of 2px, black or white. A field you type in
-  has a caret already, so there only its frame turns black or white.
+- Everything works with the keyboard, and the focus is always visible: a ring or inner frame of 2px, black or white.
 - Buttons, fields, choices and rows are at least 24px tall, and 40px on a touch screen. What stands in a text, such as a
   link or a footnote, is as tall as its line, and so is a link in a table or in facts.
 - States are said in words, and drawn with a mark as well as a color.

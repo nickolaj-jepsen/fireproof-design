@@ -22,5 +22,5 @@ one with the link of your router. Without an `href` it is a `<button>`.
 ## For the keyboard
 
 It's a real `<button>`, so Enter and Space work without script. `aria-disabled="true"` keeps a button that isn't
-available in reach, so the reason can be read out with it. It does not stop a click: the code that runs the action has
-to check it.
+available in reach, so the reason can be read out with it. `aria-busy="true"` marks an action that is running while
+keeping the button in place. Neither stops a click: the code that runs the action has to check them.

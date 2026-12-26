@@ -54,13 +54,15 @@
       border-block-start-color: var(--_none);
     }
   }
-  /* The caret already says where the reader is, so a brighter line is enough. Forced colors draw the outline. */
+  /* A 2px inner frame keeps the focus clear without moving anything around the field. */
   &:focus-visible {
     border-color: var(--fp-focus);
-    outline-color: transparent;
+    outline: var(--fp-mark) solid var(--fp-focus);
+    outline-offset: calc(-1 * var(--fp-mark));
 
     &[data-variant="underline"] {
       border-block-start-color: var(--_none);
+      outline-offset: var(--fp-mark);
     }
   }
   &:disabled {

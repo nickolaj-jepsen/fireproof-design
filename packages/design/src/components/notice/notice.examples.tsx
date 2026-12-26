@@ -76,4 +76,27 @@ export default examples([
   </div>
 </div>`,
   },
+  {
+    name: "Form errors",
+    about: "Above a form after submit: say how many fields need fixing and link to each.",
+    react: (
+      <Notice tone="danger" role="alert" title="2 things to fix">
+        <ul role="list">
+          <li>
+            <a href="#part-name">Enter a name for the part</a>
+          </li>
+          <li>
+            <a href="#part-width">Width must be at least 10 mm</a>
+          </li>
+        </ul>
+      </Notice>
+    ),
+    html: `<div class="fp-notice" data-tone="danger" role="alert">
+  <p class="fp-notice-title">2 things to fix</p>
+  <ul role="list">
+    <li><a href="#part-name">Enter a name for the part</a></li>
+    <li><a href="#part-width">Width must be at least 10 mm</a></li>
+  </ul>
+</div>`,
+  },
 ]);
