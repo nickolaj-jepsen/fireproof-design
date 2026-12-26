@@ -8,7 +8,7 @@
   overflow: auto;
   border: var(--fp-hair) solid var(--fp-rule-strong);
   border-radius: var(--fp-radius-panel);
-  background: var(--fp-bg);
+  background: var(--fp-bg-overlay);
   color: var(--fp-text);
 
   /* Under the button that opened it, and on the side where there is room. A browser that can't do this shows it in
@@ -58,6 +58,11 @@
 
   &:hover {
     background: var(--fp-bg-fill);
+    color: var(--fp-text-strong);
+  }
+  &:active:not(:disabled, [aria-disabled="true"]) {
+    transition-duration: 0s;
+    background: var(--fp-bg-fill-strong);
     color: var(--fp-text-strong);
   }
   /* Inside, or the edge of the menu cuts it off. */

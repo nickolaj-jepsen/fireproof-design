@@ -9,7 +9,7 @@
   padding-inline: calc(var(--fp-space-4) - var(--fp-hair));
   border: var(--fp-hair) solid var(--fp-rule);
   border-radius: var(--fp-radius-control);
-  background: var(--fp-bg);
+  background: var(--fp-bg-raised);
   font-size: var(--fp-size-code);
   line-height: var(--fp-line-code);
 

@@ -55,6 +55,11 @@
     background: var(--fp-bg-fill);
     color: var(--fp-text);
   }
+  &:active:not(:has(> input:disabled)) {
+    transition-duration: 0s;
+    background: var(--fp-bg-fill-strong);
+    color: var(--fp-text-strong);
+  }
 
   &:is(:has(> input:checked), [aria-current]:where(:not([aria-current="false"]))) {
     background: var(--fp-bg);
@@ -104,7 +109,9 @@
     padding: calc((var(--fp-control) - var(--fp-line-label)) / 2) 0;
     background: none;
 
-    &:hover:not(:has(> input:disabled)) {
+    &:hover:not(:has(> input:disabled)),
+    &:active:not(:has(> input:disabled)) {
+      background: none;
       color: var(--fp-text-strong);
     }
     &::after {

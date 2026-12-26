@@ -43,7 +43,7 @@
       background-color var(--fp-fade),
       border-color var(--fp-fade);
 
-    /* The knob. */
+    /* The knob. Translates cleanly inside the track, and snaps when reduced motion is asked for. */
     &::before {
       content: "";
       flex: none;
@@ -51,15 +51,21 @@
       height: calc(var(--fp-icon) - 2 * var(--fp-mark));
       border-radius: max(0px, calc(var(--fp-radius-control) - var(--fp-mark)));
       background: var(--fp-rule-control);
+      transition:
+        translate var(--fp-fade),
+        background-color var(--fp-fade);
     }
 
     &:checked {
-      justify-content: flex-end;
       border-color: var(--fp-accent);
       background: var(--fp-accent);
 
       &::before {
+        translate: var(--fp-icon) 0;
         background: var(--fp-text-on-accent);
+      }
+      &:dir(rtl)::before {
+        translate: calc(-1 * var(--fp-icon)) 0;
       }
     }
   }
@@ -70,6 +76,15 @@
     &:checked {
       border-color: var(--fp-accent-hover);
       background: var(--fp-accent-hover);
+    }
+  }
+  &:active > input:enabled {
+    transition-duration: 0s;
+    border-color: var(--fp-text-strong);
+
+    &:checked {
+      border-color: var(--fp-accent-active);
+      background: var(--fp-accent-active);
     }
   }
 

@@ -11,7 +11,7 @@
   overflow: hidden;
   border: var(--fp-hair) solid var(--fp-rule-strong);
   border-radius: var(--fp-radius-panel);
-  background: var(--fp-bg);
+  background: var(--fp-bg-overlay);
   color: var(--fp-text);
   font-family: var(--fp-serif);
   font-size: var(--fp-size-ui);

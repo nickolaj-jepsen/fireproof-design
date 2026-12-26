@@ -3,7 +3,7 @@
 
   border: var(--fp-hair) solid var(--fp-rule);
   border-radius: var(--fp-radius-control);
-  background: var(--fp-bg);
+  background: var(--fp-bg-raised);
   color: var(--fp-code-text);
   font-family: var(--fp-mono);
   font-size: var(--fp-size-code);
@@ -74,16 +74,16 @@
   }
   &[data-mark="marked"] {
     --_ink: var(--fp-text-soft);
-    --_tint: var(--fp-bg-raised);
+    --_tint: var(--fp-bg);
   }
-  /* A third of the fill. With more of it, the colors of the code can't be read. */
+  /* Mixed over the page ground so syntax colors keep 4.5:1 inside the raised code block. */
   &[data-mark="added"] {
     --_ink: var(--fp-success);
-    --_tint: color-mix(in srgb, var(--fp-success-fill) 30%, transparent);
+    --_tint: color-mix(in srgb, var(--fp-success-fill) 28%, var(--fp-bg));
   }
   &[data-mark="removed"] {
     --_ink: var(--fp-danger);
-    --_tint: color-mix(in srgb, var(--fp-danger-fill) 30%, transparent);
+    --_tint: color-mix(in srgb, var(--fp-danger-fill) 28%, var(--fp-bg));
   }
   &:is([data-mark="added"], [data-mark="removed"])::before {
     display: inline-block;

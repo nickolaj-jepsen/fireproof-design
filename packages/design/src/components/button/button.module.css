@@ -24,6 +24,11 @@
     background: var(--fp-bg-fill);
     color: var(--fp-text-strong);
   }
+  &:active:not(:disabled, [aria-disabled="true"], [aria-busy="true"]) {
+    transition-duration: 0s;
+    background: var(--fp-bg-fill-strong);
+    color: var(--fp-text-strong);
+  }
 
   &[data-variant="primary"] {
     border-color: transparent;
@@ -33,6 +38,11 @@
 
     &:hover {
       background: var(--fp-accent-hover);
+    }
+    &:active:not(:disabled, [aria-disabled="true"], [aria-busy="true"]) {
+      transition-duration: 0s;
+      background: var(--fp-accent-active);
+      color: var(--fp-text-on-accent);
     }
   }
 
@@ -45,7 +55,8 @@
     text-decoration-thickness: var(--fp-hair);
     text-underline-offset: 0.3em;
 
-    &:hover {
+    &:hover,
+    &:active:not(:disabled, [aria-disabled="true"], [aria-busy="true"]) {
       background: none;
       text-decoration-color: currentColor;
     }

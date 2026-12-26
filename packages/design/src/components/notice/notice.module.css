@@ -5,17 +5,32 @@
   line-height: var(--fp-line-ui);
   text-wrap: pretty;
 
+  /* Toned notices step onto a quiet tint so errors and warnings read apart from plain asides and current-row marks. */
+  &[data-tone] {
+    padding-block: var(--fp-space-3);
+    padding-inline-end: var(--fp-space-4);
+    border-radius: var(--fp-radius-control);
+    background: var(--_wash);
+  }
   &[data-tone="info"] {
     --_line: var(--fp-info);
+    --_wash: color-mix(in srgb, var(--fp-info-fill) 32%, transparent);
+    --_mark: icon("mark-on");
   }
   &[data-tone="success"] {
     --_line: var(--fp-success);
+    --_wash: color-mix(in srgb, var(--fp-success-fill) 32%, transparent);
+    --_mark: icon("mark-done");
   }
   &[data-tone="warning"] {
     --_line: var(--fp-warning);
+    --_wash: color-mix(in srgb, var(--fp-warning-fill) 32%, transparent);
+    --_mark: icon("mark-warning");
   }
   &[data-tone="danger"] {
     --_line: var(--fp-danger);
+    --_wash: color-mix(in srgb, var(--fp-danger-fill) 32%, transparent);
+    --_mark: icon("mark-failed");
   }
 }
 /* Without weight, so that a block with a margin of its own keeps it. */
@@ -26,6 +41,28 @@
 .title {
   color: var(--fp-text-strong);
   font-weight: var(--fp-weight-strong);
+
+  .root[data-tone] > & {
+    display: flex;
+    align-items: baseline;
+    gap: var(--fp-space-2);
+
+    &::before {
+      content: "";
+      flex: none;
+      align-self: center;
+      width: 0.75em;
+      height: 0.75em;
+      background: var(--_line);
+      mask: var(--_mark) center / contain no-repeat;
+      print-color-adjust: exact;
+
+      @media (forced-colors: active) {
+        forced-color-adjust: none;
+        background: CanvasText;
+      }
+    }
+  }
 
   /* The words follow it without a gap: the title is their first line. */
   & + * {
