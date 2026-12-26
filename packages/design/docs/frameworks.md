@@ -24,6 +24,13 @@ so a page in any language that gives the same HTML looks and works the same.
       type="font/woff2"
       crossorigin
     />
+    <link
+      rel="preload"
+      href="/fireproof/fonts/openmono-bold.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
     <link rel="stylesheet" href="/fireproof/css/fonts.css" />
     <link rel="stylesheet" href="/fireproof/css/all.css" />
     <script type="module" src="/fireproof/scripts/auto.js"></script>
@@ -31,7 +38,7 @@ so a page in any language that gives the same HTML looks and works the same.
 ```
 
 Copy `dist/` to where your site serves it from, and keep `css/` and `fonts/` beside each other. `all.css` holds everything.
-To send less, use `core.css` and a file for each component you use, such as `button.css`. The 2 fonts are
+To send less, use `core.css` and a file for each component you use, such as `button.css`. The 3 fonts are
 [loaded first](type.md), or the first visit is in the fallback.
 
 ## React
@@ -63,7 +70,7 @@ changes it:
 Which control to use for what is in [patterns](patterns.md).
 
 `className` and `style` go on the outside of a component. `ref` and everything else go on the part people use, such as the
-`<input>`.
+`<input>`. In a list row, a file, an item and a tile, that is the `<li>` and not the link in it.
 
 With react-hook-form, `{...register("name")}` works on the first row. The others need a `Controller`, with
 `onValueChange={field.onChange}`.
@@ -197,7 +204,7 @@ These are public. A change to one is breaking, and comes with a new minor versio
 - **Tokens,** `--fp-*`, and the properties each component lists.
 - **The markup** each component needs.
 
-A changed color or size is not breaking. Properties that start with `--_` are private.
+A changed color, size or breakpoint is not breaking. Properties that start with `--_` are private.
 
 ## Changing something
 
@@ -208,6 +215,10 @@ All of the CSS is in layers, and your own is outside them, so it always wins wit
   border-radius: 2px;
 }
 ```
+
+In Astro, a plain `<style>` reaches the outside of a component, by the `class` you give it or by its own, such as
+`.fp-button`. For a part inside it, write `.parts :global(.fp-section-end)`. Without that the rule does nothing, and the
+build doesn't say so.
 
 Change a token before you change a component. Everything then changes with it:
 

@@ -18,6 +18,7 @@ The aim is WCAG 2.2 AA. Most of it comes with the components. This page says wha
 - **Text for each picture that says something.** `alt=""` for one that only decorates.
 - **A label for each control**, in `label`, or in HTML in a [field](../src/components/field/field.md).
 - **`lang` on `<html>`**, or the screen reader reads it in the wrong language.
+- **Hide what only a script of yours can work**, with `data-fp-script` on it. Without script it is then not on the page.
 - **Say what changed.** When something appears far from where the reader is, announce it with `role="status"`, or with
   `say()` from the scripts.
 - **Move focus only when the reader asked for it**, such as by opening a dialog.

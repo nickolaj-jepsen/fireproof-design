@@ -67,6 +67,8 @@ main:has(input[value="printed"]:checked) #parts > :not([data-print="printed"]) {
 }
 ```
 
+In Astro, put it in a `<style is:global>`. A plain `<style>` doesn't reach a `<main>` in your layout.
+
 ## With the search in the address
 
 The page is drawn with the whole list, and jumps when the script applies the search. To avoid it, put the script in the

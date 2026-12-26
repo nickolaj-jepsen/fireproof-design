@@ -11,6 +11,9 @@ I made it because the same design had been copied into 3 of my sites, and each c
 npm install @fireproofed/design
 ```
 
+It is not on npm yet. Until it is, run `pnpm install` and `pnpm --filter @fireproofed/design pack` in a clone of this
+repository, and install the file it makes.
+
 In Astro:
 
 ```astro
@@ -33,7 +36,7 @@ import { Button } from "@fireproofed/design/react";
 <Button variant="primary">Save</Button>;
 ```
 
-In plain HTML:
+In plain HTML, with `css/` and `fonts/` from the package's `dist/` beside each other:
 
 ```html
 <link rel="stylesheet" href="css/fonts.css" />
@@ -53,7 +56,8 @@ All 3 give the same page. A component is drawn on the server, and only the few t
 - **A guide** with principles, patterns, templates and a tone of voice
 - **`theme.json` and a Nix flake**, for a terminal, an editor or a desktop
 
-[Read the guide on one page](packages/design/GUIDE.md), or run the docs with `pnpm dev`.
+[See every component and template](https://nickolaj-jepsen.github.io/fireproof-design/), or
+[read the guide on one page](packages/design/GUIDE.md).
 
 ## Limits
 

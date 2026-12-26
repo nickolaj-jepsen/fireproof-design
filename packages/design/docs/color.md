@@ -56,3 +56,16 @@ A page follows the system. `data-theme` keeps it in one theme, on `html` or on a
 
 Use `data-theme`, not the CSS property `color-scheme` on its own: some build tools rewrite `light-dark()` in a way that
 only follows the attribute. To let the reader choose, use the [theme picker](../src/components/theme/theme.md).
+
+## Outside of CSS
+
+A canvas can't use a role. `getPropertyValue("--fp-accent-ink")` gives the text `light-dark(#B14D2F, #CF6A4C)`, and a canvas
+ignores that without an error. Give the canvas the color, and read it from there:
+
+```js
+canvas.style.color = "var(--fp-accent-ink)";
+const ink = getComputedStyle(canvas).color; // rgb(177, 77, 47) in light
+```
+
+Read it again when the theme changes. For a `theme-color`, or a picture made in the build,
+`@fireproofed/design/theme.json` has the values of both themes without the `#`, such as `theme.dark.roles.bg`.

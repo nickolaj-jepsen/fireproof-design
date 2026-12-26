@@ -47,6 +47,12 @@ codeToHtml(text, { lang, theme: fireproof, transformers: [listing("src/theme.ts"
 In code that wraps, set `--fp-code-indent` on a line to the number of spaces it starts with. The rest of a long line is
 then indented as well. `Code` does this for you.
 
+## Line numbers
+
+Code has none. To add them in your own CSS, set `marks={{}}`. Each line is then a `fp-code-line`, also when none is marked.
+Write the number as `content: counter(line) / ""`, or a screen reader says it before each line. The `+` and the `-` of a
+changed line are in the same `::before`, so don't number code that has them.
+
 ## For the keyboard and screen readers
 
 Code that scrolls can take focus, and the arrow keys then scroll it. That needs `tabindex="0"`, `role="group"` and an

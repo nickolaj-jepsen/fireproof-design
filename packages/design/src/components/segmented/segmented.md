@@ -42,6 +42,8 @@ main:has(input[value="parts"]:checked) .assembled {
 }
 ```
 
+In Astro, put it in a `<style is:global>`. A plain `<style>` doesn't reach a `<main>` in your layout.
+
 ## For the keyboard and screen readers
 
 Radios are 1 stop: Tab goes to the chosen one, and the arrow keys choose. Links are a stop each.
