@@ -1,4 +1,4 @@
-import { type ComponentProps, isValidElement, type ReactNode } from "react";
+import { Children, type ComponentProps, isValidElement, type ReactNode } from "react";
 import { Code } from "./components/code/code.tsx";
 import { Command } from "./components/command/command.tsx";
 import { CopyButton } from "./components/copy/copy.tsx";
@@ -23,13 +23,23 @@ export interface MarkdownOptions {
 
 /** What react-markdown gives a component besides its props. */
 interface Extra {
-  node?: { children?: { data?: { meta?: string | null } }[] };
+  node?:
+    | {
+        children?: { data?: { meta?: string | null | undefined } | undefined }[] | undefined;
+      }
+    | undefined;
 }
 
 /** What goes on the element. */
 const own = <P extends Extra>(props: P): Omit<P, "node"> => {
   const { node: _, ...rest } = props;
   return rest;
+};
+
+/** A link with words around it. A table takes one that is alone in the first cell for the name of the row. */
+const inSentence = (children: ReactNode): boolean => {
+  const all = Children.toArray(children).filter((c) => typeof c !== "string" || c.trim());
+  return all.length > 1 && all.some((c) => isValidElement<object>(c) && "href" in c.props);
 };
 
 /**
@@ -51,7 +61,11 @@ export function markdownComponents({
     };
   const cell = (Tag: "td" | "th") =>
     function Cell(props: ComponentProps<"td"> & Extra) {
-      const { style, ...rest } = own(props);
+      const { style, children, ...given } = own(props);
+      const rest = {
+        ...given,
+        children: inSentence(children) ? <span>{children}</span> : children,
+      };
       return style?.textAlign === "right" ? (
         <Tag {...rest} data-align="end" />
       ) : (
@@ -74,24 +88,37 @@ export function markdownComponents({
     },
 
     a(props: Omit<ComponentProps<"a">, "ref"> & Extra) {
-      const { href = "", ...rest } = own(props);
+      const { href, ...rest } = own(props);
+      // A name for a place in the text, and not a link.
+      if (href === undefined) return <a {...rest} />;
       if (leaves(href)) return <Link external externalLabel={say.external} {...rest} href={href} />;
       return <A {...rest} href={href} />;
     },
 
     pre({ node, children, ...props }: ComponentProps<"pre"> & Extra) {
-      if (!isValidElement<{ className?: string; children?: ReactNode }>(children))
+      if (
+        !isValidElement<{ className?: string; children?: ReactNode; metastring?: string }>(children)
+      )
         return <pre {...props}>{children}</pre>;
-      const { className, children: inner } = children.props;
+      const { className, children: inner, metastring } = children.props;
+      // Astro gives a component its content in a way that only Astro can read.
+      if (typeof children.type !== "string" && inner === undefined)
+        return <pre {...props}>{children}</pre>;
       const text = typeof inner === "string" ? inner : undefined;
       const language = /language-(\S+)/.exec(className ?? "")?.[1];
-      const block = fence(text ?? "\n\n", language, node?.children?.[0]?.data?.meta ?? undefined);
-      const copy = (what?: string) => (
-        <CopyButton value="" done={say.copied} aria-label={what && `${say.copy} ${what}`}>
+      const block = fence(text ?? "\n\n", language, node?.children?.[0]?.data?.meta ?? metastring);
+      const copy = (what: string) => (
+        <CopyButton
+          value=""
+          done={say.copied}
+          failed={say.failed}
+          aria-label={`${say.copy} ${what}`}
+        >
           {say.copy}
         </CopyButton>
       );
-      if (block.command !== undefined) return <Command command={block.command} copy={copy()} />;
+      if (block.command !== undefined)
+        return <Command command={block.command} copy={copy(block.command)} />;
       const { code, lang, name } = block;
       const head = { name, "aria-label": name ?? say.code, copy: name && copy(name) };
       // Another plugin has colored it already.

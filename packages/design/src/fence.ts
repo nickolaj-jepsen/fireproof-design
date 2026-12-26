@@ -4,6 +4,8 @@ export interface MarkdownWords {
   copy: string;
   /** What that button says after. */
   copied: string;
+  /** What a screen reader says when the browser doesn't allow it. The script has English words for it. */
+  failed?: string | undefined;
   /** What a screen reader calls code without a name. */
   code: string;
   /** What a screen reader calls a table. */
@@ -27,12 +29,17 @@ export type Fence =
   | { command: string; code?: undefined }
   | { command?: undefined; code: string; lang?: string; name?: string };
 
-/** One line for a shell is a command. The rest is code, with a head when it has a name or a language. */
+/** One line for a shell is a command, unless it has a title. The rest is code, with a head when it has a name or a language. */
 export function fence(text: string, language = "", meta = ""): Fence {
   const code = text.replace(/\n$/, "");
-  const lang = PLAIN.has(language) ? undefined : language || undefined;
-  const command = lang && SHELL.has(lang) && !code.includes("\n") && code.replace(/^\$ /, "");
-  const name = /\btitle="([^"]+)"/.exec(meta)?.[1] ?? lang;
+  // Some tools write the lines to mark right after it, as in `ts{1,3}`.
+  const tag = language.replace(/\{.*$/, "");
+  const known = tag.toLowerCase();
+  const lang = PLAIN.has(known) ? undefined : known || undefined;
+  const title = /\btitle="([^"]+)"/.exec(meta)?.[1];
+  const command =
+    !title && lang && SHELL.has(lang) && !code.includes("\n") && code.replace(/^\$ /, "");
+  const name = title ?? (lang && tag);
   return command ? { command } : { code, lang, name };
 }
 

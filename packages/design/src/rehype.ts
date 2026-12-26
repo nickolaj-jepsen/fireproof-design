@@ -52,14 +52,15 @@ const colored = (lines: readonly (readonly CodeToken[])[]): Node[] =>
 export function rehypeFireproof({ highlight, level = 2, words }: RehypeOptions = {}) {
   const say = { ...WORDS, ...words };
 
-  const copy = (what?: string): Node =>
+  const copy = (what: string): Node =>
     el(
       "button",
       {
         type: "button",
         className: ["fp-copy"],
-        ariaLabel: what && `${say.copy} ${what}`,
+        ariaLabel: `${say.copy} ${what}`,
         dataFpCopy: "",
+        dataFpCopyFailed: say.failed,
         dataFpScript: "",
       },
       [
@@ -78,7 +79,8 @@ export function rehypeFireproof({ highlight, level = 2, words }: RehypeOptions =
     const found = fence(
       textOf(inner),
       language ?? (pre.properties?.dataLanguage as string | undefined),
-      inner.data?.meta ?? undefined,
+      // Some tools keep it there, because other plugins drop the `data`.
+      inner.data?.meta ?? (inner.properties?.metastring as string | undefined),
     );
     if (found.command !== undefined) {
       // A word with a hyphen stays in one piece where the line breaks.
@@ -90,7 +92,7 @@ export function rehypeFireproof({ highlight, level = 2, words }: RehypeOptions =
       );
       return el("div", { className: ["fp-command"] }, [
         el("code", { className: ["fp-command-text"], dataFpCopySource: "" }, words),
-        copy(),
+        copy(found.command),
       ]);
     }
     const { code, lang, name } = found;
@@ -122,15 +124,25 @@ export function rehypeFireproof({ highlight, level = 2, words }: RehypeOptions =
       node.properties = {
         ...properties,
         className: ["fp-link", ...classes(node)],
-        rel: ["external"],
+        rel: ["external", ...[properties.rel ?? []].flat()],
       };
       node.children?.push(
         el("span", { className: ["fp-visually-hidden"] }, [text(`, ${say.external}`)]),
       );
     }
-    if ((tagName === "td" || tagName === "th") && properties.align === "right") {
-      const { align: _, ...others } = properties;
-      node.properties = { ...others, dataAlign: "end" };
+    if (tagName === "td" || tagName === "th") {
+      const { align, ...others } = properties;
+      if (align === "right") node.properties = { ...others, dataAlign: "end" };
+      else if (align)
+        node.properties = {
+          ...others,
+          style: [others.style, `text-align:${align}`].filter(Boolean).join(";"),
+        };
+      // A table takes a link that is alone in the first cell for the name of the row.
+      const inside = node.children ?? [];
+      const parts = inside.filter((n) => n.type !== "text" || n.value?.trim());
+      if (parts.length > 1 && parts.some((n) => n.tagName === "a"))
+        node.children = [el("span", {}, inside)];
     }
     if (tagName === "table")
       return el(

@@ -60,9 +60,23 @@ no colors here
 
 ### Sizes
 
-| Size | Weight |
-| ---- | -----: |
-| 180  |   21 g |
+| Size | Fits | Weight |
+| ---- | :--: | -----: |
+| 180  | yes  |   21 g |
+| Set [the height](/height) first | no | 3 g |
+| [240](/240) | no | 30 g |
+
+\`\`\`JSON
+{ "size": 180 }
+\`\`\`
+
+\`\`\`ts{1,3}
+const size = 180;
+\`\`\`
+
+\`\`\`sh title="deploy.sh"
+rsync -a dist/ web:/srv
+\`\`\`
 
 - one
 - two
@@ -84,6 +98,7 @@ describe("Markdown", () => {
       { highlight, level: 3 as const },
       {
         words: {
+          failed: "Det gik ikke",
           copy: "Kopiér",
           copied: "Kopieret",
           code: "Kode",
@@ -102,9 +117,76 @@ describe("Markdown", () => {
       "sh",
       "src/slot.ts",
       "ts",
+      "JSON",
+      "ts",
+      "deploy.sh",
       "ini",
     ]);
-    expect(html.match(/<pre class="fp-code-body"/g)).toHaveLength(6);
+    expect(html.match(/<pre class="fp-code-body"/g)).toHaveLength(9);
+    expect(html).toContain('aria-label="Copy pnpm add @fireproofed/design"');
+  });
+
+  test("a language is known in capitals and with the lines to mark after it", () => {
+    const colors = (text: string): number =>
+      react(text, { highlight }).match(/<span style="color/g)?.length ?? 0;
+    expect(colors('```JSON\n{ "size": 180 }\n```')).toBeGreaterThan(2);
+    expect(colors("```ts{1,3}\nconst size = 180;\n```")).toBeGreaterThan(2);
+  });
+
+  test("a table takes a link for the name of the row only when it stands alone", () => {
+    expect(react(TEXT)).toContain(
+      '<td><span>Set <a href="/height">the height</a> first</span></td>',
+    );
+    expect(react(TEXT)).toContain('<td><a href="/240">240</a></td>');
+  });
+
+  test("line breaks around a link are no words, and a cell keeps its style", () => {
+    const cell = (children: unknown[], properties = {}) => ({
+      type: "element",
+      tagName: "td",
+      properties,
+      children,
+    });
+    const link = { type: "element", tagName: "a", properties: { href: "/240" }, children: [] };
+    const space = { type: "text", value: "\n" };
+    const alone = cell([space, link, space], { align: "center", style: "width:33%" });
+    rehypeFireproof()({ type: "root", children: [alone] } as never);
+    expect(alone.children).toEqual([space, link, space]);
+    expect(alone.properties).toEqual({ style: "width:33%;text-align:center" });
+    const { td: Td } = markdownComponents();
+    const drawn = renderToStaticMarkup(
+      <Td>
+        {"\n"}
+        <a href="/240">240</a>
+        {"\n"}
+      </Td>,
+    );
+    expect(drawn).not.toContain("<span>");
+  });
+
+  test("a mark in the text stays a mark, and a link keeps what it says about the other site", () => {
+    const { a: A, pre: Pre } = markdownComponents();
+    expect(renderToStaticMarkup(<A id="install" />)).toBe('<a id="install"></a>');
+    expect(renderToStaticMarkup(<A href="https://example.com" rel="nofollow" />)).toContain(
+      'rel="external nofollow"',
+    );
+    const link = {
+      type: "element",
+      tagName: "a",
+      properties: { href: "https://example.com", rel: ["nofollow"] },
+      children: [],
+    };
+    rehypeFireproof()({ type: "root", children: [link] });
+    expect(link.properties.rel).toEqual(["external", "nofollow"]);
+    // What Astro gives a component as its content can't be read, so it has to come out as it is.
+    const Content = () => <code>const a = 1;</code>;
+    expect(
+      renderToStaticMarkup(
+        <Pre>
+          <Content />
+        </Pre>,
+      ),
+    ).toBe("<pre><code>const a = 1;</code></pre>");
   });
 
   test("a level moves every heading, and none past the last", () => {
