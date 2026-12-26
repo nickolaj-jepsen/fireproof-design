@@ -1,78 +1,31 @@
 ---
-/**
- * One of a few parts at a time. Give it an `aria-label` and `tabs`, and a slot named after the id of each tab. Or put a
- * `TabList` in it, with a `Tab` for each `TabPanel` after it.
- */
+/** One of a few parts at a time. Put `Tab`s inside. */
 import type { HTMLAttributes } from "astro/types";
-import { classes, needSlot } from "../../astro.ts";
+import { type Announced, classes } from "../../astro.ts";
 import { unless } from "../../attributes.ts";
 import "./tabs.module.css";
 
-interface Own extends HTMLAttributes<"div"> {
+interface Own extends Omit<HTMLAttributes<"div">, "children"> {
   /** `underline` leaves out the hairline, for a small choice inside something else. */
   variant?: "rule" | "underline" | undefined;
   /** Keeps the chosen tab in the address, so that it can be shared and is still open after a reload. */
   url?: boolean | undefined;
-}
-type FromItems = {
-  /** What the choice is, such as "Install with". */
-  "aria-label": string;
-  /** The first one is open. `id` is the id of the panel, and the slot with what is in it. */
-  tabs: readonly { id: string; label: string }[];
-  /** The level of the titles in the page. 3 unless set. */
-  level?: 2 | 3 | 4 | 5 | undefined;
-  children: unknown[];
-};
-type FromParts = {
-  "aria-label"?: undefined;
-  tabs?: undefined;
-  level?: undefined;
   children: unknown;
-};
-export type Props = Own & (FromItems | FromParts);
+}
+export type Props = Own & Announced;
 
-const {
-  "aria-label": label,
-  tabs,
-  variant,
-  level = 3,
-  url,
-  slot: _,
-  class: more,
-  ...rest
-} = Astro.props;
-const Title = `h${level}` as const;
-for (const { id } of tabs ?? []) needSlot(Astro.slots, "Tabs", id);
+const { variant, url, role = "group", slot: _, class: more, ...rest } = Astro.props;
 ---
 
 <div
   {...rest}
+  role={role}
   class={classes("fp-tabs", more)}
   data-variant={unless("rule", variant)}
   data-fp-tabs={url ? "url" : ""}
 >
-  {tabs && (
-    <ul class="fp-tabs-list" role="list" aria-label={label}>
-      {tabs.map((tab) => (
-        <li>
-          <a class="fp-tabs-tab" href={`#${tab.id}`}>
-            {tab.label}
-          </a>
-        </li>
-      ))}
-    </ul>
-  )}
-  {tabs?.map((tab) => (
-    <section class="fp-tabs-panel" id={tab.id}>
-      {level === 3 ? (
-        <h3 class="fp-tabs-title">{tab.label}</h3>
-      ) : (
-        <Title class="fp-tabs-title">{tab.label}</Title>
-      )}
-      <slot name={tab.id} />
-    </section>
-  ))}
-  {!tabs && <slot />}
+  <div class="fp-tabs-list"></div>
+  <slot />
   <script>
     import { run } from "../../scripts/run.ts";
     import { tabs } from "../../scripts/tabs.ts";

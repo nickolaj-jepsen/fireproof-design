@@ -2,7 +2,6 @@
 .list {
   /* Room for the focus ring around the words, which start on the edge of the panel below. It also keeps two tabs
      further apart than two words, so it is the same in every density. */
-
   position: relative;
   display: flex;
   gap: var(--fp-space-2);
@@ -11,42 +10,54 @@
   margin-block-end: calc(-1 * var(--fp-hair));
   overflow-x: auto;
   scrollbar-width: none;
-}
 
-.tab {
-  position: relative;
-  display: block;
-  padding: calc((var(--fp-row) - var(--fp-line-label)) / 2) var(--fp-reach);
-  color: var(--fp-text-soft);
-  font-family: var(--fp-mono);
-  font-size: var(--fp-size-label);
-  font-variant-ligatures: none;
-  line-height: var(--fp-line-label);
-  white-space: nowrap;
-  transition: color var(--fp-fade);
-
-  &:hover {
-    color: var(--fp-text-strong);
+  @media (scripting: enabled) {
+    &:empty {
+      min-height: var(--fp-row);
+    }
   }
-  /* The row cuts off what is outside it. */
-  &:focus-visible {
-    outline-offset: calc(-1 * var(--fp-mark));
+  @media (scripting: none) {
+    &:empty {
+      display: none;
+    }
   }
 
-  /* Bold mono is as wide as regular, so the other tabs stay where they are. */
-  &[aria-selected="true"] {
-    color: var(--fp-text-strong);
-    font-weight: var(--fp-weight-name);
+  & > [role="tab"] {
+    position: relative;
+    display: block;
+    padding: calc((var(--fp-row) - var(--fp-line-label)) / 2) var(--fp-reach);
+    color: var(--fp-text-soft);
+    font-family: var(--fp-mono);
+    font-size: var(--fp-size-label);
+    font-variant-ligatures: none;
+    line-height: var(--fp-line-label);
+    text-decoration-line: none;
+    white-space: nowrap;
+    transition: color var(--fp-fade);
 
-    &::after {
-      content: "";
-      position: absolute;
-      inset-block-end: 0;
-      inset-inline: var(--fp-reach);
-      border-block-end: var(--fp-mark) solid var(--fp-accent-ink);
+    &:hover {
+      color: var(--fp-text-strong);
+    }
+    /* The row cuts off what is outside it. */
+    &:focus-visible {
+      outline-offset: calc(-1 * var(--fp-mark));
+    }
 
-      @media (forced-colors: active) {
-        border-color: Highlight;
+    /* Bold mono is as wide as regular, so the other tabs stay where they are. */
+    &[aria-selected="true"] {
+      color: var(--fp-text-strong);
+      font-weight: var(--fp-weight-name);
+
+      &::after {
+        content: "";
+        position: absolute;
+        inset-block-end: 0;
+        inset-inline: var(--fp-reach);
+        border-block-end: var(--fp-mark) solid var(--fp-accent-ink);
+
+        @media (forced-colors: active) {
+          border-color: Highlight;
+        }
       }
     }
   }

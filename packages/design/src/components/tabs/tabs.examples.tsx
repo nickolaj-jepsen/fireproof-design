@@ -1,53 +1,36 @@
 import { examples } from "../../contract.ts";
 import { Command } from "../command/command.tsx";
 import { List, ListEnd, ListRow } from "../list/list.tsx";
-import { Tab, TabList, TabPanel, Tabs } from "./tabs.tsx";
+import { Tab, Tabs } from "./tabs.tsx";
 
 export default examples([
   {
     name: "Parts of one thing",
     react: (
-      <Tabs
-        aria-label="Bag comb"
-        tabs={[
-          {
-            id: "about",
-            label: "About",
-            content: (
-              <p>
-                Holds 6 bags on a pegboard. Push a corner into a slot until it clicks, and pull it
-                down to take it out.
-              </p>
-            ),
-          },
-          {
-            id: "files",
-            label: "Files",
-            content: (
-              <List columns="minmax(0, 1fr) auto">
-                <ListRow name="bag-comb.stl" href="#stl" code>
-                  <ListEnd>1.2 MB</ListEnd>
-                </ListRow>
-                <ListRow name="bag-comb.step" href="#step" code>
-                  <ListEnd>340 kB</ListEnd>
-                </ListRow>
-              </List>
-            ),
-          },
-          {
-            id: "print-settings",
-            label: "Print settings",
-            content: <p>PLA, 0.2 mm layers and 4 walls. It prints flat, without supports.</p>,
-          },
-        ]}
-      />
+      <Tabs aria-label="Bag comb">
+        <Tab id="about" label="About">
+          <p>
+            Holds 6 bags on a pegboard. Push a corner into a slot until it clicks, and pull it down
+            to take it out.
+          </p>
+        </Tab>
+        <Tab id="files" label="Files">
+          <List columns="minmax(0, 1fr) auto">
+            <ListRow name="bag-comb.stl" href="#stl" code>
+              <ListEnd>1.2 MB</ListEnd>
+            </ListRow>
+            <ListRow name="bag-comb.step" href="#step" code>
+              <ListEnd>340 kB</ListEnd>
+            </ListRow>
+          </List>
+        </Tab>
+        <Tab id="print-settings" label="Print settings">
+          <p>PLA, 0.2 mm layers and 4 walls. It prints flat, without supports.</p>
+        </Tab>
+      </Tabs>
     ),
-    html: `<div class="fp-tabs" data-fp-tabs>
-  <ul role="list" class="fp-tabs-list" aria-label="Bag comb">
-    <li><a class="fp-tabs-tab" href="#about">About</a></li>
-    <li><a class="fp-tabs-tab" href="#files">Files</a></li>
-    <li><a class="fp-tabs-tab" href="#print-settings">Print settings</a></li>
-  </ul>
+    html: `<div class="fp-tabs" role="group" aria-label="Bag comb" data-fp-tabs>
+  <div class="fp-tabs-list"></div>
   <section class="fp-tabs-panel" id="about">
     <h3 class="fp-tabs-title">About</h3>
     <p>Holds 6 bags on a pegboard. Push a corner into a slot until it clicks, and pull it down to take it out.</p>
@@ -75,28 +58,17 @@ export default examples([
     name: "Underline",
     about: "Without the hairline, for a small choice inside something else.",
     react: (
-      <Tabs
-        aria-label="Add it to"
-        variant="underline"
-        tabs={[
-          {
-            id: "in-claude",
-            label: "Claude Code",
-            content: <p>Run /plugin, and pick spellfix from the list.</p>,
-          },
-          {
-            id: "in-pi",
-            label: "pi",
-            content: <p>Run pi install spellfix, and start pi again.</p>,
-          },
-        ]}
-      />
+      <Tabs aria-label="Add it to" variant="underline">
+        <Tab id="in-claude" label="Claude Code">
+          <p>Run /plugin, and pick spellfix from the list.</p>
+        </Tab>
+        <Tab id="in-pi" label="pi">
+          <p>Run pi install spellfix, and start pi again.</p>
+        </Tab>
+      </Tabs>
     ),
-    html: `<div class="fp-tabs" data-variant="underline" data-fp-tabs>
-  <ul role="list" class="fp-tabs-list" aria-label="Add it to">
-    <li><a class="fp-tabs-tab" href="#in-claude">Claude Code</a></li>
-    <li><a class="fp-tabs-tab" href="#in-pi">pi</a></li>
-  </ul>
+    html: `<div class="fp-tabs" role="group" aria-label="Add it to" data-variant="underline" data-fp-tabs>
+  <div class="fp-tabs-list"></div>
   <section class="fp-tabs-panel" id="in-claude">
     <h3 class="fp-tabs-title">Claude Code</h3>
     <p>Run /plugin, and pick spellfix from the list.</p>
@@ -108,30 +80,22 @@ export default examples([
 </div>`,
   },
   {
-    name: "Written as parts",
-    about:
-      "For content that is more than a line of text. `url` keeps the chosen tab in the address, so it can be shared.",
+    name: "In the address",
+    about: "`url` keeps the chosen tab in the address, so it can be shared.",
     react: (
-      <Tabs url>
-        <TabList aria-label="Install the theme with">
-          <Tab panel="with-nix">Nix</Tab>
-          <Tab panel="by-hand">By hand</Tab>
-        </TabList>
-        <TabPanel id="with-nix" title="Nix">
+      <Tabs aria-label="Install the theme with" url>
+        <Tab id="with-nix" label="Nix">
           <p>Try it first. Nothing is installed until you add it to your flake.</p>
           <Command command="nix run nixpkgs#ember" />
-        </TabPanel>
-        <TabPanel id="by-hand" title="By hand">
+        </Tab>
+        <Tab id="by-hand" label="By hand">
           <p>Download ember.toml, and put it in the folder where your terminal keeps its themes.</p>
           <p>Start the terminal again to see it.</p>
-        </TabPanel>
+        </Tab>
       </Tabs>
     ),
-    html: `<div class="fp-tabs" data-fp-tabs="url">
-  <ul role="list" class="fp-tabs-list" aria-label="Install the theme with">
-    <li><a class="fp-tabs-tab" href="#with-nix">Nix</a></li>
-    <li><a class="fp-tabs-tab" href="#by-hand">By hand</a></li>
-  </ul>
+    html: `<div class="fp-tabs" role="group" aria-label="Install the theme with" data-fp-tabs="url">
+  <div class="fp-tabs-list"></div>
   <section class="fp-tabs-panel" id="with-nix">
     <h3 class="fp-tabs-title">Nix</h3>
     <p>Try it first. Nothing is installed until you add it to your flake.</p>
@@ -155,27 +119,28 @@ export default examples([
     about: "The row scrolls sideways by itself, and the page stays still.",
     react: (
       <div style={{ maxWidth: "22rem" }}>
-        <Tabs
-          aria-label="Theme by app"
-          tabs={[
-            { id: "ghostty", label: "Ghostty", content: <p>It reads a new theme right away.</p> },
-            { id: "neovim", label: "Neovim", content: <p>Run :colorscheme fireproof.</p> },
-            { id: "zed", label: "Zed", content: <p>Pick it under Theme in the settings.</p> },
-            { id: "firefox", label: "Firefox", content: <p>Start Firefox again to see it.</p> },
-            { id: "obsidian", label: "Obsidian", content: <p>Turn it on under Appearance.</p> },
-          ]}
-        />
+        <Tabs aria-label="Theme by app">
+          <Tab id="ghostty" label="Ghostty">
+            <p>It reads a new theme right away.</p>
+          </Tab>
+          <Tab id="neovim" label="Neovim">
+            <p>Run :colorscheme fireproof.</p>
+          </Tab>
+          <Tab id="zed" label="Zed">
+            <p>Pick it under Theme in the settings.</p>
+          </Tab>
+          <Tab id="firefox" label="Firefox">
+            <p>Start Firefox again to see it.</p>
+          </Tab>
+          <Tab id="obsidian" label="Obsidian">
+            <p>Turn it on under Appearance.</p>
+          </Tab>
+        </Tabs>
       </div>
     ),
     html: `<div style="max-width:22rem">
-  <div class="fp-tabs" data-fp-tabs>
-    <ul role="list" class="fp-tabs-list" aria-label="Theme by app">
-      <li><a class="fp-tabs-tab" href="#ghostty">Ghostty</a></li>
-      <li><a class="fp-tabs-tab" href="#neovim">Neovim</a></li>
-      <li><a class="fp-tabs-tab" href="#zed">Zed</a></li>
-      <li><a class="fp-tabs-tab" href="#firefox">Firefox</a></li>
-      <li><a class="fp-tabs-tab" href="#obsidian">Obsidian</a></li>
-    </ul>
+  <div class="fp-tabs" role="group" aria-label="Theme by app" data-fp-tabs>
+    <div class="fp-tabs-list"></div>
     <section class="fp-tabs-panel" id="ghostty">
       <h3 class="fp-tabs-title">Ghostty</h3>
       <p>It reads a new theme right away.</p>

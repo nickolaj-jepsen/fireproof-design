@@ -13,16 +13,13 @@ change a setting, use a [segmented choice](../segmented/).
 
 ## The markup
 
-The first element is a list of links, and each goes to the id of a panel. The panels come after it, each with a heading
-that says the same as its tab. That is a list of links and some sections, which works as it is. The script makes tabs of
-it and hides the headings.
-
-Give `Tabs` an `aria-label` and the `tabs` as data. In React the `content` of each is in there too, and in Astro it goes in
-the slot with the `id` of the tab. Or write the parts inside it, for panels with a lot in them: a `TabList` with a `Tab` for
-each `TabPanel`. The `panel` of a tab is the `id` of its panel.
+Give `Tabs` an `aria-label` and put a `Tab` for each part inside it, with an `id` and a `label`. The first element is an
+empty `fp-tabs-list`, and the panels come after it, each with a heading that says the same as its tab. The script fills
+the list from those headings, hides the headings, and turns the sections into tab panels. Without script the panels
+stand under each other.
 
 In React, when something else on the page opens a tab too, let your state hold the `id` of the open one, in `value` and
-`onValueChange`. It then does without the script.
+`onValueChange`.
 
 The blocks in a panel get the space between them from the panel. A block with a margin of its own keeps it.
 
@@ -39,5 +36,4 @@ inside something else, because a page has only 1 address.
 
 Tab goes to the chosen tab, and from there to its panel. The left and right arrow keys, Home and End go from tab to tab
 and open each one right away, as the ARIA practices guide says for panels that are already in the page. The script sets
-the roles and the names, and keeps the panels that are closed out of reach. Say what the choice is in `aria-label`. In
-HTML it goes on the list.
+the roles and the names, and keeps the panels that are closed out of reach. Say what the choice is in `aria-label`.

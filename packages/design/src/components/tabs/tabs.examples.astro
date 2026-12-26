@@ -4,27 +4,18 @@ import List from "../list/List.astro";
 import ListEnd from "../list/ListEnd.astro";
 import ListRow from "../list/ListRow.astro";
 import Tab from "./Tab.astro";
-import TabList from "./TabList.astro";
-import TabPanel from "./TabPanel.astro";
 import Tabs from "./Tabs.astro";
 ---
 
 <fp-example name="Parts of one thing">
-  <Tabs
-    aria-label="Bag comb"
-    tabs={[
-      { id: "about", label: "About" },
-      { id: "files", label: "Files" },
-      { id: "print-settings", label: "Print settings" },
-    ]}
-  >
-    <Fragment slot="about">
+  <Tabs aria-label="Bag comb">
+    <Tab id="about" label="About">
       <p>
         Holds 6 bags on a pegboard. Push a corner into a slot until it clicks, and pull it down to
         take it out.
       </p>
-    </Fragment>
-    <Fragment slot="files">
+    </Tab>
+    <Tab id="files" label="Files">
       <List columns="minmax(0, 1fr) auto">
         <ListRow name="bag-comb.stl" href="#stl" code>
           <ListEnd>1.2 MB</ListEnd>
@@ -33,75 +24,55 @@ import Tabs from "./Tabs.astro";
           <ListEnd>340 kB</ListEnd>
         </ListRow>
       </List>
-    </Fragment>
-    <Fragment slot="print-settings">
+    </Tab>
+    <Tab id="print-settings" label="Print settings">
       <p>PLA, 0.2 mm layers and 4 walls. It prints flat, without supports.</p>
-    </Fragment>
+    </Tab>
   </Tabs>
 </fp-example>
 
 <fp-example name="Underline">
-  <Tabs
-    aria-label="Add it to"
-    variant="underline"
-    tabs={[
-      { id: "in-claude", label: "Claude Code" },
-      { id: "in-pi", label: "pi" },
-    ]}
-  >
-    <Fragment slot="in-claude">
+  <Tabs aria-label="Add it to" variant="underline">
+    <Tab id="in-claude" label="Claude Code">
       <p>Run /plugin, and pick spellfix from the list.</p>
-    </Fragment>
-    <Fragment slot="in-pi">
+    </Tab>
+    <Tab id="in-pi" label="pi">
       <p>Run pi install spellfix, and start pi again.</p>
-    </Fragment>
+    </Tab>
   </Tabs>
 </fp-example>
 
-<fp-example name="Written as parts">
-  <Tabs url>
-    <TabList aria-label="Install the theme with">
-      <Tab panel="with-nix">Nix</Tab>
-      <Tab panel="by-hand">By hand</Tab>
-    </TabList>
-    <TabPanel id="with-nix" title="Nix">
+<fp-example name="In the address">
+  <Tabs aria-label="Install the theme with" url>
+    <Tab id="with-nix" label="Nix">
       <p>Try it first. Nothing is installed until you add it to your flake.</p>
       <Command command="nix run nixpkgs#ember" />
-    </TabPanel>
-    <TabPanel id="by-hand" title="By hand">
+    </Tab>
+    <Tab id="by-hand" label="By hand">
       <p>Download ember.toml, and put it in the folder where your terminal keeps its themes.</p>
       <p>Start the terminal again to see it.</p>
-    </TabPanel>
+    </Tab>
   </Tabs>
 </fp-example>
 
 <fp-example name="More than fit">
   <div style={{ maxWidth: "22rem" }}>
-    <Tabs
-      aria-label="Theme by app"
-      tabs={[
-        { id: "ghostty", label: "Ghostty" },
-        { id: "neovim", label: "Neovim" },
-        { id: "zed", label: "Zed" },
-        { id: "firefox", label: "Firefox" },
-        { id: "obsidian", label: "Obsidian" },
-      ]}
-    >
-      <Fragment slot="ghostty">
+    <Tabs aria-label="Theme by app">
+      <Tab id="ghostty" label="Ghostty">
         <p>It reads a new theme right away.</p>
-      </Fragment>
-      <Fragment slot="neovim">
+      </Tab>
+      <Tab id="neovim" label="Neovim">
         <p>Run :colorscheme fireproof.</p>
-      </Fragment>
-      <Fragment slot="zed">
+      </Tab>
+      <Tab id="zed" label="Zed">
         <p>Pick it under Theme in the settings.</p>
-      </Fragment>
-      <Fragment slot="firefox">
+      </Tab>
+      <Tab id="firefox" label="Firefox">
         <p>Start Firefox again to see it.</p>
-      </Fragment>
-      <Fragment slot="obsidian">
+      </Tab>
+      <Tab id="obsidian" label="Obsidian">
         <p>Turn it on under Appearance.</p>
-      </Fragment>
+      </Tab>
     </Tabs>
   </div>
 </fp-example>

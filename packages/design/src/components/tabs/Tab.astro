@@ -1,22 +1,28 @@
 ---
-/** One tab. Its label is 1 or 2 words. */
+/** One tab and what it shows. */
 import type { HTMLAttributes } from "astro/types";
-import { classes } from "../../astro.ts";
+import { type Text, classes, fill, need } from "../../astro.ts";
 import "./tabs.module.css";
 
-export interface Props extends Omit<HTMLAttributes<"a">, "href" | "children"> {
-  /** The id of the panel it opens. */
-  panel: string;
-  /** It is always the panel. */
-  href?: undefined;
-  children: unknown;
+export interface Props extends Omit<HTMLAttributes<"section">, "title"> {
+  /** A link to it, or to something in the panel, opens the tab. */
+  id: string;
+  /** 1 or 2 words. They are on the tab, and the title of the panel where there is no script. Or the slot `label`. */
+  label?: Text;
+  /** The level of the title in the page. 3 unless set. */
+  level?: 2 | 3 | 4 | 5 | undefined;
 }
 
-const { panel, href: _href, slot: _, class: more, ...rest } = Astro.props;
+const { label, level = 3, slot: _, class: more, ...rest } = Astro.props;
+need(Astro.slots, "Tab", "label", label);
+const Title = `h${level}` as const;
 ---
 
-<li>
-  <a {...rest} class={classes("fp-tabs-tab", more)} href={`#${panel}`}>
-    <slot />
-  </a>
-</li>
+<section {...rest} class={classes("fp-tabs-panel", more)}>
+  {level === 3 ? (
+    <h3 class="fp-tabs-title" set:html={fill(Astro.slots, "label", label)} />
+  ) : (
+    <Title class="fp-tabs-title" set:html={fill(Astro.slots, "label", label)} />
+  )}
+  <slot />
+</section>
