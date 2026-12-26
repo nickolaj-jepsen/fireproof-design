@@ -186,3 +186,24 @@ export function need(slots: Slots, component: string, name: string, text: unknow
 export function needSlot(slots: Slots, component: string, name: string): void {
   if (!has(slots, name)) throw new Error(`${component} needs something in the slot "${name}".`);
 }
+
+/** The ids taken on each page. Astro has one request for every page it draws, also in a build. */
+const takenIds = new WeakMap<Request, Set<string>>();
+
+/**
+ * An id that no other component with this prefix has on the page, as from React's `useId`.
+ * It is made from what the component shows so it does not shift between builds.
+ */
+export function ownId(page: Request, prefix: string, seed: unknown): string {
+  let hash = 0;
+  for (const letter of JSON.stringify(seed))
+    hash = (Math.imul(hash, 31) + (letter.codePointAt(0) ?? 0)) | 0;
+  const first = `fp-${prefix}-${(hash >>> 0).toString(36)}`;
+
+  let taken = takenIds.get(page);
+  if (!taken) takenIds.set(page, (taken = new Set()));
+  let id = first;
+  for (let n = 2; taken.has(id); n++) id = `${first}-${n}`;
+  taken.add(id);
+  return id;
+}

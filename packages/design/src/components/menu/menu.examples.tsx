@@ -1,33 +1,25 @@
 import { examples } from "../../contract.ts";
-import { Menu, MenuGroup, MenuItem } from "./menu.tsx";
+import { Menu, MenuItem } from "./menu.tsx";
 
 export default examples([
   {
     name: "Actions for one thing",
-    about: "The one that destroys something comes last, in a group of its own.",
+    about: "The one that destroys something comes last, with a hairline above it.",
     react: (
-      <>
-        <Menu id="task-actions" label="Actions">
-          <MenuGroup>
-            <MenuItem>Rename</MenuItem>
-            <MenuItem>Move to another project</MenuItem>
-            <MenuItem href="/tasks/42/log">Show the log</MenuItem>
-          </MenuGroup>
-          <MenuGroup>
-            <MenuItem>Delete the task</MenuItem>
-          </MenuGroup>
-        </Menu>
-      </>
+      <Menu label="Actions">
+        <MenuItem>Rename</MenuItem>
+        <MenuItem>Move to another project</MenuItem>
+        <MenuItem href="/tasks/42/log">Show the log</MenuItem>
+        <MenuItem divider>Delete the task</MenuItem>
+      </Menu>
     ),
     html: `<button type="button" class="fp-button" popovertarget="task-actions">Actions <span class="fp-icon" data-icon="chevron-down"></span></button>
 <div class="fp-menu" id="task-actions" popover="auto">
-  <ul role="list" class="fp-menu-group">
+  <ul role="list">
     <li><button type="button" class="fp-menu-item">Rename</button></li>
     <li><button type="button" class="fp-menu-item">Move to another project</button></li>
     <li><a class="fp-menu-item" href="/tasks/42/log">Show the log</a></li>
-  </ul>
-  <ul role="list" class="fp-menu-group">
-    <li><button type="button" class="fp-menu-item">Delete the task</button></li>
+    <li data-divider><button type="button" class="fp-menu-item">Delete the task</button></li>
   </ul>
 </div>`,
   },
@@ -36,28 +28,24 @@ export default examples([
     about: "Only to show it here, without `popover`. Icons go on every item or on none.",
     react: (
       <Menu id="file-actions" popover={undefined} style={{ width: "max-content" }}>
-        <MenuGroup>
-          <MenuItem icon="copy">Copy the path</MenuItem>
-          <MenuItem icon="download" href="/bag-comb.stl" download>
-            Download STL
-          </MenuItem>
-          <MenuItem icon="cube" aria-disabled="true">
-            View in 3D
-          </MenuItem>
-        </MenuGroup>
-        <MenuGroup>
-          <MenuItem icon="trash">Delete the file</MenuItem>
-        </MenuGroup>
+        <MenuItem icon="copy">Copy the path</MenuItem>
+        <MenuItem icon="download" href="/bag-comb.stl" download>
+          Download STL
+        </MenuItem>
+        <MenuItem icon="cube" aria-disabled="true">
+          View in 3D
+        </MenuItem>
+        <MenuItem icon="trash" divider>
+          Delete the file
+        </MenuItem>
       </Menu>
     ),
     html: `<div class="fp-menu" id="file-actions" style="width:max-content">
-  <ul role="list" class="fp-menu-group">
+  <ul role="list">
     <li><button type="button" class="fp-menu-item"><span class="fp-icon" data-icon="copy"></span>Copy the path</button></li>
     <li><a class="fp-menu-item" href="/bag-comb.stl" download><span class="fp-icon" data-icon="download"></span>Download STL</a></li>
     <li><button type="button" class="fp-menu-item" aria-disabled="true"><span class="fp-icon" data-icon="cube"></span>View in 3D</button></li>
-  </ul>
-  <ul role="list" class="fp-menu-group">
-    <li><button type="button" class="fp-menu-item"><span class="fp-icon" data-icon="trash"></span>Delete the file</button></li>
+    <li data-divider><button type="button" class="fp-menu-item"><span class="fp-icon" data-icon="trash"></span>Delete the file</button></li>
   </ul>
 </div>`,
   },

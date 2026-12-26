@@ -6,8 +6,9 @@ value use a [select](../select/), and to move around a site use a [nav](../nav/)
 - **Keep the main action out of it.** What is in a menu has to be known before it can be found.
 - **3 to 8 items.** With 2, show them as buttons. With more, there are 2 kinds of thing, or it should be a page.
 - **Each one starts with a verb.** If it opens a dialog, it says the same as the title there.
-- **What destroys something comes last, in a group of its own.** The words say it, "Delete the task", and a
-  [dialog](../dialog/) asks when it can't be undone. No red: it would be the first thing people see.
+- **What destroys something comes last, with a hairline above it** (`divider`, or `data-divider`). The words say it,
+  "Delete the task", and a [dialog](../dialog/) asks when it can't be undone. No red: it would be the first thing people
+  see.
 - **Say what the button opens:** "Actions" or "Sort by", with a `chevron-down` after the word. An icon with 3 dots alone
   is only for the end of a row in a list.
 - **No menu in a menu.**
@@ -24,16 +25,16 @@ The browser does most of it: the button says whether the menu is open, Escape or
 is open at a time. `popovertarget` on the button holds the id of the menu. The shared script closes it when an item is
 chosen, and when Tab leaves it. The focus is then back on the button.
 
-`Menu` draws the button as well, with `label`, and `variant` and `icon` for how it looks. Leave out the `label` to bring
-your own button. The `id` can't be made up for you, because with 2 of the same the wrong menu would open. The items always
-stand in a `MenuGroup`, or a `fp-menu-group`, which is the list.
+`Menu` draws the button as well, with `label`, and `variant` and `icon` for how it looks. It makes up an `id` for you
+unless you pass one. Leave out `label` to bring your own button, and then pass the `id` it names in `popovertarget`.
 
 ```tsx
-<Menu id="task-actions" label="Actions">
-  <MenuGroup>
-    <MenuItem onClick={rename}>Rename</MenuItem>
-    <MenuItem href="/log">Read the log</MenuItem>
-  </MenuGroup>
+<Menu label="Actions">
+  <MenuItem onClick={rename}>Rename</MenuItem>
+  <MenuItem href="/log">Read the log</MenuItem>
+  <MenuItem divider onClick={remove}>
+    Delete the task
+  </MenuItem>
 </Menu>
 ```
 

@@ -1,23 +1,33 @@
-import type { ComponentProps, ReactNode } from "react";
+import { type ComponentProps, type ReactNode, useId } from "react";
 import { cx, type LinkElement } from "../../lib.ts";
 import { Button, type ButtonProps } from "../button/button.tsx";
 import { Icon, type IconName } from "../icon/icon.tsx";
 import { Scripts } from "../scripts/scripts.tsx";
 import styles from "./menu.module.css";
 
-export interface MenuProps extends Omit<ComponentProps<"div">, "id"> {
-  /** What ties the button to the list. Every menu on a page needs one of its own. */
-  id: string;
-  /** What the button says. Leave it out only when the button is your own: it names the menu in `popoverTarget`. */
-  label?: string;
+interface Own extends Omit<ComponentProps<"div">, "id"> {
   /** How the button looks. `icon` hides the label. */
   variant?: ButtonProps["variant"];
   /** The icon of the button. An arrow down unless set. */
   icon?: IconName;
 }
+export type MenuProps = Own &
+  (
+    | {
+        /** What the button says. `id` is made up unless set. */
+        label: string;
+        id?: string;
+      }
+    | {
+        /** What ties your own button to the list, in `popoverTarget`. */
+        id: string;
+        label?: undefined;
+      }
+  );
 
-/** A button, and the short list of actions it opens. The items stand in a `MenuGroup`. */
+/** A button, and the short list of actions it opens. Put `MenuItem`s inside. */
 export function Menu({
+  id: given,
   label,
   variant,
   icon = "chevron-down",
@@ -25,9 +35,11 @@ export function Menu({
   children,
   ...rest
 }: MenuProps) {
+  const made = useId();
+  const id = given ?? `menu${made}`;
   const list = (
-    <div popover="auto" {...rest} className={cx(styles.root, className)}>
-      {children}
+    <div popover="auto" {...rest} id={id} className={cx(styles.root, className)}>
+      <ul role="list">{children}</ul>
       <Scripts />
     </div>
   );
@@ -35,11 +47,11 @@ export function Menu({
   return (
     <>
       {variant === "icon" ? (
-        <Button variant="icon" icon={icon} title={label} popoverTarget={rest.id}>
+        <Button variant="icon" icon={icon} title={label} popoverTarget={id}>
           {label}
         </Button>
       ) : (
-        <Button variant={variant} popoverTarget={rest.id}>
+        <Button variant={variant} popoverTarget={id}>
           {label} <Icon name={icon} />
         </Button>
       )}
@@ -48,25 +60,32 @@ export function Menu({
   );
 }
 
-/** The list in a menu, with items that belong together. There is a hairline between 2 groups. */
-export function MenuGroup({ className, ...rest }: ComponentProps<"ul">) {
-  return <ul role="list" {...rest} className={cx(styles.group, className)} />;
-}
-
-interface Own {
+interface ItemOwn {
   icon?: IconName;
+  /** Draws a hairline above this item, such as before a destructive action. */
+  divider?: boolean;
   children: ReactNode;
 }
-type AsButton = Omit<ComponentProps<"button">, keyof Own> & { href?: undefined; link?: undefined };
-type AsLink = Omit<ComponentProps<"a">, keyof Own> & {
+type AsButton = Omit<ComponentProps<"button">, keyof ItemOwn> & {
+  href?: undefined;
+  link?: undefined;
+};
+type AsLink = Omit<ComponentProps<"a">, keyof ItemOwn> & {
   href: string;
   /** Draws the link, such as the one of your router. */
   link?: LinkElement;
 };
-export type MenuItemProps = Own & (AsButton | AsLink);
+export type MenuItemProps = ItemOwn & (AsButton | AsLink);
 
-/** One action, in a `MenuGroup`. The shared script closes the menu when it is chosen. */
-export function MenuItem({ icon, className, children, link: A = "a", ...rest }: MenuItemProps) {
+/** One action in a `Menu`. The shared script closes the menu when it is chosen. */
+export function MenuItem({
+  icon,
+  divider,
+  className,
+  children,
+  link: A = "a",
+  ...rest
+}: MenuItemProps) {
   const name = cx(styles.item, className);
   const content = (
     <>
@@ -75,7 +94,7 @@ export function MenuItem({ icon, className, children, link: A = "a", ...rest }: 
     </>
   );
   return (
-    <li>
+    <li data-divider={divider ? "" : undefined}>
       {rest.href !== undefined ? (
         <A {...rest} className={name}>
           {content}

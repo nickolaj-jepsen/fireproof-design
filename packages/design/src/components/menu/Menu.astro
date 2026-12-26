@@ -1,26 +1,35 @@
 ---
-/** A button, and the short list of actions it opens. The items stand in a `MenuGroup`. */
+/** A button, and the short list of actions it opens. Put `MenuItem`s inside. */
 import type { HTMLAttributes } from "astro/types";
-import { classes } from "../../astro.ts";
+import { classes, ownId } from "../../astro.ts";
 import { unless } from "../../attributes.ts";
 import type { IconName } from "../../icons.ts";
 import "../icon/icon.module.css";
 import "../button/button.module.css";
 import "./menu.module.css";
 
-export interface Props extends HTMLAttributes<"div"> {
-  /** What ties the button to the list. Every menu on a page needs one of its own. */
-  id: string;
-  /** What the button says. Leave it out only when the button is your own: it names the menu in `popovertarget`. */
-  label?: string | undefined;
+interface Own extends Omit<HTMLAttributes<"div">, "id"> {
   /** How the button looks. `icon` hides the label. */
   variant?: "frame" | "primary" | "underline" | "icon" | undefined;
   /** The icon of the button. An arrow down unless set. */
   icon?: IconName | undefined;
 }
+export type Props = Own &
+  (
+    | {
+        /** What the button says. `id` is made up unless set. */
+        label: string;
+        id?: string | undefined;
+      }
+    | {
+        /** What ties your own button to the list, in `popovertarget`. */
+        id: string;
+        label?: undefined;
+      }
+  );
 
 const {
-  id,
+  id: given,
   label,
   variant,
   icon = "chevron-down",
@@ -29,6 +38,7 @@ const {
   class: more,
   ...rest
 } = Astro.props;
+const id = given ?? ownId(Astro.request, "menu", label);
 ---
 
 {label !== undefined &&
@@ -48,7 +58,9 @@ const {
     </button>
   ))}
 <div {...rest} id={id} popover={popover} class={classes("fp-menu", more)}>
-  <slot />
+  <ul role="list">
+    <slot />
+  </ul>
   <script>
     import { commands } from "../../scripts/commands.ts";
     import { run } from "../../scripts/run.ts";

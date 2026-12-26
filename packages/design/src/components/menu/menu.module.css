@@ -22,13 +22,15 @@
         flip-block flip-inline;
     }
   }
-}
 
-.group {
-  padding-block: var(--fp-space-1);
+  & > ul {
+    padding-block: var(--fp-space-1);
 
-  & + & {
-    border-block-start: var(--fp-hair) solid var(--fp-rule);
+    & > li[data-divider] {
+      margin-block-start: var(--fp-space-1);
+      padding-block-start: var(--fp-space-1);
+      border-block-start: var(--fp-hair) solid var(--fp-rule);
+    }
   }
 }
 

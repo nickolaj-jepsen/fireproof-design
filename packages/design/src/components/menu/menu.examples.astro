@@ -1,31 +1,22 @@
 ---
 import Menu from "./Menu.astro";
-import MenuGroup from "./MenuGroup.astro";
 import MenuItem from "./MenuItem.astro";
 ---
 
 <fp-example name="Actions for one thing">
-  <Menu id="task-actions" label="Actions">
-    <MenuGroup>
-      <MenuItem>Rename</MenuItem>
-      <MenuItem>Move to another project</MenuItem>
-      <MenuItem href="/tasks/42/log">Show the log</MenuItem>
-    </MenuGroup>
-    <MenuGroup>
-      <MenuItem>Delete the task</MenuItem>
-    </MenuGroup>
+  <Menu label="Actions">
+    <MenuItem>Rename</MenuItem>
+    <MenuItem>Move to another project</MenuItem>
+    <MenuItem href="/tasks/42/log">Show the log</MenuItem>
+    <MenuItem divider>Delete the task</MenuItem>
   </Menu>
 </fp-example>
 
 <fp-example name="Drawn in place">
   <Menu id="file-actions" popover={false} style="width: max-content">
-    <MenuGroup>
-      <MenuItem icon="copy">Copy the path</MenuItem>
-      <MenuItem icon="download" href="/bag-comb.stl" download>Download STL</MenuItem>
-      <MenuItem icon="cube" aria-disabled="true">View in 3D</MenuItem>
-    </MenuGroup>
-    <MenuGroup>
-      <MenuItem icon="trash">Delete the file</MenuItem>
-    </MenuGroup>
+    <MenuItem icon="copy">Copy the path</MenuItem>
+    <MenuItem icon="download" href="/bag-comb.stl" download>Download STL</MenuItem>
+    <MenuItem icon="cube" aria-disabled="true">View in 3D</MenuItem>
+    <MenuItem icon="trash" divider>Delete the file</MenuItem>
   </Menu>
 </fp-example>
