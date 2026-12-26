@@ -44,7 +44,8 @@ Success, warning, danger and info each have a color for words and lines, and a f
 | Frames of controls, the focus ring    | 3:1      | every build                                  |
 | Hairlines between rows                | none     | They only decorate. Space does the same job. |
 
-A role lists the backgrounds it may stand on. `text-quiet` on a stronger fill isn't one of them.
+A role lists the backgrounds it may stand on. `text-quiet` on a stronger fill isn't one of them. `tokens.json` also reports
+the APCA perceptual contrast (`Lc`) for every checked pair alongside its WCAG ratio.
 
 ## Switching
 

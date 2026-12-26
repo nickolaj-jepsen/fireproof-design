@@ -112,6 +112,26 @@ export const contrast = (a: string, b: string): number => {
   return (hi + 0.05) / (lo + 0.05);
 };
 
+/** APCA (0.0.98G-4g) perceptual contrast `Lc` of `text` on `bg`. Positive is dark on light. */
+export function apca(text: string, bg: string): number {
+  const yOf = (color: string): number => {
+    const [r, g, b] = [1, 3, 5].map(
+      (i) => (Number.parseInt(color.slice(i, i + 2), 16) / 255) ** 2.4,
+    ) as [number, number, number];
+    const y = 0.2126729 * r + 0.7151522 * g + 0.072175 * b;
+    return y > 0.022 ? y : y + (0.022 - y) ** 1.414;
+  };
+  const yt = yOf(text);
+  const yb = yOf(bg);
+  if (Math.abs(yb - yt) < 0.0005) return 0;
+  if (yb > yt) {
+    const sapc = (yb ** 0.56 - yt ** 0.57) * 1.14;
+    return sapc < 0.1 ? 0 : (sapc - 0.027) * 100;
+  }
+  const sapc = (yb ** 0.65 - yt ** 0.62) * 1.14;
+  return sapc > -0.1 ? 0 : (sapc + 0.027) * 100;
+}
+
 export const THEMES = ["light", "dark"] as const;
 export type Theme = (typeof THEMES)[number];
 
@@ -130,11 +150,16 @@ export interface Role {
   name: string;
   description: string;
   value: Record<Theme, string>;
-  /** Each surface the role has to be readable on, with the ratio it reaches in both themes. */
-  contrast: { on: string; min: number; ratio: Record<Theme, number> }[];
+  /** Each surface the role has to be readable on, with WCAG ratio and APCA Lc in both themes. */
+  contrast: {
+    on: string;
+    min: number;
+    ratio: Record<Theme, number>;
+    apca: Record<Theme, number>;
+  }[];
 }
 
-/** Every color role, checked: both themes define it, and it is readable where it says it is. */
+/** Every color role, checked: both themes define it with matching metadata, and it is readable where it says it is. */
 export function roles(): Role[] {
   const names = THEMES.map((t) => [...themes[t].keys()].filter((p) => p.startsWith("role.")));
   const [light = [], dark = []] = names;
@@ -150,12 +175,20 @@ export function roles(): Role[] {
   };
   return light.map((path) => {
     const token = get("light", path);
-    const value = { light: hex(token), dark: hex(get("dark", path)) };
+    const other = get("dark", path);
+    if ((token.description ?? "") !== (other.description ?? ""))
+      throw new Error(`${path} has different descriptions in light and dark`);
+    if (JSON.stringify(token.contrast ?? null) !== JSON.stringify(other.contrast ?? null))
+      throw new Error(`${path} has different contrast rules in light and dark`);
+    const value = { light: hex(token), dark: hex(other) };
     const pairs = (token.contrast?.on ?? []).map((on) => {
       const ratio = Object.fromEntries(
         THEMES.map((t) => [t, contrast(value[t], hex(get(t, `role.${on}`)))]),
       ) as Record<Theme, number>;
-      return { on, min: token.contrast?.min ?? 0, ratio };
+      const lc = Object.fromEntries(
+        THEMES.map((t) => [t, Math.round(apca(value[t], hex(get(t, `role.${on}`))) * 10) / 10]),
+      ) as Record<Theme, number>;
+      return { on, min: token.contrast?.min ?? 0, ratio, apca: lc };
     });
     return {
       name: path.slice("role.".length),
@@ -215,9 +248,26 @@ const declare = (tokens: Token[]): string[] => tokens.map((t) => `${property(t.p
 
 /** `tokens.css`: every role in both themes, the scale, and the switches that change them. */
 export function tokensCss(): string {
-  const colors = roles().map(({ name, value: { light, dark } }) =>
-    light === dark ? `--fp-${name}: ${light};` : `--fp-${name}: light-dark(${light}, ${dark});`,
-  );
+  const allRoles = roles();
+  const byName = new Map(allRoles.map((r) => [r.name, r]));
+  const colorDecl = (name: string, { light, dark }: Record<Theme, string>): string =>
+    light === dark ? `--fp-${name}: ${light};` : `--fp-${name}: light-dark(${light}, ${dark});`;
+  const colors = allRoles.map(({ name, value }) => colorDecl(name, value));
+  /** Under `prefers-contrast: more`, each softer text and rule role steps up toward the stronger one. */
+  const moreContrast = (
+    [
+      ["text", "text-strong"],
+      ["text-soft", "text"],
+      ["text-quiet", "text-soft"],
+      ["rule", "rule-control"],
+      ["rule-strong", "text-soft"],
+      ["rule-control", "text"],
+    ] as const
+  ).map(([target, from]) => {
+    const found = byName.get(from);
+    if (!found) throw new Error(`No role ${from} for prefers-contrast: more`);
+    return colorDecl(target, found.value);
+  });
   const steps = [...scale.values()].filter((t) => !t.path.startsWith("color."));
   // A regular part in a compact one takes back what compact changed, and nothing else. What a site sets itself, such
   // as its fonts, then holds there too.
@@ -260,6 +310,16 @@ ${block(":root,\n    [data-density]", declare(changes("pointer", "coarse")), "  
 
 ${block('[data-surface="panels"]', declare(changes("surface", "panels")))}
 ${block('[data-surface="plain"]', declare(steps.filter((t) => t.path.startsWith("radius."))))}
+
+  @media (prefers-reduced-motion: reduce) {
+    :root {
+      --fp-fade: 0s;
+    }
+  }
+
+  @media (prefers-contrast: more) {
+${block(":root,\n    [data-theme]", moreContrast, "    ")}
+  }
 
   [data-focus="accent"],
   [data-focus="accent"] [data-theme] {

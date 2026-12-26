@@ -9,7 +9,9 @@ The aim is WCAG 2.2 AA. Most of it comes with the components. This page says wha
   link or a footnote, is as tall as its line, and so is a link in a table or in facts.
 - States are said in words, and drawn with a mark as well as a color.
 - Pages work at 320px wide and with text at 200%.
-- With forced colors, a Windows setting, frames and marks remain.
+- With forced colors, a Windows setting, frames and marks remain. With increased contrast (`prefers-contrast: more`), softer
+  text and hairlines step up in contrast.
+- With reduced motion (`prefers-reduced-motion: reduce`), transitions and progress movement stop.
 - Without script, everything can be read. What cannot work is hidden.
 
 ## What is left to you
