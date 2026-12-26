@@ -6,11 +6,11 @@ import {
   Dialog,
   Filter,
   Gallery,
+  GalleryItem,
   Input,
   List,
   ListRow,
   Menu,
-  MenuGroup,
   MenuItem,
   Prose,
   RadioGroup,
@@ -18,6 +18,7 @@ import {
   Select,
   Slider,
   State,
+  Tab,
   Table,
   Tabs,
   ThemePicker,
@@ -59,12 +60,10 @@ export default function Page() {
         <Slider name="grain" label="Grain" unit="%" defaultValue={15} />
         <Checkbox name="credit">Show who took it</Checkbox>
       </form>
-      <Menu id="actions" label="Actions">
-        <MenuGroup>
-          <MenuItem command="show-modal" commandfor="delete">
-            Delete
-          </MenuItem>
-        </MenuGroup>
+      <Menu label="Actions">
+        <MenuItem command="show-modal" commandfor="delete">
+          Delete
+        </MenuItem>
       </Menu>
       <Dialog id="delete" title="Delete it?">
         It can't be undone.
@@ -73,20 +72,22 @@ export default function Page() {
       <List id="parts">
         <ListRow name="Bag comb" href="/bag-comb" link={Link} />
       </List>
-      <Tabs
-        aria-label="Install with"
-        tabs={[
-          { id: "npm", label: "npm", content: "npm add" },
-          { id: "pnpm", label: "pnpm", content: "pnpm add" },
-        ]}
-      />
-      <Gallery
-        aria-label="Pictures"
-        pictures={[
-          { name: "Front", src: "/front.webp", alt: "The front" },
-          { name: "Side", src: "/side.webp", alt: "The side" },
-        ]}
-      />
+      <Tabs aria-label="Install with">
+        <Tab id="npm" label="npm">
+          npm add
+        </Tab>
+        <Tab id="pnpm" label="pnpm">
+          pnpm add
+        </Tab>
+      </Tabs>
+      <Gallery aria-label="Pictures">
+        <GalleryItem name="Front">
+          <img src="/front.webp" alt="The front" />
+        </GalleryItem>
+        <GalleryItem name="Side">
+          <img src="/side.webp" alt="The side" />
+        </GalleryItem>
+      </Gallery>
       <Table caption="Sizes">
         <tbody>
           <tr>

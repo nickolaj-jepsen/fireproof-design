@@ -255,7 +255,7 @@ describe.skipIf(!process.env.CHROMIUM)("in a browser", () => {
       await page.getByRole("searchbox").fill("nothing like this");
       expect(await page.locator("[data-fp-filter-none]").isVisible()).toBe(true);
       await page.locator(".fp-filter").evaluate((filter) => filter.remove());
-      await expect.poll(() => page.locator("[data-fp-filter-none]").isVisible()).toBe(false);
+      await expect.poll(() => page.locator("[data-fp-filter-none]").count()).toBe(0);
     });
 
     test("shows a group again that a choice emptied, and leaves one that the page hides", async () => {
@@ -298,6 +298,10 @@ describe.skipIf(!process.env.CHROMIUM)("in a browser", () => {
     await page.keyboard.press("Escape");
     expect(await page.getByRole("dialog").isVisible()).toBe(false);
     expect(await opener.evaluate((e) => e === document.activeElement)).toBe(true);
+    // A button with `command="close"` and no `commandfor` closes the nearest dialog.
+    await opener.click();
+    await page.getByRole("button", { name: "Keep them" }).click();
+    expect(await page.getByRole("dialog").isVisible()).toBe(false);
   });
 
   test("a dialog stays open for a tab and for a picture in it, and closes for a link", async () => {
@@ -395,7 +399,7 @@ ${await example("gallery", "Pictures of one part")}</dialog><p id="away">Here</p
 
   test("one id that is not a proper address stops nothing else", async () => {
     const page =
-      await open(`<div data-fp-tabs><ul><li><a href="#100%">All</a></li></ul><section id="100%">All of it</section></div>
+      await open(`<div data-fp-tabs role="group" aria-label="Rows"><div class="fp-tabs-list"></div><section class="fp-tabs-panel" id="100%"><h3 class="fp-tabs-title">All</h3>All of it</section></div>
 ${await example("theme", "System, light or dark")}`);
     expect(await page.getByRole("tab").count()).toBe(1);
     await page.getByRole("radio", { name: "Dark" }).check();
@@ -407,7 +411,7 @@ ${await example("theme", "System, light or dark")}`);
       page
         .locator(".fp-gallery-picture > img:visible")
         .evaluateAll((all: HTMLImageElement[]) => all.map((img) => img.alt));
-    const head = (page: Page) => page.locator(".fp-gallery-head > p").allInnerTexts();
+    const head = (page: Page) => page.locator("[data-fp-gallery-head] > p").allInnerTexts();
 
     test("a small picture shows the large one, and nothing moves", async () => {
       const page = await open(await example("gallery", "Pictures of one part"));
@@ -421,9 +425,8 @@ ${await example("theme", "System, light or dark")}`);
       expect(await height()).toBe(before);
     });
 
-    test("shows the first one when none is chosen", async () => {
-      const html = await example("gallery", "Pictures of one part");
-      const page = await open(html.replaceAll(" checked", ""));
+    test("shows the first one on load", async () => {
+      const page = await open(await example("gallery", "Pictures of one part"));
       expect(await shown(page)).toEqual(["A yellow bar with 3 slots."]);
       expect(await page.locator(".fp-gallery-caption > p:visible").count()).toBe(1);
     });
@@ -474,7 +477,7 @@ ${await example("theme", "System, light or dark")}`);
     test("a click on a drawing that has no size of its own keeps the large view open", async () => {
       const page = await open(await example("gallery", "Pictures of one part"));
       await page.getByRole("link", { name: "Expand" }).click();
-      const large = page.locator(".fp-gallery-large > img");
+      const large = page.locator("[data-fp-gallery-large] > img");
       await expect.poll(() => large.evaluate((e: HTMLImageElement) => e.naturalWidth)).not.toBe(0);
       const box = await large.boundingBox();
       if (!box) throw new Error("no picture");
@@ -485,14 +488,19 @@ ${await example("theme", "System, light or dark")}`);
     test("the keyboard reaches the full size, and the arrows then move the picture", async () => {
       const html = await example("gallery", "Pictures of one part");
       const large = `data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="4000" height="3000"/>')}`;
-      const page = await open(html.replaceAll(/(<a [^>]*href=")[^"]+/g, `$1${large}`));
+      const page = await open(
+        html.replaceAll(
+          '<figure class="fp-gallery-item"',
+          `<figure class="fp-gallery-item" data-full="${large}"`,
+        ),
+      );
       await page.getByRole("link", { name: "Expand" }).focus();
       await page.keyboard.press("Enter");
       const zoom = page.getByRole("button", { name: "Full size" });
       await zoom.focus();
       await page.keyboard.press("Enter");
       expect(await zoom.getAttribute("aria-pressed")).toBe("true");
-      const place = page.locator(".fp-gallery-large");
+      const place = page.locator("[data-fp-gallery-large]");
       const left = () => place.evaluate((e) => e.scrollLeft);
       const before = await left();
       await page.keyboard.press("ArrowRight");

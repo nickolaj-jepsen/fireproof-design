@@ -146,26 +146,22 @@ need no React. They have the same names and props as in React, apart from this:
 Props for a size, such as `minWidth` and `columns`, become a `style` attribute. With a Content Security Policy they need
 `style-src-attr 'unsafe-inline'`.
 
-A component that draws a list from data takes the markup of each entry in a slot with the name of that entry. In `Tabs`
-that is the id:
+A component that holds named parts takes them as child components:
 
 ```astro
-<Tabs
-  aria-label="Install with"
-  tabs={[
-    { id: "nix", label: "Nix" },
-    { id: "npm", label: "npm" },
-  ]}
->
-  <Command slot="nix" command="nix profile install nixpkgs#ember" />
-  <Command slot="npm" command="npm install --global ember" />
+<Tabs aria-label="Install with">
+  <Tab id="nix" label="Nix">
+    <Command command="nix profile install nixpkgs#ember" />
+  </Tab>
+  <Tab id="npm" label="npm">
+    <Command command="npm install --global ember" />
+  </Tab>
 </Tabs>
 ```
 
 Astro removes line breaks between elements, as JSX does. Where a space counts, write `{" "}`. Directly inside a component it
 also drops a space that stands alone between 2 values: `<Button>{label} {size}</Button>` gives "STL862 KB". Write
-``{`${label} ${size}`}`` there. With another `compressHTML` than the default there can be a space where the design has none,
-also between 2 `CodeLine`s.
+``{`${label} ${size}`}`` there.
 
 The React components work in Astro too, without a `client:` directive. Use them only for a page that is in React already.
 Such a page has to call `start()` from `@fireproofed/design/scripts` in a `<script>`, or tabs, copy buttons and the others

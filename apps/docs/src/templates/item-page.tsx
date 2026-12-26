@@ -11,6 +11,7 @@ import {
   Button,
   Footer,
   Gallery,
+  GalleryItem,
   Intro,
   Link,
   Masthead,
@@ -71,23 +72,22 @@ export default function ItemPage() {
           }
         />
         <PageMain as="div">
-          <Gallery
-            aria-label="Pictures of the bag comb"
-            pictures={[
-              {
-                name: "Front",
-                src: "/pictures/bag-comb.svg",
-                alt: "Line drawing of a flat bar with 6 slots along the top",
-                caption: "From the front, with the width of one slot",
-              },
-              {
-                name: "Clip",
-                src: "/pictures/cable-clip.svg",
-                alt: "Line drawing of a small clip on a flat base",
-                caption: "The clip that holds it to the door",
-              },
-            ]}
-          />
+          <Gallery aria-label="Pictures of the bag comb">
+            <GalleryItem name="Front" caption="From the front, with the width of one slot">
+              <img
+                src="/pictures/bag-comb.svg"
+                alt="Line drawing of a flat bar with 6 slots along the top"
+                loading="eager"
+              />
+            </GalleryItem>
+            <GalleryItem name="Clip" caption="The clip that holds it to the door">
+              <img
+                src="/pictures/cable-clip.svg"
+                alt="Line drawing of a small clip on a flat base"
+                loading="lazy"
+              />
+            </GalleryItem>
+          </Gallery>
 
           <Section id="print" title="Print it">
             <Prose>

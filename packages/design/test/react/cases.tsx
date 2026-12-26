@@ -3,24 +3,22 @@ import {
   Button,
   Checkbox,
   Dialog,
-  DialogActions,
-  DialogBody,
   Field,
   Filter,
-  FilterNone,
   Gallery,
+  GalleryItem,
   Input,
   List,
   ListRow,
   matches,
   Menu,
-  MenuGroup,
   MenuItem,
   RadioGroup,
   Segmented,
   Select,
   Slider,
   Switch,
+  Tab,
   Tabs,
   Textarea,
 } from "@fireproofed/design/react";
@@ -53,24 +51,23 @@ function Dialogs() {
         title="Rename it"
         open={open}
         ref={own}
+        form
         onClose={(event) => {
           say(`closed by "${event.currentTarget.returnValue}", ${own.current?.tagName}`);
           setOpen(false);
         }}
-      >
-        <form method="dialog">
-          <DialogBody>
-            <Input name="to" label="New name" />
-          </DialogBody>
-          <DialogActions>
+        actions={
+          <>
             <Button type="submit" value="rename" variant="primary">
               Save
             </Button>
             <Button onClick={() => setDrawn(drawn + 1)}>Draw again, {drawn}</Button>
             <Button onClick={() => setInner(true)}>Ask</Button>
             <Button onClick={() => setOpen(false)}>Set state</Button>
-          </DialogActions>
-        </form>
+          </>
+        }
+      >
+        <Input name="to" label="New name" />
         <Dialog
           title="Sure?"
           open={inner}
@@ -113,12 +110,10 @@ function Menus() {
   const [open, setOpen] = useState(false);
   return (
     <>
-      <Menu id="actions" label="Actions">
-        <MenuGroup>
-          <MenuItem onClick={() => setOpen(true)}>Rename</MenuItem>
-          <MenuItem href="#log">Log</MenuItem>
-          <MenuItem aria-disabled="true">Delete</MenuItem>
-        </MenuGroup>
+      <Menu label="Actions">
+        <MenuItem onClick={() => setOpen(true)}>Rename</MenuItem>
+        <MenuItem href="#log">Log</MenuItem>
+        <MenuItem aria-disabled="true">Delete</MenuItem>
       </Menu>
       <Dialog title="Rename it" open={open} onClose={() => setOpen(false)}>
         <Input name="to" label="New name" />
@@ -424,15 +419,9 @@ function Search() {
           <ListRow key={part} name={part} />
         ))}
       </List>
-      <Filter
-        things="notes"
-        value={own}
-        onValueChange={setOwn}
-        shown={0}
-        all={0}
-        none={own === "x" ? false : <p>Nothing here.</p>}
-      />
-      {own === "x" && <FilterNone things="notes" term={own} onClear={() => setOwn("")} />}
+      {shown.length === 0 && <p data-fp-filter-none="">No parts match “{search.trim()}”.</p>}
+      <Filter things="notes" value={own} onValueChange={setOwn} shown={0} all={0} />
+      {own && <p>{own === "x" ? `No notes match “${own}”.` : "Nothing here."}</p>}
     </>
   );
 }
@@ -451,26 +440,31 @@ function Heard() {
           <ListRow key={part} name={part} hidden={part === "Lamp foot"} />
         ))}
       </List>
-      <div onChange={(event) => say(`picture ${(event.target as HTMLInputElement).value}`)}>
-        <Gallery
-          aria-label="Pictures"
-          pictures={["Front", "Side", "Back"].map((name) => ({
-            name,
-            src: "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='9' height='9'/>",
-            alt: `The ${name.toLowerCase()}`,
-          }))}
-        />
-      </div>
+      <Gallery aria-label="Pictures" onValueChange={(name) => say(`picture ${name}`)}>
+        {["Front", "Side", "Back"].map((name) => (
+          <GalleryItem key={name} name={name}>
+            <img
+              src="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='9' height='9'/>"
+              alt={`The ${name.toLowerCase()}`}
+            />
+          </GalleryItem>
+        ))}
+      </Gallery>
     </div>
   );
 }
 
 function InTabs() {
   const [open, setOpen] = useState("npm");
-  const tabs = ["npm", "pnpm", "yarn"].map((id) => ({ id, label: id, content: `Use ${id}.` }));
   return (
     <>
-      <Tabs aria-label="Install with" tabs={tabs} value={open} onValueChange={setOpen} />
+      <Tabs aria-label="Install with" value={open} onValueChange={setOpen}>
+        {["npm", "pnpm", "yarn"].map((id) => (
+          <Tab key={id} id={id} label={id}>
+            {`Use ${id}.`}
+          </Tab>
+        ))}
+      </Tabs>
       <Button onClick={() => setOpen("yarn")}>Yarn, please</Button>
     </>
   );
@@ -487,10 +481,14 @@ function Late() {
           <ListRow key={part} name={part} />
         ))}
       </List>
-      <Tabs
-        aria-label="Install with"
-        tabs={["a", "b"].map((id) => ({ id, label: id, content: `Panel ${id}` }))}
-      />
+      <Tabs aria-label="Install with">
+        <Tab id="a" label="a">
+          Panel a
+        </Tab>
+        <Tab id="b" label="b">
+          Panel b
+        </Tab>
+      </Tabs>
       <Slider name="infill" label="Infill" unit="%" defaultValue={15} />
       <Button onClick={() => setN(n + 1)}>Drawn {n}</Button>
     </>

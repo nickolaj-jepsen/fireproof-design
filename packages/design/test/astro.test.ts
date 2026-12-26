@@ -109,8 +109,6 @@ describe.skipIf(only)("what the parity with React does not show", () => {
     expect(await of("command/Command", { command: "ls" }, { copy: "" })).toContain(
       'class="fp-copy"',
     );
-    const filter = await of("filter/Filter", { list: "a", things: "a" }, { none: "" });
-    expect(filter).toContain("data-fp-filter-none");
     expect(await of("masthead/Masthead", { name: "F" }, { logo: "" })).toContain("masthead-mark");
     expect(await of("masthead/Masthead", { name: "F", logo: false })).not.toContain("mark");
     // MDX passes an empty one when there are 2 others.
@@ -138,11 +136,37 @@ describe.skipIf(only)("what the parity with React does not show", () => {
     );
     await stops(of("table/Table", { caption: "Sizes" }), "Table needs an id");
     await stops(of("progress/Progress", { label: "Upload" }), "Progress needs an id");
-    const tabs = [{ id: "nix", label: "Nix" }];
     await stops(
-      of("tabs/Tabs", { "aria-label": "With", tabs }),
-      'Tabs needs something in the slot "nix"',
+      of("tabs/Tab", { id: "nix" }),
+      'Tab needs a label, as the prop or in the slot "label"',
     );
+  });
+
+  test("dialog renders actions slot only when non-empty, and gallery item renders caption slot", async () => {
+    const withActions = await of(
+      "dialog/Dialog",
+      { id: "d", title: "T" },
+      { actions: "<button>Ok</button>" },
+    );
+    expect(withActions).toContain('class="fp-dialog-actions"');
+    const emptyActions = await of("dialog/Dialog", { id: "d", title: "T" }, { actions: "  " });
+    expect(emptyActions).not.toContain("fp-dialog-actions");
+    const withCaption = await of(
+      "gallery/GalleryItem",
+      { name: "Front" },
+      { caption: "<em>Shown</em>" },
+    );
+    expect(withCaption).toContain("<em>Shown</em>");
+  });
+
+  test("menu generates unique ids when label is given without id", async () => {
+    const a = await of("menu/Menu", { label: "Actions" });
+    const b = await of("menu/Menu", { label: "More" });
+    const idA = /id="(fp-menu-[^"]+)"/.exec(a)?.[1];
+    const idB = /id="(fp-menu-[^"]+)"/.exec(b)?.[1];
+    expect(idA).toBeTruthy();
+    expect(idB).toBeTruthy();
+    expect(idA).not.toBe(idB);
   });
 
   test("the ids of the words around a control follow from its id, or else from its name", async () => {
@@ -228,11 +252,6 @@ describe.skipIf(only)("what the parity with React does not show", () => {
   test("no space gets into what is copied, whatever compressHTML is", async () => {
     expect(await of("command/Command", { command: "ls -a <b>" })).toContain(
       'data-fp-copy-source="">ls <span class="fp-command-word">-a</span> &lt;b&gt;</code>',
-    );
-    const line = readFileSync(join(SRC, "code/CodeLine.astro"), "utf8");
-    expect(line).not.toContain("<slot />\n");
-    expect(await of("code/CodeLine", {}, { default: "  a" })).toBe(
-      '<span class="fp-code-line">  a</span>',
     );
   });
 

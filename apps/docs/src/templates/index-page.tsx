@@ -1,6 +1,5 @@
 import {
   Filter,
-  FilterNone,
   Footer,
   Grid,
   GridTile,
@@ -53,7 +52,7 @@ export default function IndexPage() {
             id="wallpapers"
             title="Wallpapers"
             count={wallpapers.length}
-            end={<Filter list="all" things="wallpapers" url="q" none={false} />}
+            end={<Filter list="all" things="wallpapers" url="q" />}
           >
             <Grid id="all">
               {wallpapers.map(([file, name, date], i) => (
@@ -74,7 +73,6 @@ export default function IndexPage() {
                 />
               ))}
             </Grid>
-            <FilterNone things="wallpapers" />
           </Section>
           <Section id="collections" title="Collections" count={collections.length}>
             <List>

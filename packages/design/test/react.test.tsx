@@ -298,7 +298,7 @@ describe.skipIf(!process.env.CHROMIUM)("React in a browser", () => {
     expect(await rows()).toEqual(["Cable clip"]);
     expect(await page.getByRole("status").first().innerText()).toBe("1 of 4");
     await page.keyboard.type("x");
-    expect(await page.locator(".fp-filter-none").innerText()).toContain("match “CLIP cax”.");
+    expect(await page.locator("[data-fp-filter-none]").innerText()).toContain("match “CLIP cax”.");
     await page.keyboard.press("Escape");
     expect((await rows()).length).toBe(4);
     await field.fill("comb");
@@ -310,9 +310,7 @@ describe.skipIf(!process.env.CHROMIUM)("React in a browser", () => {
     await own.fill("a");
     expect(await page.getByText("Nothing here.").count()).toBe(1);
     await own.fill("x");
-    expect(await page.locator(".fp-filter-none").count()).toBe(1);
-    await page.getByRole("button", { name: "Clear the search" }).click();
-    expect(await own.inputValue()).toBe("");
+    expect(await page.getByText("No notes match “x”.").count()).toBe(1);
   });
 
   test("React hears what the scripts change, also where the page stops the clicks", async () => {
@@ -337,14 +335,14 @@ describe.skipIf(!process.env.CHROMIUM)("React in a browser", () => {
     ];
     expect(await at()).toEqual(["npm", "Use npm."]);
     await page.getByRole("tab", { name: "pnpm" }).click();
-    expect(await at()).toEqual(["pnpm", "Use pnpm."]);
+    await expect.poll(at).toEqual(["pnpm", "Use pnpm."]);
     await page.keyboard.press("ArrowRight");
-    expect(await at()).toEqual(["yarn", "Use yarn."]);
+    await expect.poll(at).toEqual(["yarn", "Use yarn."]);
     await page.keyboard.press("Home");
-    expect(await at()).toEqual(["npm", "Use npm."]);
+    await expect.poll(at).toEqual(["npm", "Use npm."]);
     expect(await focus(page)).toBe("npm");
     await page.getByRole("button", { name: "Yarn, please" }).click();
-    expect(await at()).toEqual(["yarn", "Use yarn."]);
+    await expect.poll(at).toEqual(["yarn", "Use yarn."]);
   });
 
   test("React takes over a part that the scripts have changed already", async () => {

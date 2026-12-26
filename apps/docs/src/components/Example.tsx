@@ -1,4 +1,4 @@
-import { Code, Tabs } from "@fireproofed/design/react";
+import { Code, Tab, Tabs } from "@fireproofed/design/react";
 import type { Component } from "../lib/content.ts";
 import { highlight } from "../lib/markdown.ts";
 
@@ -57,49 +57,32 @@ export function Example({
         {...frame}
         dangerouslySetInnerHTML={{ __html: example.html + (needsScript ? NO_SCRIPT : "") }}
       />
-      <Tabs
-        aria-label={`Source of ${example.name}`}
-        variant="underline"
-        level={4}
-        tabs={[
-          {
-            id: `${id}-html`,
-            label: "HTML",
-            content: (
-              <Source
-                name={`${component}.html`}
-                label={`${example.name}, HTML`}
-                lang="html"
-                text={example.html}
-              />
-            ),
-          },
-          {
-            id: `${id}-astro`,
-            label: "Astro",
-            content: (
-              <Source
-                name={`${component}.astro`}
-                label={`${example.name}, Astro`}
-                lang="astro"
-                text={example.astro}
-              />
-            ),
-          },
-          {
-            id: `${id}-react`,
-            label: "React",
-            content: (
-              <Source
-                name={`${component}.tsx`}
-                label={`${example.name}, React`}
-                lang="tsx"
-                text={example.react}
-              />
-            ),
-          },
-        ]}
-      />
+      <Tabs aria-label={`Source of ${example.name}`} variant="underline">
+        <Tab id={`${id}-html`} label="HTML" level={4}>
+          <Source
+            name={`${component}.html`}
+            label={`${example.name}, HTML`}
+            lang="html"
+            text={example.html}
+          />
+        </Tab>
+        <Tab id={`${id}-astro`} label="Astro" level={4}>
+          <Source
+            name={`${component}.astro`}
+            label={`${example.name}, Astro`}
+            lang="astro"
+            text={example.astro}
+          />
+        </Tab>
+        <Tab id={`${id}-react`} label="React" level={4}>
+          <Source
+            name={`${component}.tsx`}
+            label={`${example.name}, React`}
+            lang="tsx"
+            text={example.react}
+          />
+        </Tab>
+      </Tabs>
     </div>
   );
 }

@@ -75,8 +75,8 @@ export const wrong = [
   <Dialog title="Delete it?" open />,
   // @ts-expect-error nothing could open it
   <Dialog title="Delete it?">It is gone then.</Dialog>,
-  // @ts-expect-error a repeated id would open the wrong menu
-  <Menu label="Actions">Rename</Menu>,
+  // @ts-expect-error a repeated id would open the wrong menu without a label
+  <Menu>Rename</Menu>,
   // @ts-expect-error nothing would write the words when it moves
   <Slider label="Grain" format={(n) => `${n} of 5`} />,
   // @ts-expect-error how many match?
@@ -90,14 +90,18 @@ export const wrong = [
     <input type="color" />
   </Field>,
   // @ts-expect-error the choice could never change
-  <Tabs aria-label="Install with" tabs={[]} value="npm" />,
+  <Tabs aria-label="Install with" value="npm">
+    tabs
+  </Tabs>,
   // @ts-expect-error a command for nothing
   <Button command="show-modal">Delete</Button>,
   // @ts-expect-error there is no such command
-  <Button command="showModal" commandfor="delete" />,
+  <Button command="showModal" commandfor="delete">
+    Delete
+  </Button>,
   // @ts-expect-error nothing to copy
   <CopyButton>Copy</CopyButton>,
-  // @ts-expect-error only text can be highlighted
+  // @ts-expect-error code is a string prop, not children
   <Code lang="ts">const a = 1;</Code>,
   // @ts-expect-error a list of links needs a name
   <Nav>links</Nav>,

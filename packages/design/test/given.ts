@@ -1,11 +1,5 @@
 import { createElement, type ReactNode } from "react";
 
-// React asks the browser to load a picture early, before the HTML. It does not for one that is in the address.
-const pictures = [
-  { name: "Front", src: "data:image/webp,front", alt: "The front" },
-  { name: "Back", src: "data:image/webp,back", alt: "The back" },
-];
-
 /** Markup that has to be there, in a slot in Astro and in the prop of the same name in React. */
 export const markup: Record<string, Record<string, { astro: string; react: ReactNode }>> = {
   GridTile: {
@@ -17,6 +11,7 @@ export const markup: Record<string, Record<string, { astro: string; react: React
 export const given: Record<string, Record<string, unknown>> = {
   Action: { icon: "download", href: "/bag-comb.stl" },
   Checkbox: { id: "shut" },
+  Code: { code: "const size = 4;" },
   Command: { command: "nix run nixpkgs#ember" },
   Contents: { headings: [{ depth: 2, slug: "why", text: "Why" }] },
   Details: { summary: "All 12 files" },
@@ -28,10 +23,11 @@ export const given: Record<string, Record<string, unknown>> = {
   FileFolder: { name: "stl" },
   FileRow: { name: "bag-comb.stl" },
   Filter: { list: "parts", things: "parts" },
-  FilterNone: { things: "parts" },
   Footnote: { id: "fog" },
   FootnoteRef: { note: "fog", n: 1 },
-  Gallery: { "aria-label": "Pictures of the bag comb", pictures },
+  Gallery: { "aria-label": "Pictures of the bag comb" },
+  GalleryItem: { name: "Front" },
+  GallerySet: { name: "Morning" },
   GridTile: { name: "Fog on the fjord", href: "/fog" },
   Icon: { name: "close" },
   Intro: { title: "Bag comb" },
@@ -63,15 +59,14 @@ export const given: Record<string, Record<string, unknown>> = {
   SegmentedLink: { href: "/4k" },
   SegmentedNav: { "aria-label": "Size" },
   Slider: { id: "infill" },
-  Tab: { panel: "nix" },
-  TabList: { "aria-label": "Install with" },
-  TabPanel: { id: "nix", title: "Nix" },
+  Tab: { id: "nix", label: "Nix" },
+  Tabs: { "aria-label": "Install with" },
   Table: { id: "sizes", caption: "Sizes" },
 };
 
 /** These draw no children, or give them another meaning than the words of a page. */
 export const childless = new Set(
-  "Contents Command Filter FilterNone FootnoteRef Gallery Icon Input Plate Progress ProgressBar Slider Textarea ThemePicker".split(
+  "Code Contents Command Filter FootnoteRef Icon Input Plate Progress ProgressBar Slider Textarea ThemePicker".split(
     " ",
   ),
 );
@@ -129,6 +124,9 @@ export const others: Record<string, Record<string, unknown>[]> = {
     { label: "More", variant: "icon", icon: "settings" },
     { label: "More", variant: "underline" },
   ],
+  MenuItem: [{ divider: true }],
+  Dialog: [{ scroll: true }, { form: true }],
+  GalleryItem: [{ caption: "From the front", thumb: "/thumb.webp", full: false }],
   Code: [
     { code: "a <b>\n  c", marks: { 1: "added" }, name: "a.ts", copy: true },
     { code: "a <b>\n  c", wrap: true },
