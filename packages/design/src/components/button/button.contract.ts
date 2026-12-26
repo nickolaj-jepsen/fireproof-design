@@ -12,7 +12,7 @@ export default contract({
       values: ["frame", "primary", "underline", "icon"],
       default: "frame",
       about:
-        "How much it stands out. `primary` is for the one action a form or dialog is for, `underline` for rows and notices, `icon` for a well-known icon on its own. The label of that one is in a span with `fp-visually-hidden`, after the icon.",
+        "How much it stands out. `primary` is for the one action a form or dialog is for, `underline` for the rows of a list or a table and for notices, `icon` for a well-known icon on its own. The label of that one is in a span with `fp-visually-hidden`, after the icon.",
     },
     "aria-disabled": {
       values: ["true"],

@@ -32,6 +32,8 @@ Do that once for the whole site. In Next.js with `cacheComponents`, make the com
 put `"use cache"` in it, because Shiki reads the clock. Without a `highlight`, or in a language it hasn't loaded, the code is plain. For code in a
 Markdown text, see [Markdown](../../../docs/markdown.md).
 
+The colors you see in the HTML of the examples are what it writes. Never write them by hand.
+
 Any other tool that can write a CSS value works as well: `color: var(--fp-code-keyword)`. The tokens have a light and a dark
 value, so the code is highlighted once and follows the theme.
 

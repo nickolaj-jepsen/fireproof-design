@@ -15,6 +15,20 @@ everything is smaller, and stands on the half step.
 | Sections, and a heading in a text | `space-8`, 48px |
 | The end of a page and its footer  | `space-9`, 64px |
 
+## What sets it
+
+You rarely set a space yourself. A page, a section, a panel, a dialog and prose space what is in them, and a
+[field group](../src/components/field/field.md) its fields. For the rest:
+
+- [Row](../src/components/row/row.md) puts small things side by side.
+- [Stack](../src/components/stack/stack.md) puts blocks under each other, such as in a form.
+
+When neither fits, write a class with these steps in the stylesheet of the page, not a `style` on the element. In HTML,
+a `style` is only for a property that a component lists, such as `--fp-list-columns`. Astro and React have a prop for
+most of them.
+
+## Around a heading
+
 **More space above a heading than below it.** The heading then belongs to what follows. 48px is enough for that. With more,
 the parts of a page look like they have nothing to do with each other.
 

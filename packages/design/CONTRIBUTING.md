@@ -102,6 +102,8 @@ the reference. `src/astro.ts` has the helpers.
 - Use the running material, so the examples read as one site: a wallpaper gallery ("Fog on the fjord"), printed parts
   ("Bag comb"), agents and their tasks, a theme editor. Real words, never lorem ipsum.
 - Ids are unique within the file.
+- No `style`, apart from a property of a contract in the HTML: people and agents copy what is there. Use a row, a stack or
+  another component. What is only there to show the example, such as a narrow place, goes in `frame`. A test checks it.
 
 ## The guide
 

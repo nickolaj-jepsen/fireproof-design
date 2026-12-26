@@ -14,8 +14,8 @@ type Look =
   | { variant?: Variant | "icon" | undefined; icon: IconName };
 type Own = Look & {
   /**
-   * `frame` for most actions, `primary` for the one a form or dialog is for, `underline` inside rows and
-   * notices, `icon` for a well-known icon on its own.
+   * `frame` for most actions, `primary` for the one a form or dialog is for, `underline` in the rows of a
+   * list and in notices, `icon` for a well-known icon on its own.
    */
   variant?: Variant | "icon" | undefined;
   /** The label. With `variant="icon"` it is hidden, and a screen reader still says it. */

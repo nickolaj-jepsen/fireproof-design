@@ -30,9 +30,11 @@
 | Comparing numbers                     | `table`                                                                    |
 | The one thing a page is for           | `action`                                                                   |
 | The one thing a form or dialog is for | `button` with `primary`                                                    |
-| A control in a row or a notice        | `button` with `underline`                                                  |
+| A control in a list row or a notice   | `button` with `underline`                                                  |
 | How a thing is                        | `state`. A `tag` beside a title, `tint` when state is what people scan for |
 | What to know before going on          | `notice`                                                                   |
+| Buttons, states or words side by side | `row`                                                                      |
+| Blocks that nothing spaces yet        | `stack`                                                                    |
 | Many sections side by side            | `data-surface="panels"`                                                    |
 | Scanning for a long time              | `data-density="compact"`                                                   |
 

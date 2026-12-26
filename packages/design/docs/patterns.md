@@ -35,6 +35,9 @@ Other ways to do the same thing go beside it as underlined buttons, at most 2, o
 - **As few as possible.** For each field, ask what happens if it's left out.
 - **A good default beats a question.**
 
+The fields go in a [field group](../src/components/field/field.md), which sets the space between them and keeps them from getting
+wider than the answers. When a form also has a notice or a table, put the parts in a [stack](../src/components/stack/stack.md).
+
 | The answer is                      | Use                                                                |
 | ---------------------------------- | ------------------------------------------------------------------ |
 | Text, a number, a date             | [Input](../src/components/input/input.md)                          |

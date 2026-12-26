@@ -6,7 +6,7 @@ Use a button to do something on this page: save, copy, open a dialog. To send th
 - **One `primary` button in a view, and it comes first**, then the way out, then the rest. It is the largest area of accent
   on the page, so a second one leaves the reader to guess. A view with no clear main action has none.
 - **Start with a verb, and name the thing if it isn't obvious:** "Save", "Download 4K", "Delete recordings".
-- **Use `underline` inside rows and notices.** A frame inside a frame is a box in a box.
+- **Use `underline` in the rows of a list or a table, and in notices.** A frame inside a frame is a box in a box.
 - **A button that turns a view on and off has `aria-pressed`**, and its words stay the same: "3D", not "Leave 3D". For a
   setting that is saved, use a [switch](../switch/).
 - **Show an action that isn't available**, with the reason beside it. Hiding it makes people look for it.
