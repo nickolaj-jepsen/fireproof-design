@@ -4,11 +4,12 @@
  * with that, HTML shows it without closing off the page behind.
  */
 import type { HTMLAttributes } from "astro/types";
-import { type Text, classes, fill, need, styles } from "../../astro.ts";
+import { type Text, classes, fill, need, part, styles } from "../../astro.ts";
 import "../icon/icon.module.css";
 import "../button/button.module.css";
 import "./dialog.module.css";
 
+/** In the slot `actions`: the main action first, then the way out. */
 export interface Props extends Omit<
   HTMLAttributes<"dialog">,
   "title" | "id" | "open" | "children"
@@ -17,17 +18,23 @@ export interface Props extends Omit<
   id: string;
   /** Or the slot `title`. */
   title?: Text;
+  /** Lets the keyboard scroll the body when it can be longer than the screen. */
+  scroll?: boolean | undefined;
+  /** Wraps the body and actions in `<form method="dialog">`, or a form with these attributes. */
+  form?: boolean | HTMLAttributes<"form"> | undefined;
   /** The widest it gets. 32rem unless set. */
   width?: string | undefined;
   /** What the button that closes it is called. "Close" unless set. */
   closeLabel?: string | undefined;
-  /** A `DialogBody` and `DialogActions`, or a form around both. */
+  /** What it says or asks. */
   children: unknown;
 }
 
 const {
   id,
   title,
+  scroll,
+  form,
   width,
   closeLabel = "Close",
   "aria-labelledby": labelledBy = `${id}-title`,
@@ -36,7 +43,9 @@ const {
   style,
   ...rest
 } = Astro.props;
-need(Astro.slots, "Dialog", "title", title);
+const { slots } = Astro;
+need(slots, "Dialog", "title", title);
+const formProps = form === true ? ({ method: "dialog" } as const) : form || undefined;
 ---
 
 <dialog
@@ -53,7 +62,7 @@ need(Astro.slots, "Dialog", "title", title);
     run({ commands });
   </script>
   <div class="fp-dialog-head">
-    <h2 class="fp-dialog-title" id={`${id}-title`} set:html={fill(Astro.slots, "title", title)} />
+    <h2 class="fp-dialog-title" id={`${id}-title`} set:html={fill(slots, "title", title)} />
     <button
       type="button"
       class="fp-button"
@@ -66,5 +75,23 @@ need(Astro.slots, "Dialog", "title", title);
       <span class="fp-visually-hidden">{closeLabel}</span>
     </button>
   </div>
-  <slot />
+  {formProps ? (
+    <form {...formProps}>
+      <div class="fp-dialog-body" tabindex={scroll ? 0 : undefined}>
+        <slot />
+      </div>
+      {part(slots, "actions", undefined, (html) => (
+        <div class="fp-dialog-actions" set:html={html} />
+      ))}
+    </form>
+  ) : (
+    <>
+      <div class="fp-dialog-body" tabindex={scroll ? 0 : undefined}>
+        <slot />
+      </div>
+      {part(slots, "actions", undefined, (html) => (
+        <div class="fp-dialog-actions" set:html={html} />
+      ))}
+    </>
+  )}
 </dialog>

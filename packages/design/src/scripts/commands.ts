@@ -100,7 +100,7 @@ function closeStray(): void {
     "toggle",
     ({ target }) => {
       if (!(target instanceof HTMLDialogElement)) return;
-      if (target.matches(":is(.fp-dialog, .fp-gallery-view):modal")) open.add(target);
+      if (target.matches(":is(.fp-dialog, [data-fp-gallery-view]):modal")) open.add(target);
       else open.delete(target);
       for (const dialog of open) if (!dialog.isConnected) open.delete(dialog);
       look.disconnect();
@@ -120,6 +120,16 @@ export function commands(): void {
   forget();
   closeBehind();
   closeStray();
+  // `close` and `request-close` without `commandfor` close the nearest enclosing dialog.
+  document.addEventListener("click", (event) => {
+    const button = (event.target as Element).closest<HTMLButtonElement>(
+      'button:is([command="close"], [command="request-close"]):not([commandfor])',
+    );
+    if (!button || button.disabled || event.defaultPrevented) return;
+    const dialog = button.closest("dialog");
+    if (dialog)
+      run(button.getAttribute("command"), dialog, button.getAttribute("value") ?? undefined);
+  });
   if ("commandForElement" in HTMLButtonElement.prototype) return;
   document.addEventListener("click", (event) => {
     const button = (event.target as Element).closest<HTMLButtonElement>("button[commandfor]");

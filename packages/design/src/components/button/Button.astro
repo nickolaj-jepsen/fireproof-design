@@ -21,8 +21,11 @@ type Own = Look & {
   /** The label. With `variant="icon"` it is hidden, and a screen reader still says it. */
   children: unknown;
 };
-/** A command does nothing without the id of what it is for. */
-type Command = { command?: undefined } | { command: string; commandfor: string };
+/** A command does nothing without the id of what it is for, except `close` and `request-close` inside a dialog. */
+type Command =
+  | { command?: undefined }
+  | { command: "close" | "request-close"; commandfor?: string | undefined }
+  | { command: string; commandfor: string };
 type AsButton = Omit<HTMLAttributes<"button">, "children" | "command"> &
   Command & { href?: undefined };
 type AsLink = Omit<HTMLAttributes<"a">, "children"> & { href: string };

@@ -24,12 +24,13 @@ It gets at most 32rem wide. Set `width`, or `--fp-dialog-width`, for one that ho
 ## Opening and closing
 
 `command="show-modal"` and `commandfor` on a button open it without script. In browsers from before 2026 the shared script
-does the same. Escape always closes it, and focus goes back to the button that opened it, or to the button of the
-[menu](../menu/) the choice was in. A link inside closes it on the way out.
+does the same. Inside a dialog, `command="close"` needs no `commandfor`: it closes the nearest dialog. Escape always
+closes it, and focus goes back to the button that opened it, or to the button of the [menu](../menu/) the choice was in.
+A link inside closes it on the way out.
 
-Put the form around `DialogBody` and `DialogActions`, or `fp-dialog-body` and `fp-dialog-actions`. Inside
-`<form method="dialog">` every submit button closes it. The page can read which one from `returnValue` when it gets
-the `close` event. To send something to a server, use a normal form there instead.
+Put the body directly inside `Dialog`, and the buttons in `actions` (a slot in Astro). Pass `form` to wrap both in
+`<form method="dialog">`, where every submit button closes the dialog and its `value` becomes `returnValue`. Pass form
+props or attributes in `form` to send data to a server instead. Add `scroll` when the body can be longer than the screen.
 
 When your own state says whether it's open, give it `open` and `onClose`. It needs no `id` then, and it's always modal:
 
@@ -45,7 +46,7 @@ const [asking, setAsking] = useState(false);
 `onClose` is told however it closed: by Escape, by a button, by a form or by your state. `event.currentTarget.returnValue`
 is the `value` of the button. It has closed by then, so the state has to follow.
 
-What is inside is drawn when it opens and gone when it closes, so a form starts empty each time. A `<form action={…}>`
+What is inside is drawn when it opens and gone when it closes, so a form starts empty each time. A `form={{ action }}`
 or a link doesn't close it, so do that when the work is done, or at the click:
 
 ```tsx

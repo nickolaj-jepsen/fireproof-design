@@ -1,32 +1,32 @@
 import { examples } from "../../contract.ts";
 import { Button } from "../button/button.tsx";
 import { Input } from "../input/input.tsx";
-import { Dialog, DialogActions, DialogBody } from "./dialog.tsx";
+import { Dialog } from "./dialog.tsx";
 
 export default examples([
   {
     name: "A question",
     about:
-      'The button repeats the verb. `method="dialog"` closes the dialog, and the `value` of the button tells the page which one it was.',
+      'The button repeats the verb. `form` wraps the body and actions in `<form method="dialog">`, and the `value` of the submit button tells the page which one it was.',
     react: (
       <>
         <Button command="show-modal" commandfor="delete">
           Delete 3 recordings
         </Button>
-        <Dialog id="delete" title="Delete 3 recordings?">
-          <form method="dialog">
-            <DialogBody>
-              <p>This cannot be undone.</p>
-            </DialogBody>
-            <DialogActions>
+        <Dialog
+          id="delete"
+          title="Delete 3 recordings?"
+          form
+          actions={
+            <>
               <Button type="submit" variant="primary" value="delete">
                 Delete recordings
               </Button>
-              <Button command="close" commandfor="delete">
-                Keep them
-              </Button>
-            </DialogActions>
-          </form>
+              <Button command="close">Keep them</Button>
+            </>
+          }
+        >
+          <p>This cannot be undone.</p>
         </Dialog>
       </>
     ),
@@ -42,7 +42,7 @@ export default examples([
     </div>
     <div class="fp-dialog-actions">
       <button type="submit" class="fp-button" data-variant="primary" value="delete">Delete recordings</button>
-      <button type="button" class="fp-button" command="close" commandfor="delete">Keep them</button>
+      <button type="button" class="fp-button" command="close">Keep them</button>
     </div>
   </form>
 </dialog>`,
@@ -55,20 +55,20 @@ export default examples([
         <Button command="show-modal" commandfor="rename">
           Rename
         </Button>
-        <Dialog id="rename" title="Rename the theme">
-          <form method="dialog">
-            <DialogBody>
-              <Input label="Name" name="name" defaultValue="Fjord" autoFocus />
-            </DialogBody>
-            <DialogActions>
+        <Dialog
+          id="rename"
+          title="Rename the theme"
+          form
+          actions={
+            <>
               <Button type="submit" variant="primary" value="rename">
                 Rename
               </Button>
-              <Button command="close" commandfor="rename">
-                Cancel
-              </Button>
-            </DialogActions>
-          </form>
+              <Button command="close">Cancel</Button>
+            </>
+          }
+        >
+          <Input label="Name" name="name" defaultValue="Fjord" autoFocus />
         </Dialog>
       </>
     ),
@@ -87,7 +87,7 @@ export default examples([
     </div>
     <div class="fp-dialog-actions">
       <button type="submit" class="fp-button" data-variant="primary" value="rename">Rename</button>
-      <button type="button" class="fp-button" command="close" commandfor="rename">Cancel</button>
+      <button type="button" class="fp-button" command="close">Cancel</button>
     </div>
   </form>
 </dialog>`,
@@ -95,28 +95,26 @@ export default examples([
   {
     name: "Something to read",
     about:
-      'Nothing can be lost, so `closedby="any"` lets a click beside it close it. The body can be longer than the screen, so it has `tabindex="0"`.',
+      'Nothing can be lost, so `closedby="any"` lets a click beside it close it. `scroll` lets the keyboard scroll a long body.',
     react: (
       <>
         <Button variant="underline" command="show-modal" commandfor="settings-used">
           Print settings
         </Button>
-        <Dialog id="settings-used" title="How the bag comb was printed" closedby="any">
-          <DialogBody tabIndex={0}>
-            <p>
-              Printed in PETG at 240 °C, with 0.2 mm layers and 4 walls. The hooks carry the weight,
-              so the walls matter more than the infill.
-            </p>
-            <p>
-              Lay it on its back. The slots then need no support, and the layers run along the hooks
-              instead of across them.
-            </p>
-            <p>
-              The first layer is 0.25 mm and slow. PETG sticks to a smooth plate harder than you
-              want, so use a textured one or a thin coat of glue.
-            </p>
-            <p>A full comb takes 1 hour and 50 minutes, and 40 g of plastic.</p>
-          </DialogBody>
+        <Dialog id="settings-used" title="How the bag comb was printed" closedby="any" scroll>
+          <p>
+            Printed in PETG at 240 °C, with 0.2 mm layers and 4 walls. The hooks carry the weight,
+            so the walls matter more than the infill.
+          </p>
+          <p>
+            Lay it on its back. The slots then need no support, and the layers run along the hooks
+            instead of across them.
+          </p>
+          <p>
+            The first layer is 0.25 mm and slow. PETG sticks to a smooth plate harder than you want,
+            so use a textured one or a thin coat of glue.
+          </p>
+          <p>A full comb takes 1 hour and 50 minutes, and 40 g of plastic.</p>
         </Dialog>
       </>
     ),
@@ -142,19 +140,16 @@ export default examples([
         id="install"
         title="Install spellfix for all projects?"
         style={{ display: "grid", position: "static", margin: 0 }}
+        actions={
+          <>
+            <Button variant="primary">Install</Button>
+            <Button command="close">Not now</Button>
+          </>
+        }
       >
-        <DialogBody>
-          <p>
-            It reads every message before you send it. You can turn it off for one project at a
-            time.
-          </p>
-        </DialogBody>
-        <DialogActions>
-          <Button variant="primary">Install</Button>
-          <Button command="close" commandfor="install">
-            Not now
-          </Button>
-        </DialogActions>
+        <p>
+          It reads every message before you send it. You can turn it off for one project at a time.
+        </p>
       </Dialog>
     ),
     html: `<dialog class="fp-dialog" id="install" aria-labelledby="install-title" style="display:grid;position:static;margin:0">
@@ -167,7 +162,7 @@ export default examples([
   </div>
   <div class="fp-dialog-actions">
     <button type="button" class="fp-button" data-variant="primary">Install</button>
-    <button type="button" class="fp-button" command="close" commandfor="install">Not now</button>
+    <button type="button" class="fp-button" command="close">Not now</button>
   </div>
 </dialog>`,
   },

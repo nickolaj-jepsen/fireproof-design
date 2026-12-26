@@ -21,7 +21,8 @@ export default contract({
     },
     command: {
       values: ["show-modal", "close"],
-      about: "On a button: what it does to the dialog.",
+      about:
+        "On a button: what it does to the dialog. Without `commandfor`, `close` closes the nearest dialog.",
     },
     commandfor: { values: "text", about: "On a button: the id of the dialog." },
   },
@@ -30,5 +31,5 @@ export default contract({
   },
   uses: ["button", "icon"],
   scripts: ["commands"],
-  react: ["Dialog", "DialogBody", "DialogActions"],
+  react: ["Dialog"],
 });

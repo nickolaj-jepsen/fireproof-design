@@ -14,11 +14,17 @@ import styles from "./dialog.module.css";
 
 interface Own extends Omit<ComponentProps<"dialog">, "id" | "title" | "open"> {
   title: ReactNode;
+  /** The main action first, then the way out. */
+  actions?: ReactNode;
+  /** Lets the keyboard scroll the body when it can be longer than the screen. */
+  scroll?: boolean;
+  /** Wraps the body and actions in `<form method="dialog">`, or a form with these props. */
+  form?: boolean | Omit<ComponentProps<"form">, "children">;
   /** The widest it gets. 32rem unless set. */
   width?: string;
   /** What the button that closes it is called. "Close" unless set. */
   closeLabel?: string;
-  /** A `DialogBody` and `DialogActions`, or a form around both. */
+  /** What it says or asks. */
   children: ReactNode;
 }
 export type DialogProps = Own &
@@ -65,6 +71,9 @@ function show(dialog: HTMLDialogElement, open: boolean): void {
 export function Dialog({
   id: given,
   title,
+  actions,
+  scroll,
+  form,
   width,
   closeLabel = "Close",
   open,
@@ -77,6 +86,19 @@ export function Dialog({
   const made = useId();
   const id = given ?? `dialog${made}`;
   const widest = width ? ({ "--fp-dialog-width": width } as CSSProperties) : undefined;
+  const content = (
+    <>
+      <div className={styles.body} tabIndex={scroll ? 0 : undefined}>
+        {children}
+      </div>
+      {actions && <div className={styles.actions}>{actions}</div>}
+    </>
+  );
+  const inside = form ? (
+    <form {...(form === true ? { method: "dialog" } : form)}>{content}</form>
+  ) : (
+    content
+  );
   return (
     <dialog
       aria-labelledby={`${id}-title`}
@@ -101,7 +123,7 @@ export function Dialog({
           {closeLabel}
         </Button>
       </div>
-      {open === undefined ? children : <WhileOpen open={open}>{children}</WhileOpen>}
+      {open === undefined ? inside : <WhileOpen open={open}>{inside}</WhileOpen>}
       <Scripts />
     </dialog>
   );
@@ -134,13 +156,3 @@ const controlled =
       });
     };
   };
-
-/** What it says or asks. Give it `tabIndex={0}` when it can be longer than the screen. */
-export function DialogBody({ className, ...rest }: ComponentProps<"div">) {
-  return <div {...rest} className={cx(styles.body, className)} />;
-}
-
-/** The main action first, then the way out. */
-export function DialogActions({ className, ...rest }: ComponentProps<"div">) {
-  return <div {...rest} className={cx(styles.actions, className)} />;
-}

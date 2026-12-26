@@ -15,9 +15,10 @@ type Own = Look & {
   /** The label. With `variant="icon"` it is hidden, and a screen reader still says it. */
   children: ReactNode;
 };
-/** A command does nothing without the id of what it is for. */
+/** A command does nothing without the id of what it is for, except `close` and `request-close` inside a dialog. */
 type Command =
   | { command?: undefined }
+  | { command: "close" | "request-close"; commandfor?: string }
   | { command: NonNullable<ComponentProps<"button">["command"]>; commandfor: string };
 type AsButton = Omit<ComponentProps<"button">, "children" | "command"> &
   Command & { href?: undefined; link?: undefined };
