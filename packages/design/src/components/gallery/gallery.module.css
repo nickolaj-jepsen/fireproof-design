@@ -26,8 +26,8 @@
   --_gap: var(--fp-space-3);
 
   display: grid;
-  /* 4 small pictures beside each other on a phone, and more where there is room. */
-  grid-template-columns: repeat(auto-fill, minmax(min(9rem, (100% - 3 * var(--_gap)) / 4), 1fr));
+  /* 3 small pictures beside each other on a phone, with room for a word of 9 letters, and more where they fit. */
+  grid-template-columns: repeat(auto-fill, minmax(min(9rem, (100% - 2 * var(--_gap)) / 3), 1fr));
   gap: var(--_gap);
 
   @container (max-width: 34rem) {
@@ -48,6 +48,8 @@
   height: min(var(--fp-gallery-height, clamp(18rem, 56svh, 36rem)), 100cqi);
   border-radius: var(--fp-radius-control);
   overflow: clip;
+  /* A swipe is for the next picture, and not for the page before this one. */
+  touch-action: pan-y pinch-zoom;
 
   /* The line lies on the picture, as on a plate. */
   &::after {
@@ -221,9 +223,24 @@ html:has(.view:modal) {
   gap: var(--fp-space-3);
   padding: var(--fp-space-3) var(--fp-gutter);
 
-  & > p {
+  & > p:first-child {
     flex: 1;
     padding-block: calc((var(--fp-control) - var(--fp-line-ui)) / 2);
+  }
+  /* On a phone the caption has a line of its own, with the same room for each, so that the picture stays in place. */
+  @media (max-width: 40rem) {
+    flex-wrap: wrap;
+
+    & > p:first-child {
+      box-sizing: content-box;
+      flex-basis: 100%;
+      order: 1;
+      min-height: calc(2 * var(--fp-line-ui));
+      padding-block: 0;
+    }
+    & > .count {
+      margin-inline-end: auto;
+    }
   }
   & > :last-child {
     margin-inline-end: calc((var(--fp-icon) - var(--fp-control)) / 2);
@@ -239,6 +256,11 @@ html:has(.view:modal) {
   line-height: var(--fp-line-label);
 }
 
+/* It keeps its place, so that the count doesn't move from one picture to the next. */
+.view:not(:has([data-fp-zoom])) [data-fp-gallery-zoom] {
+  visibility: hidden;
+}
+
 /* The picture has the whole place, and is drawn no larger than the file. A click shows it in full size, and what
    doesn't fit then scrolls. */
 .large {
@@ -252,6 +274,11 @@ html:has(.view:modal) {
     height: 100%;
     min-height: 0;
     object-fit: scale-down;
+
+    /* A drawing loses nothing by growing. */
+    &:is([src^="data:image/svg"], [src*=".svg"]) {
+      object-fit: contain;
+    }
   }
   &[data-fp-zoom="in"] > img {
     cursor: zoom-in;

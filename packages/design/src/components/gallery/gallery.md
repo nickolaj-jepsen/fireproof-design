@@ -35,8 +35,8 @@ import in Astro they are `front.src`.
 ## The large view
 
 "Expand", or a click on the picture, opens it as large as the window. The arrow keys, the buttons and a swipe go to the
-next one, and a click shows a picture in full size when the file is larger than the window. Escape or a click beside the
-picture closes it. Give `full` a larger version of the file when there is one.
+next one. When the file is larger than the window, a click or the button "Full size" shows it as it is, and the arrow keys
+then scroll it. Escape or a click beside the picture closes it. Give `full` a larger version of the file when there is one.
 
 ## What needs script
 

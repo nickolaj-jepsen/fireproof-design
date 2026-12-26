@@ -71,6 +71,7 @@ export default examples([
     <div class="fp-gallery-head">
       <p></p>
       <p class="fp-gallery-count" data-fp-gallery-count></p>
+      <button type="button" class="fp-button" data-variant="icon" title="Full size" aria-pressed="false" data-fp-gallery-zoom><span class="fp-icon" data-icon="zoom"></span><span class="fp-visually-hidden">Full size</span></button>
       <button type="button" class="fp-button" data-variant="icon" title="Previous picture" data-fp-gallery-step="-1"><span class="fp-icon" data-icon="arrow-left"></span><span class="fp-visually-hidden">Previous picture</span></button>
       <button type="button" class="fp-button" data-variant="icon" title="Next picture" data-fp-gallery-step="1"><span class="fp-icon" data-icon="arrow-right"></span><span class="fp-visually-hidden">Next picture</span></button>
       <form method="dialog"><button type="submit" class="fp-button" data-variant="icon" title="Close"><span class="fp-icon" data-icon="close"></span><span class="fp-visually-hidden">Close</span></button></form>
@@ -154,6 +155,7 @@ export default examples([
     <div class="fp-gallery-head">
       <p></p>
       <p class="fp-gallery-count" data-fp-gallery-count></p>
+      <button type="button" class="fp-button" data-variant="icon" title="Full size" aria-pressed="false" data-fp-gallery-zoom><span class="fp-icon" data-icon="zoom"></span><span class="fp-visually-hidden">Full size</span></button>
       <button type="button" class="fp-button" data-variant="icon" title="Previous picture" data-fp-gallery-step="-1"><span class="fp-icon" data-icon="arrow-left"></span><span class="fp-visually-hidden">Previous picture</span></button>
       <button type="button" class="fp-button" data-variant="icon" title="Next picture" data-fp-gallery-step="1"><span class="fp-icon" data-icon="arrow-right"></span><span class="fp-visually-hidden">Next picture</span></button>
       <form method="dialog"><button type="submit" class="fp-button" data-variant="icon" title="Close"><span class="fp-icon" data-icon="close"></span><span class="fp-visually-hidden">Close</span></button></form>

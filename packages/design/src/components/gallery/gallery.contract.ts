@@ -37,6 +37,11 @@ export default contract({
       values: ["-1", "1"],
       about: "On the 2 buttons in the large view that go to the previous and the next picture.",
     },
+    "data-fp-gallery-zoom": {
+      values: "boolean",
+      about:
+        "On the button in the large view that shows the picture in full size. It can only be seen when the file is larger than its place.",
+    },
     "data-fp-gallery-count": {
       values: "text",
       about: "On the count. The words for it, or nothing for `{n} of {all}`.",

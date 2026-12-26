@@ -26,6 +26,7 @@ export const icons = {
   trash:
     '<path d="M2.5 4.25h11M6 4.25V2.5h4v1.75M4 4.25l.6 9.25h6.8l.6-9.25M6.75 7v3.75M9.25 7v3.75"/>',
   // Directions
+  zoom: '<circle cx="6.75" cy="6.75" r="4.25"/><path d="M10 10l3.5 3.5M6.75 4.75v4M4.75 6.75h4"/>',
   "arrow-left": '<path d="M13.25 8H3M6.75 4 2.75 8l4 4"/>',
   "arrow-right": '<path d="M2.75 8H13M9.25 4l4 4-4 4"/>',
   "chevron-down": '<path d="M4.5 6.25 8 9.75l3.5-3.5"/>',

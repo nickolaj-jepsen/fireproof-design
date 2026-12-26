@@ -41,6 +41,8 @@ interface Words {
   expand: string;
   previous: string;
   next: string;
+  /** The button that shows the picture in full size. */
+  zoom: string;
   close: string;
   /** `{n} of {all}` */
   count: string;
@@ -97,6 +99,7 @@ const say = {
   expand: "Expand",
   previous: "Previous picture",
   next: "Next picture",
+  zoom: "Full size",
   close: "Close",
   count,
   ...words,
@@ -162,6 +165,15 @@ const say = {
     <div class="fp-gallery-head">
       <p></p>
       <p class="fp-gallery-count" data-fp-gallery-count={unless(count, say.count) ?? ""}></p>
+      <Button
+        variant="icon"
+        icon="zoom"
+        title={say.zoom}
+        aria-pressed="false"
+        data-fp-gallery-zoom=""
+      >
+        {say.zoom}
+      </Button>
       <Button variant="icon" icon="arrow-left" title={say.previous} data-fp-gallery-step="-1">
         {say.previous}
       </Button>

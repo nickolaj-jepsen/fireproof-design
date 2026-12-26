@@ -221,6 +221,61 @@ describe.skipIf(!process.env.CHROMIUM)("in a browser", () => {
     expect(await page.evaluate(() => document.documentElement.dataset.theme)).toBe("dark");
   });
 
+  describe("filter, when the page changes", () => {
+    const ROWS = ["Bag comb", "Cable clip", "Hair comb"].map((r) => `<li>${r}</li>`).join("");
+    const LIST = `<ul id="parts">${ROWS}</ul>`;
+    const FIELD = `<input type="search" data-fp-filter="parts" aria-label="Search" value="comb">`;
+    const shown = (page: Page) => page.locator("#parts li:visible").allInnerTexts();
+
+    test("follows a list that comes later, or is drawn again", async () => {
+      const page = await open(`${FIELD}<main></main>`);
+      const draw = () =>
+        page.locator("main").evaluate((main, html) => void (main.innerHTML = html), LIST);
+      await draw();
+      await expect.poll(() => shown(page)).toEqual(["Bag comb", "Hair comb"]);
+      await draw();
+      await expect.poll(() => shown(page)).toEqual(["Bag comb", "Hair comb"]);
+    });
+
+    test("gives the list back when its field is gone, or the form is reset", async () => {
+      const page = await open(
+        `<form><input type="search" data-fp-filter="parts" aria-label="Search"><button type="reset">Undo</button></form>${LIST}`,
+      );
+      await page.getByRole("searchbox").fill("clip");
+      expect(await shown(page)).toEqual(["Cable clip"]);
+      await page.getByRole("button").click();
+      await expect.poll(async () => (await shown(page)).length).toBe(3);
+      await page.getByRole("searchbox").fill("clip");
+      await page.locator("form").evaluate((form) => form.remove());
+      await expect.poll(async () => (await shown(page)).length).toBe(3);
+    });
+
+    test("takes its message away with it", async () => {
+      const page = await open(await example("filter", "In the head of a section"));
+      await page.getByRole("searchbox").fill("nothing like this");
+      expect(await page.locator("[data-fp-filter-none]").isVisible()).toBe(true);
+      await page.locator(".fp-filter").evaluate((filter) => filter.remove());
+      await expect.poll(() => page.locator("[data-fp-filter-none]").isVisible()).toBe(false);
+    });
+
+    test("shows a group again that a choice emptied, and leaves one that the page hides", async () => {
+      const page = await open(
+        `<label><input type="checkbox" id="only">Clips only</label>${FIELD.replace("comb", "")}
+<div id="parts"><section><h2>Combs</h2><p data-fp-filter-item>Bag comb</p></section>
+<section><h2>Clips</h2><p data-fp-filter-item>Cable clip</p></section>
+<section hidden><h2>Drafts</h2><p data-fp-filter-item>Lamp comb</p></section></div>`,
+        { head: "<style>body:has(#only:checked) section:first-child p { display: none }</style>" },
+      );
+      const heads = () => page.locator("h2:visible").allInnerTexts();
+      await page.locator("#only").check();
+      await page.getByRole("searchbox").fill("c");
+      expect(await heads()).toEqual(["Clips"]);
+      await page.locator("#only").uncheck();
+      await page.getByRole("searchbox").fill("");
+      expect(await heads()).toEqual(["Combs", "Clips"]);
+    });
+  });
+
   test("a slider keeps the value after it up to date, also after a reset", async () => {
     const page = await open(
       `<form>${await example("slider", "With its value")}<button type="reset">Undo</button></form>`,
@@ -261,6 +316,40 @@ ${await example("gallery", "Pictures of one part")}</dialog><p id="away">Here</p
     expect(await dialogs()).toBe(1);
     await page.getByRole("link", { name: "Away" }).click();
     expect(await dialogs()).toBe(0);
+  });
+
+  test("a dialog that the page's state holds stays open for a link, and one for an app leaves both", async () => {
+    const page = await open(`<button type="button" command="show-modal" commandfor="d">Open</button>
+<dialog id="d" class="fp-dialog" data-fp-held><a href="#away">Away</a></dialog>
+<button type="button" command="show-modal" commandfor="e">Write</button>
+<dialog id="e" class="fp-dialog"><a href="mailto:a@example.com">Mail</a></dialog><p id="away">Here</p>`);
+    await page.evaluate(() =>
+      document.addEventListener("click", (event) => {
+        if ((event.target as Element).matches("[href^=mailto]")) event.preventDefault();
+      }),
+    );
+    const dialogs = () => page.locator("dialog:modal").count();
+    await page.getByRole("button", { name: "Open" }).click();
+    await page.getByRole("link", { name: "Away" }).click();
+    expect(await dialogs()).toBe(1);
+    await page.keyboard.press("Escape");
+    await page.getByRole("button", { name: "Write" }).click();
+    await page.getByRole("link", { name: "Mail" }).click();
+    expect(await dialogs()).toBe(1);
+  });
+
+  test("what is said right after a dialog closes stays there to be read", async () => {
+    const page = await open(`<dialog id="d" class="fp-dialog"></dialog>`);
+    await page.evaluate(`import("/scripts/say.js").then(async ({ say }) => {
+      const dialog = document.querySelector("dialog");
+      dialog.showModal();
+      say("Copied");
+      await new Promise((done) => setTimeout(done, 50));
+      dialog.close();
+      say("Saved");
+    })`);
+    await page.waitForTimeout(100);
+    expect(await page.locator("body > [role=status]").innerText()).toBe("Saved");
   });
 
   test("a dialog that a menu opened gives the focus to the menu's button", async () => {
@@ -355,6 +444,10 @@ ${await example("theme", "System, light or dark")}`);
       ]);
       await page.keyboard.press("ArrowLeft");
       expect((await head(page))[1]).toBe("3 of 3");
+      // The ring is around the button that does the same as the key.
+      const step = () =>
+        page.evaluate(() => document.activeElement?.getAttribute("data-fp-gallery-step"));
+      expect(await step()).toBe("-1");
       await page.getByRole("button", { name: "Next picture" }).click();
       await page.getByRole("button", { name: "Next picture" }).click();
       expect((await head(page))[1]).toBe("2 of 3");
@@ -376,6 +469,39 @@ ${await example("theme", "System, light or dark")}`);
       expect(await page.locator("dialog[open]").count()).toBe(1);
       await page.mouse.click(5, 400);
       expect(await page.locator("dialog[open]").count()).toBe(0);
+    });
+
+    test("a click on a drawing that has no size of its own keeps the large view open", async () => {
+      const page = await open(await example("gallery", "Pictures of one part"));
+      await page.getByRole("link", { name: "Expand" }).click();
+      const large = page.locator(".fp-gallery-large > img");
+      await expect.poll(() => large.evaluate((e: HTMLImageElement) => e.naturalWidth)).not.toBe(0);
+      const box = await large.boundingBox();
+      if (!box) throw new Error("no picture");
+      await page.mouse.click(box.x + box.width / 3, box.y + box.height / 2);
+      expect(await page.locator("dialog[open]").count()).toBe(1);
+    });
+
+    test("the keyboard reaches the full size, and the arrows then move the picture", async () => {
+      const html = await example("gallery", "Pictures of one part");
+      const large = `data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="4000" height="3000"/>')}`;
+      const page = await open(html.replaceAll(/(<a [^>]*href=")[^"]+/g, `$1${large}`));
+      await page.getByRole("link", { name: "Expand" }).focus();
+      await page.keyboard.press("Enter");
+      const zoom = page.getByRole("button", { name: "Full size" });
+      await zoom.focus();
+      await page.keyboard.press("Enter");
+      expect(await zoom.getAttribute("aria-pressed")).toBe("true");
+      const place = page.locator(".fp-gallery-large");
+      const left = () => place.evaluate((e) => e.scrollLeft);
+      const before = await left();
+      await page.keyboard.press("ArrowRight");
+      await expect.poll(left).toBeGreaterThan(before);
+      expect((await head(page))[1]).toBe("1 of 3");
+      await page.keyboard.press("Enter");
+      expect(await zoom.getAttribute("aria-pressed")).toBe("false");
+      await page.keyboard.press("ArrowRight");
+      expect((await head(page))[1]).toBe("2 of 3");
     });
   });
 

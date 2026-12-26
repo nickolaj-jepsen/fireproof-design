@@ -1,8 +1,10 @@
-import { say } from "./say.ts";
+import { listen, say } from "./say.ts";
 
 const ITEM = ".fp-gallery-item";
 /** How far a finger has to go to the side, in pixels. */
 const SWIPE = 40;
+/** How far an arrow key scrolls a picture in full size, in pixels. */
+const SCROLL = 80;
 
 const radioOf = (item: Element): HTMLInputElement | null =>
   item.querySelector(".fp-gallery-thumb > input");
@@ -23,7 +25,9 @@ function current(gallery: Element): Element | undefined {
 /** Chooses the next or the previous picture of the same set. After the last comes the first. */
 function step(gallery: Element, by: number): void {
   const now = current(gallery);
-  const all = now ? siblings(now) : [];
+  // A video has no large view, so the open one goes past it.
+  const large = gallery.querySelector(":scope > dialog[open]");
+  const all = now ? siblings(now).filter((item) => !large || item === now || linkOf(item)) : [];
   const next = now && all.at((all.indexOf(now) + by) % all.length);
   const radio = next && radioOf(next);
   if (!radio || next === now) return;
@@ -54,20 +58,55 @@ function fill(gallery: Element, view: HTMLDialogElement): void {
   count.hidden = all.length < 2;
 }
 
+/** `in` when a click would show more of the picture, and `out` when it is in full size already. */
+function setZoom(large: HTMLElement, zoom: "in" | "out" | undefined): void {
+  if (zoom) large.dataset.fpZoom = zoom;
+  else delete large.dataset.fpZoom;
+  const button = large.closest("dialog")?.querySelector("[data-fp-gallery-zoom]");
+  if (!button) return;
+  button.ariaPressed = String(zoom === "out");
+  // The button is out of sight now, and the keys stop working without a focus in the view.
+  if (!zoom && button === document.activeElement) focusStep(large, 1);
+}
+
+function focusStep(within: Element, by: number): void {
+  const view = within.closest("dialog");
+  view?.querySelector<HTMLElement>(`[data-fp-gallery-step="${by}"]:not([hidden])`)?.focus();
+}
+
+/** Shows the picture in full size, with this place on it in the middle, or all of it again. */
+function zoom(large: HTMLElement, picture: HTMLImageElement, x = 0.5, y = 0.5): void {
+  if (large.dataset.fpZoom === "out") {
+    setZoom(large, "in");
+    return;
+  }
+  setZoom(large, "out");
+  const at = picture.getBoundingClientRect();
+  const place = large.getBoundingClientRect();
+  large.scrollBy(
+    at.left + x * at.width - place.left - place.width / 2,
+    at.top + y * at.height - place.top - place.height / 2,
+  );
+}
+
 /** Says whether a click on the large picture would show more of it: the file is larger than its place. */
 function measure(picture: HTMLImageElement): void {
   const large = picture.parentElement;
   if (!large) return;
+  // In full size it is never larger than its place.
   delete large.dataset.fpZoom;
   const { naturalWidth, naturalHeight, clientWidth, clientHeight } = picture;
-  if (naturalWidth > clientWidth || naturalHeight > clientHeight) large.dataset.fpZoom = "in";
+  const more = naturalWidth > clientWidth || naturalHeight > clientHeight;
+  setZoom(large, more ? "in" : undefined);
 }
 
 /** Where on the picture a click was, from 0 to 1 each way. Outside of that it was beside the picture. */
 function spot(picture: HTMLImageElement, { clientX, clientY }: MouseEvent): [number, number] {
   const { left, top, width, height } = picture.getBoundingClientRect();
   const { naturalWidth, naturalHeight } = picture;
-  const scale = Math.min(1, width / naturalWidth, height / naturalHeight);
+  // A drawing fills its place, whatever size it has.
+  const most = /^data:image\/svg|\.svg($|[?#])/.test(picture.src) ? Infinity : 1;
+  const scale = Math.min(most, width / naturalWidth, height / naturalHeight);
   return [
     (clientX - left - width / 2) / (naturalWidth * scale) + 0.5,
     (clientY - top - height / 2) / (naturalHeight * scale) + 0.5,
@@ -79,6 +118,7 @@ function open(gallery: Element): void {
   if (!view || view.open) return;
   fill(gallery, view);
   view.showModal();
+  focusStep(view, 1);
   const picture = view.querySelector<HTMLImageElement>(".fp-gallery-large > img");
   if (picture?.complete) measure(picture);
 }
@@ -88,6 +128,7 @@ function open(gallery: Element): void {
  * the CSS, so choosing one works without this.
  */
 export function gallery(): void {
+  listen();
   const galleryOf = (target: EventTarget | null | undefined): Element | null | undefined =>
     target instanceof Element ? target.closest("[data-fp-gallery]") : undefined;
 
@@ -103,20 +144,18 @@ export function gallery(): void {
         step(root, Number(button.dataset.fpGalleryStep));
         return;
       }
-      const large = at.closest<HTMLElement>(".fp-gallery-large");
+      const view = at.closest("dialog");
+      const large = view?.querySelector<HTMLElement>(".fp-gallery-large");
       const picture = large?.querySelector("img");
-      if (large && picture) {
-        const zoom = large.dataset.fpZoom;
+      if (large && picture && at.closest("[data-fp-gallery-zoom]")) {
+        zoom(large, picture);
+        return;
+      }
+      if (large?.contains(at) && picture) {
         const [x, y] = spot(picture, event);
-        if (zoom === "out") large.dataset.fpZoom = "in";
-        else if (Math.abs(x - 0.5) > 0.5 || Math.abs(y - 0.5) > 0.5)
-          large.closest("dialog")?.close();
-        else if (zoom) {
-          large.dataset.fpZoom = "out";
-          // What was under the pointer goes to the middle.
-          large.scrollLeft = x * picture.width - large.clientWidth / 2;
-          large.scrollTop = y * picture.height - large.clientHeight / 2;
-        }
+        const beside = Math.abs(x - 0.5) > 0.5 || Math.abs(y - 0.5) > 0.5;
+        if (large.dataset.fpZoom !== "out" && beside) view?.close();
+        else if (large.dataset.fpZoom) zoom(large, picture, x, y);
         return;
       }
       // With a key held down the browser opens the link somewhere else.
@@ -135,6 +174,9 @@ export function gallery(): void {
     "change",
     (event) => {
       const root = galleryOf(event.target);
+      // One without sound can be a drawing that moves, and would stand still when the reader comes back.
+      for (const video of root?.querySelectorAll("video") ?? [])
+        if (!video.muted && !video.checkVisibility()) video.pause();
       const view = root?.querySelector<HTMLDialogElement>(":scope > dialog[open]");
       if (!root || !view) return;
       fill(root, view);
@@ -156,11 +198,22 @@ export function gallery(): void {
 
   document.addEventListener("keydown", (event) => {
     const by = { ArrowLeft: -1, ArrowRight: 1 }[event.key];
+    const down = { ArrowUp: -1, ArrowDown: 1 }[event.key];
     const view = (event.target as Element).closest<HTMLElement>("[data-fp-gallery] > dialog[open]");
     const root = galleryOf(view);
-    if (!by || !view || !root || event.ctrlKey || event.metaKey || event.altKey) return;
+    if (!(by || down) || !view || !root || event.ctrlKey || event.metaKey || event.altKey) return;
+    const full = view.querySelector('.fp-gallery-large[data-fp-zoom="out"]');
+    if (!by && !full) return;
     event.preventDefault();
-    step(root, view.matches(":dir(rtl)") ? -by : by);
+    if (full) {
+      full.scrollBy((by ?? 0) * SCROLL, (down ?? 0) * SCROLL);
+      return;
+    }
+    if (!by) return;
+    const go = view.matches(":dir(rtl)") ? -by : by;
+    // The ring that a key brings up is then around the button that does the same.
+    if (document.activeElement?.matches("[data-fp-gallery-step]")) focusStep(view, go);
+    step(root, go);
   });
 
   // The focus goes back to the picture that was last on show, and not to the one it was opened from.

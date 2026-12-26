@@ -46,6 +46,8 @@ export interface GalleryWords {
   expand: string;
   previous: string;
   next: string;
+  /** The button that shows the picture in full size. */
+  zoom: string;
   close: string;
   /** `{n} of {all}` */
   count: string;
@@ -55,6 +57,7 @@ const WORDS: GalleryWords = {
   expand: "Expand",
   previous: "Previous picture",
   next: "Next picture",
+  zoom: "Full size",
   close: "Close",
   count: "{n} of {all}",
 };
@@ -129,7 +132,12 @@ export function Gallery({
               <div key={p.name} className={styles.item}>
                 <div className={styles.picture}>
                   {p.picture ?? (
-                    <img src={p.src} alt={p.alt} loading={s === 0 && i === 0 ? "eager" : "lazy"} />
+                    <img
+                      src={p.src}
+                      alt={p.alt}
+                      loading={s === 0 && i === 0 ? "eager" : "lazy"}
+                      suppressHydrationWarning
+                    />
                   )}
                 </div>
                 <div className={styles.caption}>
@@ -148,7 +156,7 @@ export function Gallery({
                       value={p.name}
                       defaultChecked={i === 0}
                     />
-                    <img src={p.thumb ?? p.src} alt="" loading="lazy" />
+                    <img src={p.thumb ?? p.src} alt="" loading="lazy" suppressHydrationWarning />
                     <span>{p.name}</span>
                   </label>
                 )}
@@ -157,17 +165,43 @@ export function Gallery({
           })}
         </div>
       ))}
-      <dialog className={styles.view} aria-label={label}>
+      {/* The script writes to all of this, maybe before React gets here. */}
+      <dialog className={styles.view} aria-label={label} suppressHydrationWarning>
         <div className={styles.head}>
-          <p />
+          <p suppressHydrationWarning>{""}</p>
           <p
             className={styles.count}
             data-fp-gallery-count={unless(WORDS.count, say.count) ?? ""}
-          />
-          <Button variant="icon" icon="arrow-left" title={say.previous} data-fp-gallery-step="-1">
+            suppressHydrationWarning
+          >
+            {""}
+          </p>
+          <Button
+            variant="icon"
+            icon="zoom"
+            title={say.zoom}
+            aria-pressed={false}
+            data-fp-gallery-zoom=""
+            suppressHydrationWarning
+          >
+            {say.zoom}
+          </Button>
+          <Button
+            variant="icon"
+            icon="arrow-left"
+            title={say.previous}
+            data-fp-gallery-step="-1"
+            suppressHydrationWarning
+          >
             {say.previous}
           </Button>
-          <Button variant="icon" icon="arrow-right" title={say.next} data-fp-gallery-step="1">
+          <Button
+            variant="icon"
+            icon="arrow-right"
+            title={say.next}
+            data-fp-gallery-step="1"
+            suppressHydrationWarning
+          >
             {say.next}
           </Button>
           <form method="dialog">
@@ -176,8 +210,8 @@ export function Gallery({
             </Button>
           </form>
         </div>
-        <div className={styles.large}>
-          <img alt="" />
+        <div className={styles.large} suppressHydrationWarning>
+          <img alt="" suppressHydrationWarning />
         </div>
       </dialog>
     </div>

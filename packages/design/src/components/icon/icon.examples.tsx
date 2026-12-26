@@ -17,6 +17,7 @@ const names: IconName[] = [
   "plus",
   "reset",
   "search",
+  "zoom",
   "settings",
   "trash",
   "arrow-left",
