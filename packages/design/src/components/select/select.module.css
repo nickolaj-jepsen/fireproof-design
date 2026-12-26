@@ -29,7 +29,7 @@
     overflow: hidden;
     border: var(--fp-hair) solid var(--fp-rule-control);
     border-radius: var(--fp-radius-control);
-    background: var(--fp-bg);
+    background: var(--fp-bg-raised);
     color: var(--fp-text);
     font-family: var(--fp-mono);
     font-size: var(--fp-size-label);
@@ -39,7 +39,9 @@
     white-space: nowrap;
     appearance: none;
     cursor: pointer;
-    transition: border-color var(--fp-fade);
+    transition:
+      background-color var(--fp-fade),
+      border-color var(--fp-fade);
 
     /* An iPhone zooms in on one with smaller text, and doesn't zoom out again. */
     @media (pointer: coarse) {
@@ -51,8 +53,12 @@
     &[aria-invalid="true"] {
       border-color: var(--fp-danger);
     }
+    &:focus-visible {
+      background: var(--fp-bg);
+    }
     &:disabled {
       border-color: var(--fp-rule);
+      background: none;
       color: var(--fp-text-quiet);
       cursor: not-allowed;
       opacity: 1;
@@ -81,6 +87,10 @@
       border-block-start-color: transparent;
       border-radius: 0;
       background: none;
+
+      &:focus-visible {
+        background: none;
+      }
 
       /* Forced colors draw every border, also the ones that are not there. */
       @media (forced-colors: active) {
@@ -116,7 +126,7 @@
       padding: var(--fp-space-1) 0;
       border: var(--fp-hair) solid var(--fp-rule-strong);
       border-radius: var(--fp-radius-panel);
-      background: var(--fp-bg);
+      background: var(--fp-bg-overlay);
       color: var(--fp-text);
       line-height: var(--fp-line-label);
       appearance: base-select;

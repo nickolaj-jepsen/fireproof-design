@@ -8,14 +8,16 @@
     calc(var(--fp-space-3) - var(--fp-hair));
   border: var(--fp-hair) solid var(--fp-rule-control);
   border-radius: var(--fp-radius-control);
-  background: var(--fp-bg);
+  background: var(--fp-bg-raised);
   color: var(--fp-text);
   font-family: var(--fp-mono);
   font-size: var(--fp-size-label);
   font-variant-ligatures: none;
   line-height: var(--fp-line-label);
   appearance: none;
-  transition: border-color var(--fp-fade);
+  transition:
+    background-color var(--fp-fade),
+    border-color var(--fp-fade);
 
   /* An iPhone zooms in on a field with smaller text, and doesn't zoom out again. */
   @media (pointer: coarse) {
@@ -57,15 +59,18 @@
   /* A 2px inner frame keeps the focus clear without moving anything around the field. */
   &:focus-visible {
     border-color: var(--fp-focus);
+    background: var(--fp-bg);
     outline: var(--fp-mark) solid var(--fp-focus);
     outline-offset: calc(-1 * var(--fp-mark));
 
     &[data-variant="underline"] {
       border-block-start-color: var(--_none);
+      background: none;
       outline-offset: var(--fp-mark);
     }
   }
   &:disabled {
+    background: none;
     color: var(--fp-text-quiet);
     cursor: not-allowed;
 

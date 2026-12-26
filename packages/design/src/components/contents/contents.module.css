@@ -38,15 +38,17 @@
   font-weight: var(--fp-weight-strong);
 }
 
-/* The words keep the edge of what is above the list. The mark stands before it, in one line for both levels. */
+/* The words keep the edge of what is above the list. A quiet hairline track ties the rail together, and the active
+   mark rides along it in one line for both levels. */
 .link {
-  --_mark: transparent;
+  --_track: var(--fp-rule);
+  --_track-width: var(--fp-hair);
 
+  position: relative;
   display: block;
   margin-inline-start: calc(-1 * var(--fp-reach));
   padding-block: calc((var(--fp-control) - var(--fp-line-small)) / 2);
-  padding-inline-start: calc(var(--fp-reach) + var(--_indent, 0px) - var(--fp-mark));
-  border-inline-start: var(--fp-mark) solid var(--_mark);
+  padding-inline-start: calc(var(--fp-reach) + var(--_indent, 0px));
   color: var(--fp-text-soft);
   overflow-wrap: anywhere;
   text-decoration-line: underline;
@@ -56,6 +58,21 @@
   transition:
     color var(--fp-fade),
     text-decoration-color var(--fp-fade);
+
+  &::before {
+    content: "";
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: 0;
+    width: var(--_track-width);
+    background: var(--_track);
+    transition: background-color var(--fp-fade);
+
+    @media (forced-colors: active) {
+      forced-color-adjust: none;
+      background: CanvasText;
+    }
+  }
 
   &:hover {
     color: var(--fp-text-strong);
@@ -68,22 +85,27 @@
 
   /* Not bolder: bold serif is wider, and a line that breaks somewhere else would move the ones below it. */
   &[aria-current="true"] {
-    --_mark: var(--fp-accent-ink);
+    --_track: var(--fp-accent-ink);
+    --_track-width: var(--fp-mark);
 
     color: var(--fp-text-strong);
+
+    @media (forced-colors: active) {
+      &::before {
+        background: Highlight;
+      }
+    }
   }
   .root:not([data-fp-contents="on"]) &:target-current {
-    --_mark: var(--fp-accent-ink);
+    --_track: var(--fp-accent-ink);
+    --_track-width: var(--fp-mark);
 
     color: var(--fp-text-strong);
-  }
 
-  /* Forced colors draw every border, also the ones that are not there. */
-  @media (forced-colors: active) {
-    border-color: Canvas;
-
-    &[aria-current="true"] {
-      border-color: Highlight;
+    @media (forced-colors: active) {
+      &::before {
+        background: Highlight;
+      }
     }
   }
 }

@@ -106,6 +106,7 @@
     line-height: var(--fp-line-prose);
     font-kerning: normal;
     font-optical-sizing: auto;
+    hanging-punctuation: first allow-end;
     overflow-wrap: break-word;
   }
   /* The sizes change with the density, and text only takes a new one where it is set. */

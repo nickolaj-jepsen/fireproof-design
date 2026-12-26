@@ -47,11 +47,15 @@
   }
   &:where(h1) {
     font-size: var(--fp-size-h1);
+    font-weight: var(--fp-weight-display);
     line-height: var(--fp-line-h1);
+    letter-spacing: var(--fp-track-h1);
   }
   &:where(h2) {
     font-size: var(--_prose-h2);
+    font-weight: var(--fp-weight-display);
     line-height: var(--_prose-h2-line);
+    letter-spacing: var(--fp-track-h2);
   }
   &:where(h3) {
     font-size: var(--_prose-h3);
@@ -110,6 +114,10 @@
     padding-inline-start: calc(var(--fp-space-4) - var(--fp-hair));
     border-inline-start: var(--fp-hair) solid var(--fp-rule-control);
     color: var(--fp-text-soft);
+    font-style: italic;
+  }
+  &:where(blockquote em) {
+    font-style: normal;
   }
   &:where(hr) {
     margin-block-end: 0;
@@ -142,7 +150,7 @@
     padding: calc(var(--fp-space-3) - var(--fp-hair)) calc(var(--fp-space-4) - var(--fp-hair));
     border: var(--fp-hair) solid var(--fp-rule);
     border-radius: var(--fp-radius-control);
-    background: var(--fp-bg);
+    background: var(--fp-bg-raised);
     color: var(--fp-code-text);
     font-size: var(--fp-size-code);
     line-height: var(--fp-line-code);
@@ -168,6 +176,7 @@
   &:where(figcaption) {
     color: var(--fp-text-soft);
     font-size: var(--fp-size-ui);
+    font-style: italic;
     line-height: var(--fp-line-ui);
   }
 

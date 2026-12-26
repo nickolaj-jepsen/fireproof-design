@@ -57,4 +57,5 @@
 }
 .credit {
   color: var(--fp-text-quiet);
+  font-style: italic;
 }

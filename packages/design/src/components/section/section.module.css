@@ -57,8 +57,9 @@
 .title {
   color: var(--fp-text-strong);
   font-size: var(--fp-size-title);
-  font-weight: var(--fp-weight-strong);
+  font-weight: var(--fp-weight-display);
   line-height: var(--fp-line-title);
+  letter-spacing: var(--fp-track-title);
   text-wrap: balance;
 }
 

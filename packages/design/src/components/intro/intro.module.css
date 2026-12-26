@@ -10,8 +10,9 @@
   max-width: var(--fp-column);
   color: var(--fp-text-strong);
   font-size: var(--fp-size-h1);
-  font-weight: var(--fp-weight-strong);
+  font-weight: var(--fp-weight-display);
   line-height: var(--fp-line-h1);
+  letter-spacing: var(--fp-track-h1);
   text-wrap: balance;
 
   /* A name that is typed. The lines keep the height of the title around it. */
@@ -19,14 +20,17 @@
     overflow-wrap: anywhere;
     font-size: var(--fp-size-h1-mono);
     font-weight: var(--fp-weight-name);
+    letter-spacing: 0;
   }
 }
 
 .lead {
   max-width: var(--fp-measure);
-  margin-block-start: var(--fp-space-2);
+  margin-block-start: var(--fp-space-3);
+  color: var(--fp-text-soft);
   font-size: var(--fp-size-lead);
   line-height: var(--fp-line-lead);
+  letter-spacing: var(--fp-track-h2);
   text-wrap: pretty;
 }
 
