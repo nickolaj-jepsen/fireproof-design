@@ -2,7 +2,15 @@
 import "@fireproofed/design/css/fonts.css";
 import "@fireproofed/design/css/core.css";
 import { Code } from "astro:components";
-import { Button, Input, Menu, MenuItem, Segmented, State } from "@fireproofed/design/react";
+import {
+  Button,
+  Input,
+  Menu,
+  MenuGroup,
+  MenuItem,
+  Segmented,
+  State,
+} from "@fireproofed/design/react";
 import { fireproof } from "@fireproofed/design/shiki";
 ---
 
@@ -17,7 +25,9 @@ import { fireproof } from "@fireproofed/design/shiki";
     <Input name="title" label="Title" hint="A few words." />
     <Segmented name="size" label="Size" options={["2K", { value: "4K", label: "The largest" }]} />
     <Menu id="actions" label="Actions">
-      <MenuItem>Rename</MenuItem>
+      <MenuGroup>
+        <MenuItem>Rename</MenuItem>
+      </MenuGroup>
     </Menu>
     <Code code={'const size = "4K"; // the largest'} lang="ts" theme={fireproof} />
   </body>

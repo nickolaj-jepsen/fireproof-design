@@ -109,6 +109,123 @@ describe.skipIf(!process.env.CHROMIUM)("React in a browser", () => {
     });
   });
 
+  describe("a dialog that React changes", () => {
+    const open_ = (page: Page) => page.locator("dialog:modal h2").allInnerTexts();
+
+    test("starts afresh for the next thing", async () => {
+      const page = await open("/moved");
+      await page.getByRole("button", { name: "Rename Ann" }).click();
+      await page.getByRole("textbox", { name: "Name" }).fill("typed for Ann");
+      await page.keyboard.press("Escape");
+      await expect.poll(() => said(page)).toEqual(["closed Ann"]);
+      await page.getByRole("button", { name: "Rename Bo" }).click();
+      expect(await page.getByRole("textbox", { name: "Name" }).inputValue()).toBe("Bo");
+    });
+
+    test("stays open over the page when it is moved", async () => {
+      const page = await open("/moved");
+      await page.getByRole("button", { name: "Rename Bo" }).click();
+      await page.getByRole("button", { name: "Move" }).click();
+      await expect.poll(() => open_(page)).toEqual(["Rename Bo"]);
+      expect(await said(page)).toEqual([]);
+      await page.keyboard.press("Escape");
+      await expect.poll(() => said(page)).toEqual(["closed Bo"]);
+    });
+
+    test("leaves the next page alone, and is there again after it", async () => {
+      const page = await open("/moved");
+      await page.getByRole("button", { name: "Rename Bo" }).click();
+      await page.getByRole("button", { name: "Leave" }).click();
+      await page.getByRole("button", { name: "Come back" }).click();
+      await expect.poll(() => open_(page)).toEqual(["Rename Bo"]);
+      expect(await said(page)).toEqual([]);
+    });
+
+    test("comes back when what it waited for has loaded", async () => {
+      const page = await open("/moved");
+      await page.getByRole("button", { name: "Open" }).click();
+      await page.getByRole("button", { name: "Load" }).click();
+      await page.getByText("It has come.").waitFor();
+      expect(await open_(page)).toEqual(["Waiting"]);
+    });
+
+    test("doesn't go back when a link in it goes on", async () => {
+      const page = await open("/moved");
+      await page.getByRole("button", { name: "Photo" }).click();
+      await page.getByRole("link", { name: "The first one" }).click();
+      await expect.poll(() => open_(page)).toEqual([]);
+      expect(await said(page)).toEqual([]);
+      expect(new URL(page.url()).pathname).toBe("/one");
+    });
+
+    test("still sends the form when its button closes it", async () => {
+      const page = await open("/moved");
+      await page.getByRole("button", { name: "Rename Bo" }).click();
+      await page.getByLabel("Again").fill("Bea");
+      await page.getByRole("button", { name: "Save and close" }).click();
+      await expect
+        .poll(async () => (await page.evaluate(() => globalThis.said)).toSorted())
+        .toEqual(["closed Bo", "saved Bea", "sent"]);
+      expect(await open_(page)).toEqual([]);
+      await expect.poll(() => page.getByLabel("Again").count()).toBe(0);
+    });
+  });
+
+  test("a reset gives the page's own state to every control", async () => {
+    const page = await open("/reset");
+    const form = () =>
+      page.locator("form").evaluate((f: HTMLFormElement) => Object.fromEntries(new FormData(f)));
+    expect(await form()).toEqual({ select: "s", segment: "s" });
+    await page.getByLabel("Select").selectOption("m");
+    await page.getByRole("radio", { name: "l" }).first().click();
+    await page.getByRole("radio", { name: "m" }).last().click();
+    await page.getByLabel("Check").click();
+    await page.getByLabel("Flip").click();
+    expect(await form()).toEqual({
+      select: "m",
+      segment: "l",
+      radio: "m",
+      check: "on",
+      flip: "on",
+    });
+    await page.getByRole("button", { name: "Reset" }).click();
+    await expect.poll(form).toEqual({ select: "s", segment: "s", radio: "s" });
+    // A page's own ref is told when the box comes, and not each time it is drawn. Twice, in strict mode.
+    expect(await said(page)).toEqual(["refs: 2"]);
+
+    const some = page.getByLabel("All of them");
+    await some.click();
+    await expect.poll(() => said(page)).toEqual(["asked"]);
+    await expect.poll(() => some.evaluate((e: HTMLInputElement) => e.indeterminate)).toBe(true);
+
+    await page.getByLabel("Volume").fill("60");
+    expect(await page.locator("output").innerText()).toBe("60%");
+    await page.getByLabel("Quality").focus();
+    await page.getByLabel("Quality").selectOption("l");
+    await expect
+      .poll(() => page.getByLabel("Quality").evaluate((e) => e === document.activeElement))
+      .toBe(true);
+  });
+
+  test("a select keeps a choice, whatever its default and its options become", async () => {
+    const page = await open("/saved");
+    const select = page.getByLabel("Quality");
+    const press = (name: string) => page.getByRole("button", { name, exact: true }).click();
+    // The default isn't there, so it starts at the first, as the browser does.
+    expect(await select.inputValue()).toBe("draft");
+    await press("Draw again");
+    expect(await select.inputValue()).toBe("draft");
+    // Untouched, it follows a new default. Without one it is at the first again.
+    await press("Fine");
+    expect(await select.inputValue()).toBe("fine");
+    await press("None");
+    expect(await select.inputValue()).toBe("draft");
+    await select.selectOption("fine");
+    await press("Other options");
+    await press("Draw again");
+    expect(await select.inputValue()).toBe("fine");
+  });
+
   test("a menu closes when an item is chosen, and the focus comes back to its button", async () => {
     const page = await open("/menus");
     const menu = page.locator(".fp-menu:popover-open");

@@ -5,8 +5,7 @@ something that happens the moment it's pressed, use a [switch](../switch/). To p
 
 - **Say what checking it does:** "Show who took the picture". The reader then knows what an empty box means too.
 - **Never turn it around.** "Don't show the name" makes people check a box to say no.
-- **Put a few in a [field set](../field/)**, whose label is the question. A single checkbox needs none, unless it can
-  have an error.
+- **Put a few in a [field set](../field/)**, whose label is the question. A single checkbox needs none.
 - **Leave out the `hint`, or `fp-checkbox-hint`, when the text says enough.** It's part of the label and read out each
   time, so keep it to a sentence, without links.
 - **Say why a box can't be checked**, in the hint. A gray box alone is a riddle.
@@ -29,6 +28,8 @@ reader: `aria-label="Pick bag-comb.stl"`.
 
 ## For screen readers
 
-It's a real checkbox inside its label, so the text and the hint are its name. When it has an error, set
-`aria-invalid="true"` on it, and put the text in `error` on the field set around it, which then points to it. In HTML, set
-`aria-describedby` on the `<fieldset>`.
+It's a real checkbox inside its label, so the text, the hint and the error are its name. `error` marks the box as wrong. In
+HTML, set `aria-invalid="true"` on it, and put the text in a `fp-checkbox-error`.
+
+When the error is about a few of them together, put it in `error` on the field set around them, and `aria-invalid` on the
+box that is wrong. In HTML, point `aria-describedby` on the `<fieldset>` to it.

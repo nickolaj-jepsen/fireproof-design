@@ -10,6 +10,7 @@ import {
   List,
   ListRow,
   Menu,
+  MenuGroup,
   MenuItem,
   Prose,
   RadioGroup,
@@ -59,9 +60,11 @@ export default function Page() {
         <Checkbox name="credit">Show who took it</Checkbox>
       </form>
       <Menu id="actions" label="Actions">
-        <MenuItem command="show-modal" commandfor="delete">
-          Delete
-        </MenuItem>
+        <MenuGroup>
+          <MenuItem command="show-modal" commandfor="delete">
+            Delete
+          </MenuItem>
+        </MenuGroup>
       </Menu>
       <Dialog id="delete" title="Delete it?">
         It can't be undone.

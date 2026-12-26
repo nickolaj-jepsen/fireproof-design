@@ -36,7 +36,7 @@ export function FileRow({
   const label = cx(list.name, styles.name);
   const mark = currentAs("page", current);
   return (
-    <li {...rest} className={cx(list.row, className)}>
+    <li suppressHydrationWarning {...rest} className={cx(list.row, className)}>
       {href === undefined ? (
         <span className={label} aria-current={mark}>
           {name}

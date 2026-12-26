@@ -17,7 +17,7 @@ export default examples([
   },
   {
     name: "Above what it changes",
-    about: "Without a question in sight, `label` names it for a screen reader.",
+    about: "Without a question in sight, `aria-label` names it for a screen reader.",
     react: (
       <Segmented
         aria-label="State"

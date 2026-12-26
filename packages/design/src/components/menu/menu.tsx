@@ -16,7 +16,7 @@ export interface MenuProps extends Omit<ComponentProps<"div">, "id"> {
   icon?: IconName;
 }
 
-/** A button, and the short list of actions it opens. */
+/** A button, and the short list of actions it opens. The items stand in a `MenuGroup`. */
 export function Menu({
   label,
   variant,
@@ -48,7 +48,7 @@ export function Menu({
   );
 }
 
-/** Items that belong together. There is a hairline between 2 groups. */
+/** The list in a menu, with items that belong together. There is a hairline between 2 groups. */
 export function MenuGroup({ className, ...rest }: ComponentProps<"ul">) {
   return <ul role="list" {...rest} className={cx(styles.group, className)} />;
 }
@@ -65,7 +65,7 @@ type AsLink = Omit<ComponentProps<"a">, keyof Own> & {
 };
 export type MenuItemProps = Own & (AsButton | AsLink);
 
-/** One action. The shared script closes the menu when it is chosen. */
+/** One action, in a `MenuGroup`. The shared script closes the menu when it is chosen. */
 export function MenuItem({ icon, className, children, link: A = "a", ...rest }: MenuItemProps) {
   const name = cx(styles.item, className);
   const content = (

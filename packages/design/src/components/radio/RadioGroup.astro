@@ -53,13 +53,18 @@ const words = { label, hint, error };
         value={o.value}
         checked={o.value === value}
         required={required}
-        disabled={o.disabled ?? disabled}
+        disabled={o.disabled}
       />
       {o.label}
       {o.hint && <span class="fp-radio-hint">{o.hint}</span>}
     </label>
   ));
-  if (!said) return <fieldset {...rest}>{radios}</fieldset>;
+  if (!said)
+    return (
+      <fieldset {...rest} disabled={disabled}>
+        {radios}
+      </fieldset>
+    );
   return (
     <FieldSet
       {...rest}
@@ -67,6 +72,7 @@ const words = { label, hint, error };
       hint={said.hint}
       error={said.error}
       prefix={prefix}
+      disabled={disabled}
       layout={layout}
     >
       {radios}

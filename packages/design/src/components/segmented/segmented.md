@@ -25,6 +25,8 @@ If the reader would share the view or go back to it, give it an address and use 
 Otherwise use radios: a `Segmented` with `options`, or `fp-segmented-item` on a `<label>`.
 
 ```tsx
+const [view, setView] = useState<"parts" | "assembled">("parts");
+
 <Segmented label="Shape" name="shape" options={["16:9", "16:10", "21:9"]} />
 <Segmented aria-label="View" value={view} onValueChange={setView} options={["parts", "assembled"]} />
 ```

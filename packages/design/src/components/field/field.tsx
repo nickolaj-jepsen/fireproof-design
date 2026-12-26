@@ -1,4 +1,10 @@
-import { type ComponentProps, type CSSProperties, type ReactElement, useId } from "react";
+import {
+  type ComponentProps,
+  type CSSProperties,
+  type ReactElement,
+  type ReactNode,
+  useId,
+} from "react";
 import { type Text, useField } from "../../control.tsx";
 import { cx, unless } from "../../lib.ts";
 import styles from "./field.module.css";
@@ -17,8 +23,31 @@ export interface FieldProps extends Text, Omit<ComponentProps<"div">, "children"
 }
 
 /** The label, the hint and the error around a control of your own. The others take them as props. */
-export function Field({ children, ...props }: FieldProps) {
-  const { control, around } = useField(props);
+export function Field({
+  children,
+  id: given,
+  name,
+  label,
+  hint,
+  error,
+  layout,
+  "aria-describedby": describedBy,
+  "aria-invalid": wrong,
+  ...outer
+}: FieldProps) {
+  const { control, around } = useField(
+    {
+      id: given,
+      name,
+      label,
+      hint,
+      error,
+      layout,
+      "aria-describedby": describedBy,
+      "aria-invalid": wrong,
+    },
+    outer,
+  );
   const { id, "aria-describedby": about, "aria-invalid": invalid } = control;
   return around(
     children({
@@ -29,7 +58,10 @@ export function Field({ children, ...props }: FieldProps) {
   );
 }
 
-export interface FieldSetProps extends Text, ComponentProps<"fieldset"> {}
+export interface FieldSetProps extends Text, ComponentProps<"fieldset"> {
+  /** What is wrong and how to fix it. Mark the control that is wrong with `aria-invalid`. */
+  error?: ReactNode;
+}
 
 /** A few controls that answer one question, such as a width and a height. */
 export function FieldSet({

@@ -22,11 +22,12 @@ const native = { switch: "" };
 export function Switch({ hint, layout, className, style, children, ...rest }: SwitchProps) {
   return (
     <label
+      {...keepChecked(rest)}
       className={cx(styles.root, className)}
       style={style}
       data-layout={unless("inline", layout)}
     >
-      <input {...rest} {...native} {...keepChecked(rest)} type="checkbox" role="switch" />
+      <input {...rest} {...native} type="checkbox" role="switch" />
       {children}
       {hint && <span className={styles.hint}>{hint}</span>}
     </label>

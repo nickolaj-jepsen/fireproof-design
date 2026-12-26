@@ -19,7 +19,7 @@ export interface ContentsProps extends Omit<ComponentProps<"nav">, "children"> {
 }
 
 const link = ({ slug, text }: Heading): ReactNode => (
-  <a className={styles.link} href={`#${slug}`}>
+  <a className={styles.link} href={`#${slug}`} suppressHydrationWarning>
     {text}
   </a>
 );
@@ -34,7 +34,13 @@ export function Contents({ headings, label = "On this page", className, ...rest 
     else groups.push({ heading, under: [] });
   }
   return (
-    <nav aria-label={label} data-fp-contents="" {...rest} className={cx(styles.root, className)}>
+    <nav
+      suppressHydrationWarning
+      aria-label={label}
+      data-fp-contents=""
+      {...rest}
+      className={cx(styles.root, className)}
+    >
       <Scripts />
       <p className={styles.title} aria-hidden="true">
         {label}

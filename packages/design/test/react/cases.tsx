@@ -14,6 +14,7 @@ import {
   ListRow,
   matches,
   Menu,
+  MenuGroup,
   MenuItem,
   RadioGroup,
   Segmented,
@@ -23,7 +24,15 @@ import {
   Tabs,
   Textarea,
 } from "@fireproofed/design/react";
-import { type ComponentType, useActionState, useRef, useState } from "react";
+import {
+  Activity,
+  type ComponentType,
+  Suspense,
+  use,
+  useActionState,
+  useRef,
+  useState,
+} from "react";
 
 declare global {
   // What happened, for the tests to read.
@@ -105,9 +114,11 @@ function Menus() {
   return (
     <>
       <Menu id="actions" label="Actions">
-        <MenuItem onClick={() => setOpen(true)}>Rename</MenuItem>
-        <MenuItem href="#log">Log</MenuItem>
-        <MenuItem aria-disabled="true">Delete</MenuItem>
+        <MenuGroup>
+          <MenuItem onClick={() => setOpen(true)}>Rename</MenuItem>
+          <MenuItem href="#log">Log</MenuItem>
+          <MenuItem aria-disabled="true">Delete</MenuItem>
+        </MenuGroup>
       </Menu>
       <Dialog title="Rename it" open={open} onClose={() => setOpen(false)}>
         <Input name="to" label="New name" />
@@ -163,6 +174,201 @@ function Held() {
       <Button type="submit">Send</Button>
       <Button type="reset">Reset</Button>
     </form>
+  );
+}
+
+const FIRST = { select: "s", segment: "s", radio: "s", check: false, flip: false } as const;
+interface Choices {
+  select: Size;
+  segment: Size;
+  radio: Size | null;
+  check: boolean;
+  flip: boolean;
+}
+/** A form that a reset puts back by state, and controls that need no id. */
+function Reset() {
+  const [at, setAt] = useState<Choices>({ ...FIRST, radio: null });
+  const [quality, setQuality] = useState<Size>("s");
+  const refs = useRef(0);
+  const put = (part: Partial<Choices>) => setAt((now) => ({ ...now, ...part }));
+  const counted = useRef((box: HTMLInputElement | null) => void (box && (refs.current += 1)));
+  return (
+    <>
+      <form
+        onReset={() => {
+          say(`refs: ${refs.current}`);
+          setAt(FIRST);
+        }}
+      >
+        <Select
+          name="select"
+          label="Select"
+          options={SIZES}
+          value={at.select}
+          onValueChange={(select) => put({ select })}
+        />
+        <Segmented
+          name="segment"
+          label="Segmented"
+          options={SIZES}
+          value={at.segment}
+          onValueChange={(segment) => put({ segment })}
+        />
+        <RadioGroup
+          name="radio"
+          label="Radio"
+          options={SIZES}
+          value={at.radio}
+          onValueChange={(radio) => put({ radio })}
+        />
+        <Checkbox
+          ref={counted.current}
+          name="check"
+          checked={at.check}
+          onChange={(e) => put({ check: e.currentTarget.checked })}
+        >
+          Check
+        </Checkbox>
+        <Switch
+          name="flip"
+          checked={at.flip}
+          onChange={(e) => put({ flip: e.currentTarget.checked })}
+        >
+          Flip
+        </Switch>
+        <Button type="reset">Reset</Button>
+      </form>
+      <Checkbox checked={false} indeterminate onChange={() => say("asked")}>
+        All of them
+      </Checkbox>
+      <Slider aria-label="Volume" unit="%" defaultValue={20} />
+      <Select
+        label="Quality"
+        options={SIZES}
+        defaultValue={quality}
+        onValueChange={(size) => setQuality(size)}
+      />
+    </>
+  );
+}
+
+/** Its options and its default come from what was saved, and can be anything. */
+function Saved() {
+  const [options, setOptions] = useState(["draft", "fine"]);
+  const [start, setStart] = useState<string | undefined>("sold");
+  return (
+    <form>
+      <Select
+        name="quality"
+        label="Quality"
+        options={options}
+        defaultValue={start}
+        onValueChange={(value) => say(value)}
+      />
+      <Button onClick={() => setOptions(["normal", "fine"])}>Other options</Button>
+      <Button onClick={() => setStart("fine")}>Fine</Button>
+      <Button onClick={() => setStart(undefined)}>None</Button>
+      <Button onClick={() => setOptions([...options])}>Draw again</Button>
+    </form>
+  );
+}
+
+let load: () => void;
+const loaded = new Promise<string>((resolve) => (load = () => resolve("It has come.")));
+const Slow = () => <p>{use(loaded)}</p>;
+
+/** Dialogs that React moves, hides, or draws for another thing. */
+function Moved() {
+  const [names, setNames] = useState(["Ann", "Bo"]);
+  const [asked, setAsked] = useState<string>();
+  const [away, setAway] = useState(false);
+  const [route, setRoute] = useState(false);
+  return (
+    <>
+      <Activity mode={away ? "hidden" : "visible"}>
+        {names.map((name) => (
+          <div key={name}>
+            <Button onClick={() => setAsked(name)}>Rename {name}</Button>
+            <Dialog
+              title={`Rename ${name}`}
+              open={asked === name}
+              onClose={() => {
+                say(`closed ${name}`);
+                setAsked(undefined);
+              }}
+            >
+              <Input name="to" label="Name" defaultValue={name} />
+              <Button onClick={() => setNames([...names].reverse())}>Move</Button>
+              <Button onClick={() => setAway(true)}>Leave</Button>
+              <form
+                action={(form) => say(`saved ${String(form.get("again"))}`)}
+                onSubmit={() => say("sent")}
+              >
+                <Input name="again" label="Again" />
+                <Button type="submit" onClick={() => setAsked(undefined)}>
+                  Save and close
+                </Button>
+              </form>
+            </Dialog>
+          </div>
+        ))}
+      </Activity>
+      <Button onClick={() => setAway(false)}>Come back</Button>
+      <Suspense fallback={<p>Loading</p>}>
+        <Waiting />
+      </Suspense>
+      <Button
+        onClick={() => {
+          history.pushState(null, "", "/photo");
+          setRoute(true);
+        }}
+      >
+        Photo
+      </Button>
+      {route && (
+        <Dialog
+          title="Photo"
+          open
+          onClose={() => {
+            say("back");
+            history.back();
+          }}
+        >
+          <a
+            href="/one"
+            onClick={(event) => {
+              event.preventDefault();
+              // A router fetches the page before it changes the address, and some draw it a while after.
+              setTimeout(() => history.pushState(null, "", "/one"), 30);
+              setTimeout(() => setRoute(false), 300);
+            }}
+          >
+            The first one
+          </a>
+        </Dialog>
+      )}
+    </>
+  );
+}
+/** A dialog around which something is still to load. */
+function Waiting() {
+  const [open, setOpen] = useState(false);
+  const [slow, setSlow] = useState(false);
+  return (
+    <>
+      <Button onClick={() => setOpen(true)}>Open</Button>
+      <Dialog title="Waiting" open={open} onClose={() => setOpen(false)}>
+        <Button
+          onClick={() => {
+            setSlow(true);
+            setTimeout(load, 100);
+          }}
+        >
+          Load
+        </Button>
+        {slow && <Slow />}
+      </Dialog>
+    </>
   );
 }
 
@@ -296,6 +502,9 @@ export const cases: Record<string, ComponentType> = {
   "/menus": Menus,
   "/held": Held,
   "/free": Free,
+  "/reset": Reset,
+  "/moved": Moved,
+  "/saved": Saved,
   "/search": Search,
   "/heard": Heard,
   "/tabs": InTabs,

@@ -18,7 +18,6 @@ export default contract({
         "`underline` drops the frame, for a bar that already has one and for reading pages with few controls.",
     },
     "aria-label": {
-      prop: "label",
       values: "text",
       about:
         "What is being chosen, or what the links switch between. `aria-labelledby` with the id of a heading does the same. In a fieldset the radios need neither of them, and no role, because the legend says it.",

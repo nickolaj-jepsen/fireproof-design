@@ -99,6 +99,19 @@ export default examples([
   },
   {
     name: "With an error",
+    react: (
+      <Checkbox name="terms" required error="Check this to go on. The rules are short.">
+        I follow the rules of the gallery
+      </Checkbox>
+    ),
+    html: `<label class="fp-checkbox">
+  <input type="checkbox" name="terms" required aria-invalid="true">
+  I follow the rules of the gallery
+  <span class="fp-checkbox-error">Check this to go on. The rules are short.</span>
+</label>`,
+  },
+  {
+    name: "An error about a few of them",
     about: "The field set holds the error and points to it. The box that is wrong is marked.",
     react: (
       <FieldSet

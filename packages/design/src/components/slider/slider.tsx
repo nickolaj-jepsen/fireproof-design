@@ -1,4 +1,4 @@
-import type { ComponentProps, CSSProperties } from "react";
+import { type ComponentProps, type CSSProperties, useId } from "react";
 import { type Labelled, useField } from "../../control.tsx";
 import { cx, type Value } from "../../lib.ts";
 import { Scripts } from "../scripts/scripts.tsx";
@@ -37,7 +37,10 @@ export function Slider({
   onValueChange,
   ...props
 }: SliderProps) {
-  const { control, look, around } = useField(props);
+  const { control: given, look, around } = useField(props);
+  const made = useId();
+  // The value finds its slider by the id, also where nothing else needs one.
+  const control = { ...given, id: given.id ?? `${given.name ?? "slider"}${made}` };
   /** The script writes the value when the browser holds it, and React when your state does. Never both. */
   const script = unit !== undefined && control.value === undefined;
   const [low, high] = [min ?? 0, max ?? 100];

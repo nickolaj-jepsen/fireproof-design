@@ -8,6 +8,7 @@ import {
   Field,
   Filter,
   Input,
+  type Labelled,
   Menu,
   Nav,
   RadioGroup,
@@ -17,6 +18,14 @@ import {
   Table,
   Tabs,
 } from "@fireproofed/design/react";
+import type { ComponentProps } from "react";
+
+/** A control of the site's own, made from one of these. */
+const Named = ({ id, ...rest }: { id: string | undefined; label: string }) => (
+  <Input id={id} {...rest} />
+);
+type PriceProps = Omit<ComponentProps<"input">, "type"> & Labelled;
+const Price = (props: PriceProps) => <Input inputMode="decimal" {...props} />;
 
 declare const size: "s" | "m";
 declare const setSize: (size: "s" | "m") => void;
@@ -33,6 +42,13 @@ export const right = [
     </optgroup>
   </Select>,
   <Slider label="Grain" value={3} onValueChange={(n) => n.toFixed()} format={(n) => `${n} of 5`} />,
+  <RadioGroup name="size" label="Size" options={["s", "m"]} value={null} onValueChange={setSize} />,
+  <Segmented aria-label="Size" options={["s", "m"]} value={null} onValueChange={setSize} />,
+  <Checkbox name="terms" error="Say yes to go on.">
+    I agree
+  </Checkbox>,
+  <Price name="price" label="Price" />,
+  <Named id={undefined} label="Price" />,
   <Filter list="parts" things="parts" />,
   <Filter things="parts" value="" onValueChange={act} shown={1} all={2} />,
   <Button command="--rename" commandfor="name" onClick={act}>
@@ -43,6 +59,8 @@ export const right = [
 export const wrong = [
   // @ts-expect-error nothing says what it is for
   <Input name="to" />,
+  // @ts-expect-error neither does one that is made from it
+  <Price name="price" />,
   // @ts-expect-error a hint needs a label that shows
   <Input aria-label="Name" hint="A few words." />,
   // @ts-expect-error a form can't send it without a name

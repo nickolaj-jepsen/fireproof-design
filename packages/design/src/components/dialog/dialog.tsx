@@ -2,10 +2,12 @@ import {
   type ComponentProps,
   type CSSProperties,
   type ReactNode,
+  type RefCallback,
   type SyntheticEvent,
   useId,
 } from "react";
-import { after, cx } from "../../lib.ts";
+import { cx } from "../../lib.ts";
+import { WhileOpen } from "../../while-open.tsx";
 import { Button } from "../button/button.tsx";
 import { Scripts } from "../scripts/scripts.tsx";
 import styles from "./dialog.module.css";
@@ -22,7 +24,7 @@ interface Own extends Omit<ComponentProps<"dialog">, "id" | "title" | "open"> {
 export type DialogProps = Own &
   (
     | {
-        /** Your state says whether it is open. */
+        /** Your state says whether it is open. What is inside is only there while it is, so it starts afresh. */
         open: boolean;
         /** It has closed: by Escape, by a button, by a form, or by your state. */
         onClose: (event: SyntheticEvent<HTMLDialogElement>) => void;
@@ -37,6 +39,8 @@ export type DialogProps = Own &
 
 /** What had the focus before a dialog opened. */
 const before = new WeakMap<HTMLDialogElement, Element | null>();
+/** Closed because the part of the page around it is out of sight, and not by the reader or by your state. */
+const hidden = new WeakSet<EventTarget>();
 
 const FIELD = ":is(input:not([type=hidden]), select, textarea):enabled";
 
@@ -48,6 +52,12 @@ function show(dialog: HTMLDialogElement, open: boolean): void {
     dialog.showModal();
     // React doesn't write `autofocus` on what it draws in the browser. A form then starts in its first field.
     if (!dialog.querySelector("[autofocus]")) dialog.querySelector<HTMLElement>(FIELD)?.focus();
+  } else if (open && !dialog.matches(":modal")) {
+    // Its place in the page has changed. That left it open, but no longer on top of the rest.
+    const at = document.activeElement;
+    dialog.open = false;
+    dialog.showModal();
+    if (at instanceof HTMLElement && dialog.contains(at)) at.focus();
   } else if (!open && dialog.open) dialog.close();
 }
 
@@ -59,7 +69,6 @@ export function Dialog({
   closeLabel = "Close",
   open,
   onClose,
-  ref,
   className,
   style,
   children,
@@ -72,17 +81,19 @@ export function Dialog({
     <dialog
       aria-labelledby={`${id}-title`}
       {...rest}
-      {...(open !== undefined && { ref: controlled(ref, open) })}
-      {...(open === undefined && ref && { ref })}
       // React also tells about a dialog inside this one.
       {...(onClose && {
-        onClose: (event) => event.target === event.currentTarget && onClose(event),
+        onClose: (event) => {
+          if (event.target === event.currentTarget && !hidden.delete(event.target)) onClose(event);
+        },
       })}
+      suppressHydrationWarning
+      data-fp-held={open === undefined ? undefined : ""}
       id={id}
       className={cx(styles.root, className)}
       style={widest ? { ...widest, ...style } : style}
     >
-      <div className={styles.head}>
+      <div {...(open !== undefined && { ref: controlled(open) })} className={styles.head}>
         <h2 className={styles.title} id={`${id}-title`}>
           {title}
         </h2>
@@ -90,22 +101,28 @@ export function Dialog({
           {closeLabel}
         </Button>
       </div>
-      {children}
+      {open === undefined ? children : <WhileOpen open={open}>{children}</WhileOpen>}
       <Scripts />
     </dialog>
   );
 }
 
-const controlled = (ref: DialogProps["ref"], open: boolean) => {
-  const run = after(ref, (dialog: HTMLDialogElement) => show(dialog, open));
-  return (dialog: HTMLDialogElement | null) => {
-    const done = run(dialog);
+/** It is on the head and finds the dialog from there, so that the page's own `ref` stays as it is. */
+const controlled =
+  (open: boolean): RefCallback<HTMLDivElement> =>
+  (head) => {
+    const dialog = head?.closest("dialog");
+    if (!dialog) return undefined;
+    show(dialog, open);
     return () => {
-      if (typeof done === "function") done();
-      if (!dialog?.open) return;
+      if (!dialog.open) return;
       queueMicrotask(() => {
-        // The page around it is kept, but hidden, as a router can do. It would still block the next one.
-        if (dialog.isConnected && !dialog.checkVisibility()) dialog.close();
+        // The page around it is kept, but hidden: a router does that, and React while something is loading. It would
+        // still block what is there now. It opens again with the page.
+        if (dialog.open && dialog.isConnected && !dialog.checkVisibility()) {
+          hidden.add(dialog);
+          dialog.close();
+        }
         // The browser gives the focus back when a dialog closes, and not when it is taken out of the page.
         const to = before.get(dialog);
         if (
@@ -117,7 +134,6 @@ const controlled = (ref: DialogProps["ref"], open: boolean) => {
       });
     };
   };
-};
 
 /** What it says or asks. Give it `tabIndex={0}` when it can be longer than the screen. */
 export function DialogBody({ className, ...rest }: ComponentProps<"div">) {

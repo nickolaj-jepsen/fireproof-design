@@ -19,6 +19,7 @@ export function Grid({ min, ratio, fit, className, style, ...rest }: GridProps) 
   } as CSSProperties;
   return (
     <ul
+      suppressHydrationWarning
       role="list"
       {...rest}
       className={cx(styles.root, className)}
@@ -53,7 +54,7 @@ export function GridTile({
   ...rest
 }: GridTileProps) {
   return (
-    <li {...rest} className={cx(styles.tile, className)}>
+    <li suppressHydrationWarning {...rest} className={cx(styles.tile, className)}>
       <div className={styles.picture}>{picture}</div>
       {href === undefined ? (
         <span className={styles.name}>{name}</span>

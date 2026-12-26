@@ -6,7 +6,7 @@ Use radios when the reader picks one of 2 to 7 and has to compare them first. Wh
 
 - **The `label` is the question.** A screen reader reads it with each choice. In HTML, put the radios in a
   [field set](../field/).
-- **Choose one from the start**, the one most people want. An empty group can't be made empty again.
+- **Choose one from the start**, the one most people want. Once something is chosen, nobody can go back to none.
 - **If no answer is a safe guess, choose none and make it `required`.** The reader then has to decide.
 - **Always under each other.** Side by side, it's hard to see which circle belongs to which word.
 - **In an order people expect:** by size, by price, or the most used first.
@@ -30,8 +30,9 @@ Use radios when the reader picks one of 2 to 7 and has to compare them first. Wh
 />
 ```
 
-In Astro it's `value` in place of `defaultValue`. In React, `onValueChange` gives the chosen value. A single `Radio` is for a row of a table, and for a choice that holds markup in an
-`.astro` file.
+In Astro it's `value` in place of `defaultValue`. In React, `onValueChange` gives the chosen value, and `null` in `value`
+means that nothing is chosen yet. A single `Radio` is for a row of a table, and for a choice that holds markup in an `.astro`
+file.
 
 ## For the keyboard
 

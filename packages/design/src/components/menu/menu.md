@@ -25,12 +25,15 @@ is open at a time. `popovertarget` on the button holds the id of the menu. The s
 chosen, and when Tab leaves it. The focus is then back on the button.
 
 `Menu` draws the button as well, with `label`, and `variant` and `icon` for how it looks. Leave out the `label` to bring
-your own button. The `id` can't be made up for you, because with 2 of the same the wrong menu would open.
+your own button. The `id` can't be made up for you, because with 2 of the same the wrong menu would open. The items always
+stand in a `MenuGroup`, or a `fp-menu-group`, which is the list.
 
 ```tsx
 <Menu id="task-actions" label="Actions">
-  <MenuItem onClick={rename}>Rename</MenuItem>
-  <MenuItem href="/log">Read the log</MenuItem>
+  <MenuGroup>
+    <MenuItem onClick={rename}>Rename</MenuItem>
+    <MenuItem href="/log">Read the log</MenuItem>
+  </MenuGroup>
 </Menu>
 ```
 

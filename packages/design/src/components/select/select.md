@@ -14,7 +14,7 @@ something has to be typed, use an [input](../input/).
 
 ## The list
 
-It's a real select. In a browser that lets us draw the list, it follows the theme and marks the chosen option with the
+It's a real select. In a browser where a page can style the list, it follows the theme and marks the chosen option with the
 accent. Elsewhere the system shows its own, which works just as well.
 
 `Select` takes the answers as `options`, or as `<option>` elements when they are in groups. In Astro,
@@ -22,6 +22,8 @@ accent. Elsewhere the system shows its own, which works just as well.
 one, and TypeScript knows which there are:
 
 ```tsx
+const [printer, setPrinter] = useState("ember");
+
 <Select label="Quality" name="quality" options={["draft", "normal", "fine"]} defaultValue="normal" />
 <Select label="Printer" value={printer} onValueChange={setPrinter} options={printers} />
 ```

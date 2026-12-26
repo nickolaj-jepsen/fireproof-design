@@ -55,8 +55,8 @@ export function Segmented<const O extends Option>({
       data-variant={unless("frame", variant)}
     >
       {radios.map((o) => (
-        <label key={o.value} className={styles.item}>
-          <input {...o.input} {...keepChecked(o.input)} type="radio" />
+        <label key={o.value} {...keepChecked(o.input)} className={styles.item}>
+          <input {...o.input} type="radio" />
           {o.label}
         </label>
       ))}

@@ -81,4 +81,10 @@
   & > :is(a:not([class]), [class~="fp-link"]) {
     padding-block: calc((max(1.5rem, var(--fp-control)) - 1.37em) / 2);
   }
+  /* The field ends where the line under it does. */
+  @media (max-width: 30rem) {
+    &:has(> [class~="fp-filter"]) {
+      flex-basis: 100%;
+    }
+  }
 }

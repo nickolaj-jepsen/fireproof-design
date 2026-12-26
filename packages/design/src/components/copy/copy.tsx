@@ -28,6 +28,7 @@ export function CopyButton({
 }: CopyButtonProps) {
   return (
     <button
+      suppressHydrationWarning
       type="button"
       {...rest}
       className={cx(styles.root, className)}

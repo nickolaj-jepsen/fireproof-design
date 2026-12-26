@@ -35,7 +35,12 @@ export function Item({
 }: ItemProps) {
   const mark = currentAs("true", current);
   return (
-    <li {...rest} className={cx(styles.root, className)} data-variant={unless("plain", variant)}>
+    <li
+      suppressHydrationWarning
+      {...rest}
+      className={cx(styles.root, className)}
+      data-variant={unless("plain", variant)}
+    >
       {href === undefined ? (
         <span className={styles.name} aria-current={mark}>
           {name}
@@ -61,6 +66,7 @@ export function ItemList({ metaWidth, className, style, ...rest }: ItemListProps
   const width = metaWidth ? ({ "--fp-item-meta": metaWidth } as CSSProperties) : undefined;
   return (
     <ul
+      suppressHydrationWarning
       role="list"
       {...rest}
       className={cx(styles.list, className)}

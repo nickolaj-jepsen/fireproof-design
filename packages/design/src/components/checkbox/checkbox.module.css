@@ -120,12 +120,17 @@
   }
 }
 
+.error,
 .hint {
   display: block;
   color: var(--fp-text-soft);
   font-size: var(--fp-size-small);
   line-height: var(--fp-line-small);
-
+}
+.error {
+  color: var(--fp-danger);
+}
+.hint {
   .root:has(> input:disabled) > & {
     color: inherit;
   }

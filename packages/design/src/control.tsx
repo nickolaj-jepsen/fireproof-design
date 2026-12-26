@@ -26,7 +26,12 @@ export type Labelled =
   | (NoText & { id: string })
   | (NoText & { "aria-labelledby": string })
   | (NoText & { "aria-label": string })
-  | Text;
+  // Last, and with all of them in it: TypeScript then says that the `label` is missing.
+  | (Text & {
+      id?: string | undefined;
+      "aria-labelledby"?: string | undefined;
+      "aria-label"?: string | undefined;
+    });
 
 interface Given {
   id?: string;
@@ -38,15 +43,10 @@ interface Given {
 }
 
 /** Takes the words off the props of a control, and gives back what puts them around it. */
-export function useField<P extends Given>({
-  label,
-  hint,
-  error,
-  layout,
-  className,
-  style,
-  ...rest
-}: P & Partial<Text>) {
+export function useField<P extends Given>(
+  { label, hint, error, layout, className, style, ...rest }: P & Partial<Text>,
+  outer?: HTMLAttributes<HTMLDivElement>,
+) {
   const made = useId();
   const given = rest as Given;
   if (label === undefined)
@@ -68,8 +68,9 @@ export function useField<P extends Given>({
     look: {} as { className?: string; style?: CSSProperties },
     around: (control: ReactNode) => (
       <div
-        className={cx(styles.root, className)}
         style={style}
+        {...outer}
+        className={cx(styles.root, className, outer?.className)}
         data-layout={unless("stack", layout)}
       >
         <label className={styles.label} htmlFor={id}>
@@ -91,6 +92,10 @@ export function useField<P extends Given>({
   };
 }
 
+/** `null` in your state is no answer yet. */
+type Held<T> =
+  | { value: T | null; onValueChange: (value: T) => void; defaultValue?: undefined }
+  | Extract<Value<T>, { value?: undefined }>;
 type Outer = Omit<HTMLAttributes<HTMLElement>, "children" | "defaultValue" | "onChange">;
 export type ChoiceProps<O extends Option> = Outer &
   Labelled & {
@@ -99,14 +104,14 @@ export type ChoiceProps<O extends Option> = Outer &
     required?: boolean;
     disabled?: boolean;
   } & (
-    | (Value<NoInfer<ValueOf<O>>> & { /** What the answer is called in the form. */ name: string })
-    | (Extract<Value<NoInfer<ValueOf<O>>>, { onValueChange: unknown }> & { name?: undefined })
+    | (Held<NoInfer<ValueOf<O>>> & { /** What the answer is called in the form. */ name: string })
+    | (Extract<Held<NoInfer<ValueOf<O>>>, { onValueChange: unknown }> & { name?: undefined })
   );
 
 interface Radios {
   options: readonly Option[];
   name?: string;
-  value?: string;
+  value?: string | null;
   defaultValue?: string;
   onValueChange?: (value: never) => void;
   required?: boolean;

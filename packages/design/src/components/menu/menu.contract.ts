@@ -13,7 +13,7 @@ export default contract({
   attributes: {
     popovertarget: {
       values: "text",
-      about: "The id of the menu. On the button that opens it.",
+      about: "The id of the menu. On the button that opens it. In React it is `popoverTarget`.",
     },
     "aria-disabled": {
       values: ["true"],
@@ -21,7 +21,7 @@ export default contract({
         "On an item that is not available, but still in reach of the keyboard. The code that runs the action has to check it.",
     },
   },
-  uses: ["icon"],
+  uses: ["button", "icon"],
   scripts: ["commands"],
   react: ["Menu", "MenuGroup", "MenuItem"],
 });

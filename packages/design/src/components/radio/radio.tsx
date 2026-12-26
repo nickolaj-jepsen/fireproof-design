@@ -15,13 +15,13 @@ interface Own extends Omit<ComponentProps<"input">, "type"> {
 export type RadioProps = Own & Named;
 
 /**
- * One of a few. Put them in a `FieldSet`, which holds the question. `className` and `style` go on the label
+ * One answer, for a row of a table or a layout of your own. `RadioGroup` draws a whole question. `className` and `style` go on the label
  * around it, everything else on the input.
  */
 export function Radio({ hint, className, style, children, ...rest }: RadioProps) {
   return (
-    <label className={cx(styles.root, className)} style={style}>
-      <input {...rest} {...keepChecked(rest)} type="radio" />
+    <label {...keepChecked(rest)} className={cx(styles.root, className)} style={style}>
+      <input {...rest} type="radio" />
       {children}
       {hint && <span className={styles.hint}>{hint}</span>}
     </label>
@@ -52,15 +52,19 @@ export function RadioGroup<const O extends Option>({
     defaultValue,
     onValueChange,
     required,
-    disabled,
   }).map((o) => (
     <Radio key={o.value} {...o.input} hint={o.hint}>
       {o.label}
     </Radio>
   ));
-  if (label === undefined) return <fieldset {...rest}>{radios}</fieldset>;
+  if (label === undefined)
+    return (
+      <fieldset {...rest} disabled={disabled}>
+        {radios}
+      </fieldset>
+    );
   return (
-    <FieldSet {...rest} {...{ label, hint, error, layout }}>
+    <FieldSet {...rest} {...{ label, hint, error, layout, disabled }}>
       {radios}
     </FieldSet>
   );

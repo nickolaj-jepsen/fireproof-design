@@ -10,17 +10,35 @@ import "./checkbox.module.css";
 interface Own extends Omit<HTMLAttributes<"input">, "type" | "children"> {
   /** What to know before checking it, under the text. Or the slot `hint`. */
   hint?: Text;
+  /** What is wrong and how to fix it. It marks the box as wrong as well. Or the slot `error`. */
+  error?: Text;
   /** It is always a checkbox. */
   type?: undefined;
 }
 export type Props = Own & Named;
 
-const { hint, type: _type, slot: _, class: more, style, ...rest } = Astro.props;
+const {
+  "aria-invalid": invalid,
+  hint,
+  error,
+  type: _type,
+  slot: _,
+  class: more,
+  style,
+  ...rest
+} = Astro.props;
 ---
 
 <label {...scope(rest, more)} class={classes("fp-checkbox", more)} style={style}>
-  <input {...rest} type="checkbox" />
+  <input
+    {...rest}
+    type="checkbox"
+    aria-invalid={invalid ?? (error || Astro.slots.has("error") ? "true" : undefined)}
+  />
   <slot />
+  {part(Astro.slots, "error", error, (html) => (
+    <span class="fp-checkbox-error" set:html={html} />
+  ))}
   {part(Astro.slots, "hint", hint, (html) => (
     <span class="fp-checkbox-hint" set:html={html} />
   ))}

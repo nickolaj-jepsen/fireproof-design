@@ -21,7 +21,7 @@ export function Section({ id, title, count, end, className, children, ...rest }:
         <h2 className={styles.title} id={titleId}>
           {title}
         </h2>
-        {count !== undefined && <span className={styles.count}>{count}</span>}
+        {count !== undefined && count !== null && <span className={styles.count}>{count}</span>}
         {end && <div className={styles.end}>{end}</div>}
       </div>
       {children}

@@ -1,5 +1,5 @@
 import type { ComponentProps, ReactNode } from "react";
-import { after, cx, keepChecked, type Named } from "../../lib.ts";
+import { cx, keep, keepChecked, type Named } from "../../lib.ts";
 import styles from "./checkbox.module.css";
 
 interface Own extends Omit<ComponentProps<"input">, "type"> {
@@ -7,6 +7,8 @@ interface Own extends Omit<ComponentProps<"input">, "type"> {
   children?: ReactNode;
   /** What to know before checking it, under the text. */
   hint?: ReactNode;
+  /** What is wrong and how to fix it. It marks the box as wrong as well. */
+  error?: ReactNode;
   /** Some of what it stands for is checked. HTML can't say it, so it needs React in the browser. */
   indeterminate?: boolean;
 }
@@ -18,29 +20,43 @@ export type CheckboxProps = Own & Named;
  */
 export function Checkbox({
   hint,
+  error,
   className,
   style,
   children,
   indeterminate,
-  ref,
   ...rest
 }: CheckboxProps) {
   return (
-    <label className={cx(styles.root, className)} style={style}>
-      <input
-        {...rest}
-        {...(indeterminate === undefined
-          ? keepChecked({ ...rest, ref })
-          : {
-              ref: after(
-                keepChecked({ ...rest, ref }).ref,
-                (input) => void (input.indeterminate = indeterminate),
-              ),
-            })}
-        type="checkbox"
-      />
+    <label
+      {...(indeterminate === undefined ? keepChecked(rest) : some(indeterminate, rest.checked))}
+      className={cx(styles.root, className)}
+      style={style}
+    >
+      <input aria-invalid={error ? true : undefined} {...rest} type="checkbox" />
       {children}
+      {error && <span className={styles.error}>{error}</span>}
       {hint && <span className={styles.hint}>{hint}</span>}
     </label>
   );
 }
+
+/** The browser takes "some of them" away at a click, also when your state says no to it. */
+const some = (indeterminate: boolean, checked: boolean | undefined) => {
+  const put = keep<HTMLInputElement>((input) => {
+    if (checked !== undefined) input.checked = checked;
+    input.indeterminate = indeterminate;
+  });
+  return {
+    ref: (label: HTMLLabelElement | null) => {
+      const undo = put(label);
+      const input = label?.querySelector("input");
+      const again = (): void => void (input && (input.indeterminate = indeterminate));
+      if (checked !== undefined) input?.addEventListener("change", again);
+      return () => {
+        input?.removeEventListener("change", again);
+        if (typeof undo === "function") undo();
+      };
+    },
+  };
+};

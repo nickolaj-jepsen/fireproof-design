@@ -1,4 +1,4 @@
-import type { ComponentProps, ComponentType, ReactNode, Ref, RefCallback } from "react";
+import type { ComponentProps, ComponentType, ReactNode, RefCallback } from "react";
 
 export { type Current, currentAs, unless } from "./attributes.ts";
 
@@ -54,50 +54,35 @@ export type Value<T> =
   | { value: T; onValueChange: (value: T) => void; defaultValue?: undefined }
   | { value?: undefined; onValueChange?: (value: T) => void; defaultValue?: T };
 
-/** Does something to an element after each render, and hands the element on to the page's own `ref`. */
-export const after =
-  <E extends Element>(
-    ref: Ref<E> | undefined,
-    act: (element: E) => void | (() => void),
-  ): RefCallback<E> =>
-  (element) => {
-    if (!element) return;
-    const undo = act(element);
-    const done = typeof ref === "function" ? ref(element) : undefined;
-    if (ref && typeof ref === "object") ref.current = element;
-    return () => {
-      undo?.();
-      if (typeof done === "function") done();
-      else if (typeof ref === "function") ref(null);
-      else if (ref) ref.current = null;
-    };
-  };
+/** What puts the state back in a control, as it was drawn last. */
+const latest = new WeakMap<Element, () => void>();
 
 /**
  * Keeps a control on what your state says. React resets a form after its action, and the browser then shows and sends
  * what the control started with, while the state still has the last choice.
+ *
+ * It is the `ref` of the element around the control, so that the page's own `ref` is on the control and stays as it is.
  */
-export const keep = <E extends HTMLInputElement | HTMLSelectElement>(
-  ref: Ref<E> | undefined,
-  put: (control: E) => void,
-): RefCallback<E> =>
-  after(ref, (control) => {
+export const keep =
+  <E extends HTMLInputElement | HTMLSelectElement>(
+    put: (control: E) => void,
+  ): RefCallback<Element> =>
+  (around) => {
+    const control = around?.querySelector<E>("input, select");
+    if (!control) return undefined;
+    latest.set(control, () => put(control));
     put(control);
     const { form } = control;
-    // The values are back at their start only after the event.
-    const again = (): unknown => setTimeout(() => put(control));
+    // The values are back at their start only after the event, and the state may be drawn again before that.
+    const again = (): unknown => setTimeout(() => latest.get(control)?.());
     form?.addEventListener("reset", again);
     return () => form?.removeEventListener("reset", again);
-  });
+  };
 /** The same for what is on or off. A server can draw one that is on for good, and there a `ref` is an error. */
 export const keepChecked = ({
   checked,
   onChange,
-  ref,
-}: Pick<ComponentProps<"input">, "checked" | "onChange" | "ref">): {
-  ref?: Ref<HTMLInputElement>;
-} => {
-  if (checked !== undefined && onChange)
-    return { ref: keep(ref, (input) => (input.checked = checked)) };
-  return ref ? { ref } : {};
-};
+}: Pick<ComponentProps<"input">, "checked" | "onChange">): { ref?: RefCallback<Element> } =>
+  checked !== undefined && onChange
+    ? { ref: keep<HTMLInputElement>((input) => (input.checked = checked)) }
+    : {};

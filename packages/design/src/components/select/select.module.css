@@ -105,6 +105,9 @@
     &::picker(select) {
       min-inline-size: anchor-size(self-inline);
       max-inline-size: min(100vi, 28rem);
+      /* Below the select when it fits there. Half the window is the most it needs, so it always fits on one side. */
+      position-try-order: normal;
+      max-block-size: calc((100svh - var(--fp-control)) / 2 - 2 * var(--fp-space-1));
       margin-block: var(--fp-space-1);
       padding: var(--fp-space-1) 0;
       border: var(--fp-hair) solid var(--fp-rule-strong);

@@ -1,58 +1,93 @@
 ---
-import FieldSet from "../field/FieldSet.astro";
+import Table from "../table/Table.astro";
 import Radio from "./Radio.astro";
+import RadioGroup from "./RadioGroup.astro";
 ---
 
 <fp-example name="One of a few">
-  <FieldSet label="Material">
-    <Radio name="material" value="petg" checked>
-      PETG
-    </Radio>
-    <Radio name="material" value="pla">
-      PLA
-    </Radio>
-    <Radio name="material" value="asa">
-      ASA
-    </Radio>
-  </FieldSet>
+  <RadioGroup
+    label="Material"
+    name="material"
+    value="petg"
+    options={[
+      { value: "petg", label: "PETG" },
+      { value: "pla", label: "PLA" },
+      { value: "asa", label: "ASA" },
+    ]}
+  />
 </fp-example>
 
 <fp-example name="With hints">
-  <FieldSet label="When a task fails">
-    <Radio name="fails" value="stop" hint="Nothing else runs until someone has looked at it.">
-      Stop the agent
-    </Radio>
-    <Radio
-      name="fails"
-      value="next"
-      hint="The failed task stays in the list, marked as failed."
-      checked
-    >
-      Go on to the next task
-    </Radio>
-    <Radio name="fails" value="again" hint="After 5 minutes, and only once.">
-      Try again
-    </Radio>
-  </FieldSet>
+  <RadioGroup
+    label="When a task fails"
+    name="fails"
+    value="next"
+    options={[
+      {
+        value: "stop",
+        label: "Stop the agent",
+        hint: "Nothing else runs until someone has looked at it.",
+      },
+      {
+        value: "next",
+        label: "Go on to the next task",
+        hint: "The failed task stays in the list, marked as failed.",
+      },
+      { value: "again", label: "Try again", hint: "After 5 minutes, and only once." },
+    ]}
+  />
 </fp-example>
 
 <fp-example name="Not available">
   <div style="display: grid; gap: var(--fp-space-5)">
-    <FieldSet label="Nozzle">
-      <Radio name="nozzle" value="0.4" checked>
-        0.4 mm
-      </Radio>
-      <Radio name="nozzle" value="0.6" hint="Not mounted on this printer." disabled>
-        0.6 mm
-      </Radio>
-    </FieldSet>
-    <FieldSet label="Paper" disabled>
-      <Radio name="paper" value="matte" checked>
-        Matte
-      </Radio>
-      <Radio name="paper" value="glossy">
-        Glossy
-      </Radio>
-    </FieldSet>
+    <RadioGroup
+      label="Nozzle"
+      name="nozzle"
+      value="0.4"
+      options={[
+        { value: "0.4", label: "0.4 mm" },
+        { value: "0.6", label: "0.6 mm", hint: "Not mounted on this printer.", disabled: true },
+      ]}
+    />
+    <RadioGroup
+      label="Paper"
+      name="paper"
+      value="matte"
+      disabled
+      options={[
+        { value: "matte", label: "Matte" },
+        { value: "glossy", label: "Glossy" },
+      ]}
+    />
   </div>
+</fp-example>
+
+<fp-example name="One in each row">
+  <Table aria-label="Filament">
+    <thead>
+      <tr>
+        <th scope="col">Use</th>
+        <th scope="col">Color</th>
+        <th scope="col" data-align="end">
+          Left
+        </th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>
+          <Radio name="spool" value="black" checked aria-label="Use galaxy black" />
+        </td>
+        <td>Galaxy black</td>
+        <td data-align="end">640 g</td>
+      </tr>
+      <tr>
+        <td>
+          <Radio name="spool" value="orange" aria-label="Use signal orange" />
+        </td>
+        <td>Signal orange</td>
+        <td data-align="end">85 g</td>
+      </tr>
+    </tbody>
+  </Table>
 </fp-example>

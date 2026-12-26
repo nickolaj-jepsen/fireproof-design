@@ -83,7 +83,10 @@ const index = reactFiles()
   .map((f) => `export * from "./${f.replace(/\.tsx$/, ".js")}";\n`)
   .join("");
 write(join(DIST, "index.js"), index);
-write(join(DIST, "index.d.ts"), index);
+const types = `export type { Labelled } from "./control.js";
+export type { Current, LinkElement, Option } from "./lib.js";
+`;
+write(join(DIST, "index.d.ts"), index + types);
 for (const file of globSync("{components/*/*,*}.js", { cwd: DIST })) {
   if (file.endsWith(".module.css.js")) continue;
   const text = read(join(DIST, file));
