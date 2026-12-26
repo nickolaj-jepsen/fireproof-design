@@ -1,16 +1,10 @@
 ---
+import Row from "../row/Row.astro";
 import State from "./State.astro";
 ---
 
 <fp-example name="Every state">
-  <div
-    style="
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: var(--fp-space-3) var(--fp-space-5);
-    "
-  >
+  <Row gap="wide">
     <State state="waiting">Needs review</State>
     <State state="failed">Failed</State>
     <State state="running">In progress</State>
@@ -20,18 +14,11 @@ import State from "./State.astro";
     <State state="on">On</State>
     <State state="off">Off</State>
     <State>PLA</State>
-  </div>
+  </Row>
 </fp-example>
 
 <fp-example name="Tag">
-  <div
-    style="
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: var(--fp-space-3) var(--fp-space-5);
-    "
-  >
+  <Row gap="wide">
     <State variant="tag" state="running">
       In progress
     </State>
@@ -39,18 +26,11 @@ import State from "./State.astro";
       Failed
     </State>
     <State variant="tag">PLA</State>
-  </div>
+  </Row>
 </fp-example>
 
 <fp-example name="Tint">
-  <div
-    style="
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: var(--fp-space-3) var(--fp-space-5);
-    "
-  >
+  <Row gap="wide">
     <State variant="tint" state="waiting">
       Needs review
     </State>
@@ -64,5 +44,5 @@ import State from "./State.astro";
       Done
     </State>
     <State variant="tint">Queued</State>
-  </div>
+  </Row>
 </fp-example>

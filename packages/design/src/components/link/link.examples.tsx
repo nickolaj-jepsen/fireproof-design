@@ -1,28 +1,26 @@
 import { examples } from "../../contract.ts";
 import { Link } from "./link.tsx";
 
-const column = { maxWidth: "24rem" } as const;
-const columnHtml = 'style="max-width:24rem"';
-
 export default examples([
   {
     name: "In a sentence",
     about: "The words around it say where it goes.",
     react: (
-      <p style={column}>
+      <p>
         Print the <Link href="#coupon">test piece with 3 throats</Link> first, and set the neck to
         the one that holds your bags.
       </p>
     ),
-    html: `<p ${columnHtml}>
+    html: `<p>
   Print the <a class="fp-link" href="#coupon">test piece with 3 throats</a> first, and set the neck to the one that holds your bags.
 </p>`,
   },
   {
     name: "To another site",
     about: "The icon stays with the last word when the line breaks.",
+    frame: { "data-place": "narrow" },
     react: (
-      <p style={column}>
+      <p>
         The parts are written in{" "}
         <Link href="https://openscad.org" external>
           OpenSCAD
@@ -34,7 +32,7 @@ export default examples([
         .
       </p>
     ),
-    html: `<p ${columnHtml}>
+    html: `<p>
   The parts are written in <a class="fp-link" href="https://openscad.org" rel="external">OpenSCAD<span class="fp-visually-hidden">, external site</span></a>, and the pictures are drawn with <a class="fp-link" href="https://www.blender.org/features/rendering" rel="external">the Cycles renderer in Blender<span class="fp-visually-hidden">, external site</span></a>.
 </p>`,
   },

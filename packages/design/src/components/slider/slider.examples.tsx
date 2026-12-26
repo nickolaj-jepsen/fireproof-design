@@ -2,14 +2,14 @@ import { examples } from "../../contract.ts";
 import { FieldGroup } from "../field/field.tsx";
 import { Slider } from "./slider.tsx";
 
-const narrow = { maxWidth: "24rem" };
-
 export default examples([
   {
     name: "By eye",
-    about: "When the reader sees the result while dragging, the number says nothing more.",
-    react: <Slider label="Grain" name="grain" min={0} max={100} defaultValue={35} style={narrow} />,
-    html: `<div class="fp-field" style="max-width:24rem">
+    about:
+      "When the reader sees the result while dragging, the number says nothing more. The track fills its place. A `FieldGroup` keeps it at most 32rem wide.",
+    frame: { "data-place": "narrow" },
+    react: <Slider label="Grain" name="grain" min={0} max={100} defaultValue={35} />,
+    html: `<div class="fp-field">
   <label class="fp-field-label" for="grain">Grain</label>
   <span class="fp-slider"><input type="range" id="grain" name="grain" min="0" max="100" value="35"></span>
 </div>`,
@@ -19,7 +19,7 @@ export default examples([
     about:
       "The value stands after the track. Set how wide it can get, the same for all of them, and the tracks keep one length.",
     react: (
-      <FieldGroup style={narrow}>
+      <FieldGroup>
         <Slider
           label="Infill"
           hint="Above 40% the part gets heavier, but hardly stronger."
@@ -43,7 +43,7 @@ export default examples([
         />
       </FieldGroup>
     ),
-    html: `<div class="fp-field-group" style="max-width:24rem">
+    html: `<div class="fp-field-group">
   <div class="fp-field">
     <label class="fp-field-label" for="infill">Infill</label>
     <span class="fp-slider" style="--fp-slider-output:7ch">
@@ -63,8 +63,9 @@ export default examples([
   },
   {
     name: "Not available",
-    react: <Slider label="Speed" name="speed" defaultValue={60} unit="%" disabled style={narrow} />,
-    html: `<div class="fp-field" style="max-width:24rem">
+    frame: { "data-place": "narrow" },
+    react: <Slider label="Speed" name="speed" defaultValue={60} unit="%" disabled />,
+    html: `<div class="fp-field">
   <label class="fp-field-label" for="speed">Speed</label>
   <span class="fp-slider">
     <input type="range" id="speed" name="speed" value="60" aria-valuetext="60%" disabled>

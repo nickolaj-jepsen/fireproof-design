@@ -1,20 +1,12 @@
 import { examples } from "../../contract.ts";
+import { Row } from "../row/row.tsx";
 import { State } from "./state.tsx";
-
-const row = {
-  display: "flex",
-  flexWrap: "wrap",
-  alignItems: "center",
-  gap: "var(--fp-space-3) var(--fp-space-5)",
-} as const;
-const rowHtml =
-  'style="display:flex;flex-wrap:wrap;align-items:center;gap:var(--fp-space-3) var(--fp-space-5)"';
 
 export default examples([
   {
     name: "Every state",
     react: (
-      <div style={row}>
+      <Row gap="wide">
         <State state="waiting">Needs review</State>
         <State state="failed">Failed</State>
         <State state="running">In progress</State>
@@ -24,9 +16,9 @@ export default examples([
         <State state="on">On</State>
         <State state="off">Off</State>
         <State>PLA</State>
-      </div>
+      </Row>
     ),
-    html: `<div ${rowHtml}>
+    html: `<div class="fp-row" data-gap="wide">
   <span class="fp-state" data-state="waiting">Needs review</span>
   <span class="fp-state" data-state="failed">Failed</span>
   <span class="fp-state" data-state="running">In progress</span>
@@ -42,7 +34,7 @@ export default examples([
     name: "Tag",
     about: "Where it stands alone, such as beside a title.",
     react: (
-      <div style={row}>
+      <Row gap="wide">
         <State variant="tag" state="running">
           In progress
         </State>
@@ -50,9 +42,9 @@ export default examples([
           Failed
         </State>
         <State variant="tag">PLA</State>
-      </div>
+      </Row>
     ),
-    html: `<div ${rowHtml}>
+    html: `<div class="fp-row" data-gap="wide">
   <span class="fp-state" data-state="running" data-variant="tag">In progress</span>
   <span class="fp-state" data-state="failed" data-variant="tag">Failed</span>
   <span class="fp-state" data-variant="tag">PLA</span>
@@ -62,7 +54,7 @@ export default examples([
     name: "Tint",
     about: "When state is the main thing people scan for.",
     react: (
-      <div style={row}>
+      <Row gap="wide">
         <State variant="tint" state="waiting">
           Needs review
         </State>
@@ -76,9 +68,9 @@ export default examples([
           Done
         </State>
         <State variant="tint">Queued</State>
-      </div>
+      </Row>
     ),
-    html: `<div ${rowHtml}>
+    html: `<div class="fp-row" data-gap="wide">
   <span class="fp-state" data-state="waiting" data-variant="tint">Needs review</span>
   <span class="fp-state" data-state="failed" data-variant="tint">Failed</span>
   <span class="fp-state" data-state="running" data-variant="tint">In progress</span>

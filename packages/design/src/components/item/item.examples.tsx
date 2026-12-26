@@ -118,8 +118,9 @@ export default examples([
   {
     name: "Beside what is open",
     about: "The one whose page or panel is open is marked.",
+    frame: { "data-place": "narrow" },
     react: (
-      <ItemList style={{ maxWidth: "26rem" }}>
+      <ItemList>
         <Item
           name="Fix the login redirect"
           href="#login"
@@ -133,7 +134,7 @@ export default examples([
         />
       </ItemList>
     ),
-    html: `<ul role="list" class="fp-item-list" style="max-width:26rem">
+    html: `<ul role="list" class="fp-item-list">
   <li class="fp-item">
     <a class="fp-item-name" href="#login" aria-current="true">Fix the login redirect</a>
     <div class="fp-item-meta"><span class="fp-state" data-state="waiting">Needs review</span></div>

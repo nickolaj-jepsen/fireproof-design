@@ -1,5 +1,6 @@
 import { examples } from "../../contract.ts";
 import type { IconName } from "../../icons.ts";
+import { Row } from "../row/row.tsx";
 import { Icon } from "./icon.tsx";
 
 const names: IconName[] = [
@@ -44,26 +45,26 @@ export default examples([
     name: "Beside a word",
     about: "It takes the color of the text and sits on its middle line.",
     react: (
-      <span style={{ display: "inline-flex", alignItems: "center", gap: "var(--fp-space-2)" }}>
+      <Row gap="tight">
         <Icon name="download" />
         Download
-      </span>
+      </Row>
     ),
-    html: `<span style="display:inline-flex;align-items:center;gap:var(--fp-space-2)">
+    html: `<div class="fp-row" data-gap="tight">
   <span class="fp-icon" data-icon="download"></span>
   Download
-</span>`,
+</div>`,
   },
   {
     name: "The whole set",
     react: (
-      <div style={{ display: "flex", flexWrap: "wrap", gap: "var(--fp-space-4)" }}>
+      <Row>
         {names.map((name) => (
           <Icon key={name} name={name} title={name} />
         ))}
-      </div>
+      </Row>
     ),
-    html: `<div style="display:flex;flex-wrap:wrap;gap:var(--fp-space-4)">
+    html: `<div class="fp-row">
 ${names.map((name) => `  <span class="fp-icon" data-icon="${name}" title="${name}"></span>`).join("\n")}
 </div>`,
   },

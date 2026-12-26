@@ -3,6 +3,7 @@ import List from "../list/List.astro";
 import ListEnd from "../list/ListEnd.astro";
 import ListRow from "../list/ListRow.astro";
 import ListText from "../list/ListText.astro";
+import Prose from "../prose/Prose.astro";
 import Section from "./Section.astro";
 ---
 
@@ -25,10 +26,12 @@ import Section from "./Section.astro";
       </List>
     </Section>
     <Section id="printing" title="Before you print">
-      <p style="max-width: var(--fp-measure)">
-        Print the small test piece first. It takes 20 minutes and shows which size holds your bags
-        without tearing them.
-      </p>
+      <Prose>
+        <p>
+          Print the small test piece first. It takes 20 minutes and shows which size holds your bags
+          without tearing them.
+        </p>
+      </Prose>
     </Section>
   </div>
 </fp-example>
@@ -38,8 +41,8 @@ import Section from "./Section.astro";
     <a slot="end" href="#all">
       See all 42 wallpapers
     </a>
-    <p style="max-width: var(--fp-measure)">
-      All taken from the same pier, between October and March.
-    </p>
+    <Prose>
+      <p>All taken from the same pier, between October and March.</p>
+    </Prose>
   </Section>
 </fp-example>

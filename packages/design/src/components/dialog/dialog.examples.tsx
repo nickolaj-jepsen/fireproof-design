@@ -134,12 +134,12 @@ export default examples([
   },
   {
     name: "Drawn in place",
-    about: "Only to show it here. On a page, let a button open it.",
+    about: "Shown open here. On a page, a button opens it.",
+    frame: { "data-place": "open" },
     react: (
       <Dialog
         id="install"
         title="Install spellfix for all projects?"
-        style={{ display: "grid", position: "static", margin: 0 }}
         actions={
           <>
             <Button variant="primary">Install</Button>
@@ -152,7 +152,7 @@ export default examples([
         </p>
       </Dialog>
     ),
-    html: `<dialog class="fp-dialog" id="install" aria-labelledby="install-title" style="display:grid;position:static;margin:0">
+    html: `<dialog class="fp-dialog" id="install" aria-labelledby="install-title">
   <div class="fp-dialog-head">
     <h2 class="fp-dialog-title" id="install-title">Install spellfix for all projects?</h2>
     <button type="button" class="fp-button" data-variant="icon" title="Close" command="close" commandfor="install"><span class="fp-icon" data-icon="close"></span><span class="fp-visually-hidden">Close</span></button>

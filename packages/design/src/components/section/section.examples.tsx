@@ -1,8 +1,7 @@
 import { examples } from "../../contract.ts";
 import { List, ListEnd, ListRow, ListText } from "../list/list.tsx";
+import { Prose } from "../prose/prose.tsx";
 import { Section } from "./section.tsx";
-
-const text = { maxWidth: "var(--fp-measure)" };
 
 export default examples([
   {
@@ -27,10 +26,12 @@ export default examples([
           </List>
         </Section>
         <Section id="printing" title="Before you print">
-          <p style={text}>
-            Print the small test piece first. It takes 20 minutes and shows which size holds your
-            bags without tearing them.
-          </p>
+          <Prose>
+            <p>
+              Print the small test piece first. It takes 20 minutes and shows which size holds your
+              bags without tearing them.
+            </p>
+          </Prose>
         </Section>
       </div>
     ),
@@ -63,7 +64,9 @@ export default examples([
     <div class="fp-section-head">
       <h2 class="fp-section-title" id="printing-title">Before you print</h2>
     </div>
-    <p style="max-width:var(--fp-measure)">Print the small test piece first. It takes 20 minutes and shows which size holds your bags without tearing them.</p>
+    <div class="fp-prose">
+      <p>Print the small test piece first. It takes 20 minutes and shows which size holds your bags without tearing them.</p>
+    </div>
   </section>
 </div>`,
   },
@@ -77,7 +80,9 @@ export default examples([
         count={6}
         end={<a href="#all">See all 42 wallpapers</a>}
       >
-        <p style={text}>All taken from the same pier, between October and March.</p>
+        <Prose>
+          <p>All taken from the same pier, between October and March.</p>
+        </Prose>
       </Section>
     ),
     html: `<section class="fp-section" id="from-norway" aria-labelledby="from-norway-title">
@@ -86,7 +91,9 @@ export default examples([
     <span class="fp-section-count">6</span>
     <div class="fp-section-end"><a href="#all">See all 42 wallpapers</a></div>
   </div>
-  <p style="max-width:var(--fp-measure)">All taken from the same pier, between October and March.</p>
+  <div class="fp-prose">
+    <p>All taken from the same pier, between October and March.</p>
+  </div>
 </section>`,
   },
 ]);

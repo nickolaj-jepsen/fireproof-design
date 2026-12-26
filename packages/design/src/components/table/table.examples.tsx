@@ -1,4 +1,5 @@
 import { examples } from "../../contract.ts";
+import { Section } from "../section/section.tsx";
 import { State } from "../state/state.tsx";
 import { Table } from "./table.tsx";
 
@@ -140,18 +141,8 @@ export default examples([
     about:
       "A heading already names this table, so it has no caption. Each group has a body of its own.",
     react: (
-      <section>
-        <h3
-          id="parameters"
-          style={{
-            color: "var(--fp-text-strong)",
-            fontSize: "var(--fp-size-h3)",
-            fontWeight: "var(--fp-weight-strong)",
-          }}
-        >
-          Parameters
-        </h3>
-        <Table aria-labelledby="parameters" minWidth="34rem">
+      <Section id="parameters" title="Parameters">
+        <Table aria-labelledby="parameters-title" minWidth="34rem">
           <thead>
             <tr>
               <th scope="col">Name</th>
@@ -199,11 +190,13 @@ export default examples([
             </tr>
           </tbody>
         </Table>
-      </section>
+      </Section>
     ),
-    html: `<section>
-  <h3 id="parameters" style="color:var(--fp-text-strong);font-size:var(--fp-size-h3);font-weight:var(--fp-weight-strong)">Parameters</h3>
-  <div class="fp-table" role="group" tabindex="0" aria-labelledby="parameters" style="--fp-table-min:34rem">
+    html: `<section class="fp-section" id="parameters" aria-labelledby="parameters-title">
+  <div class="fp-section-head">
+    <h2 class="fp-section-title" id="parameters-title">Parameters</h2>
+  </div>
+  <div class="fp-table" role="group" tabindex="0" aria-labelledby="parameters-title" style="--fp-table-min:34rem">
     <table>
       <thead>
         <tr><th scope="col">Name</th><th scope="col" data-align="end">Default</th><th scope="col">What it sets</th></tr>

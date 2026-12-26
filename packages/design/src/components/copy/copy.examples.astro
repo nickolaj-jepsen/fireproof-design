@@ -1,9 +1,10 @@
 ---
+import Row from "../row/Row.astro";
 import CopyButton from "./CopyButton.astro";
 ---
 
 <fp-example name="A value of its own">
-  <div style={{ display: "flex", alignItems: "baseline", gap: "var(--fp-space-4)" }}>
+  <Row gap="wide">
     <span>Ember, a dark theme</span>
     <CopyButton
       value="https://example.com/themes/ember"
@@ -11,30 +12,30 @@ import CopyButton from "./CopyButton.astro";
     >
       Copy link
     </CopyButton>
-  </div>
+  </Row>
 </fp-example>
 
 <fp-example name="The text beside it">
-  <div style={{ display: "flex", alignItems: "baseline", gap: "var(--fp-space-4)" }}>
+  <Row gap="wide">
     <code data-fp-copy-source="">oklch(63% 0.13 37)</code>
     <CopyButton value="" />
-  </div>
+  </Row>
 </fp-example>
 
 <fp-example name="Icon alone">
-  <div style={{ display: "flex", alignItems: "center", gap: "var(--fp-space-2)" }}>
+  <Row gap="tight">
     <code>#CF6A4C</code>
     <CopyButton variant="icon" value="#CF6A4C">
       Copy #CF6A4C
     </CopyButton>
-  </div>
+  </Row>
 </fp-example>
 
 <fp-example name="Just copied">
-  <div style={{ display: "flex", alignItems: "center", gap: "var(--fp-space-4)" }}>
+  <Row gap="wide">
     <CopyButton value="#CF6A4C" data-fp-copied="" />
     <CopyButton variant="icon" value="#CF6A4C" data-fp-copied="">
       Copy #CF6A4C
     </CopyButton>
-  </div>
+  </Row>
 </fp-example>

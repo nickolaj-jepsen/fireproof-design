@@ -5,7 +5,7 @@ import Select from "./Select.astro";
 ---
 
 <fp-example name="One of many">
-  <FieldGroup style="max-width: 24rem">
+  <FieldGroup>
     <Select
       label="Printer"
       name="printer"
@@ -24,7 +24,7 @@ import Select from "./Select.astro";
 </fp-example>
 
 <fp-example name="In groups">
-  <Select label="Model" name="model" style="max-width: 24rem">
+  <Select label="Model" name="model">
     <optgroup label="Runs in the cloud">
       <option value="opus">Opus</option>
       <option value="sonnet" selected>
@@ -51,12 +51,11 @@ import Select from "./Select.astro";
       { value: "old", label: "Oldest first" },
       { value: "name", label: "Name" },
     ]}
-    style="max-width: 16rem"
   />
 </fp-example>
 
 <fp-example name="Not answered, and not available">
-  <FieldGroup style="max-width: 24rem">
+  <FieldGroup>
     <Select
       label="License"
       error="Choose a license. Without one, nobody may print it."

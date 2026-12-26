@@ -1,5 +1,6 @@
 import { examples } from "../../contract.ts";
 import { Button } from "../button/button.tsx";
+import { Stack } from "../stack/stack.tsx";
 import { Notice } from "./notice.tsx";
 
 export default examples([
@@ -18,7 +19,7 @@ export default examples([
     name: "Every tone",
     about: "The words say what the color says.",
     react: (
-      <div style={{ display: "grid", gap: "var(--fp-space-4)" }}>
+      <Stack>
         <Notice tone="info">
           <p>Version 2 is out. This page is about version 1.</p>
         </Notice>
@@ -31,9 +32,9 @@ export default examples([
         <Notice tone="danger" title="This removes the old recordings">
           <p>Anything older than 30 days is deleted, and there is no copy.</p>
         </Notice>
-      </div>
+      </Stack>
     ),
-    html: `<div style="display:grid;gap:var(--fp-space-4)">
+    html: `<div class="fp-stack">
   <div class="fp-notice" data-tone="info">
     <p>Version 2 is out. This page is about version 1.</p>
   </div>

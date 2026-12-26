@@ -39,8 +39,9 @@ export default examples([
   {
     name: "In a rail",
     about: "Stacked at every width, so the values start on one edge with the rest of the rail.",
+    frame: { "data-place": "rail" },
     react: (
-      <Facts layout="stack" style={{ maxWidth: "var(--fp-rail)" }}>
+      <Facts layout="stack">
         <Fact label="Taken" mono>
           <time dateTime="2026-11-02">2026-11-02</time>
         </Fact>
@@ -52,7 +53,7 @@ export default examples([
         </Fact>
       </Facts>
     ),
-    html: `<dl class="fp-facts" data-layout="stack" style="max-width:var(--fp-rail)">
+    html: `<dl class="fp-facts" data-layout="stack">
   <div><dt>Taken</dt><dd data-mono><time datetime="2026-11-02">2026-11-02</time></dd></div>
   <div><dt>Place</dt><dd>The pier at Hella, Norway</dd></div>
   <div><dt>License</dt><dd><a class="fp-link" href="https://creativecommons.org/licenses/by/4.0/" rel="external">CC BY 4.0<span class="fp-visually-hidden">, external site</span></a></dd></div>

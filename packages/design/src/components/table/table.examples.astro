@@ -1,4 +1,5 @@
 ---
+import Section from "../section/Section.astro";
 import State from "../state/State.astro";
 import Table from "./Table.astro";
 ---
@@ -88,18 +89,8 @@ import Table from "./Table.astro";
 </fp-example>
 
 <fp-example name="Groups under a heading">
-  <section>
-    <h3
-      id="parameters"
-      style="
-        color: var(--fp-text-strong);
-        font-size: var(--fp-size-h3);
-        font-weight: var(--fp-weight-strong);
-      "
-    >
-      Parameters
-    </h3>
-    <Table aria-labelledby="parameters" minWidth="34rem">
+  <Section id="parameters" title="Parameters">
+    <Table aria-labelledby="parameters-title" minWidth="34rem">
       <thead>
         <tr>
           <th scope="col">Name</th>
@@ -145,5 +136,5 @@ import Table from "./Table.astro";
         </tr>
       </tbody>
     </Table>
-  </section>
+  </Section>
 </fp-example>

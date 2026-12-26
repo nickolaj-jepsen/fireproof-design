@@ -7,32 +7,25 @@ import ProgressBar from "./ProgressBar.astro";
 ---
 
 <fp-example name="With a count">
-  <Progress
-    id="render"
-    label="Rendering wallpapers"
-    value={4}
-    max={12}
-    text="4 of 12"
-    style="max-width: 24rem"
-  />
+  <Progress id="render" label="Rendering wallpapers" value={4} max={12} text="4 of 12" />
 </fp-example>
 
 <fp-example name="With a percentage">
-  <Progress id="upload" label="Uploading bag-comb.3mf" value={72} style="max-width: 24rem" />
+  <Progress id="upload" label="Uploading bag-comb.3mf" value={72} />
 </fp-example>
 
 <fp-example name="How far isn't known">
-  <Progress id="slice" label="Slicing the bag comb" style="max-width: 24rem" />
+  <Progress id="slice" label="Slicing the bag comb" />
 </fp-example>
 
 <fp-example name="In a row">
   <List columns="minmax(0, 1fr) 8rem 6ch">
     <ListRow name="Fog on the fjord">
-      <ProgressBar value={90} max={100} aria-label="Fog on the fjord" style="align-self: center" />
+      <ProgressBar value={90} max={100} aria-label="Fog on the fjord" />
       <ListEnd>90%</ListEnd>
     </ListRow>
     <ListRow name="Roofs in rain">
-      <ProgressBar value={15} max={100} aria-label="Roofs in rain" style="align-self: center" />
+      <ProgressBar value={15} max={100} aria-label="Roofs in rain" />
       <ListEnd>15%</ListEnd>
     </ListRow>
   </List>

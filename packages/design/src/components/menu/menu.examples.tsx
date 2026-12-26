@@ -27,7 +27,7 @@ export default examples([
     name: "Drawn in place",
     about: "Only to show it here, without `popover`. Icons go on every item or on none.",
     react: (
-      <Menu id="file-actions" popover={undefined} style={{ width: "max-content" }}>
+      <Menu id="file-actions" popover={undefined}>
         <MenuItem icon="copy">Copy the path</MenuItem>
         <MenuItem icon="download" href="/bag-comb.stl" download>
           Download STL
@@ -40,7 +40,7 @@ export default examples([
         </MenuItem>
       </Menu>
     ),
-    html: `<div class="fp-menu" id="file-actions" style="width:max-content">
+    html: `<div class="fp-menu" id="file-actions">
   <ul role="list">
     <li><button type="button" class="fp-menu-item"><span class="fp-icon" data-icon="copy"></span>Copy the path</button></li>
     <li><a class="fp-menu-item" href="/bag-comb.stl" download><span class="fp-icon" data-icon="download"></span>Download STL</a></li>

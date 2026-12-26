@@ -4,11 +4,11 @@ import Slider from "./Slider.astro";
 ---
 
 <fp-example name="By eye">
-  <Slider label="Grain" name="grain" min={0} max={100} value={35} style="max-width: 24rem" />
+  <Slider label="Grain" name="grain" min={0} max={100} value={35} />
 </fp-example>
 
 <fp-example name="With its value">
-  <FieldGroup style="max-width: 24rem">
+  <FieldGroup>
     <Slider
       label="Infill"
       hint="Above 40% the part gets heavier, but hardly stronger."
@@ -34,5 +34,5 @@ import Slider from "./Slider.astro";
 </fp-example>
 
 <fp-example name="Not available">
-  <Slider label="Speed" name="speed" value={60} unit="%" disabled style="max-width: 24rem" />
+  <Slider label="Speed" name="speed" value={60} unit="%" disabled />
 </fp-example>

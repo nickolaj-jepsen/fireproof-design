@@ -1,4 +1,5 @@
 ---
+import FieldGroup from "../field/FieldGroup.astro";
 import Table from "../table/Table.astro";
 import Radio from "./Radio.astro";
 import RadioGroup from "./RadioGroup.astro";
@@ -39,7 +40,7 @@ import RadioGroup from "./RadioGroup.astro";
 </fp-example>
 
 <fp-example name="Not available">
-  <div style="display: grid; gap: var(--fp-space-5)">
+  <FieldGroup>
     <RadioGroup
       label="Nozzle"
       name="nozzle"
@@ -59,7 +60,7 @@ import RadioGroup from "./RadioGroup.astro";
         { value: "glossy", label: "Glossy" },
       ]}
     />
-  </div>
+  </FieldGroup>
 </fp-example>
 
 <fp-example name="One in each row">

@@ -1,28 +1,22 @@
 import { examples } from "../../contract.ts";
+import { FieldActions } from "../field/field.tsx";
+import { Row } from "../row/row.tsx";
 import { Button } from "./button.tsx";
-
-const row = {
-  display: "flex",
-  flexWrap: "wrap",
-  alignItems: "center",
-  gap: "var(--fp-space-3)",
-} as const;
-const rowHtml = 'style="display:flex;flex-wrap:wrap;align-items:center;gap:var(--fp-space-3)"';
 
 export default examples([
   {
     name: "In a form",
     about: "One primary action, first. The rest are frames.",
     react: (
-      <div style={row}>
+      <FieldActions>
         <Button variant="primary" type="submit">
           Save
         </Button>
         <Button>Cancel</Button>
         <Button>Restore defaults</Button>
-      </div>
+      </FieldActions>
     ),
-    html: `<div ${rowHtml}>
+    html: `<div class="fp-field-actions">
   <button type="submit" class="fp-button" data-variant="primary">Save</button>
   <button type="button" class="fp-button">Cancel</button>
   <button type="button" class="fp-button">Restore defaults</button>
@@ -32,14 +26,14 @@ export default examples([
     name: "Underline",
     about: "Inside a row or a notice, and on reading pages with few controls.",
     react: (
-      <div style={{ ...row, gap: "var(--fp-space-5)" }}>
+      <Row gap="wide">
         <Button variant="underline">Build again</Button>
         <Button variant="underline" icon="reset">
           Reset view
         </Button>
-      </div>
+      </Row>
     ),
-    html: `<div style="display:flex;flex-wrap:wrap;align-items:center;gap:var(--fp-space-5)">
+    html: `<div class="fp-row" data-gap="wide">
   <button type="button" class="fp-button" data-variant="underline">Build again</button>
   <button type="button" class="fp-button" data-variant="underline"><span class="fp-icon" data-icon="reset"></span>Reset view</button>
 </div>`,
@@ -47,14 +41,14 @@ export default examples([
   {
     name: "With an icon",
     react: (
-      <div style={row}>
+      <Row>
         <Button icon="copy">Copy SVG</Button>
         <Button icon="external" href="https://example.com">
           Open the source
         </Button>
-      </div>
+      </Row>
     ),
-    html: `<div ${rowHtml}>
+    html: `<div class="fp-row">
   <button type="button" class="fp-button"><span class="fp-icon" data-icon="copy"></span>Copy SVG</button>
   <a href="https://example.com" class="fp-button"><span class="fp-icon" data-icon="external"></span>Open the source</a>
 </div>`,
@@ -63,7 +57,7 @@ export default examples([
     name: "Icon alone",
     about: "The label is still there for a screen reader. `title` shows it on hover.",
     react: (
-      <div style={{ ...row, gap: "var(--fp-space-1)" }}>
+      <Row gap="tight">
         <Button variant="icon" icon="copy" title="Copy">
           Copy
         </Button>
@@ -73,9 +67,9 @@ export default examples([
         <Button variant="icon" icon="close" title="Close">
           Close
         </Button>
-      </div>
+      </Row>
     ),
-    html: `<div style="display:flex;flex-wrap:wrap;align-items:center;gap:var(--fp-space-1)">
+    html: `<div class="fp-row" data-gap="tight">
   <button type="button" class="fp-button" data-variant="icon" title="Copy"><span class="fp-icon" data-icon="copy"></span><span class="fp-visually-hidden">Copy</span></button>
   <button type="button" class="fp-button" data-variant="icon" title="Download"><span class="fp-icon" data-icon="download"></span><span class="fp-visually-hidden">Download</span></button>
   <button type="button" class="fp-button" data-variant="icon" title="Close"><span class="fp-icon" data-icon="close"></span><span class="fp-visually-hidden">Close</span></button>
@@ -85,14 +79,14 @@ export default examples([
     name: "On and off",
     about: "The words stay the same, and `aria-pressed` says whether it is on.",
     react: (
-      <div style={row}>
+      <Row>
         <Button icon="cube" aria-pressed="true">
           3D
         </Button>
         <Button aria-pressed="false">Print bed</Button>
-      </div>
+      </Row>
     ),
-    html: `<div ${rowHtml}>
+    html: `<div class="fp-row">
   <button type="button" class="fp-button" aria-pressed="true"><span class="fp-icon" data-icon="cube"></span>3D</button>
   <button type="button" class="fp-button" aria-pressed="false">Print bed</button>
 </div>`,
@@ -102,18 +96,16 @@ export default examples([
     about:
       "`aria-disabled` keeps it in reach of the keyboard, so the reason can be read out with it.",
     react: (
-      <div style={row}>
+      <Row>
         <Button aria-disabled="true" aria-describedby="why-not">
           Publish
         </Button>
-        <span id="why-not" style={{ color: "var(--fp-text-soft)", fontSize: "var(--fp-size-ui)" }}>
-          Set a version first.
-        </span>
-      </div>
+        <span id="why-not">Set a version first.</span>
+      </Row>
     ),
-    html: `<div ${rowHtml}>
+    html: `<div class="fp-row">
   <button type="button" class="fp-button" aria-disabled="true" aria-describedby="why-not">Publish</button>
-  <span id="why-not" style="color:var(--fp-text-soft);font-size:var(--fp-size-ui)">Set a version first.</span>
+  <span id="why-not">Set a version first.</span>
 </div>`,
   },
 ]);

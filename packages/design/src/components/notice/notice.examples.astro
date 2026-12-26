@@ -1,5 +1,6 @@
 ---
 import Button from "../button/Button.astro";
+import Stack from "../stack/Stack.astro";
 import Notice from "./Notice.astro";
 ---
 
@@ -10,7 +11,7 @@ import Notice from "./Notice.astro";
 </fp-example>
 
 <fp-example name="Every tone">
-  <div style="display: grid; gap: var(--fp-space-4)">
+  <Stack>
     <Notice tone="info">
       <p>Version 2 is out. This page is about version 1.</p>
     </Notice>
@@ -23,7 +24,7 @@ import Notice from "./Notice.astro";
     <Notice tone="danger" title="This removes the old recordings">
       <p>Anything older than 30 days is deleted, and there is no copy.</p>
     </Notice>
-  </div>
+  </Stack>
 </fp-example>
 
 <fp-example name="After something went wrong">

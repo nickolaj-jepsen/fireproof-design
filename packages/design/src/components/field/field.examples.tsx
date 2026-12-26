@@ -1,6 +1,7 @@
 import { examples } from "../../contract.ts";
 import { Button } from "../button/button.tsx";
 import { Input } from "../input/input.tsx";
+import { Row } from "../row/row.tsx";
 import { Segmented } from "../segmented/segmented.tsx";
 import { FieldActions, FieldGroup, FieldSet } from "./field.tsx";
 
@@ -9,7 +10,7 @@ export default examples([
     name: "Label, hint and error",
     about: "The hint stays when there is an error, because it often says how to fix it.",
     react: (
-      <FieldGroup style={{ maxWidth: "24rem" }}>
+      <FieldGroup>
         <Input
           label="Folder"
           hint="Where finished exports are saved."
@@ -26,7 +27,7 @@ export default examples([
         />
       </FieldGroup>
     ),
-    html: `<div class="fp-field-group" style="max-width:24rem">
+    html: `<div class="fp-field-group">
   <div class="fp-field">
     <label class="fp-field-label" for="folder">Folder</label>
     <input class="fp-input" id="folder" type="text" value="~/exports" aria-describedby="folder-hint">
@@ -85,18 +86,20 @@ export default examples([
   },
   {
     name: "A few controls, one question",
-    about: "A fieldset, whose legend is read out before each control.",
+    about:
+      "A fieldset, whose legend is read out before each control. The 2 inputs share the line, here in a narrow place.",
+    frame: { "data-place": "narrow" },
     react: (
       <FieldSet label="Print size in millimeters">
-        <div style={{ display: "flex", gap: "var(--fp-space-3)", maxWidth: "24rem" }}>
+        <Row>
           <Input aria-label="Width" inputMode="decimal" defaultValue="180" />
           <Input aria-label="Depth" inputMode="decimal" defaultValue="42" />
-        </div>
+        </Row>
       </FieldSet>
     ),
     html: `<fieldset class="fp-field">
   <legend class="fp-field-label">Print size in millimeters</legend>
-  <div style="display:flex;gap:var(--fp-space-3);max-width:24rem">
+  <div class="fp-row">
     <input class="fp-input" type="text" aria-label="Width" inputmode="decimal" value="180">
     <input class="fp-input" type="text" aria-label="Depth" inputmode="decimal" value="42">
   </div>
@@ -106,8 +109,10 @@ export default examples([
     name: "The end of a form",
     about: "The main action comes first, and only one of them is primary.",
     react: (
-      <form action="#saved" style={{ maxWidth: "24rem" }}>
-        <Input label="Title" name="title" />
+      <form action="#saved">
+        <FieldGroup>
+          <Input label="Title" name="title" />
+        </FieldGroup>
         <FieldActions>
           <Button type="submit" variant="primary">
             Save
@@ -116,10 +121,12 @@ export default examples([
         </FieldActions>
       </form>
     ),
-    html: `<form action="#saved" style="max-width:24rem">
-  <div class="fp-field">
-    <label class="fp-field-label" for="title">Title</label>
-    <input class="fp-input" id="title" type="text" name="title">
+    html: `<form action="#saved">
+  <div class="fp-field-group">
+    <div class="fp-field">
+      <label class="fp-field-label" for="title">Title</label>
+      <input class="fp-input" id="title" type="text" name="title">
+    </div>
   </div>
   <div class="fp-field-actions">
     <button type="submit" class="fp-button" data-variant="primary">Save</button>

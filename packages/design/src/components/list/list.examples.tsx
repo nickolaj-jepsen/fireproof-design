@@ -112,8 +112,9 @@ export default examples([
   {
     name: "Beside what is open",
     about: "The row whose page or panel is open is marked.",
+    frame: { "data-place": "narrow" },
     react: (
-      <List columns="minmax(0, 1fr) auto" style={{ maxWidth: "26rem" }}>
+      <List columns="minmax(0, 1fr) auto">
         <ListRow name="Fix the login redirect" href="#login" current>
           <State state="waiting">Needs review</State>
         </ListRow>
@@ -122,7 +123,7 @@ export default examples([
         </ListRow>
       </List>
     ),
-    html: `<ul role="list" class="fp-list" style="--fp-list-columns:minmax(0, 1fr) auto;max-width:26rem">
+    html: `<ul role="list" class="fp-list" style="--fp-list-columns:minmax(0, 1fr) auto">
   <li class="fp-list-row">
     <a class="fp-list-name" href="#login" aria-current="true">Fix the login redirect</a>
     <span class="fp-state" data-state="waiting">Needs review</span>

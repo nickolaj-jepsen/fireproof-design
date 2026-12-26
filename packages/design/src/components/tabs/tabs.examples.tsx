@@ -117,51 +117,48 @@ export default examples([
   {
     name: "More than fit",
     about: "The row scrolls sideways by itself, and the page stays still.",
+    frame: { "data-place": "narrow" },
     react: (
-      <div style={{ maxWidth: "22rem" }}>
-        <Tabs aria-label="Theme by app">
-          <Tab id="ghostty" label="Ghostty">
-            <p>It reads a new theme right away.</p>
-          </Tab>
-          <Tab id="neovim" label="Neovim">
-            <p>Run :colorscheme fireproof.</p>
-          </Tab>
-          <Tab id="zed" label="Zed">
-            <p>Pick it under Theme in the settings.</p>
-          </Tab>
-          <Tab id="firefox" label="Firefox">
-            <p>Start Firefox again to see it.</p>
-          </Tab>
-          <Tab id="obsidian" label="Obsidian">
-            <p>Turn it on under Appearance.</p>
-          </Tab>
-        </Tabs>
-      </div>
+      <Tabs aria-label="Theme by app">
+        <Tab id="ghostty" label="Ghostty">
+          <p>It reads a new theme right away.</p>
+        </Tab>
+        <Tab id="neovim" label="Neovim">
+          <p>Run :colorscheme fireproof.</p>
+        </Tab>
+        <Tab id="zed" label="Zed">
+          <p>Pick it under Theme in the settings.</p>
+        </Tab>
+        <Tab id="firefox" label="Firefox">
+          <p>Start Firefox again to see it.</p>
+        </Tab>
+        <Tab id="obsidian" label="Obsidian">
+          <p>Turn it on under Appearance.</p>
+        </Tab>
+      </Tabs>
     ),
-    html: `<div style="max-width:22rem">
-  <div class="fp-tabs" role="group" aria-label="Theme by app" data-fp-tabs>
-    <div class="fp-tabs-list"></div>
-    <section class="fp-tabs-panel" id="ghostty">
-      <h3 class="fp-tabs-title">Ghostty</h3>
-      <p>It reads a new theme right away.</p>
-    </section>
-    <section class="fp-tabs-panel" id="neovim">
-      <h3 class="fp-tabs-title">Neovim</h3>
-      <p>Run :colorscheme fireproof.</p>
-    </section>
-    <section class="fp-tabs-panel" id="zed">
-      <h3 class="fp-tabs-title">Zed</h3>
-      <p>Pick it under Theme in the settings.</p>
-    </section>
-    <section class="fp-tabs-panel" id="firefox">
-      <h3 class="fp-tabs-title">Firefox</h3>
-      <p>Start Firefox again to see it.</p>
-    </section>
-    <section class="fp-tabs-panel" id="obsidian">
-      <h3 class="fp-tabs-title">Obsidian</h3>
-      <p>Turn it on under Appearance.</p>
-    </section>
-  </div>
+    html: `<div class="fp-tabs" role="group" aria-label="Theme by app" data-fp-tabs>
+  <div class="fp-tabs-list"></div>
+  <section class="fp-tabs-panel" id="ghostty">
+    <h3 class="fp-tabs-title">Ghostty</h3>
+    <p>It reads a new theme right away.</p>
+  </section>
+  <section class="fp-tabs-panel" id="neovim">
+    <h3 class="fp-tabs-title">Neovim</h3>
+    <p>Run :colorscheme fireproof.</p>
+  </section>
+  <section class="fp-tabs-panel" id="zed">
+    <h3 class="fp-tabs-title">Zed</h3>
+    <p>Pick it under Theme in the settings.</p>
+  </section>
+  <section class="fp-tabs-panel" id="firefox">
+    <h3 class="fp-tabs-title">Firefox</h3>
+    <p>Start Firefox again to see it.</p>
+  </section>
+  <section class="fp-tabs-panel" id="obsidian">
+    <h3 class="fp-tabs-title">Obsidian</h3>
+    <p>Turn it on under Appearance.</p>
+  </section>
 </div>`,
   },
 ]);

@@ -1,18 +1,11 @@
 import { examples } from "../../contract.ts";
 import { Button } from "../button/button.tsx";
-import { FieldGroup } from "../field/field.tsx";
+import { FieldActions, FieldGroup } from "../field/field.tsx";
 import { Input } from "../input/input.tsx";
 import { List, ListEnd, ListRow } from "../list/list.tsx";
 import { Nav, NavLink } from "../nav/nav.tsx";
 import { State } from "../state/state.tsx";
 import { Panel, Panels } from "./panels.tsx";
-
-const actions = {
-  display: "flex",
-  flexWrap: "wrap",
-  gap: "var(--fp-space-3)",
-} as const;
-const actionsHtml = 'style="display:flex;flex-wrap:wrap;gap:var(--fp-space-3)"';
 
 export default examples([
   {
@@ -57,10 +50,10 @@ export default examples([
               defaultValue="~/.hunspell_words"
             />
           </FieldGroup>
-          <div style={actions}>
+          <FieldActions>
             <Button variant="primary">Save</Button>
             <Button>Restore defaults</Button>
-          </div>
+          </FieldActions>
         </Panel>
       </Panels>
     ),
@@ -100,7 +93,7 @@ export default examples([
           <p class="fp-field-hint" id="words-hint">Words you add are saved here.</p>
         </div>
       </div>
-      <div ${actionsHtml}>
+      <div class="fp-field-actions">
         <button type="button" class="fp-button" data-variant="primary">Save</button>
         <button type="button" class="fp-button">Restore defaults</button>
       </div>
@@ -229,7 +222,6 @@ export default examples([
               role="img"
               aria-label="Ridges behind each other in fog"
               preserveAspectRatio="xMidYMax slice"
-              style={{ width: "100%", height: "100%" }}
               fill="var(--fp-bg-raised)"
               stroke="var(--fp-text-soft)"
               strokeWidth="2"
@@ -283,7 +275,7 @@ export default examples([
         <h1 class="fp-panels-title">Fog on the fjord</h1>
       </header>
       <div class="fp-panels-body" data-flush>
-        <svg viewBox="0 0 640 240" role="img" aria-label="Ridges behind each other in fog" preserveAspectRatio="xMidYMax slice" style="width:100%;height:100%" fill="var(--fp-bg-raised)" stroke="var(--fp-text-soft)" stroke-width="2">
+        <svg viewBox="0 0 640 240" role="img" aria-label="Ridges behind each other in fog" preserveAspectRatio="xMidYMax slice" fill="var(--fp-bg-raised)" stroke="var(--fp-text-soft)" stroke-width="2">
           <path d="M-9 120 120 60 260 130 400 40 649 140V249H-9z"></path>
           <path d="M-9 170 160 110 330 180 480 100 649 170V249H-9z"></path>
           <path d="M-9 220 220 150 420 215 560 170 649 200V249H-9z"></path>

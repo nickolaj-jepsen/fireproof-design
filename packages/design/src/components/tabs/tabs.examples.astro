@@ -56,23 +56,21 @@ import Tabs from "./Tabs.astro";
 </fp-example>
 
 <fp-example name="More than fit">
-  <div style={{ maxWidth: "22rem" }}>
-    <Tabs aria-label="Theme by app">
-      <Tab id="ghostty" label="Ghostty">
-        <p>It reads a new theme right away.</p>
-      </Tab>
-      <Tab id="neovim" label="Neovim">
-        <p>Run :colorscheme fireproof.</p>
-      </Tab>
-      <Tab id="zed" label="Zed">
-        <p>Pick it under Theme in the settings.</p>
-      </Tab>
-      <Tab id="firefox" label="Firefox">
-        <p>Start Firefox again to see it.</p>
-      </Tab>
-      <Tab id="obsidian" label="Obsidian">
-        <p>Turn it on under Appearance.</p>
-      </Tab>
-    </Tabs>
-  </div>
+  <Tabs aria-label="Theme by app">
+    <Tab id="ghostty" label="Ghostty">
+      <p>It reads a new theme right away.</p>
+    </Tab>
+    <Tab id="neovim" label="Neovim">
+      <p>Run :colorscheme fireproof.</p>
+    </Tab>
+    <Tab id="zed" label="Zed">
+      <p>Pick it under Theme in the settings.</p>
+    </Tab>
+    <Tab id="firefox" label="Firefox">
+      <p>Start Firefox again to see it.</p>
+    </Tab>
+    <Tab id="obsidian" label="Obsidian">
+      <p>Turn it on under Appearance.</p>
+    </Tab>
+  </Tabs>
 </fp-example>

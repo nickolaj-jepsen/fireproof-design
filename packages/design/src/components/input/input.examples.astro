@@ -5,7 +5,7 @@ import Textarea from "./Textarea.astro";
 ---
 
 <fp-example name="One line">
-  <Input label="Title" name="title" value="Fog on the fjord" style="max-width: 24rem" />
+  <Input label="Title" name="title" value="Fog on the fjord" />
 </fp-example>
 
 <fp-example name="Many lines">
@@ -13,7 +13,6 @@ import Textarea from "./Textarea.astro";
     label="Notes (optional)"
     name="notes"
     value={"Print in PETG.\nThe hooks are too weak in PLA."}
-    style="max-width: 24rem"
   />
 </fp-example>
 
@@ -23,7 +22,6 @@ import Textarea from "./Textarea.astro";
     error="80 cm doesn't fit on the plate. Use 25 cm or less."
     name="width"
     value="80 cm"
-    style="max-width: 24rem"
   />
 </fp-example>
 
@@ -34,12 +32,11 @@ import Textarea from "./Textarea.astro";
     type="email"
     variant="underline"
     placeholder="you@example.com"
-    style="max-width: 24rem"
   />
 </fp-example>
 
 <fp-example name="Fixed and not available">
-  <FieldGroup style="max-width: 24rem">
+  <FieldGroup>
     <Input label="Project key" id="key" value="bag-comb" readonly />
     <Input label="Version" id="version" value="Set when published" disabled />
   </FieldGroup>

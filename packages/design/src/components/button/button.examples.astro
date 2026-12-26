@@ -1,37 +1,39 @@
 ---
+import FieldActions from "../field/FieldActions.astro";
+import Row from "../row/Row.astro";
 import Button from "./Button.astro";
 ---
 
 <fp-example name="In a form">
-  <div style="display: flex; flex-wrap: wrap; align-items: center; gap: var(--fp-space-3)">
+  <FieldActions>
     <Button variant="primary" type="submit">
       Save
     </Button>
     <Button>Cancel</Button>
     <Button>Restore defaults</Button>
-  </div>
+  </FieldActions>
 </fp-example>
 
 <fp-example name="Underline">
-  <div style="display: flex; flex-wrap: wrap; align-items: center; gap: var(--fp-space-5)">
+  <Row gap="wide">
     <Button variant="underline">Build again</Button>
     <Button variant="underline" icon="reset">
       Reset view
     </Button>
-  </div>
+  </Row>
 </fp-example>
 
 <fp-example name="With an icon">
-  <div style="display: flex; flex-wrap: wrap; align-items: center; gap: var(--fp-space-3)">
+  <Row>
     <Button icon="copy">Copy SVG</Button>
     <Button icon="external" href="https://example.com">
       Open the source
     </Button>
-  </div>
+  </Row>
 </fp-example>
 
 <fp-example name="Icon alone">
-  <div style="display: flex; flex-wrap: wrap; align-items: center; gap: var(--fp-space-1)">
+  <Row gap="tight">
     <Button variant="icon" icon="copy" title="Copy">
       Copy
     </Button>
@@ -41,25 +43,23 @@ import Button from "./Button.astro";
     <Button variant="icon" icon="close" title="Close">
       Close
     </Button>
-  </div>
+  </Row>
 </fp-example>
 
 <fp-example name="On and off">
-  <div style="display: flex; flex-wrap: wrap; align-items: center; gap: var(--fp-space-3)">
+  <Row>
     <Button icon="cube" aria-pressed="true">
       3D
     </Button>
     <Button aria-pressed="false">Print bed</Button>
-  </div>
+  </Row>
 </fp-example>
 
 <fp-example name="Not available">
-  <div style="display: flex; flex-wrap: wrap; align-items: center; gap: var(--fp-space-3)">
+  <Row>
     <Button aria-disabled="true" aria-describedby="why-not">
       Publish
     </Button>
-    <span id="why-not" style={{ color: "var(--fp-text-soft)", fontSize: "var(--fp-size-ui)" }}>
-      Set a version first.
-    </span>
-  </div>
+    <span id="why-not">Set a version first.</span>
+  </Row>
 </fp-example>

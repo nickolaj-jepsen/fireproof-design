@@ -1,13 +1,14 @@
 ---
 import Link from "../link/Link.astro";
+import Prose from "../prose/Prose.astro";
 import Footnote from "./Footnote.astro";
 import FootnoteRef from "./FootnoteRef.astro";
 import Footnotes from "./Footnotes.astro";
 ---
 
 <fp-example name="Notes under a text">
-  <article>
-    <p style="max-width: var(--fp-measure)">
+  <Prose as="article">
+    <p>
       Fog on the fjord was taken before the first ferry.
       <FootnoteRef note="ferry" n={1} /> The colors are as the camera saw them, apart from the red
       roof
@@ -22,5 +23,5 @@ import Footnotes from "./Footnotes.astro";
         gray.
       </Footnote>
     </Footnotes>
-  </article>
+  </Prose>
 </fp-example>

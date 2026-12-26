@@ -1,16 +1,17 @@
 ---
+import Row from "../row/Row.astro";
 import Icon from "./Icon.astro";
 ---
 
 <fp-example name="Beside a word">
-  <span style="display: inline-flex; align-items: center; gap: var(--fp-space-2)">
+  <Row gap="tight">
     <Icon name="download" />
     Download
-  </span>
+  </Row>
 </fp-example>
 
 <fp-example name="The whole set">
-  <div style="display: flex; flex-wrap: wrap; gap: var(--fp-space-4)">
+  <Row>
     {(
       [
         "close",
@@ -51,5 +52,5 @@ import Icon from "./Icon.astro";
     ).map((name) => (
       <Icon name={name} title={name} />
     ))}
-  </div>
+  </Row>
 </fp-example>

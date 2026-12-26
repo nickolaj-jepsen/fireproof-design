@@ -3,14 +3,12 @@ import { FieldGroup } from "../field/field.tsx";
 import { Input } from "../input/input.tsx";
 import { Select } from "./select.tsx";
 
-const narrow = { maxWidth: "24rem" };
-
 export default examples([
   {
     name: "One of many",
     about: "In the same frame as an input, so a form keeps one edge.",
     react: (
-      <FieldGroup style={narrow}>
+      <FieldGroup>
         <Select
           label="Printer"
           name="printer"
@@ -27,7 +25,7 @@ export default examples([
         <Input label="Color" name="color" defaultValue="Galaxy black" />
       </FieldGroup>
     ),
-    html: `<div class="fp-field-group" style="max-width:24rem">
+    html: `<div class="fp-field-group">
   <div class="fp-field">
     <label class="fp-field-label" for="printer">Printer</label>
     <span class="fp-select">
@@ -49,9 +47,11 @@ export default examples([
   },
   {
     name: "In groups",
-    about: "Groups help when the list is long and the reader knows which part to look in.",
+    about:
+      "Groups help when the list is long and the reader knows which part to look in. The select fills its place. A `FieldGroup` keeps it at most 32rem wide.",
+    frame: { "data-place": "narrow" },
     react: (
-      <Select label="Model" name="model" defaultValue="sonnet" style={narrow}>
+      <Select label="Model" name="model" defaultValue="sonnet">
         <optgroup label="Runs in the cloud">
           <option value="opus">Opus</option>
           <option value="sonnet">Sonnet</option>
@@ -65,7 +65,7 @@ export default examples([
         </optgroup>
       </Select>
     ),
-    html: `<div class="fp-field" style="max-width:24rem">
+    html: `<div class="fp-field">
   <label class="fp-field-label" for="model">Model</label>
   <span class="fp-select">
     <select id="model" name="model">
@@ -84,6 +84,7 @@ export default examples([
   },
   {
     name: "Underline",
+    frame: { "data-place": "narrow" },
     react: (
       <Select
         label="Sort by"
@@ -94,10 +95,9 @@ export default examples([
           { value: "old", label: "Oldest first" },
           { value: "name", label: "Name" },
         ]}
-        style={{ maxWidth: "16rem" }}
       />
     ),
-    html: `<div class="fp-field" style="max-width:16rem">
+    html: `<div class="fp-field">
   <label class="fp-field-label" for="sort">Sort by</label>
   <span class="fp-select" data-variant="underline">
     <select id="sort" name="sort">
@@ -112,7 +112,7 @@ export default examples([
     name: "Not answered, and not available",
     about: "The first option is empty when no answer is a safe guess.",
     react: (
-      <FieldGroup style={narrow}>
+      <FieldGroup>
         <Select
           label="License"
           error="Choose a license. Without one, nobody may print it."
@@ -127,7 +127,7 @@ export default examples([
         <Select label="Edition" name="edition" disabled options={["Set when published"]} />
       </FieldGroup>
     ),
-    html: `<div class="fp-field-group" style="max-width:24rem">
+    html: `<div class="fp-field-group">
   <div class="fp-field">
     <label class="fp-field-label" for="license">License</label>
     <span class="fp-select">

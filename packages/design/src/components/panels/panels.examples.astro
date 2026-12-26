@@ -1,5 +1,6 @@
 ---
 import Button from "../button/Button.astro";
+import FieldActions from "../field/FieldActions.astro";
 import FieldGroup from "../field/FieldGroup.astro";
 import Input from "../input/Input.astro";
 import List from "../list/List.astro";
@@ -54,10 +55,10 @@ import Panels from "./Panels.astro";
           value="~/.hunspell_words"
         />
       </FieldGroup>
-      <div style="display: flex; flex-wrap: wrap; gap: var(--fp-space-3)">
+      <FieldActions>
         <Button variant="primary">Save</Button>
         <Button>Restore defaults</Button>
-      </div>
+      </FieldActions>
     </Panel>
   </Panels>
 </fp-example>
@@ -123,7 +124,6 @@ import Panels from "./Panels.astro";
           role="img"
           aria-label="Ridges behind each other in fog"
           preserveAspectRatio="xMidYMax slice"
-          style="width: 100%; height: 100%"
           fill="var(--fp-bg-raised)"
           stroke="var(--fp-text-soft)"
           stroke-width="2"

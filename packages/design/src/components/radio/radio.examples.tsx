@@ -1,4 +1,5 @@
 import { examples } from "../../contract.ts";
+import { FieldGroup } from "../field/field.tsx";
 import { Table } from "../table/table.tsx";
 import { Radio, RadioGroup } from "./radio.tsx";
 
@@ -71,7 +72,7 @@ export default examples([
     name: "Not available",
     about: "`disabled` on the group turns off all of them, on an option only that one.",
     react: (
-      <div style={{ display: "grid", gap: "var(--fp-space-5)" }}>
+      <FieldGroup>
         <RadioGroup
           label="Nozzle"
           name="nozzle"
@@ -91,9 +92,9 @@ export default examples([
             { value: "glossy", label: "Glossy" },
           ]}
         />
-      </div>
+      </FieldGroup>
     ),
-    html: `<div style="display:grid;gap:var(--fp-space-5)">
+    html: `<div class="fp-field-group">
   <fieldset class="fp-field">
     <legend class="fp-field-label">Nozzle</legend>
     <label class="fp-radio"><input type="radio" name="nozzle" value="0.4" checked>0.4 mm</label>

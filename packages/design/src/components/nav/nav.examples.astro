@@ -5,41 +5,37 @@ import NavLink from "./NavLink.astro";
 ---
 
 <fp-example name="A list of pages">
-  <div style="max-width: 13rem">
-    <Nav aria-label="Theme editor">
-      <NavLink href="#colors" current>
-        Colors
-      </NavLink>
-      <NavLink href="#typefaces">Typefaces</NavLink>
-      <NavLink href="#spacing">Spacing</NavLink>
-      <NavLink href="#apps">Apps that use it</NavLink>
-    </Nav>
-  </div>
+  <Nav aria-label="Theme editor">
+    <NavLink href="#colors" current>
+      Colors
+    </NavLink>
+    <NavLink href="#typefaces">Typefaces</NavLink>
+    <NavLink href="#spacing">Spacing</NavLink>
+    <NavLink href="#apps">Apps that use it</NavLink>
+  </Nav>
 </fp-example>
 
 <fp-example name="In groups, with counts">
-  <div style="max-width: 13rem">
-    <Nav aria-label="Library">
-      <NavLink href="#new">New this week</NavLink>
-      <NavGroup title="Printed parts">
-        <NavLink href="#kitchen" count={6}>
-          Kitchen
-        </NavLink>
-        <NavLink href="#workshop" count={14} current="true">
-          Workshop
-        </NavLink>
-        <NavLink href="#desk" count={9}>
-          Desk
-        </NavLink>
-      </NavGroup>
-      <NavGroup title="Wallpapers">
-        <NavLink href="#fjords" count={21}>
-          Fjords
-        </NavLink>
-        <NavLink href="#forests-after-rain" count={128}>
-          Forests after rain
-        </NavLink>
-      </NavGroup>
-    </Nav>
-  </div>
+  <Nav aria-label="Library">
+    <NavLink href="#new">New this week</NavLink>
+    <NavGroup title="Printed parts">
+      <NavLink href="#kitchen" count={6}>
+        Kitchen
+      </NavLink>
+      <NavLink href="#workshop" count={14} current="true">
+        Workshop
+      </NavLink>
+      <NavLink href="#desk" count={9}>
+        Desk
+      </NavLink>
+    </NavGroup>
+    <NavGroup title="Wallpapers">
+      <NavLink href="#fjords" count={21}>
+        Fjords
+      </NavLink>
+      <NavLink href="#forests-after-rain" count={128}>
+        Forests after rain
+      </NavLink>
+    </NavGroup>
+  </Nav>
 </fp-example>
