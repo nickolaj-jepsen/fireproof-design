@@ -52,7 +52,8 @@ reference for everything below.
 - Name props after what the reader sees: `label`, `hint`, `actions`. A boolean is for something that is there or not.
 - `label` always shows. A name that only a screen reader says is `aria-label`, and for a part inside it ends in `Label`:
   `closeLabel`.
-- `className` and `style` go on the outermost element, and the rest on the part people use.
+- `className` and `style` go on the outermost element, and the rest on the part people use. In a row, an item and a tile,
+  that is the `<li>`.
 - One name for one thing, as a prop and as a part: `title` is a heading, `meta` is short facts with an element each, and
   `end` is what stands at the end of a line.
 - Everything that draws a link takes `link?: LinkElement` as its last prop, so that a router can draw it: `link: A = "a"`,
@@ -113,11 +114,13 @@ the reference. `src/astro.ts` has the helpers.
 
 ## Checking it
 
-Run these in `packages/design`. The pictures need Chromium: `nix develop` has it, or set `CHROMIUM` to yours.
+Run these in `packages/design`. The pictures and the tests in a browser need Chromium: `nix develop` has it, or set
+`CHROMIUM` to yours. Without it those tests are skipped, and `pnpm check` still passes.
 
 ```sh
 node scripts/css.ts                                              # types of the class names, after a change to a .module.css
 FP_ONLY=<name> pnpm exec vitest run components astro             # the contract, and Astro against React and the HTML
+node scripts/build.ts && pnpm exec vitest run scripts react      # scripts and state. They test dist/, so build first
 pnpm exec tsc -p . --runExternalCode                             # that flag is for the .astro files
 node scripts/shot.ts <name> --out /tmp/shots                     # pictures in both themes, wide and phone
 node scripts/shot.ts <name> --out /tmp/shots --surface panels --density compact
@@ -126,4 +129,20 @@ node scripts/shot.ts <name> --out /tmp/shots --surface panels --density compact
 `shot.ts` also reports contrast and other accessibility problems, a page that scrolls sideways, and anything that moves
 under the pointer. Look at the pictures: it can't tell whether something looks right.
 
-All of this uses Chromium. After a change to layout, focus or a script, look at the page in Firefox yourself.
+All of this uses Chromium. After a change to layout, focus or a script, look at the page in Firefox yourself. With a script,
+use puppeteer-core and the Firefox you have: Playwright works only with the build made for its own version.
+
+After a change in how the templates look, run `pnpm build` and `pnpm --filter @fireproofed/docs shots` in the root, and
+commit the pictures. The front page of the docs shows them, and no test compares them.
+
+When you are done, run `pnpm check` and `pnpm test:consumers` in the root, as CI does. The second one installs the package
+in 5 small sites, and finds what the workspace hides: a file that is not packed, a script that is lost, styles on a page
+that doesn't use them.
+
+## Releasing
+
+1. Pack it into a site that uses it, such as CADastrophe, and compare its pages with those from before, at 1440px and
+   390px. The checks here can't see what a new rule does to markup that a site wrote itself.
+2. In `CHANGELOG.md`, turn "Unreleased" into the version, set the same version in `package.json`, and commit both.
+3. Push a tag with that version, such as `v0.1.1`. The workflow runs the checks and publishes it. How the first version
+   goes out is in `.github/workflows/publish.yml`.
