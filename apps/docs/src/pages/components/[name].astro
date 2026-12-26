@@ -118,6 +118,11 @@ const looks = [
           <Fact label="Astro and React" mono>
             {component.react.join(", ")}
           </Fact>
+          {component.astro && (
+            <Fact label="Only Astro" mono>
+              {component.astro.join(", ")}
+            </Fact>
+          )}
           <Fact label="Stylesheet" mono>
             {[...(own ? [component.name] : []), ...uses].map((name) => `${name}.css`).join(", ")}
           </Fact>

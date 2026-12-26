@@ -340,7 +340,7 @@ describe.each(names)("%s", async (name) => {
   );
 
   test("has an Astro component for each React one", () => {
-    const parts = contract.react.filter((c) => /^[A-Z]/.test(c));
+    const parts = contract.react.filter((c) => /^[A-Z]/.test(c)).concat(contract.astro ?? []);
     expect(files.map((f) => basename(f, ".astro"))).toEqual(parts.toSorted());
   });
 
@@ -379,7 +379,9 @@ describe.each(names)("%s", async (name) => {
   describe.each(files.map((f) => basename(f, ".astro")))("%s", async (part) => {
     const component = (await components[`../src/components/${name}/${part}.astro`]?.())
       ?.default as never;
-    const Twin = (await react[at(name, "tsx")]?.())?.[part] as ComponentType;
+    // One that only Astro has draws the same as the first one, and brings more with it.
+    const twin = contract.astro?.includes(part) ? contract.react[0] : part;
+    const Twin = (await react[at(name, "tsx")]?.())?.[twin ?? ""] as ComponentType;
     const place = inside[part] ?? ((it) => it);
     const children = childless.has(part) ? undefined : "Words";
     const slots: Record<string, string> = children ? { default: children } : {};

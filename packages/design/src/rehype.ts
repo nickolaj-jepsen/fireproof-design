@@ -12,6 +12,11 @@ export interface RehypeOptions {
   highlight?: Highlight;
   /** The level a `##` gets: 3 under a heading of your own. 2 unless set. */
   level?: 2 | 3 | 4;
+  /**
+   * Gives a link (`href`) or a picture (`src`) another address, such as the page that a `.md` file became. It comes before
+   * anything else looks at the address. Without one in return, the attribute goes away.
+   */
+  urlTransform?: (url: string, key: "href" | "src") => string | null | undefined;
   /** Its own words, for a text in another language. */
   words?: Partial<MarkdownWords>;
 }
@@ -49,7 +54,7 @@ const colored = (lines: readonly (readonly CodeToken[])[]): Node[] =>
   ]);
 
 /** The plugin. Put what comes out in a `fp-prose`. */
-export function rehypeFireproof({ highlight, level = 2, words }: RehypeOptions = {}) {
+export function rehypeFireproof({ highlight, level = 2, urlTransform, words }: RehypeOptions = {}) {
   const say = { ...WORDS, ...words };
 
   const copy = (what: string): Node =>
@@ -116,7 +121,18 @@ export function rehypeFireproof({ highlight, level = 2, words }: RehypeOptions =
     ]);
   }
 
+  function readdress(node: Node): void {
+    for (const key of ["href", "src"] as const) {
+      const url = node.properties?.[key];
+      if (urlTransform && typeof url === "string") {
+        const other = urlTransform(url, key) || undefined;
+        node.properties = { ...node.properties, [key]: other };
+      }
+    }
+  }
+
   function change(node: Node): Node {
+    readdress(node);
     const { tagName = "", properties = {} } = node;
     const depth = /^h([1-6])$/.exec(tagName)?.[1];
     if (depth) node.tagName = `h${Math.min(6, Number(depth) + level - 2)}`;

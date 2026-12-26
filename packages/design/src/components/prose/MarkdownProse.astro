@@ -1,0 +1,26 @@
+---
+/**
+ * `Prose` around a text that `rehypeFireproof` has marked up, with the styles and the script for the code, the tables and
+ * the links in it. In React the components for Markdown bring those.
+ */
+import type { ComponentProps } from "astro/types";
+import "../code/code.module.css";
+import "../command/command.module.css";
+import "../copy/copy.module.css";
+import "../link/link.module.css";
+import "../table/table.module.css";
+import Prose from "./Prose.astro";
+
+export type Props = ComponentProps<typeof Prose>;
+---
+
+<Prose {...Astro.props}>
+  <slot />
+  <script>
+    import { copy } from "../../scripts/copy.ts";
+    import { run } from "../../scripts/run.ts";
+    import { listen } from "../../scripts/say.ts";
+
+    run({ listen, copy });
+  </script>
+</Prose>

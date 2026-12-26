@@ -66,9 +66,27 @@ export default defineConfig({
 });
 ```
 
-The page needs `css/core.css` and `css/prose.css`, and `code.css`, `copy.css`, `command.css`, `table.css`, `link.css` and
-`footnotes.css` for what the text has. `all.css` has them all. Put the text in a `fp-prose`, and [start the scripts](frameworks.md) for the copy button. In
-Astro, [`Prose`](../src/components/prose/prose.md) brings its own stylesheet, but not those of what is in the text.
+In Astro, put the text in a `MarkdownProse`. It is [`Prose`](../src/components/prose/prose.md) with the styles for all of
+this, and the script for the copy button:
+
+```astro
+---
+import MarkdownProse from "@fireproofed/design/astro/MarkdownProse.astro";
+import { render } from "astro:content";
+
+const { Content } = await render(Astro.props.entry);
+---
+
+<MarkdownProse as="article">
+  <Content />
+</MarkdownProse>
+```
+
+For HTML that you have as text, write `<MarkdownProse set:html={html} />`.
+
+Elsewhere, put the text in a `fp-prose`, and [start the scripts](frameworks.md) for the copy button. The page needs
+`css/core.css` and `css/prose.css`, and `code.css`, `copy.css`, `command.css`, `table.css`, `link.css` and `footnotes.css`
+for what the text has. `all.css` has them all.
 
 Code that another plugin has colored before this one keeps its colors, and gets the frame. Some drop the `title` on the way,
 and so does rehype-raw.
@@ -93,14 +111,25 @@ draws the code `async` and put `"use cache"` in it, because Shiki reads the cloc
 
 ## Options
 
-Both take the same ones, and the React one also takes `link`, for the links that stay on the site.
+Both take the first 3.
 
-| Option      | What it does                                                                            |
-| ----------- | --------------------------------------------------------------------------------------- |
-| `highlight` | Colors the code. Without it, the code is plain                                          |
-| `level`     | The level a `##` gets. 3 when the text stands under a heading of the page. 2 unless set |
-| `words`     | "Copy", "Copied" and what a screen reader says, for a text in another language          |
-| `link`      | Draws the links that stay on the site, such as [the one of your router](frameworks.md)  |
+| Option         | What it does                                                                                          |
+| -------------- | ----------------------------------------------------------------------------------------------------- |
+| `highlight`    | Colors the code. Without it, the code is plain                                                        |
+| `level`        | The level a `##` gets. 3 when the text stands under a heading of the page. 2 unless set               |
+| `words`        | "Copy", "Copied" and what a screen reader says, for a text in another language                        |
+| `link`         | Only in React. Draws the links that stay on the site, such as [the one of your router](frameworks.md) |
+| `urlTransform` | Only in the plugin. Gives a link or a picture another address. react-markdown has its own             |
+
+With `urlTransform`, files can link to each other as files, and the site shows them as pages. It gets the address, and `href`
+for a link or `src` for a picture:
+
+```js
+rehypeFireproof({ urlTransform: (url) => url.replace(/^([\w-]+)\.md(?=#|$)/, "/$1/") });
+```
+
+Astro looks for the pictures beside a text before this runs. The file has to be at the address in the text, and the new one
+is for something in `public/` or on another site. Links and pictures written as HTML in the text stay as they are.
 
 ## What to watch for
 

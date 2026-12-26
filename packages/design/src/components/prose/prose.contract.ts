@@ -16,4 +16,5 @@ export default contract({
   },
   uses: ["footnotes"],
   react: ["Prose"],
+  astro: ["MarkdownProse"],
 });

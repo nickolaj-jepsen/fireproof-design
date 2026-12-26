@@ -44,7 +44,7 @@ export function componentMd(c: Component): string {
     c.summary,
     c.guide.trim(),
     "## Markup",
-    `${c.classes.root ? `The class \`fp-${c.name}\` goes on: ${c.element}` : `It is a ${c.element}`}. Astro and React: ${c.react.map((r) => `\`${r}\``).join(", ")}.`,
+    `${c.classes.root ? `The class \`fp-${c.name}\` goes on: ${c.element}` : `It is a ${c.element}`}. Astro and React: ${c.react.map((r) => `\`${r}\``).join(", ")}.${c.astro ? ` Only Astro: ${c.astro.map((a) => `\`${a}\``).join(", ")}.` : ""}`,
     c.uses?.length && `It also needs the stylesheet of ${c.uses.map(link).join(", ")}.`,
     c.scripts?.length &&
       `It needs the shared script \`${c.scripts.join("`, `")}\`, which \`start()\` runs. The Astro component brings it.`,

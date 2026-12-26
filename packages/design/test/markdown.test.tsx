@@ -194,6 +194,36 @@ describe("Markdown", () => {
     expect(rehype("# a\n\n## b\n\n###### c", { level: 4 })).toMatch(/<h3>a.*<h4>b.*<h6>c/s);
   });
 
+  test("a page gives links and pictures other addresses", () => {
+    const seen: string[][] = [];
+    const urlTransform = (url: string, key: string): string | undefined => {
+      seen.push([key, url]);
+      if (url.startsWith("wiki:")) return `https://example.com/${url.slice(5)}`;
+      return url === "secret.md" ? undefined : url.replace(/\.md$/, "/");
+    };
+    const text = "[a](size.md) [b](wiki:pla) [c](secret.md) ![d](part.svg) [e]\n\n[e]: size.md#mm";
+    const html = String(
+      unified()
+        .use(remarkParse)
+        .use(remarkRehype)
+        .use(rehypeFireproof, { urlTransform })
+        .use(rehypeStringify)
+        .processSync(text),
+    );
+    expect(seen).toEqual([
+      ["href", "size.md"],
+      ["href", "wiki:pla"],
+      ["href", "secret.md"],
+      ["src", "part.svg"],
+      ["href", "size.md#mm"],
+    ]);
+    expect(html).toContain('<a href="size/">a</a>');
+    // What it becomes says whether it leaves the site.
+    expect(html).toMatch(/<a href="https:\/\/example.com\/pla" class="fp-link" rel="external">b/);
+    expect(html).toContain("<a>c</a>");
+    expect(html).toContain('<img src="part.svg" alt="d">');
+  });
+
   test("the plugin keeps the colors that another one gave", () => {
     const tree = {
       type: "root",

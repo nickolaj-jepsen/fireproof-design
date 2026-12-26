@@ -1,9 +1,5 @@
 ---
-import "@fireproofed/design/css/code.css";
-import "@fireproofed/design/css/command.css";
-import "@fireproofed/design/css/copy.css";
-import "@fireproofed/design/css/link.css";
-import "@fireproofed/design/css/table.css";
+import MarkdownProse from "@fireproofed/design/astro/MarkdownProse.astro";
 import {
   Contents,
   Intro,
@@ -15,7 +11,6 @@ import {
   PageRail,
   Pager,
   PagerLink,
-  Prose,
 } from "@fireproofed/design/react";
 import Tokens from "../components/Tokens.astro";
 import Site from "../layouts/Site.astro";
@@ -45,7 +40,7 @@ const parts = headings.filter((h) => h.depth === 2);
     <PageMain>
       <Intro title={page.title}>{lead && <Fragment slot="lead" set:html={lead} />}</Intro>
       {parts.length > 5 && <Contents headings={parts} />}
-      <Prose set:html={html} />
+      <MarkdownProse set:html={html} />
       <Tokens page={page.slug} />
       <Pager aria-label="Previous and next">
         {prev && (

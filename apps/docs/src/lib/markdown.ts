@@ -28,36 +28,35 @@ export const highlight = highlighter(
   }),
 );
 
+/** The documents link to each other as files, so that the links also work in an editor. Here they are pages. */
+const PAGES: [file: RegExp, page: string][] = [
+  [/^\.\.\/([\w-]+)\/$/, "/components/"],
+  [/^\.\.\/src\/components\/[\w-]+\/([\w-]+)\.md$/, "/components/"],
+  [/^[./]+\/apps\/docs\/src\/templates\/([\w-]+)\.tsx$/, "/templates/"],
+  [/^(?:(?:\.\.\/)*docs\/)?([\w-]+)\.md$/, "/"],
+];
+function pageOf(address: string): string {
+  const [file = "", place] = address.split("#");
+  for (const [pattern, page] of PAGES) {
+    const name = pattern.exec(file)?.[1];
+    if (name) return `${url(`${page}${name}/`)}${place ? `#${place}` : ""}`;
+  }
+  return address;
+}
+
 const processor = await createMarkdownProcessor({
   gfm: true,
   smartypants: { quotes: true, dashes: false, ellipses: false, backticks: false },
   syntaxHighlight: false,
-  rehypePlugins: [[rehypeFireproof, { highlight }]],
+  rehypePlugins: [[rehypeFireproof, { highlight, urlTransform: pageOf }]],
 });
-
-/** The documents link to each other as files, so that the links also work in an editor. Here they are pages. */
-const links = (text: string): string =>
-  text
-    .replaceAll(/\]\(\.\.\/([\w-]+)\/\)/g, (_, name: string) => `](${url(`/components/${name}/`)})`)
-    .replaceAll(
-      /\]\(\.\.\/src\/components\/[\w-]+\/([\w-]+)\.md\)/g,
-      (_, name: string) => `](${url(`/components/${name}/`)})`,
-    )
-    .replaceAll(
-      /\]\([./]+\/apps\/docs\/src\/templates\/([\w-]+)\.tsx\)/g,
-      (_, name: string) => `](${url(`/templates/${name}/`)})`,
-    )
-    .replaceAll(
-      /\]\((?:(?:\.\.\/)*docs\/)?([\w-]+)\.md\)/g,
-      (_, name: string) => `](${url(`/${name}/`)})`,
-    );
 
 export interface Rendered {
   html: string;
   headings: { depth: number; slug: string; text: string }[];
 }
 export async function markdown(text: string): Promise<Rendered> {
-  const { code, metadata } = await processor.render(links(text));
+  const { code, metadata } = await processor.render(text);
   return {
     // A line can break after a hyphen, which would leave the "--" of a property at the end of it.
     html: code.replaceAll(/<code>(--[\w-]{1,30})<\/code>/g, '<code class="docs-word">$1</code>'),

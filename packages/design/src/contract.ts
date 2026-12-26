@@ -41,8 +41,10 @@ export interface Contract {
   uses?: readonly string[];
   /** The shared scripts it needs. Everything else about it works without script. */
   scripts?: readonly string[];
-  /** The React components it exports. */
+  /** The React components it exports. Astro has the same ones. */
   react: readonly string[];
+  /** Astro components that React has no need for. */
+  astro?: readonly string[];
 }
 
 export interface Example {

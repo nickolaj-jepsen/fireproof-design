@@ -41,13 +41,14 @@ makes. In Astro it comes along.
 
 ## From Markdown
 
-In Astro, put the `<Content />` of an entry in it, or HTML that you have as text:
+In Astro, use `MarkdownProse` around the `<Content />` of an entry, or give it the HTML that you have as text:
 
 ```astro
-<Prose as="article">
+<MarkdownProse as="article">
   <Content />
-</Prose>
-<Prose size="small">
-  <Fragment set:html={html} />
-</Prose>
+</MarkdownProse>
+<MarkdownProse size="small" set:html={html} />
 ```
+
+It is `Prose` with the styles and the script for what [`rehypeFireproof`](../../../docs/markdown.md) makes of the code, the
+tables and the links. `Prose` by itself is enough for text without any. In React the components for Markdown bring them.
