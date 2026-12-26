@@ -1,0 +1,14 @@
+---
+/** Blocks under each other, where nothing around them sets the space. */
+import type { HTMLAttributes } from "astro/types";
+import { classes } from "../../astro.ts";
+import "./stack.module.css";
+
+export type Props = HTMLAttributes<"div">;
+
+const { slot: _, class: more, ...rest } = Astro.props;
+---
+
+<div {...rest} class={classes("fp-stack", more)}>
+  <slot />
+</div>

@@ -146,5 +146,6 @@ export const others: Record<string, Record<string, unknown>[]> = {
     { caption: undefined, "aria-label": "Sizes", minWidth: "30rem" },
     { "aria-label": "All" },
   ],
+  Row: [{ gap: "tight" }, { gap: "wide" }],
   Section: [{ count: 0, level: 3 }],
 };

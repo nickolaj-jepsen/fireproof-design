@@ -1,0 +1,38 @@
+---
+import Button from "../button/Button.astro";
+import CopyButton from "../copy/CopyButton.astro";
+import Input from "../input/Input.astro";
+import State from "../state/State.astro";
+import Row from "./Row.astro";
+---
+
+<fp-example name="Buttons">
+  <Row>
+    <Button variant="primary">Start printing</Button>
+    <Button>Preview</Button>
+  </Row>
+</fp-example>
+
+<fp-example name="A field and its button">
+  <Row>
+    <Input aria-label="Add a tag" name="tag" value="kitchen" />
+    <Button>Add</Button>
+  </Row>
+</fp-example>
+
+<fp-example name="Without frames">
+  <Row gap="wide">
+    <State state="running">In progress</State>
+    <State>PLA</State>
+    <Button variant="underline">Stop</Button>
+  </Row>
+</fp-example>
+
+<fp-example name="With an icon button">
+  <Row gap="tight">
+    <code>#CF6A4C</code>
+    <CopyButton variant="icon" value="#CF6A4C">
+      Copy the accent
+    </CopyButton>
+  </Row>
+</fp-example>

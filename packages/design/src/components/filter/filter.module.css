@@ -10,9 +10,10 @@
     grid-template-columns: minmax(0, 1fr);
   }
 
-  /* What it searches. Without script the filter is not there, and neither is its space. */
+  /* What it searches, but not what is beside it in a row. Without script the filter is not there, and neither is its
+     space. */
   @media not (scripting: none) {
-    & + * {
+    :where(:not([class~="fp-row"])) > & + * {
       margin-block-start: var(--fp-space-3);
     }
   }

@@ -1,0 +1,18 @@
+---
+/** Small things side by side. What doesn't fit goes to the next line. */
+import type { HTMLAttributes } from "astro/types";
+import { classes } from "../../astro.ts";
+import { unless } from "../../attributes.ts";
+import "./row.module.css";
+
+export interface Props extends HTMLAttributes<"div"> {
+  /** `tight` for icons and what they belong to, `wide` for things without a frame, such as states and links. */
+  gap?: "tight" | "regular" | "wide" | undefined;
+}
+
+const { gap, slot: _, class: more, ...rest } = Astro.props;
+---
+
+<div {...rest} class={classes("fp-row", more)} data-gap={unless("regular", gap)}>
+  <slot />
+</div>

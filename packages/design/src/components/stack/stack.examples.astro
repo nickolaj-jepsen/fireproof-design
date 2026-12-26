@@ -1,0 +1,43 @@
+---
+import Button from "../button/Button.astro";
+import Command from "../command/Command.astro";
+import Fact from "../facts/Fact.astro";
+import Facts from "../facts/Facts.astro";
+import FieldActions from "../field/FieldActions.astro";
+import FieldGroup from "../field/FieldGroup.astro";
+import Input from "../input/Input.astro";
+import Notice from "../notice/Notice.astro";
+import Stack from "./Stack.astro";
+---
+
+<fp-example name="In a form">
+  <form action="#saved">
+    <Stack>
+      <Notice>
+        <p>The new name is used from the next print on.</p>
+      </Notice>
+      <FieldGroup>
+        <Input id="part" label="Name" name="part" value="Bag comb" />
+        <Input id="folder" label="Folder" name="folder" value="parts/bag-comb" />
+      </FieldGroup>
+      <FieldActions>
+        <Button type="submit" variant="primary">
+          Save
+        </Button>
+        <Button type="reset">Undo changes</Button>
+      </FieldActions>
+    </Stack>
+  </form>
+</fp-example>
+
+<fp-example name="Blocks that belong together">
+  <Stack>
+    <Command command="nix run nixpkgs#ember" />
+    <Facts>
+      <Fact label="Version" mono>
+        2.1.0
+      </Fact>
+      <Fact label="Works on">Linux and macOS</Fact>
+    </Facts>
+  </Stack>
+</fp-example>

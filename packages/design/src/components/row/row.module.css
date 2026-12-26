@@ -1,0 +1,33 @@
+/* What doesn't fit goes to the next line, on the same edge. */
+.root {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--fp-space-3);
+  font-size: var(--fp-size-ui);
+  line-height: var(--fp-line-ui);
+
+  /* What stands with a drawing is on its middle. */
+  &[data-gap="tight"] {
+    align-items: center;
+    gap: var(--fp-space-2);
+  }
+  /* Only space sets these apart, so it takes more of it. */
+  &[data-gap="wide"] {
+    gap: var(--fp-space-3) var(--fp-space-5);
+  }
+
+  /* Neither has a baseline. */
+  & > :is([data-variant="icon"], [class~="fp-slider"]) {
+    align-self: center;
+  }
+  /* Controls share the room that is left. By itself, each would ask for the whole line, however short the answer. */
+  & > :is([class~="fp-input"], [class~="fp-select"]) {
+    flex: 1 1 8rem;
+    max-width: 20rem;
+  }
+}
+/* A long value without spaces breaks, and doesn't push the page wider. */
+:where(.root > *) {
+  min-width: 0;
+}

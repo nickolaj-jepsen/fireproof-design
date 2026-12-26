@@ -1,0 +1,5 @@
+/* Without weight, so that a block with a margin of its own keeps it. What isn't drawn doesn't count, such as a hidden
+   input at the start of a form. */
+:where(.root > :not([hidden], [type="hidden"], script, style, template) ~ *) {
+  margin-block-start: var(--fp-space-5);
+}
