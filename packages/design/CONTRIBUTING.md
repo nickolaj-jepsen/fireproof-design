@@ -128,6 +128,9 @@ node scripts/build.ts && pnpm exec vitest run scripts react      # scripts and s
 pnpm exec tsc -p . --runExternalCode                             # that flag is for the .astro files
 node scripts/shot.ts <name> --out /tmp/shots                     # pictures in both themes, wide and phone
 node scripts/shot.ts <name> --out /tmp/shots --surface panels --density compact
+node scripts/shot.ts <name> --check --rtl --forced-colors --contrast --zoom 200 --width 1280
+node scripts/shot.ts <name> --check --compare /tmp/baseline      # compare against baseline screenshots
+BROWSER=firefox node scripts/shot.ts <name> --check              # also accepts webkit
 ```
 
 `shot.ts` also reports contrast and other accessibility problems, a page that scrolls sideways, and anything that moves

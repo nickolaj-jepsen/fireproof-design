@@ -1,8 +1,8 @@
 /** A page in a real browser, with the stylesheets and scripts of `dist`. */
 import { readFileSync } from "node:fs";
 import { extname, join } from "node:path";
-import { type Browser, chromium, type Page } from "playwright-core";
-import { CHROMIUM } from "../scripts/chromium.ts";
+import type { Browser, Page } from "playwright-core";
+import { BROWSER_ENGINE, launchBrowser } from "../scripts/chromium.ts";
 import { themeInit } from "../src/scripts/theme.ts";
 
 const DIST = join(import.meta.dirname, "../dist");
@@ -15,7 +15,7 @@ const TYPES: Record<string, string> = {
 
 /** A browser that has opened a page before, so the first test doesn't wait for that. */
 export async function launch(): Promise<Browser> {
-  const browser = await chromium.launch({ executablePath: CHROMIUM, timeout: 30_000 });
+  const browser = await launchBrowser();
   const page = await browser.newPage();
   await page.close();
   return browser;
@@ -36,7 +36,9 @@ export async function openPage(
   body: string,
   { path = "/", head = "", script = "/scripts/auto.js", files = {} }: Options = {},
 ): Promise<Page> {
-  const context = await browser.newContext({ permissions: ["clipboard-read", "clipboard-write"] });
+  const context = await browser.newContext(
+    BROWSER_ENGINE === "chromium" ? { permissions: ["clipboard-read", "clipboard-write"] } : {},
+  );
   const page = await context.newPage();
   page.setDefaultTimeout(3000);
   await page.route(`${SITE}/**`, (route) => {

@@ -811,4 +811,84 @@ ${["one", "two", "three"].map((id) => `<li><a class="fp-contents-link" href="#${
     await page.getByRole("link", { name: "three" }).click();
     await expect.poll(marked).toEqual(["three"]);
   });
+
+  test("the scripts share one MutationObserver, and tabs clone rich titles safely", async () => {
+    const page = await open(
+      `<div class="fp-tabs" role="group" aria-label="Install with" data-fp-tabs>
+<div class="fp-tabs-list"></div>
+<section class="fp-tabs-panel" id="nix"><h3 class="fp-tabs-title">Use <code>nix</code></h3><p>First</p></section>
+<section class="fp-tabs-panel" id="npm"><h3 class="fp-tabs-title">Use <code>npm</code></h3><p>Second</p></section>
+</div><p id="other">Hello</p>`,
+    );
+    const entries = await page.evaluate(() => {
+      const hub = (document as unknown as Record<symbol, { entries: unknown[] }>)[
+        Symbol.for("fireproof.observe")
+      ];
+      return hub?.entries.length ?? 0;
+    });
+    expect(entries).toBe(5);
+    expect(await page.locator('[role="tab"] code').allInnerTexts()).toEqual(["nix", "npm"]);
+    await page.evaluate(() => {
+      document.getElementById("other")!.textContent = "Updated";
+    });
+    expect(await page.getByRole("tab", { selected: true }).innerText()).toBe("Use nix");
+  });
+
+  describe("accessibility tree", () => {
+    test("tabs expose tablist, selected state, and active panel", async () => {
+      const page = await open(await example("tabs", "Parts of one thing"));
+      const snapshot = () => page.locator(".fp-tabs").ariaSnapshot();
+      expect(await snapshot()).toContain('tablist "Bag comb"');
+      expect(await snapshot()).toContain('tab "About" [selected]');
+      expect(await snapshot()).toContain('tabpanel "About"');
+      expect(await snapshot()).not.toContain('tabpanel "Files"');
+      await page.getByRole("tab", { name: "About" }).focus();
+      await page.keyboard.press("ArrowRight");
+      expect(await snapshot()).toContain('tab "Files" [selected]');
+      expect(await snapshot()).toContain('tabpanel "Files"');
+      expect(await snapshot()).not.toContain('tabpanel "About"');
+    });
+
+    test("dialog exposes its title and actions while open", async () => {
+      const page = await open(await example("dialog", "A question"));
+      expect(await page.locator("body").ariaSnapshot()).not.toContain("dialog ");
+      await page.getByRole("button", { name: "Delete 3 recordings" }).click();
+      const openTree = await page.getByRole("dialog").ariaSnapshot();
+      expect(openTree).toContain('heading "Delete 3 recordings?"');
+      expect(openTree).toContain('button "Close"');
+      expect(openTree).toContain('button "Keep them"');
+      await page.keyboard.press("Escape");
+      expect(await page.locator("body").ariaSnapshot()).not.toContain("dialog ");
+    });
+
+    test("menu, switch, slider, and theme picker expose roles and states", async () => {
+      const page = await open(
+        `${await example("menu", "Actions for one thing")}
+${await example("switch", "In a page of settings")}
+${await example("slider", "With its value")}
+${await example("theme", "System, light or dark")}`,
+      );
+      await page.getByRole("button", { name: "Actions" }).first().click();
+      const menuTree = await page.locator(".fp-menu:popover-open").ariaSnapshot();
+      expect(menuTree).toContain("list:");
+      expect(menuTree).toContain("button");
+      await page.keyboard.press("Escape");
+
+      const firstSwitch = page.getByRole("switch").first();
+      const wasChecked = await firstSwitch.isChecked();
+      await firstSwitch.click();
+      expect(await firstSwitch.ariaSnapshot()).toContain(wasChecked ? "switch" : "[checked]");
+
+      const slider = page.getByRole("slider", { name: "Layer height" });
+      expect(await slider.getAttribute("aria-valuetext")).toBe("0.20 mm");
+
+      const themeTree = await page.locator("[data-fp-theme]").ariaSnapshot();
+      expect(themeTree).toContain('radiogroup "Theme"');
+      expect(themeTree).toContain('radio "System" [checked]');
+      await page.getByRole("radio", { name: "Dark" }).check();
+      expect(await page.locator("[data-fp-theme]").ariaSnapshot()).toContain(
+        'radio "Dark" [checked]',
+      );
+    });
+  });
 });

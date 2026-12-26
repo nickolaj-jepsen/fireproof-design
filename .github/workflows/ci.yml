@@ -28,7 +28,33 @@ jobs:
       - uses: ./.github/actions/setup
       - run: pnpm check
       - name: Draw every component and check it
-        run: pnpm --filter @fireproofed/design shot --check
+        run: |
+          pnpm --filter @fireproofed/design shot --check --width 1280,390,320
+          pnpm --filter @fireproofed/design shot --check --density compact --surface panels
+          pnpm --filter @fireproofed/design shot --check --rtl --width 1280,390
+          pnpm --filter @fireproofed/design shot --check --forced-colors --width 1280
+          pnpm --filter @fireproofed/design shot --check --contrast --width 1280
+          pnpm --filter @fireproofed/design shot --check --width 1280 --zoom 200
+
+  browsers:
+    name: Check components in Firefox and WebKit
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [firefox, webkit]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+      - name: Install Playwright ${{ matrix.browser }}
+        run: pnpm --filter @fireproofed/design exec playwright-core install --with-deps ${{ matrix.browser }}
+      - name: Draw every component and check it in ${{ matrix.browser }}
+        env:
+          BROWSER: ${{ matrix.browser }}
+        run: pnpm --filter @fireproofed/design shot --check --width 1280,390
 
   consumers:
     name: Install the package in Vite, Astro and Next

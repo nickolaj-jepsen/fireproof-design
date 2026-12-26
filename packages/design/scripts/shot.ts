@@ -4,16 +4,17 @@
  * src/, so nothing has to be built first.
  *
  *   node scripts/shot.ts button state --out /tmp/shots --width 1280,390 --density compact --surface panels
+ *   node scripts/shot.ts --check --rtl --forced-colors --contrast --zoom 200 --width 320
+ *   node scripts/shot.ts --out /tmp/shots --compare /tmp/baseline
  *
- * CHROMIUM names the browser; without it, `chromium` on the PATH.
+ * BROWSER selects chromium (default), firefox, or webkit. CHROMIUM names the Chromium binary.
  */
-import { globSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, globSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { basename, join, resolve } from "node:path";
 import { parseArgs } from "node:util";
-import { chromium } from "playwright-core";
 import { build, createServer } from "vite";
 import type { Contract, Example } from "../src/contract.ts";
-import { CHROMIUM } from "./chromium.ts";
+import { launchBrowser } from "./chromium.ts";
 import { className, sheet } from "./css.ts";
 import { tokensCss } from "./tokens.ts";
 
@@ -26,6 +27,18 @@ const { values, positionals } = parseArgs({
     density: { type: "string" },
     surface: { type: "string" },
     focus: { type: "string" },
+    /** Render pages right-to-left (`dir="rtl"`). */
+    rtl: { type: "boolean", default: false },
+    /** Emulate Windows high contrast (`forced-colors: active`). */
+    "forced-colors": { type: "boolean", default: false },
+    /** Emulate `prefers-reduced-motion: reduce`. */
+    "reduced-motion": { type: "boolean", default: false },
+    /** Emulate `prefers-contrast: more`. */
+    contrast: { type: "boolean", default: false },
+    /** Root text zoom percentage, such as `200` for WCAG 200% text resize. */
+    zoom: { type: "string" },
+    /** Compare rendered screenshots against a baseline directory. */
+    compare: { type: "string" },
     /** How many pages to look at together. */
     jobs: { type: "string", default: "3" },
     /** Leave the pictures out and only check. */
@@ -110,15 +123,18 @@ const page = (contract: Contract, list: Example[]): string => {
         return `<h2 style="font:400 12px/20px sans-serif;opacity:.7;margin:32px 0 12px">${e.name}</h2><div${frame}>${inside}</div>`;
       })
       .join("")}</section>`;
-  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>${contract.title}</title>
+  const dir = values.rtl ? ' dir="rtl"' : "";
+  const zoom = values.zoom ? `html{font-size:${Number(values.zoom)}%}` : "";
+  return `<!doctype html><html lang="en"${dir}><head><meta charset="utf-8"><title>${contract.title}</title>
 <meta name="viewport" content="width=device-width"><style>${styles}</style>
-<style>body{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,560px),1fr))}${PLACES}</style></head>
+<style>${zoom}body{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,560px),1fr))}${PLACES}</style></head>
 <body>${specimen("dark")}${specimen("light")}<script>${script}</script></body></html>`;
 };
 
-const browser = await chromium.launch({ executablePath: CHROMIUM });
+const browser = await launchBrowser();
 const axe = readFileSync(join(ROOT, "node_modules/axe-core/axe.min.js"), "utf8");
 const out = resolve(values.out);
+const baseline = values.compare ? resolve(values.compare) : undefined;
 mkdirSync(out, { recursive: true });
 /** axe rules about a whole page. This one is made of fragments. */
 const WHOLE_PAGE = [
@@ -140,17 +156,91 @@ const report = (name: string, width: number, text: string): void => {
   console.log(`${name} at ${width}: ${text}`);
 };
 
+/** Compares two PNG buffers in the browser and returns the fraction of pixels that differ, or a size mismatch. */
+async function diffPng(
+  tab: Awaited<ReturnType<typeof browser.newPage>>,
+  actual: Buffer,
+  expected: Buffer,
+): Promise<{ mismatch?: string; ratio: number }> {
+  if (actual.equals(expected)) return { ratio: 0 };
+  return tab.evaluate(
+    async ([a, b]) => {
+      const load = (src: string) =>
+        new Promise<HTMLImageElement>((ok, fail) => {
+          const img = new Image();
+          img.onload = () => ok(img);
+          img.onerror = fail;
+          img.src = src;
+        });
+      const [ia, ib] = await Promise.all([load(a), load(b)]);
+      if (ia.width !== ib.width || ia.height !== ib.height)
+        return { mismatch: `${ia.width}x${ia.height} vs ${ib.width}x${ib.height}`, ratio: 1 };
+      const draw = (img: HTMLImageElement) => {
+        const canvas = document.createElement("canvas");
+        canvas.width = img.width;
+        canvas.height = img.height;
+        const ctx = canvas.getContext("2d")!;
+        ctx.drawImage(img, 0, 0);
+        return ctx.getImageData(0, 0, img.width, img.height).data;
+      };
+      const [da, db] = [draw(ia), draw(ib)];
+      let changed = 0;
+      for (let i = 0; i < da.length; i += 4) {
+        if (
+          Math.abs((da[i] ?? 0) - (db[i] ?? 0)) > 2 ||
+          Math.abs((da[i + 1] ?? 0) - (db[i + 1] ?? 0)) > 2 ||
+          Math.abs((da[i + 2] ?? 0) - (db[i + 2] ?? 0)) > 2 ||
+          Math.abs((da[i + 3] ?? 0) - (db[i + 3] ?? 0)) > 2
+        )
+          changed += 1;
+      }
+      return { ratio: changed / (ia.width * ia.height) };
+    },
+    [
+      `data:image/png;base64,${actual.toString("base64")}`,
+      `data:image/png;base64,${expected.toString("base64")}`,
+    ] as const,
+  );
+}
+
 /** One component at one width: a picture, then the checks. */
 async function look(name: string, width: number, file: string): Promise<void> {
-  const tab = await browser.newPage({ viewport: { width, height: 900 } });
+  const tab = await browser.newPage({
+    viewport: { width, height: 900 },
+    ...(values["forced-colors"] && { forcedColors: "active" }),
+    ...(values["reduced-motion"] && { reducedMotion: "reduce" }),
+    ...(values.contrast && { contrast: "more" }),
+  });
   tab.on("pageerror", (e) => report(name, width, e.message));
   await tab.goto(`file://${file}`);
   await tab.evaluate(() => document.fonts.ready);
-  if (!values.check) {
-    const suffix = [width, values.density, values.surface, values.focus].filter(Boolean).join("-");
-    const target = join(out, `${name}-${suffix}.png`);
-    await tab.locator("body").screenshot({ path: target });
-    console.log(target);
+  if (!values.check || baseline) {
+    const suffix = [
+      width,
+      values.density,
+      values.surface,
+      values.focus,
+      values.rtl && "rtl",
+      values["forced-colors"] && "forced",
+      values.contrast && "contrast",
+      values.zoom && `zoom${values.zoom}`,
+    ]
+      .filter(Boolean)
+      .join("-");
+    const fileName = `${name}-${suffix}.png`;
+    const target = join(out, fileName);
+    const png = await tab.locator("body").screenshot(values.check ? undefined : { path: target });
+    if (!values.check) console.log(target);
+    if (baseline) {
+      const ref = join(baseline, fileName);
+      if (!existsSync(ref)) report(name, width, `no baseline screenshot at ${ref}`);
+      else {
+        const diff = await diffPng(tab, png, readFileSync(ref));
+        if (diff.mismatch) report(name, width, `screenshot size changed: ${diff.mismatch}`);
+        else if (diff.ratio > 0.001)
+          report(name, width, `screenshot differs by ${(diff.ratio * 100).toFixed(2)}% of pixels`);
+      }
+    }
   }
   const wide = await tab.evaluate(
     () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
@@ -158,13 +248,15 @@ async function look(name: string, width: number, file: string): Promise<void> {
   if (wide > 0) report(name, width, `the page scrolls ${wide}px sideways`);
 
   await tab.evaluate(axe);
+  // Under forced-colors, Chromium paints system colors while getComputedStyle still reports author text color.
+  const off = values["forced-colors"] ? [...WHOLE_PAGE, "color-contrast"] : WHOLE_PAGE;
   const { violations } = await tab.evaluate(
-    (off) =>
+    (disabled) =>
       // @ts-expect-error axe comes from the script above
       window.axe.run(document, {
-        rules: Object.fromEntries(off.map((id) => [id, { enabled: false }])),
+        rules: Object.fromEntries(disabled.map((id) => [id, { enabled: false }])),
       }),
-    WHOLE_PAGE,
+    off,
   );
   for (const v of violations)
     for (const n of v.nodes.slice(0, 4))
