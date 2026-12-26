@@ -13,6 +13,16 @@ const themes = ["light", "dark"] as const;
 const roles = await Promise.all(
   tokens.roles.map(async (r) => ({ ...r, about: await inline(r.description) })),
 );
+const accentRole = (name: string) => tokens.roles.find((r) => r.name === name)!;
+const accents = [
+  {
+    name: "ember (default)",
+    accent: accentRole("accent").value.light,
+    hover: accentRole("accent-hover").value.light,
+    ink: accentRole("accent-ink").value,
+  },
+  ...tokens.accents,
+];
 const starting = (...prefixes: string[]) =>
   tokens.scale.filter((t) => prefixes.some((p) => t.property.startsWith(p)));
 const spaces = starting("--fp-space-");
@@ -23,35 +33,73 @@ const px = (rem = "0") => (rem.endsWith("rem") ? `${Number.parseFloat(rem) * 16}
 ---
 
 {page === "color" && (
-  <Section id="roles" title="All roles" count={roles.length}>
-    <Table aria-labelledby="roles-title" minWidth="42rem">
-      <thead>
-        <tr>
-          <th scope="col">Role</th>
-          <th scope="col">Light</th>
-          <th scope="col">Dark</th>
-          <th scope="col">For</th>
-        </tr>
-      </thead>
-      <tbody>
-        {roles.map((r) => (
+  <>
+    <Section id="accents" title="Accent presets" count={accents.length}>
+      <Table aria-labelledby="accents-title" minWidth="38rem">
+        <thead>
           <tr>
-            <th scope="row">
-              <code>{r.name}</code>
-            </th>
-            {themes.map((theme) => (
+            <th scope="col">Preset</th>
+            <th scope="col">Fill</th>
+            <th scope="col">Light ink</th>
+            <th scope="col">Dark ink</th>
+          </tr>
+        </thead>
+        <tbody>
+          {accents.map((a) => (
+            <tr>
+              <th scope="row">
+                <code>{a.name}</code>
+              </th>
               <td>
-                <code class="docs-swatch" style={`--swatch:${r.value[theme]}`}>
-                  {r.value[theme]}
+                <code class="docs-swatch" style={`--swatch:${a.accent}`}>
+                  {a.accent}
                 </code>
               </td>
-            ))}
-            <td set:html={r.about} />
+              <td>
+                <code class="docs-swatch" style={`--swatch:${a.ink.light}`}>
+                  {a.ink.light}
+                </code>
+              </td>
+              <td>
+                <code class="docs-swatch" style={`--swatch:${a.ink.dark}`}>
+                  {a.ink.dark}
+                </code>
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </Table>
+    </Section>
+    <Section id="roles" title="All roles" count={roles.length}>
+      <Table aria-labelledby="roles-title" minWidth="42rem">
+        <thead>
+          <tr>
+            <th scope="col">Role</th>
+            <th scope="col">Light</th>
+            <th scope="col">Dark</th>
+            <th scope="col">For</th>
           </tr>
-        ))}
-      </tbody>
-    </Table>
-  </Section>
+        </thead>
+        <tbody>
+          {roles.map((r) => (
+            <tr>
+              <th scope="row">
+                <code>{r.name}</code>
+              </th>
+              {themes.map((theme) => (
+                <td>
+                  <code class="docs-swatch" style={`--swatch:${r.value[theme]}`}>
+                    {r.value[theme]}
+                  </code>
+                </td>
+              ))}
+              <td set:html={r.about} />
+            </tr>
+          ))}
+        </tbody>
+      </Table>
+    </Section>
+  </>
 )}
 
 {page === "type" && (

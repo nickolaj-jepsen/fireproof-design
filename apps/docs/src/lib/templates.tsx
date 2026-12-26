@@ -13,6 +13,8 @@ import NotFoundPage from "../templates/not-found.tsx";
 import notFoundSource from "../templates/not-found.tsx?raw";
 import SettingsPage from "../templates/settings.tsx";
 import settingsSource from "../templates/settings.tsx?raw";
+import WorkspacePage from "../templates/workspace.tsx";
+import workspaceSource from "../templates/workspace.tsx?raw";
 import { url } from "./markdown.ts";
 
 export interface Template {
@@ -22,6 +24,9 @@ export interface Template {
   summary: string;
   /** What to keep when it becomes a page of your own. */
   notes: string[];
+  surface?: "panels";
+  density?: "compact";
+  accent?: "teal" | "slate" | "plum" | "moss";
   Page: ComponentType;
   source: string;
 }
@@ -76,6 +81,21 @@ export const templates: Template[] = [
     source: settingsSource,
   },
   {
+    slug: "workspace",
+    title: "Workspace",
+    summary: "Packs a sidebar, a live list and a detail pane into one window.",
+    notes: [
+      'Set `data-surface="panels"` and `data-density="compact"` on `html`, and optionally a `data-accent` preset for the tool\'s own color.',
+      "With `fill`, each panel scrolls on its own and `height` leaves room for the masthead above.",
+      "Use tinted states when status is what people scan for first, and keep one primary action in the detail pane.",
+    ],
+    surface: "panels",
+    density: "compact",
+    accent: "teal",
+    Page: WorkspacePage,
+    source: workspaceSource,
+  },
+  {
     slug: "not-found",
     title: "Not found",
     summary: "Says that a page is not here, and shows the way on.",
@@ -98,8 +118,16 @@ export async function html(t: Template): Promise<string> {
   const body = markup(t);
   // The theme has to be set before the page is drawn.
   const theme = body.includes("data-fp-theme") ? `<script>${themeInit}</script>\n` : "";
+  const attrs = [
+    'lang="en"',
+    t.surface && `data-surface="${t.surface}"`,
+    t.density && `data-density="${t.density}"`,
+    t.accent && `data-accent="${t.accent}"`,
+  ]
+    .filter(Boolean)
+    .join(" ");
   const page = `<!doctype html>
-<html lang="en">
+<html ${attrs}>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">

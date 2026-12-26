@@ -21,8 +21,9 @@ Each is a pair, `--fp-size-ui` and `--fp-line-ui`. Use both, or the rhythm break
 
 ## Rules
 
-- **A heading is stronger by size and weight,** never by color or capitals.
+- **A heading is stronger by size and weight,** never by color or capitals. Page titles and section heads use `--fp-weight-display` (`550`) with slight negative tracking (`--fp-track-h1`, `--fp-track-title`, `--fp-track-h2`) so the optical size carries the form.
 - **Keep reading text within `--fp-measure`,** 42rem. Longer lines are hard to follow back.
+- **Use italic for quotes, captions and credits,** not for whole sections of UI.
 - **Mono in a sentence is made a little smaller** by the base styles, so both faces look the same height.
 - **Numbers in a column are mono**, lined up on the right.
 - **Don't use small caps or all capitals.** They are harder to read, and the size already says it's a label.

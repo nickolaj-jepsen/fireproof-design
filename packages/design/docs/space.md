@@ -56,6 +56,7 @@ the page. [Page](../src/components/page/page.md) puts them together.
 
 ## Motion
 
-Only colors fade, in 120ms. Nothing slides, grows or bounces. The one thing that moves is the bar of a
-[progress](../src/components/progress/progress.md) that doesn't know how far it is, and it stands still for people who ask
-for less motion.
+Colors fade in 120ms, and press states change at once with no delay. Nothing grows, lifts or bounces. A
+[switch](../src/components/switch/switch.md) slides its knob inside its own track, and a
+[progress](../src/components/progress/progress.md) bar or busy [button](../src/components/button/button.md) moves its
+dashes. All of them stand still for people who ask for less motion.

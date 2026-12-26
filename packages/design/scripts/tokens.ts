@@ -269,7 +269,10 @@ export function failures(list: Role[] = roles()): string[] {
     ] as const) {
       for (const t of THEMES) {
         const r = contrast(onAccent.value[t], fill);
-        if (r < 4.5) out.push(`accent=${preset.name} text-on-accent on ${label} is ${r.toFixed(2)}:1 in ${t}, and needs 4.5:1`);
+        if (r < 4.5)
+          out.push(
+            `accent=${preset.name} text-on-accent on ${label} is ${r.toFixed(2)}:1 in ${t}, and needs 4.5:1`,
+          );
       }
     }
     for (const t of THEMES) {
@@ -278,10 +281,16 @@ export function failures(list: Role[] = roles()): string[] {
         ["bg-raised", raised.value[t]],
       ] as const) {
         const r = contrast(preset.accent, col);
-        if (r < 3) out.push(`accent=${preset.name} accent on ${surface} is ${r.toFixed(2)}:1 in ${t}, and needs 3:1`);
+        if (r < 3)
+          out.push(
+            `accent=${preset.name} accent on ${surface} is ${r.toFixed(2)}:1 in ${t}, and needs 3:1`,
+          );
       }
       const inkR = contrast(preset.ink[t], bg.value[t]);
-      if (inkR < 4.5) out.push(`accent=${preset.name} accent-ink on bg is ${inkR.toFixed(2)}:1 in ${t}, and needs 4.5:1`);
+      if (inkR < 4.5)
+        out.push(
+          `accent=${preset.name} accent-ink on bg is ${inkR.toFixed(2)}:1 in ${t}, and needs 4.5:1`,
+        );
     }
     return out;
   });

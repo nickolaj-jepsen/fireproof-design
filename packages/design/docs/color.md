@@ -14,6 +14,8 @@ pictures and charts.
 | What supports it              | `text-soft`                                                    |
 | Counts and dates              | `text-quiet`                                                   |
 | Under everything              | `bg`                                                           |
+| Cards, code blocks and fields | `bg-raised`                                                    |
+| Dialogs, menus and pickers    | `bg-overlay`                                                   |
 | Hover, the current row        | `bg-fill`                                                      |
 | Between rows                  | `rule`                                                         |
 | Under a head, around a dialog | `rule-strong`                                                  |
@@ -26,7 +28,17 @@ the site. Links are text-colored with a gray
 underline, and the focus ring is black or white, so the accent keeps its meaning.
 
 - **Lines and words** use `accent-ink`. In light it's a darker shade, because the original is too pale on paper.
-- **Fills** use `accent` with `text-on-accent`, the same in both themes.
+- **Fills** use `accent` with `text-on-accent`, the same in both themes, with `accent-hover` under the pointer and `accent-active` while pressed.
+
+### Other accents
+
+A site can carry its own accent with `data-accent` on `html` or any part of a page. 4 Flexoki presets come with `tokens.css`, each checked to 4.5:1 in both themes: `teal`, `slate`, `plum` and `moss`.
+
+```html
+<html lang="en" data-accent="teal">
+```
+
+To use another color, override `--fp-accent`, `--fp-accent-hover`, `--fp-accent-active` and `--fp-accent-ink` in your own stylesheet and keep `--fp-text-on-accent` readable on all 3 fills.
 
 ## States
 
