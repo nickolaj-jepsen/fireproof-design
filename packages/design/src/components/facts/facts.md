@@ -12,6 +12,10 @@ use a [table](../table/). For settings that can be changed, use a [field](../fie
 - **Set `labelWidth`, or `--fp-facts-label`, when all the labels are short.** The values then stand closer to them.
 - **Don't repeat what the page already shows**, such as the name in the title.
 
+## More than one value
+
+Short ones, such as tags, go on one line with commas between them. Use a list when each needs a line of its own.
+
 ## In a rail
 
 Use `layout="stack"`, or `data-layout="stack"`, in a rail or a panel. The label is then over the value, and both start
@@ -20,4 +24,4 @@ on the same edge as everything else there. The default does this by itself when 
 ## For screen readers
 
 It is a real `<dl>`, so each value is read with its label. Keep the `<div>` around each pair: it holds them together. A
-few values for one label are a `<ul role="list">`, so they are counted.
+list of values is a `<ul role="list">`, so they are counted.

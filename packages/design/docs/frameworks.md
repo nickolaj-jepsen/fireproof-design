@@ -132,8 +132,56 @@ import State from "@fireproofed/design/astro/State.astro";
 <Button href="/start">Read the install steps</Button>
 ```
 
-Put the 2 stylesheets in the layout, and also [load the fonts first](type.md). The components are written for Astro 7, and
-need no React. They have the same names and props as in React, apart from this:
+Put the 2 stylesheets in the layout, and also [load the fonts first](type.md). A whole one looks like this:
+
+```astro
+---
+import "@fireproofed/design/css/fonts.css";
+import "@fireproofed/design/css/core.css";
+import Footer from "@fireproofed/design/astro/Footer.astro";
+import Masthead from "@fireproofed/design/astro/Masthead.astro";
+import monoBold from "@fireproofed/design/fonts/openmono-bold.woff2?url";
+import mono from "@fireproofed/design/fonts/openmono-regular.woff2?url";
+import serif from "@fireproofed/design/fonts/source-serif-4-latin-opsz-normal.woff2?url";
+
+const { title, description } = Astro.props;
+const fonts = [serif, mono, monoBold];
+const { pathname } = Astro.url;
+const at = (path: string) =>
+  pathname === path ? "page" : pathname.startsWith(path) ? "true" : undefined;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    {fonts.map((href) => (
+      <link rel="preload" {href} as="font" type="font/woff2" crossorigin />
+    ))}
+  </head>
+  <body>
+    <Masthead name="Small Parts" href="/">
+      <a href="/parts/" aria-current={at("/parts/")}>
+        Parts
+      </a>
+      <a href="/notes/" aria-current={at("/notes/")}>
+        Notes
+      </a>
+    </Masthead>
+    <slot />
+    <Footer>The parts are CC0.</Footer>
+  </body>
+</html>
+```
+
+The page puts a [`Page`](../src/components/page/page.md) in the slot, which has the `main` that "Skip to content" goes to.
+A site with one theme has `data-theme="dark"` on the `<html>`. One where the reader chooses needs the line of the
+[theme picker](../src/components/theme/theme.md) in the `<head>`.
+
+The components are written for Astro 7, and need no React. They have the same names and props as in React, apart from this:
 
 - **One import for each component,** from a path of its own. There is no index, because Astro puts the CSS of everything a
   page can reach on that page, also of what it never draws.
@@ -173,6 +221,9 @@ also drops a space that stands alone between 2 values: `<Button>{label} {size}</
 The React components work in Astro too, without a `client:` directive. Use them only for a page that is in React already.
 Such a page has to call `start()` from `@fireproofed/design/scripts` in a `<script>`, or tabs, copy buttons and the others
 that need one do nothing.
+
+Only a `Gallery` can't be written in an `.astro` file with them: it reads what is inside, and Astro has made that into HTML
+already. Use the one for Astro, or write the whole gallery in a `.tsx` file.
 For Markdown pages and their code, see [Markdown](markdown.md).
 
 ## Svelte, Solid, Vue and others

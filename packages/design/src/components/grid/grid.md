@@ -11,7 +11,8 @@ quicker to read and takes less space. For a few pictures of one thing, use a [ga
   The rest is on the page the tile goes to.
 - **Add a sentence only when it helps someone choose.** Then every tile gets one.
 - **Set the least width, not the number of columns**, with `min` or `--fp-grid-min`. The grid then fits any place. Use
-  10rem for small parts and 20rem for pictures with detail.
+  10rem for small parts and 20rem for pictures with detail. It can be a calculation: for never more than 2 columns, take
+  half of the grid, as in `min="max(18rem, (100% - var(--fp-space-5)) / 2)"`.
 - **Use `fit="contain"`, or `data-fit="contain"`, for parts and drawings**, where a cut edge would hide something.
   Photos fill the frame.
 

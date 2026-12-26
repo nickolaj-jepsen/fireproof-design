@@ -6,7 +6,7 @@ export default contract({
   group: "content",
   summary: "Lists what is known about one thing, a label and a value at a time.",
   element:
-    "dl, with a div around each dt and its dd. A few values in one dd are a ul with role=list",
+    "dl, with a div around each dt and its dd. A list of values in one dd is a ul with role=list",
   attributes: {
     "data-layout": {
       prop: "layout",

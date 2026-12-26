@@ -43,7 +43,8 @@ selects what is on the screen, which it can't when the script has only hidden th
 ## With a choice beside it
 
 A [segmented](../segmented/) choice, such as "All, Printed, In progress", needs no script. It stands between the head and
-the list. Give each row an attribute that says which it is:
+the list. Leave out a choice that holds nothing, because no message says so. Give each row an attribute that says which it
+is:
 
 ```html
 <div class="fp-segmented" role="radiogroup" aria-label="State">
