@@ -51,6 +51,13 @@ frameworks start that themselves, with `start()` from `@fireproofed/design/scrip
   type="font/woff2"
   crossorigin
 />
+<link
+  rel="preload"
+  href="/fireproof/fonts/openmono-bold.woff2"
+  as="font"
+  type="font/woff2"
+  crossorigin
+/>
 <link rel="stylesheet" href="/fireproof/css/fonts.css" />
 <link rel="stylesheet" href="/fireproof/css/all.css" />
 <script type="module" src="/fireproof/scripts/auto.js"></script>
@@ -58,7 +65,7 @@ frameworks start that themselves, with `start()` from `@fireproofed/design/scrip
 <a class="fp-button" href="/start">Read the install steps</a>
 ```
 
-Copy `dist/` to where your site serves it from. Without the 2 preloads, the first visit is in the fallback fonts. For
+Copy `dist/` to where your site serves it from. Without the 3 preloads, the first visit is in the fallback fonts. For
 bundlers, see `dist/docs/type.md`.
 
 ## What's inside

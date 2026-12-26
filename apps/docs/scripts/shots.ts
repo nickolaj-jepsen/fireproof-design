@@ -20,9 +20,15 @@ const server = createServer((request, response) => {
   const path = decodeURIComponent((request.url ?? "").split("?")[0] ?? "").replace(BASE, "");
   const file = join(DIST, path.endsWith("/") ? `${path}index.html` : path);
   if (!file.startsWith(DIST) || !existsSync(file)) return void response.writeHead(404).end();
+  const body = readFileSync(file);
   response
     .writeHead(200, { "content-type": TYPES[extname(file)] ?? "application/octet-stream" })
-    .end(readFileSync(file));
+    // Each page starts without a cache here, and a font that comes late would be left out of the picture.
+    .end(
+      extname(file) === ".css"
+        ? body.toString().replaceAll(/font-display:\s*optional/g, "font-display:block")
+        : body,
+    );
 });
 await new Promise<void>((done) => server.listen(0, "127.0.0.1", done));
 const { port } = server.address() as { port: number };

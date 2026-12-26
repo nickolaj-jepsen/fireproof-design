@@ -1,9 +1,13 @@
 ---
-/** The two fonts the first screen needs. A font that comes late is not used until the next page. */
+/**
+ * The three fonts the first screen needs. The bold one is for the name in the masthead. A font that comes late is not
+ * used until the next page.
+ */
+import openmonoBold from "@fireproofed/design/fonts/openmono-bold.woff2?url";
 import openmono from "@fireproofed/design/fonts/openmono-regular.woff2?url";
 import serif from "@fireproofed/design/fonts/source-serif-4-latin-opsz-normal.woff2?url";
 ---
 
-{[serif, openmono].map((href) => (
+{[serif, openmono, openmonoBold].map((href) => (
   <link rel="preload" {href} as="font" type="font/woff2" crossorigin />
 ))}

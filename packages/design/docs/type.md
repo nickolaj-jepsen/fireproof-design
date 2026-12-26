@@ -45,7 +45,8 @@ sentence.
 ## Loading
 
 The fonts use `font-display: optional`: when one is late, the visit goes on in the fallback, and the text doesn't change
-shape while someone reads it. Preload the 2 files that the first screen needs:
+shape while someone reads it. Preload the 3 files that the first screen needs: the serif, the mono, and the bold mono for
+the name in the masthead:
 
 ```html
 <link
@@ -62,6 +63,13 @@ shape while someone reads it. Preload the 2 files that the first screen needs:
   type="font/woff2"
   crossorigin
 />
+<link
+  rel="preload"
+  href="/fireproof/fonts/openmono-bold.woff2"
+  as="font"
+  type="font/woff2"
+  crossorigin
+/>
 ```
 
 A bundler gives the files other names. With Vite and Astro, import the address and use that as the `href`:
@@ -69,6 +77,7 @@ A bundler gives the files other names. With Vite and Astro, import the address a
 ```ts
 import serif from "@fireproofed/design/fonts/source-serif-4-latin-opsz-normal.woff2?url";
 import mono from "@fireproofed/design/fonts/openmono-regular.woff2?url";
+import monoBold from "@fireproofed/design/fonts/openmono-bold.woff2?url";
 ```
 
 In Next.js, ask for it like this:
@@ -79,3 +88,6 @@ const serif = new URL(
   import.meta.url,
 ).href;
 ```
+
+A test that takes pictures starts without a cache, so a font can be late each time, and waiting for
+`document.fonts.ready` doesn't help. Serve the CSS with `font-display: block` there.

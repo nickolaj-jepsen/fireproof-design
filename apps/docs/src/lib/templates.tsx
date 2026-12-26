@@ -106,6 +106,7 @@ export async function html(t: Template): Promise<string> {
 <title>${t.title}</title>
 ${theme}<link rel="preload" href="/fireproof/fonts/source-serif-4-latin-opsz-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fireproof/fonts/openmono-regular.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fireproof/fonts/openmono-bold.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/fireproof/css/fonts.css">
 <link rel="stylesheet" href="/fireproof/css/all.css">
 <script type="module" src="/fireproof/scripts/auto.js"></script>
