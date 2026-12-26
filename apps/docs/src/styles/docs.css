@@ -18,11 +18,27 @@
   &[data-surface="panels"] {
     background: var(--fp-bg-backdrop);
   }
+  /* The box keeps its edge, and what is in it gets as much room as on a phone, or in a rail. */
+  &:is([data-place="narrow"], [data-place="rail"]) {
+    --place: 22rem;
+
+    padding-inline-end: max(
+      var(--fp-space-5),
+      100% - var(--place) - var(--fp-space-5) - 2 * var(--fp-hair)
+    );
+  }
+  &[data-place="rail"] {
+    --place: var(--fp-rail);
+  }
+  /* A dialog that shows without its button. */
+  &[data-place="open"] dialog {
+    position: static;
+    display: flex;
+    flex-direction: column;
+    margin: 0;
+  }
 }
 .docs-look {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--fp-space-3) var(--fp-space-5);
   margin-block-end: var(--fp-space-8);
 }
 .docs-example {
@@ -57,6 +73,7 @@
 }
 .docs-bar {
   display: block;
+  width: var(--bar);
   height: 0.5rem;
   background: var(--fp-text-soft);
   forced-color-adjust: none;
@@ -69,6 +86,11 @@
   border-block-end: var(--fp-hair) solid var(--fp-rule);
   color: var(--fp-text-strong);
 
+  & > span {
+    font-family: var(--step-face);
+    font-size: var(--step-size);
+    line-height: var(--step-line);
+  }
   & > code {
     color: var(--fp-text-soft);
     font-size: var(--fp-size-label);

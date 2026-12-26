@@ -1,5 +1,4 @@
 import { Code, Tab, Tabs } from "@fireproofed/design/react";
-import type { Component } from "../lib/content.ts";
 import { highlight } from "../lib/markdown.ts";
 
 const Source = ({
@@ -32,21 +31,24 @@ export const idOf = (name: string): string =>
     .replaceAll(/[^a-z0-9]+/g, "-")
     .replaceAll(/^-|-$/g, "");
 
+interface Shown {
+  name: string;
+  about?: string | undefined;
+  /** Attributes for the stage. */
+  frame?: Record<string, string | undefined>;
+  html: string;
+  astro: string;
+  react: string;
+}
+
 /**
  * One example: drawn from its HTML, which is the contract, with the source of each version under it. `about` is
  * already HTML.
  */
-export function Example({
-  component,
-  example,
-}: {
-  component: string;
-  example: Component["examples"][number];
-}) {
+export function Example({ component, example }: { component: string; example: Shown }) {
   const id = `example-${idOf(example.name)}`;
   // Its outer element is hidden without script, which would leave an empty frame.
   const needsScript = /^<[^>]*\sdata-fp-script/.test(example.html);
-  const frame = "frame" in example ? (example.frame as Record<string, string>) : undefined;
   return (
     <div className="docs-example" id={id}>
       <h3>{example.name}</h3>
@@ -54,7 +56,7 @@ export function Example({
       <div
         className="docs-stage"
         data-docs-stage=""
-        {...frame}
+        {...example.frame}
         dangerouslySetInnerHTML={{ __html: example.html + (needsScript ? NO_SCRIPT : "") }}
       />
       <Tabs aria-label={`Source of ${example.name}`} variant="underline">

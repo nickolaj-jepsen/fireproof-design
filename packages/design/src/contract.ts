@@ -53,7 +53,11 @@ export interface Example {
   react: ReactNode;
   /** The same thing in plain HTML, written by hand: this is the contract, and a test compares the two. */
   html: string;
-  /** Attributes for the frame the docs draw it in, such as `data-density`. */
+  /**
+   * Attributes for the frame the docs draw it in: `data-density` and the like, or `data-place`. That is `narrow` for as
+   * much room as on a phone, `rail` for that of a rail, and `open` for a dialog that shows without its button. What is
+   * only there to show the example goes here, because people copy its source.
+   */
   frame?: Record<string, string>;
 }
 

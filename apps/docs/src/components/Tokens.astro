@@ -60,7 +60,7 @@ const px = (rem = "0") => (rem.endsWith("rem") ? `${Number.parseFloat(rem) * 16}
       <div class="docs-step">
         <code>{step}</code>
         <span
-          style={`font-size:var(--fp-size-${step});line-height:var(--fp-line-${step});font-family:var(--fp-${mono(step) ? "mono" : "serif"})`}
+          style={`--step-size:var(--fp-size-${step});--step-line:var(--fp-line-${step});--step-face:var(--fp-${mono(step) ? "mono" : "serif"})`}
         >
           Fog on the fjord, 04:10
         </span>
@@ -93,7 +93,7 @@ const px = (rem = "0") => (rem.endsWith("rem") ? `${Number.parseFloat(rem) * 16}
             <td data-align="end">{px(t.value)}</td>
             <td data-align="end">{px(t.modes?.compact ?? value(t.property)?.value)}</td>
             <td>
-              <span class="docs-bar" style={`width:var(${t.property})`} />
+              <span class="docs-bar" style={`--bar:var(${t.property})`} />
             </td>
           </tr>
         ))}

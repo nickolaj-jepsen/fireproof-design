@@ -12,6 +12,7 @@ import {
   PageMain,
   PageRail,
   Prose,
+  Row,
   Section,
   Segmented,
   Table,
@@ -89,7 +90,7 @@ const looks = [
       <Intro title={component.title} lead={component.summary} />
 
       <Section id="examples" title="Examples" count={component.examples.length}>
-        <div class="docs-look" data-fp-script>
+        <Row gap="wide" className="docs-look" data-fp-script>
           {looks.map((look) => (
             <Segmented
               name={`look-${look.name}`}
@@ -98,7 +99,7 @@ const looks = [
               data-look={look.name}
             />
           ))}
-        </div>
+        </Row>
         {examples.map((example) => (
           <Example component={component.name} example={example} />
         ))}

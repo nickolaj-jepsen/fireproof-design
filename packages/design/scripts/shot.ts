@@ -69,6 +69,12 @@ const [first] = Array.isArray(bundle) ? bundle : [bundle];
 const chunk = first && "output" in first ? first.output[0].code : "";
 const script = chunk.replaceAll("</script", "<\\/script");
 
+/** Where an example stands, as `.docs-stage` in the docs draws it. */
+const PLACES = `[data-place="narrow"]{max-width:calc(22rem + var(--around, 0px))}
+[data-place="rail"]{max-width:calc(var(--fp-rail) + var(--around, 0px))}
+[data-place]:has(> [data-box]){--around:32px}
+[data-place="open"] dialog{position:static;display:flex;flex-direction:column;margin:0}`;
+
 /** What stands on the backdrop itself. */
 const OUTSIDE = new Set(["panels", "masthead", "footer"]);
 
@@ -94,16 +100,19 @@ const page = (contract: Contract, list: Example[]): string => {
           )
           .replace(/href="#([^"]+)"/g, `href="#$1-${theme}"`);
         // On panels, what is not made of panels stands in one.
-        const inside =
-          values.surface === "panels" && !OUTSIDE.has(contract.name)
-            ? `<div style="padding:16px;border-radius:8px;background:var(--fp-bg)">${html}</div>`
-            : html;
+        const boxed =
+          values.surface === "panels" &&
+          !OUTSIDE.has(contract.name) &&
+          !html.startsWith('<div class="fp-panels"');
+        const inside = boxed
+          ? `<div data-box style="padding:16px;border-radius:8px;background:var(--fp-bg)">${html}</div>`
+          : html;
         return `<h2 style="font:400 12px/20px sans-serif;opacity:.7;margin:32px 0 12px">${e.name}</h2><div${frame}>${inside}</div>`;
       })
       .join("")}</section>`;
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>${contract.title}</title>
 <meta name="viewport" content="width=device-width"><style>${styles}</style>
-<style>body{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,560px),1fr))}</style></head>
+<style>body{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,560px),1fr))}${PLACES}</style></head>
 <body>${specimen("dark")}${specimen("light")}<script>${script}</script></body></html>`;
 };
 
