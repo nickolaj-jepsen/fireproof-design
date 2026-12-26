@@ -29,6 +29,15 @@ const at = (name: string, file: string): string => `../src/components/${name}/${
 const sheets = new Map((await sheet()).map((s) => [s.name, s]));
 const tokens = new Set([...tokensCss().matchAll(/(--fp-[\w-]+):/g)].map((m) => m[1] ?? ""));
 const UTILITIES = ["fp-visually-hidden"];
+/** The properties a page may set, of every component. */
+const PUBLIC = new Set(
+  (await Promise.all(Object.values(contracts).map((load) => load()))).flatMap((c) =>
+    Object.keys(c.default.properties ?? {}),
+  ),
+);
+/** What a highlighter writes on a word of code. */
+const SYNTAX =
+  /^(?:color:var\(--fp-code-[\w-]+\)|font-weight:bold|font-style:italic|text-decoration:underline)$/;
 
 describe.each(names)("%s", async (name) => {
   const contract = (await contracts[at(name, "contract.ts")]?.())?.default as Contract;
@@ -72,6 +81,24 @@ describe.each(names)("%s", async (name) => {
     // Examples may put other components inside. Those have to exist too.
     const all = new Set([...sheets.values()].flatMap((s) => Object.values(s.classes)));
     expect(own.filter((c) => !all.has(c))).toEqual([]);
+  });
+
+  // People and agents copy the examples, with everything that is in them.
+  test("has no style in its examples but the properties of a contract", () => {
+    const found = list.flatMap((e) =>
+      [...e.html.matchAll(/\sstyle="([^"]*)"/g)]
+        .flatMap(([, style = ""]) => style.split(";").map((d) => d.trim()))
+        .filter((d) => d && !PUBLIC.has(d.split(":")[0]?.trim() ?? ""))
+        .filter((d) => name !== "code" || !SYNTAX.test(d))
+        .map((d) => `${e.name}: ${d}`),
+    );
+    const why = "Use a row, a stack or another component. The place it stands in goes in `frame`.";
+    expect(found, why).toEqual([]);
+    const source = (file: string) =>
+      readFileSync(join(import.meta.dirname, at(name, file)), "utf8");
+    // `style="` in that file is in the HTML, which is read above.
+    expect(source("examples.tsx"), why).not.toMatch(/\bstyle=\{/);
+    expect(source("examples.astro"), why).not.toMatch(/\bstyle=/);
   });
 
   test("shows every value of every attribute", () => {

@@ -19,6 +19,16 @@ describe("guides", () => {
     },
   );
 
+  test.for([
+    ...globSync(["*.md", "docs/*.md", "src/components/*/*.md"], { cwd: ROOT }),
+    ...globSync("../../apps/docs/src/**/*.{astro,tsx}", { cwd: ROOT }),
+  ])("%s has no style but custom properties", (file) => {
+    const text = readFileSync(join(ROOT, file), "utf8");
+    // Only a value the page works out, as in `style={`--swatch:${color}`}`.
+    const others = text.replaceAll(/\sstyle=\{`(?:--[\w-]+:[^;`]+;?)+`\}/g, "");
+    expect(others.match(/\sstyle=.*/g) ?? []).toEqual([]);
+  });
+
   test("the example of all icons has all of them", () => {
     const html = icons.map((e) => e.html).join("");
     const missing = Object.keys(drawings).filter((name) => !html.includes(`data-icon="${name}"`));
