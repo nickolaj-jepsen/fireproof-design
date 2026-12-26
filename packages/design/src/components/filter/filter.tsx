@@ -2,7 +2,7 @@ import type { ComponentProps, SyntheticEvent } from "react";
 import { cx, unless } from "../../lib.ts";
 import { Icon } from "../icon/icon.tsx";
 import { Input } from "../input/input.tsx";
-import { Scripts } from "../scripts/scripts.tsx";
+import { FilterScript } from "../../scripts/react/filter.tsx";
 import styles from "./filter.module.css";
 
 export { matches } from "../../matches.ts";
@@ -94,7 +94,7 @@ export function Filter({
     });
   return (
     <div className={cx(styles.root, className)} style={style} data-fp-script="">
-      <Scripts />
+      <FilterScript />
       <div className={styles.field}>
         <Icon name="search" />
         <Input

@@ -11,7 +11,7 @@ import {
 import { AllPictures, ChoiceRadio, ExpandWord, SetPictures } from "../../gallery-choice.tsx";
 import { cx, unless } from "../../lib.ts";
 import { Button } from "../button/button.tsx";
-import { Scripts } from "../scripts/scripts.tsx";
+import { GalleryScript } from "../../scripts/react/gallery.tsx";
 import { Segmented } from "../segmented/segmented.tsx";
 import styles from "./gallery.module.css";
 
@@ -122,7 +122,7 @@ export function Gallery({
       data-fp-gallery=""
       data-fp-gallery-words={words && JSON.stringify(words)}
     >
-      <Scripts />
+      <GalleryScript />
       {(sets.length > 1 || actions) && (
         <div className={styles.bar}>
           {sets.length > 1 && (

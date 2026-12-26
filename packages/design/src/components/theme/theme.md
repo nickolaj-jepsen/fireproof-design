@@ -57,7 +57,8 @@ import { themeInit } from "@fireproofed/design/scripts";
 </script>
 ```
 
-A site with a content security policy has to allow it, by its hash or a nonce.
+A site with a content security policy has to allow it, by its hash or a nonce. `themeInitHash` from
+`@fireproofed/design/scripts` gives the SHA-256 hash to put in `script-src` (in single quotes).
 
 ## How it works
 

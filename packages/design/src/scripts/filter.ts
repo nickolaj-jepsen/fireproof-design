@@ -1,4 +1,5 @@
 import { matches } from "../matches.ts";
+import { observe } from "./observe.ts";
 import { listen, say } from "./say.ts";
 
 const PAUSE_MS = 500;
@@ -291,8 +292,8 @@ export function filter(): void {
 
   resume();
   addEventListener("pageshow", () => resume(true));
-  new MutationObserver(() => resume()).observe(document.documentElement, {
-    childList: true,
-    subtree: true,
+  observe((records) => {
+    if (!records.some((r) => r.type === "childList")) return;
+    if (watched.size > 0 || document.querySelector(FIELD)) resume();
   });
 }

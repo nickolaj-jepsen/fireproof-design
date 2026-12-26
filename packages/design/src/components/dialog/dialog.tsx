@@ -9,7 +9,7 @@ import {
 import { cx } from "../../lib.ts";
 import { WhileOpen } from "../../while-open.tsx";
 import { Button } from "../button/button.tsx";
-import { Scripts } from "../scripts/scripts.tsx";
+import { CommandsScript } from "../../scripts/react/commands.tsx";
 import styles from "./dialog.module.css";
 
 interface Own extends Omit<ComponentProps<"dialog">, "id" | "title" | "open"> {
@@ -124,7 +124,7 @@ export function Dialog({
         </Button>
       </div>
       {open === undefined ? inside : <WhileOpen open={open}>{inside}</WhileOpen>}
-      <Scripts />
+      <CommandsScript />
     </dialog>
   );
 }

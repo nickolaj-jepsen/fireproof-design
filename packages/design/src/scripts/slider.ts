@@ -1,3 +1,5 @@
+import { observe, touches } from "./observe.ts";
+
 const OUTPUT = "output[data-fp-slider]";
 
 const decimals = (step: string): number => step.split(".")[1]?.length ?? 0;
@@ -32,10 +34,10 @@ export function slider(): void {
   writeAll();
   addEventListener("pageshow", writeAll);
   // A framework writes the text for the value it knows, which is the one from the start.
-  new MutationObserver(writeAll).observe(document.documentElement, {
-    childList: true,
-    subtree: true,
-    characterData: true,
-    attributeFilter: ["min", "max", "step"],
-  });
+  observe(
+    (records) => {
+      if (touches(records, `${OUTPUT}, input[type="range"]`)) writeAll();
+    },
+    { characterData: true, attributes: ["min", "max", "step"] },
+  );
 }

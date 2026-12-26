@@ -1,6 +1,6 @@
 import type { ComponentProps, ReactNode } from "react";
 import { cx, unless } from "../../lib.ts";
-import { Scripts } from "../scripts/scripts.tsx";
+import { CopyScript } from "../../scripts/react/copy.tsx";
 import styles from "./copy.module.css";
 
 export interface CopyButtonProps extends Omit<ComponentProps<"button">, "value"> {
@@ -41,7 +41,7 @@ export function CopyButton({
       <span className={styles.done} aria-hidden="true">
         {done}
       </span>
-      <Scripts />
+      <CopyScript />
     </button>
   );
 }

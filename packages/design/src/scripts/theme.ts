@@ -1,3 +1,5 @@
+import { observe, touches } from "./observe.ts";
+
 const KEY = "fp-theme";
 type Choice = "system" | "light" | "dark";
 
@@ -6,6 +8,8 @@ type Choice = "system" | "light" | "dark";
  * stylesheets: later, and the page flashes in the other theme.
  */
 export const themeInit = `try{var t=localStorage.getItem("${KEY}");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}`;
+/** Content Security Policy hash for `themeInit`, to use in `script-src` as `'sha256-...'`. */
+export const themeInitHash = "sha256-PBEw8lFDYM3rfbWo5JjC8UUwQTrEqax4Y3N5JdPdAVE=";
 
 function stored(): Choice {
   try {
@@ -50,7 +54,9 @@ export function theme(): void {
     mark();
   });
   // For a picker that is drawn later.
-  new MutationObserver(mark).observe(document.documentElement, { childList: true, subtree: true });
+  observe((records) => {
+    if (records.some((r) => r.type === "childList") && touches(records, "[data-fp-theme]")) mark();
+  });
   // Another tab changed it.
   addEventListener("storage", (event) => {
     if (event.key !== KEY && event.key !== null) return;

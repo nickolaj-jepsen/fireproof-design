@@ -1,6 +1,6 @@
 import type { ComponentProps, ReactNode } from "react";
 import { cx } from "../../lib.ts";
-import { Scripts } from "../scripts/scripts.tsx";
+import { ContentsScript } from "../../scripts/react/contents.tsx";
 import styles from "./contents.module.css";
 
 export interface Heading {
@@ -41,7 +41,7 @@ export function Contents({ headings, label = "On this page", className, ...rest 
       {...rest}
       className={cx(styles.root, className)}
     >
-      <Scripts />
+      <ContentsScript />
       <p className={styles.title} aria-hidden="true">
         {label}
       </p>

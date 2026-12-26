@@ -2,7 +2,7 @@ import { type ComponentProps, type ReactNode, useId } from "react";
 import { cx, type LinkElement } from "../../lib.ts";
 import { Button, type ButtonProps } from "../button/button.tsx";
 import { Icon, type IconName } from "../icon/icon.tsx";
-import { Scripts } from "../scripts/scripts.tsx";
+import { CommandsScript } from "../../scripts/react/commands.tsx";
 import styles from "./menu.module.css";
 
 interface Own extends Omit<ComponentProps<"div">, "id"> {
@@ -40,7 +40,7 @@ export function Menu({
   const list = (
     <div popover="auto" {...rest} id={id} className={cx(styles.root, className)}>
       <ul role="list">{children}</ul>
-      <Scripts />
+      <CommandsScript />
     </div>
   );
   if (label === undefined) return list;

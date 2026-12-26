@@ -1,5 +1,5 @@
 import type { HTMLAttributes } from "react";
-import { Scripts } from "../scripts/scripts.tsx";
+import { ThemeScript } from "../../scripts/react/theme.tsx";
 import { Segmented } from "../segmented/segmented.tsx";
 
 export interface ThemePickerProps extends Omit<
@@ -24,7 +24,7 @@ export function ThemePicker({
 }: ThemePickerProps) {
   return (
     <>
-      <Scripts />
+      <ThemeScript />
       <Segmented
         variant="underline"
         aria-label="Theme"

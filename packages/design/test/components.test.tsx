@@ -2,6 +2,7 @@
  * Holds every component to its contract: React gives the documented HTML, every class and value that exists is
  * described and shown, and the CSS takes its values from tokens. FP_ONLY=button,state checks only those.
  */
+import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -9,7 +10,7 @@ import { describe, expect, test } from "vitest";
 import { sheet } from "../scripts/css.ts";
 import { tokensCss } from "../scripts/tokens.ts";
 import { Gallery, GalleryItem, GallerySet } from "../src/components/gallery/gallery.tsx";
-import { themeInit } from "../src/scripts/theme.ts";
+import { themeInit, themeInitHash } from "../src/scripts/theme.ts";
 import type { Contract, Example } from "../src/contract.ts";
 import { named, outline } from "./html.ts";
 
@@ -144,10 +145,12 @@ describe.each(names)("%s", async (name) => {
   });
 });
 
-test("the guide to the theme picker has the script the package exports", () => {
+test("the guide to the theme picker has the script the package exports, and its CSP hash matches", () => {
   const bare = (code: string) => code.replaceAll(/\s/g, "").replaceAll(";}", "}");
   const guide = readFileSync(join(import.meta.dirname, at("theme", "md")), "utf8");
   expect(bare(guide)).toContain(bare(themeInit));
+  const expected = `sha256-${createHash("sha256").update(themeInit).digest("base64")}`;
+  expect(themeInitHash).toBe(expected);
 });
 
 describe("the gallery finds the address of a picture", () => {

@@ -1,7 +1,7 @@
 import { type ComponentProps, type CSSProperties, useId } from "react";
 import { type Labelled, useField } from "../../control.tsx";
 import { cx, type Value } from "../../lib.ts";
-import { Scripts } from "../scripts/scripts.tsx";
+import { SliderScript } from "../../scripts/react/slider.tsx";
 import styles from "./slider.module.css";
 
 type Native = Omit<
@@ -82,7 +82,7 @@ export function Slider({
           {text}
         </output>
       )}
-      {script && <Scripts />}
+      {script && <SliderScript />}
     </span>,
   );
 }

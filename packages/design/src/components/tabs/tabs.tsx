@@ -1,6 +1,6 @@
 import type { ComponentProps, ReactNode, RefCallback } from "react";
 import { type Announced, cx, unless } from "../../lib.ts";
-import { Scripts } from "../scripts/scripts.tsx";
+import { TabsScript } from "../../scripts/react/tabs.tsx";
 import styles from "./tabs.module.css";
 
 type Level = 2 | 3 | 4 | 5;
@@ -83,7 +83,7 @@ export function Tabs({
     >
       <div className={styles.list} suppressHydrationWarning dangerouslySetInnerHTML={EMPTY} />
       {children}
-      <Scripts />
+      <TabsScript />
     </div>
   );
 }

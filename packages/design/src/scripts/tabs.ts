@@ -1,9 +1,19 @@
 import { named } from "./hash.ts";
+import { observe, touches } from "./observe.ts";
 
 interface Pair {
   tab: HTMLAnchorElement;
   panel: HTMLElement;
 }
+
+const cloneChildren = (from: Element | null): Node[] =>
+  from ? [...from.childNodes].map((node) => node.cloneNode(true)) : [];
+
+const sameChildren = (a: Element, b: Element | null): boolean => {
+  if (!b) return a.childNodes.length === 0;
+  if (a.childNodes.length !== b.childNodes.length) return false;
+  return [...a.childNodes].every((node, i) => node.isEqualNode(b.childNodes[i] ?? null));
+};
 
 const listOf = (root: Element): HTMLElement | null =>
   root.querySelector<HTMLElement>(":scope > .fp-tabs-list");
@@ -72,13 +82,13 @@ function prepare(root: Element): void {
     currentTabs.length !== panels.length ||
     panels.some((panel, i) => {
       const tab = currentTabs[i];
-      const title = panel.querySelector(":scope > .fp-tabs-title")?.innerHTML ?? "";
+      const title = panel.querySelector(":scope > .fp-tabs-title");
       return (
         !tab ||
         tab.getAttribute("href") !== `#${panel.id}` ||
         tab.id !== `${panel.id}-tab` ||
         tab.getAttribute("aria-controls") !== panel.id ||
-        tab.innerHTML !== title
+        !sameChildren(tab, title)
       );
     });
 
@@ -97,7 +107,7 @@ function prepare(root: Element): void {
       tab.setAttribute("role", "tab");
       tab.setAttribute("href", `#${panel.id}`);
       tab.setAttribute("aria-controls", panel.id);
-      tab.innerHTML = panel.querySelector(":scope > .fp-tabs-title")?.innerHTML ?? "";
+      tab.append(...cloneChildren(panel.querySelector(":scope > .fp-tabs-title")));
       return tab;
     });
     list.replaceChildren(...nextTabs);
@@ -160,13 +170,12 @@ export function tabs(): void {
     for (const root of document.querySelectorAll("[data-fp-tabs]")) prepare(root);
   };
   prepareAll();
-  new MutationObserver(prepareAll).observe(document.documentElement, {
-    childList: true,
-    subtree: true,
-    characterData: true,
-    attributes: true,
-    attributeFilter: ["data-fp-value"],
-  });
+  observe(
+    (records) => {
+      if (touches(records, "[data-fp-tabs]")) prepareAll();
+    },
+    { characterData: true, attributes: ["data-fp-value"] },
+  );
 
   document.addEventListener(
     "fp-sync",

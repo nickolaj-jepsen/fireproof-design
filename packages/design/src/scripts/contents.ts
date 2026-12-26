@@ -1,4 +1,5 @@
 import { named } from "./hash.ts";
+import { observe } from "./observe.ts";
 
 const LINKS = '[data-fp-contents] a[href*="#"]';
 /** How far down the view a heading has to be to count as read: what fills the screen, not what just left it. */
@@ -112,6 +113,9 @@ export function contents(): void {
   // Scrolling doesn't bubble. Caught on the way down, it also tells about a panel that scrolls by itself.
   document.addEventListener("scroll", queue, { capture: true, passive: true });
   addEventListener("resize", queue);
-  new MutationObserver(queue).observe(document.documentElement, { childList: true, subtree: true });
+  observe((records) => {
+    if (records.some((r) => r.type === "childList") && document.querySelector("[data-fp-contents]"))
+      queue();
+  });
   update();
 }
