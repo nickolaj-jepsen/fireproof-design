@@ -13,7 +13,13 @@ const TYPES: Record<string, string> = {
   ".woff2": "font/woff2",
 };
 
-export const launch = (): Promise<Browser> => chromium.launch({ executablePath: CHROMIUM });
+/** A browser that has opened a page before, so the first test doesn't wait for that. */
+export async function launch(): Promise<Browser> {
+  const browser = await chromium.launch({ executablePath: CHROMIUM, timeout: 30_000 });
+  const page = await browser.newPage();
+  await page.close();
+  return browser;
+}
 
 interface Options {
   path?: string;

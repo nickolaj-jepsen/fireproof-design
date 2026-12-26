@@ -15,6 +15,8 @@ export default defineConfig({
   css: { modules: { generateScopedName: (local, file) => className(local, file) } },
   test: {
     include: ["test/**/*.test.{ts,tsx}"],
+    // The first Chrome on a fresh machine takes long to start. Longer than `launch` waits, so its error shows.
+    hookTimeout: 40_000,
     css: { include: [/\.module\.css$/], modules: { classNameStrategy: "scoped" } },
   },
 });
