@@ -1,7 +1,7 @@
 import { existsSync, globSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, test } from "vitest";
-import { apca, failures, roles, themeJson, tokensCss } from "../scripts/tokens.ts";
+import { ACCENTS, apca, failures, roles, themeJson, tokensCss } from "../scripts/tokens.ts";
 
 /** What `fireproof.theme` held in ~/nixos/modules/base/theme.nix on 2026-12-25. */
 const NIXOS = {
@@ -113,6 +113,14 @@ test("reduced motion and high contrast preferences override the expected tokens"
     "--fp-rule-control:",
   ])
     expect(css.slice(css.indexOf("@media (prefers-contrast: more)"))).toContain(prop);
+});
+
+test("accent presets override the accent roles in tokens.css", () => {
+  const css = tokensCss();
+  for (const preset of ACCENTS) {
+    expect(css).toContain(`[data-accent="${preset.name}"]`);
+    expect(css).toContain(`--fp-accent: ${preset.accent};`);
+  }
 });
 
 describe("DTCG 2025.10 structure", () => {

@@ -199,15 +199,93 @@ export function roles(): Role[] {
   });
 }
 
+/** Curated Flexoki accent presets that sites can choose with `data-accent`. */
+export interface AccentPreset {
+  name: string;
+  accent: string;
+  hover: string;
+  active: string;
+  ink: Record<Theme, string>;
+}
+
+const paletteColor = (path: string): string => {
+  const token = scale.get(`color.${path}`);
+  if (!token) throw new Error(`No color ${path}`);
+  return hex(token);
+};
+
+export const ACCENTS: readonly AccentPreset[] = [
+  {
+    name: "teal",
+    accent: paletteColor("cyan.500"),
+    hover: paletteColor("cyan.400"),
+    active: paletteColor("cyan.active"),
+    ink: { light: paletteColor("cyan.on-light"), dark: paletteColor("cyan.400") },
+  },
+  {
+    name: "slate",
+    accent: paletteColor("blue.400"),
+    hover: paletteColor("blue.300"),
+    active: paletteColor("blue.active"),
+    ink: { light: paletteColor("blue.600"), dark: paletteColor("blue.on-dark") },
+  },
+  {
+    name: "plum",
+    accent: paletteColor("purple.400"),
+    hover: paletteColor("purple.300"),
+    active: paletteColor("purple.active"),
+    ink: { light: paletteColor("purple.600"), dark: paletteColor("purple.on-dark") },
+  },
+  {
+    name: "moss",
+    accent: paletteColor("green.500"),
+    hover: paletteColor("green.400"),
+    active: paletteColor("green.active"),
+    ink: { light: paletteColor("green.on-light"), dark: paletteColor("green.400") },
+  },
+];
+
 /** The pairs that miss their minimum, in words. Empty when the palette is sound. */
 export function failures(list: Role[] = roles()): string[] {
-  return list.flatMap((role) =>
+  const roleErrors = list.flatMap((role) =>
     role.contrast.flatMap(({ on, min, ratio }) =>
       THEMES.filter((t) => ratio[t] < min).map(
         (t) => `${role.name} on ${on} is ${ratio[t].toFixed(2)}:1 in ${t}, and needs ${min}:1`,
       ),
     ),
   );
+  if (list.length < 5) return roleErrors;
+  const byName = new Map(list.map((r) => [r.name, r]));
+  const bg = byName.get("bg");
+  const raised = byName.get("bg-raised");
+  const onAccent = byName.get("text-on-accent");
+  if (!bg || !raised || !onAccent) return roleErrors;
+  const accentErrors = ACCENTS.flatMap((preset) => {
+    const out: string[] = [];
+    for (const [label, fill] of [
+      ["accent", preset.accent],
+      ["accent-hover", preset.hover],
+      ["accent-active", preset.active],
+    ] as const) {
+      for (const t of THEMES) {
+        const r = contrast(onAccent.value[t], fill);
+        if (r < 4.5) out.push(`accent=${preset.name} text-on-accent on ${label} is ${r.toFixed(2)}:1 in ${t}, and needs 4.5:1`);
+      }
+    }
+    for (const t of THEMES) {
+      for (const [surface, col] of [
+        ["bg", bg.value[t]],
+        ["bg-raised", raised.value[t]],
+      ] as const) {
+        const r = contrast(preset.accent, col);
+        if (r < 3) out.push(`accent=${preset.name} accent on ${surface} is ${r.toFixed(2)}:1 in ${t}, and needs 3:1`);
+      }
+      const inkR = contrast(preset.ink[t], bg.value[t]);
+      if (inkR < 4.5) out.push(`accent=${preset.name} accent-ink on bg is ${inkR.toFixed(2)}:1 in ${t}, and needs 4.5:1`);
+    }
+    return out;
+  });
+  return [...roleErrors, ...accentErrors];
 }
 
 /** The custom property that carries a token of the scale. */
@@ -274,6 +352,15 @@ export function tokensCss(): string {
   const compact = new Set(changes("density", "compact").map((t) => t.path));
   const back = (tokens: Token[]): Token[] => tokens.filter((t) => compact.has(t.path));
   const phone = changes("viewport", "phone");
+  const accentBlocks = ACCENTS.map((p) =>
+    block(`[data-accent="${p.name}"],\n  [data-accent="${p.name}"] [data-theme]`, [
+      `--fp-accent: ${p.accent};`,
+      `--fp-accent-hover: ${p.hover};`,
+      `--fp-accent-active: ${p.active};`,
+      colorDecl("accent-ink", p.ink),
+    ]),
+  ).join("\n");
+
   return `${LAYERS}
 
 /* Generated from tokens/ by scripts/tokens.ts. */
@@ -320,6 +407,8 @@ ${block('[data-surface="plain"]', declare(steps.filter((t) => t.path.startsWith(
   @media (prefers-contrast: more) {
 ${block(":root,\n    [data-theme]", moreContrast, "    ")}
   }
+
+${accentBlocks}
 
   [data-focus="accent"],
   [data-focus="accent"] [data-theme] {
@@ -469,7 +558,7 @@ export function tokensJson(): string {
       value: hex(t),
       description: t.description ?? "",
     }));
-  return `${JSON.stringify({ roles: roles(), scale: steps, palette }, null, 2)}\n`;
+  return `${JSON.stringify({ roles: roles(), accents: ACCENTS, scale: steps, palette }, null, 2)}\n`;
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) {

@@ -294,5 +294,37 @@
         "unit": "rem"
       }
     }
+  },
+  "line": {
+    "brand": {
+      "$type": "dimension",
+      "$value": {
+        "value": 4,
+        "unit": "px"
+      }
+    }
+  },
+  "track": {
+    "h1": {
+      "$type": "dimension",
+      "$value": {
+        "value": -0.025,
+        "unit": "rem"
+      }
+    },
+    "title": {
+      "$type": "dimension",
+      "$value": {
+        "value": -0.015,
+        "unit": "rem"
+      }
+    },
+    "h2": {
+      "$type": "dimension",
+      "$value": {
+        "value": -0.01,
+        "unit": "rem"
+      }
+    }
   }
 }

@@ -80,5 +80,21 @@
         }
       }
     }
+  },
+  "track": {
+    "title": {
+      "$type": "dimension",
+      "$value": {
+        "value": -0.015,
+        "unit": "rem"
+      }
+    },
+    "h1": {
+      "$type": "dimension",
+      "$value": {
+        "value": -0.03,
+        "unit": "rem"
+      }
+    }
   }
 }

@@ -33,6 +33,7 @@
     "roles": {
       "bg": "1C1B1A",
       "bgRaised": "282726",
+      "bgOverlay": "282726",
       "bgFill": "343331",
       "bgFillStrong": "403E3C",
       "bgBackdrop": "343331",
@@ -43,6 +44,7 @@
       "textOnAccent": "100F0F",
       "accent": "CF6A4C",
       "accentHover": "E08A6E",
+      "accentActive": "C46044",
       "accentInk": "CF6A4C",
       "rule": "403E3C",
       "ruleStrong": "575653",
@@ -127,6 +129,7 @@
     "roles": {
       "bg": "FFFCF0",
       "bgRaised": "F2F0E5",
+      "bgOverlay": "FFFCF0",
       "bgFill": "E6E4D9",
       "bgFillStrong": "DAD8CE",
       "bgBackdrop": "E6E4D9",
@@ -137,6 +140,7 @@
       "textOnAccent": "100F0F",
       "accent": "CF6A4C",
       "accentHover": "E08A6E",
+      "accentActive": "C46044",
       "accentInk": "B14D2F",
       "rule": "CECDC3",
       "ruleStrong": "B7B5AC",

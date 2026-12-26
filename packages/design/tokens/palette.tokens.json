@@ -233,6 +233,14 @@
           "components": [0.149, 0.0902, 0.0745],
           "hex": "#261713"
         }
+      },
+      "active": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.7686, 0.3765, 0.2667],
+          "hex": "#C46044"
+        },
+        "$description": "Step nudged darker for a pressed button while keeping 4.5:1 with black text."
       }
     },
     "red": {
@@ -645,6 +653,14 @@
           "hex": "#5E7600"
         },
         "$description": "Step nudged darker, only as far as text needs on the light surfaces."
+      },
+      "active": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.4314, 0.5216, 0.1059],
+          "hex": "#6E851B"
+        },
+        "$description": "Step nudged darker for a pressed moss accent button while keeping 4.5:1 with black text."
       }
     },
     "cyan": {
@@ -746,6 +762,14 @@
           "hex": "#167A73"
         },
         "$description": "Step nudged darker, only as far as text needs on the light surfaces."
+      },
+      "active": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.1608, 0.549, 0.5137],
+          "hex": "#298C83"
+        },
+        "$description": "Step nudged darker for a pressed teal accent button while keeping 4.5:1 with black text."
       }
     },
     "blue": {
@@ -847,6 +871,14 @@
           "hex": "#5193CC"
         },
         "$description": "Step nudged lighter, only as far as text needs on the dark surfaces."
+      },
+      "active": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.2549, 0.502, 0.7176],
+          "hex": "#4180B7"
+        },
+        "$description": "Step nudged darker for a pressed slate accent button while keeping 4.5:1 with black text."
       }
     },
     "purple": {
@@ -948,6 +980,14 @@
           "hex": "#9184CE"
         },
         "$description": "Step nudged lighter, only as far as text needs on the dark surfaces."
+      },
+      "active": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.502, 0.4471, 0.7451],
+          "hex": "#8072BE"
+        },
+        "$description": "Step nudged darker for a pressed plum accent button while keeping 4.5:1 with black text."
       }
     },
     "magenta": {

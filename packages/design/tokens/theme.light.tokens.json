@@ -8,7 +8,11 @@
     },
     "bg-raised": {
       "$value": "{color.gray.50}",
-      "$description": "A card. The only surface besides the page that holds running text."
+      "$description": "A card, a code block or a field. The quiet step off the page."
+    },
+    "bg-overlay": {
+      "$value": "{color.paper}",
+      "$description": "A dialog, a menu or a picker that floats above the page."
     },
     "bg-fill": {
       "$value": "{color.gray.100}",
@@ -28,7 +32,7 @@
       "$extensions": {
         "fireproofed.contrast": {
           "min": 4.5,
-          "on": ["bg", "bg-raised", "bg-fill", "bg-fill-strong"]
+          "on": ["bg", "bg-raised", "bg-overlay", "bg-fill", "bg-fill-strong"]
         }
       }
     },
@@ -38,7 +42,7 @@
       "$extensions": {
         "fireproofed.contrast": {
           "min": 4.5,
-          "on": ["bg", "bg-raised", "bg-fill", "bg-fill-strong"]
+          "on": ["bg", "bg-raised", "bg-overlay", "bg-fill", "bg-fill-strong"]
         }
       }
     },
@@ -48,7 +52,7 @@
       "$extensions": {
         "fireproofed.contrast": {
           "min": 4.5,
-          "on": ["bg", "bg-raised", "bg-fill"]
+          "on": ["bg", "bg-raised", "bg-overlay", "bg-fill"]
         }
       }
     },
@@ -58,7 +62,7 @@
       "$extensions": {
         "fireproofed.contrast": {
           "min": 4.5,
-          "on": ["bg", "bg-raised"]
+          "on": ["bg", "bg-raised", "bg-overlay"]
         }
       }
     },
@@ -68,7 +72,7 @@
       "$extensions": {
         "fireproofed.contrast": {
           "min": 4.5,
-          "on": ["accent", "accent-hover"]
+          "on": ["accent", "accent-hover", "accent-active"]
         }
       }
     },
@@ -78,13 +82,17 @@
       "$extensions": {
         "fireproofed.contrast": {
           "min": 3,
-          "on": ["bg", "bg-raised"]
+          "on": ["bg", "bg-raised", "bg-overlay"]
         }
       }
     },
     "accent-hover": {
       "$value": "{color.accent.300}",
       "$description": "The accent fill under the pointer."
+    },
+    "accent-active": {
+      "$value": "{color.accent.active}",
+      "$description": "The accent fill while pressed."
     },
     "accent-ink": {
       "$value": "{color.accent.600}",
@@ -110,7 +118,7 @@
       "$extensions": {
         "fireproofed.contrast": {
           "min": 3,
-          "on": ["bg", "bg-raised"]
+          "on": ["bg", "bg-raised", "bg-overlay"]
         }
       }
     },
@@ -120,7 +128,7 @@
       "$extensions": {
         "fireproofed.contrast": {
           "min": 3,
-          "on": ["bg", "bg-raised", "bg-fill"]
+          "on": ["bg", "bg-raised", "bg-overlay", "bg-fill"]
         }
       }
     },

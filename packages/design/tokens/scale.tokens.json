@@ -380,6 +380,14 @@
       },
       "$description": "What is chosen, the focus ring, the edge of a notice."
     },
+    "brand": {
+      "$type": "dimension",
+      "$value": {
+        "value": 5,
+        "unit": "px"
+      },
+      "$description": "The bar before the name of the site in the masthead."
+    },
     "reach": {
       "$type": "dimension",
       "$value": {
@@ -411,15 +419,47 @@
       "$type": "fontWeight",
       "$value": 400
     },
+    "display": {
+      "$type": "fontWeight",
+      "$value": 550,
+      "$description": "Large headings in the serif, where the optical size carries the weight."
+    },
     "strong": {
       "$type": "fontWeight",
       "$value": 600,
-      "$description": "Headings and names in the serif."
+      "$description": "Small headings and names in the serif."
     },
     "name": {
       "$type": "fontWeight",
       "$value": 700,
       "$description": "Names in mono, and the chosen one."
+    }
+  },
+  "track": {
+    "$description": "Subtle tightening for large serif headings.",
+    "h1": {
+      "$type": "dimension",
+      "$value": {
+        "value": -0.045,
+        "unit": "rem"
+      },
+      "$description": "Page titles."
+    },
+    "title": {
+      "$type": "dimension",
+      "$value": {
+        "value": -0.025,
+        "unit": "rem"
+      },
+      "$description": "Section heads."
+    },
+    "h2": {
+      "$type": "dimension",
+      "$value": {
+        "value": -0.015,
+        "unit": "rem"
+      },
+      "$description": "Leads and subheadings."
     }
   },
   "motion": {
