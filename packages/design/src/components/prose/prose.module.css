@@ -160,6 +160,11 @@
     outline: var(--fp-hair) solid var(--fp-rule);
     outline-offset: calc(-1 * var(--fp-hair));
   }
+  /* A badge or an icon in a sentence. */
+  &:where(:is(p, li, h1, h2, h3, h4, h5, h6) img) {
+    display: inline;
+    vertical-align: middle;
+  }
   &:where(figcaption) {
     color: var(--fp-text-soft);
     font-size: var(--fp-size-ui);

@@ -95,7 +95,7 @@ html:has(.root:modal) {
     padding-block: var(--fp-space-4);
     border-block: var(--fp-hair) solid var(--fp-rule);
 
-    &:last-child {
+    &:not(:has(~ .actions)) {
       border-block-end: 0;
     }
     &:focus-visible {

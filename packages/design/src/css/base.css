@@ -1,5 +1,15 @@
 /* What every page starts from: a reset, the page's type, links, and focus. */
 @layer fp.reset {
+  /* A page that is drawn before its styles are there would fade from the colors of the browser to its own. */
+  @keyframes fp-still {
+    from,
+    to {
+      --fp-fade: 0s;
+    }
+  }
+  html {
+    animation: fp-still 0.3s;
+  }
   *,
   *::before,
   *::after {

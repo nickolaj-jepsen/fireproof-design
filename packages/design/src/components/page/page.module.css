@@ -35,9 +35,9 @@
     grid-column: 1 / -1;
     min-width: 0;
   }
-  /* A title above both columns: the gap is the space under it. */
+  /* A title above both columns, or what comes after them. The gap is all of the space between. */
   & > :not(.main, .rail) {
-    margin-block-end: 0;
+    margin-block: 0;
   }
   &:has(> .rail) > .main {
     max-width: var(--_column);

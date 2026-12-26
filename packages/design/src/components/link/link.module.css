@@ -36,4 +36,12 @@
       background: LinkText;
     }
   }
+  /* A picture has no last word for it to follow. */
+  &[rel~="external"]:has(> img)::after {
+    content: none;
+  }
+  & > img {
+    display: inline;
+    vertical-align: middle;
+  }
 }

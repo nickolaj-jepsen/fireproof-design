@@ -107,6 +107,12 @@
     font-weight: var(--fp-weight-text);
   }
 
+  /* An icon in a sentence. */
+  & :is(th, td) img {
+    display: inline;
+    vertical-align: middle;
+  }
+
   /* A link in the first cell makes the whole row the target. It is measured from the cell and not from the row:
      where a row can't hold it, one link would cover the whole table. It is in front of the drawing of a state. */
   & tbody tr > :first-child > a:only-child {
@@ -123,6 +129,9 @@
       inset-inline-start: calc(-1 * var(--fp-reach));
       z-index: 1;
       width: calc(100cqi + var(--fp-reach) + var(--_end, 0px));
+      /* The icon of a link to another site would be drawn over the row. */
+      mask: none;
+      background: none;
     }
     &:focus-visible {
       outline: none;

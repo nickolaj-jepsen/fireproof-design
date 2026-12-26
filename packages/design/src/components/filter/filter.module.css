@@ -5,6 +5,11 @@
   font-size: var(--fp-size-ui);
   line-height: var(--fp-line-ui);
 
+  /* On a phone it ends where everything else does. */
+  @media (max-width: 30rem) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
   /* What it searches. Without script the filter is not there, and neither is its space. */
   @media not (scripting: none) {
     & + * {
