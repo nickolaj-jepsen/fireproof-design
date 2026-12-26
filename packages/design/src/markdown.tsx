@@ -1,5 +1,6 @@
 import { Children, type ComponentProps, isValidElement, type ReactNode } from "react";
 import { Code } from "./components/code/code.tsx";
+import codeStyles from "./components/code/code.module.css";
 import { Command } from "./components/command/command.tsx";
 import { CopyButton } from "./components/copy/copy.tsx";
 import { Link } from "./components/link/link.tsx";
@@ -120,10 +121,33 @@ export function markdownComponents({
       if (block.command !== undefined)
         return <Command command={block.command} copy={copy(block.command)} />;
       const { code, lang, name } = block;
-      const head = { name, "aria-label": name ?? say.code, copy: name && copy(name) };
+      const ariaLabel = name ?? say.code;
       // Another plugin has colored it already.
-      if (text === undefined) return <Code {...head}>{inner}</Code>;
-      return <Code {...head} {...{ code, lang, highlight }} />;
+      if (text === undefined)
+        return (
+          <div className={codeStyles.root}>
+            {name && (
+              <div className={codeStyles.head}>
+                <span className={codeStyles.name}>{name}</span>
+                {copy(name)}
+              </div>
+            )}
+            <pre className={codeStyles.body} role="group" aria-label={ariaLabel} tabIndex={0}>
+              <code data-fp-copy-source="">{inner}</code>
+            </pre>
+          </div>
+        );
+      return (
+        <Code
+          name={name}
+          aria-label={ariaLabel}
+          copy={Boolean(name)}
+          words={say}
+          code={code}
+          lang={lang}
+          highlight={highlight}
+        />
+      );
     },
   };
 }

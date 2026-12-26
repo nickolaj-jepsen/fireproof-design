@@ -14,25 +14,10 @@ shell, use a [command](../command/). Inside a sentence, a plain `<code>` is enou
 - **It stands on the page's own ground.** The colors of the code are made for it, and some can't be read on a darker
   one.
 
-## Lines by hand
-
-Put a line break between 2 `CodeLine`s, `{"\n"}`. In Astro the text has to stand on the same line as its tags, and a line
-that starts with spaces goes in braces, or a formatter takes them away:
-
-```astro
-<Code name="theme.json">
-  <CodeLine>{"{"}</CodeLine>
-  {"\n"}
-  <CodeLine mark="added">{'  "theme": "dark"'}</CodeLine>
-  {"\n"}
-  <CodeLine>{"}"}</CodeLine>
-</Code>
-```
-
 ## Colors
 
-Give `Code` the language and a `highlight`, and it colors the words. [Shiki](https://shiki.style) finds them, with the theme
-from this package:
+Give `Code` the text in `code`, the language in `lang`, and a `highlight`, and it colors the words.
+[Shiki](https://shiki.style) finds them, with the theme from this package:
 
 ```ts
 import { fireproof, highlighter } from "@fireproofed/design/shiki";
@@ -60,7 +45,7 @@ codeToHtml(text, { lang, theme: fireproof, transformers: [listing("src/theme.ts"
 ```
 
 In code that wraps, set `--fp-code-indent` on a line to the number of spaces it starts with. The rest of a long line is
-then indented as well. `Code` does this for you when it gets the text as `code`.
+then indented as well. `Code` does this for you.
 
 ## For the keyboard and screen readers
 

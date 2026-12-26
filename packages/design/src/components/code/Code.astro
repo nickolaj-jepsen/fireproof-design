@@ -6,8 +6,14 @@ import CopyButton from "../copy/CopyButton.astro";
 import "./code.module.css";
 import { type Source, draw } from "./draw.ts";
 
-/** In the slot `copy`: your own `CopyButton`, when it has to say something else. */
-interface Own extends Omit<HTMLAttributes<"div">, "children"> {
+interface Words {
+  copy: string;
+  copied: string;
+  failed: string;
+}
+
+export interface Props extends Omit<HTMLAttributes<"div">, "children" | "lang">, Source {
+  children?: OnlySlots;
   /** The name of the file, or the language. Or the slot `name`. */
   name?: Text;
   /** What a screen reader calls it. The name, unless set. Set it when the name is in the slot. */
@@ -16,27 +22,18 @@ interface Own extends Omit<HTMLAttributes<"div">, "children"> {
   copy?: boolean | undefined;
   /** What a screen reader calls that button. "Copy" and the name, unless set. */
   copyLabel?: string | undefined;
-  /** Wraps long lines, for text, logs and prompts. Lines you build yourself have to be `CodeLine`s. */
+  /** Words of the copy button, for another language. */
+  words?: Partial<Words> | undefined;
+  /** Wraps long lines, for text, logs and prompts. */
   wrap?: boolean | undefined;
 }
-interface FromText extends Source {
-  children?: OnlySlots;
-}
-interface FromParts {
-  /** In place of `code`: text, or `CodeLine`s with a line break after each. */
-  children: unknown;
-  code?: undefined;
-  lang?: undefined;
-  highlight?: undefined;
-  marks?: undefined;
-}
-export type Props = Own & (FromText | FromParts);
 
 const {
   name,
   "aria-label": label,
   copy,
   copyLabel,
+  words,
   wrap = false,
   code,
   lang,
@@ -46,33 +43,26 @@ const {
   class: more,
   ...rest
 } = Astro.props;
-const { slots } = Astro;
 const title = label ?? String(name || "Code");
-/** The head is there when it holds a name or a button. */
-const named = fill(slots, "name", name);
-const button = fill(slots, "copy");
-const head =
-  typeof named === "string" && typeof button === "string"
-    ? [named, button]
-    : Promise.all([named, button]);
+const copyText = words?.copy ?? "Copy";
 ---
 
 <div {...rest} class={classes("fp-code", more)} data-wrap={wrap ? "" : undefined}>
   {when(
-    head,
-    ([named, button]) =>
-      (named || button || copy) && (
+    fill(Astro.slots, "name", name),
+    (named) =>
+      (named || copy) && (
         <div class="fp-code-head">
           <span class="fp-code-name" set:html={named} />
-          {button ? (
-            <Fragment set:html={button} />
-          ) : (
-            copy && (
-              <CopyButton
-                value=""
-                aria-label={copyLabel ?? (title === "Code" ? undefined : `Copy ${title}`)}
-              />
-            )
+          {copy && (
+            <CopyButton
+              value=""
+              done={words?.copied}
+              failed={words?.failed}
+              aria-label={copyLabel ?? (title === "Code" ? undefined : `${copyText} ${title}`)}
+            >
+              {copyText}
+            </CopyButton>
           )}
         </div>
       ),
@@ -82,9 +72,6 @@ const head =
     class="fp-code-body"
     role={wrap ? undefined : "group"}
     aria-label={wrap ? undefined : title}
-    tabindex={wrap ? undefined : 0}>{code === undefined ? (
-    <code data-fp-copy-source=""><slot /></code>
-  ) : (
-    <code data-fp-copy-source="" set:html={draw({ code, lang, highlight, marks, wrap })} />
-  )}</pre>
+    tabindex={wrap ? undefined : 0}
+  ><code data-fp-copy-source="" set:html={draw({ code, lang, highlight, marks, wrap })} /></pre>
 </div>
