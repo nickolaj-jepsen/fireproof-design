@@ -9,7 +9,9 @@ number matters, use an [input](../input/). For a few steps with names, use a [se
 - **Keep the track from changing length under the pointer.** The components find the width of the longest value from
   `min` and `max`. In HTML set `--fp-slider-output`. To line up a few sliders, give all of them the same `outputWidth`.
 - **Use steps people can hit.** 100 steps on a phone are 3px each.
-- **Offer a way back to the start value** when there is a right one.
+- **Offer a way back to the start value** when there is a right one. A reset button in a form does it. When a script of
+  yours sets the value, send the event too, or the text stays as it was:
+  `input.dispatchEvent(new Event("input", { bubbles: true }))`.
 
 ## Keeping the value up to date
 

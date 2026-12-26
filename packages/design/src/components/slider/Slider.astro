@@ -35,11 +35,10 @@ type Shown =
     }
   | {
       unit?: undefined;
-      /**
-       * What to show after the track instead, when a script of the page keeps it up to date. Set `aria-valuetext` to the
-       * same words, and change both. Or the slot `output`.
-       */
-      output?: Text;
+      /** What to show after the track instead, when a script of the page keeps it up to date. Or the slot `output`. */
+      output: Text;
+      /** The same words as in `output`, for a screen reader. The script has to change both. */
+      "aria-valuetext": string;
     };
 export type Props = Own & Shown & LabelledOrSlot;
 
