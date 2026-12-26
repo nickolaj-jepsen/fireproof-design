@@ -52,3 +52,25 @@ import GallerySet from "./GallerySet.astro";
     </GallerySet>
   </Gallery>
 </fp-example>
+
+<fp-example name="In another language">
+  <Gallery
+    aria-label="Billeder af posekammen"
+    lang="da"
+    words={{
+      expand: "Vis stort",
+      previous: "Forrige billede",
+      next: "Næste billede",
+      zoom: "Fuld størrelse",
+      close: "Luk",
+      count: "{n} af {all}",
+    }}
+  >
+    <GalleryItem name="Forfra">
+      <img src={partFront} alt="En gul stang med 3 riller." loading="lazy" />
+    </GalleryItem>
+    <GalleryItem name="Fra siden">
+      <img src={partSide} alt="Stangen fra enden, med 2 kroge bagpå." loading="lazy" />
+    </GalleryItem>
+  </Gallery>
+</fp-example>

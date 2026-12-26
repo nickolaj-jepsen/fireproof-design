@@ -8,6 +8,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, test } from "vitest";
 import { sheet } from "../scripts/css.ts";
 import { tokensCss } from "../scripts/tokens.ts";
+import { Gallery, GalleryItem, GallerySet } from "../src/components/gallery/gallery.tsx";
 import { themeInit } from "../src/scripts/theme.ts";
 import type { Contract, Example } from "../src/contract.ts";
 import { named, outline } from "./html.ts";
@@ -147,4 +148,79 @@ test("the guide to the theme picker has the script the package exports", () => {
   const bare = (code: string) => code.replaceAll(/\s/g, "").replaceAll(";}", "}");
   const guide = readFileSync(join(import.meta.dirname, at("theme", "md")), "utf8");
   expect(bare(guide)).toContain(bare(themeInit));
+});
+
+describe("the gallery finds the address of a picture", () => {
+  const Photo = ({ alt }: { src: unknown; alt: string }) => <picture title={alt} />;
+  const Model = ({ src }: { src: string }) => <canvas data-model={src} />;
+  const Set = () => (
+    <GallerySet name="Night">
+      <GalleryItem name="Fog">Fog</GalleryItem>
+    </GallerySet>
+  );
+  const draw = (item: React.ReactNode, more = {}) => {
+    const html = renderToStaticMarkup(
+      <Gallery aria-label="Pictures">
+        <GalleryItem name="Fog" {...more}>
+          {item}
+        </GalleryItem>
+      </Gallery>,
+    );
+    return [/fp-gallery-thumb.*?<img src="([^"]*)"/, /<a [^>]*href="([^"]*)"/].map(
+      (found) => found.exec(html)?.[1],
+    );
+  };
+
+  test.each([
+    ["an img", <img src="/fog.webp" alt="" />, ["/fog.webp", "/fog.webp"]],
+    [
+      "a picture",
+      <picture>
+        <source srcSet="/fog.avif" />
+        <img src="/fog.webp" alt="" />
+      </picture>,
+      ["/fog.webp", "/fog.webp"],
+    ],
+    ["the Image of a framework", <Photo src="/fog.webp" alt="" />, ["/fog.webp", "/fog.webp"]],
+    [
+      "an imported file",
+      <Photo src={{ src: "/_next/fog.webp", width: 9 }} alt="" />,
+      ["/_next/fog.webp", "/_next/fog.webp"],
+    ],
+    ["a video", <video src="/fog.mp4" poster="/fog.webp" />, ["/fog.webp", undefined]],
+    [
+      "a video without a still",
+      <video src="/fog.mp4">
+        <track src="/fog.vtt" />
+      </video>,
+      [undefined, undefined],
+    ],
+    ["a 3D view", <Model src="/fog.stl" />, [undefined, undefined]],
+    ["a page in the page", <iframe src="/map" title="Map" />, [undefined, undefined]],
+  ])("in %s", (_, item, addresses) => {
+    expect(draw(item)).toEqual(addresses);
+  });
+
+  test("unless the page gives it", () => {
+    const fog = <img src="/fog.webp" alt="" />;
+    expect(draw(fog, { thumb: "/small.webp", full: "/large.webp" })).toEqual([
+      "/small.webp",
+      "/large.webp",
+    ]);
+    expect(draw(fog, { full: false })).toEqual(["/fog.webp", undefined]);
+  });
+
+  test("and says so when it can't see a set", () => {
+    const wrapped = () =>
+      renderToStaticMarkup(
+        <Gallery aria-label="Pictures">
+          <Set />
+        </Gallery>,
+      );
+    expect(wrapped).toThrow(`Gallery can't see the GallerySet "Night"`);
+    // As in an .astro file, which draws each component by itself.
+    expect(() => renderToStaticMarkup(<Set />)).toThrow("GallerySet has to be inside a Gallery");
+    const alone = <GalleryItem name="Fog">Fog</GalleryItem>;
+    expect(() => renderToStaticMarkup(alone)).toThrow("use the Gallery for Astro");
+  });
 });

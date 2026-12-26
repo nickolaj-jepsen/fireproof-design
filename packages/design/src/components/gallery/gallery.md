@@ -21,14 +21,37 @@ Photos of one shape look better without the space. Set `fit="cover"` and `ratio=
 
 ## Sets
 
-With 2 to 6 `GallerySet`s, such as a part and what it's made of, the script adds a choice above the pictures. Each set
-remembers which picture was chosen. `actions` puts buttons beside the choice.
+With 2 to 6 sets, such as a part and what it's made of, there is a choice above the pictures. Each set remembers which
+picture was chosen. Put every `GallerySet` directly inside the `Gallery`, because it reads their names there. `actions`
+puts buttons beside the choice.
 
-## Something else than a file
+In an `.astro` file, use the `Gallery` for Astro. The React one can't read what Astro puts inside it, and says so.
 
-Put an `img`, a `video`, or an `Image` of Astro or Next.js directly inside `GalleryItem`. Give `caption` markup as a
-prop in React or in the slot `caption` in Astro. Pass `thumb` for a separate small picture address, and `full` for a
-larger file address or `full={false}` to turn off the large view.
+## The addresses of a picture
+
+`GalleryItem` takes the small picture and the large one from the `src` of the `img` inside, also when an `Image` of Astro
+or Next.js draws it. Give `thumb` when there is a smaller file, and `full` when there is a larger one. Give both when the
+picture is in a component of your own, because its `src` can't be read from outside in React.
+
+A video has no large view, and its `poster` is the small picture. Say in the name that it is a video: "Video", or
+"Folding".
+
+## Something live
+
+An item can hold anything, such as a 3D view or a map. It is chosen like a picture. Without a `thumb` it has an empty
+frame above its name:
+
+```tsx
+<GalleryItem name="In 3D" thumb="/bag-comb-3d.webp" full={false}>
+  <div data-model="/bag-comb.stl" />
+</GalleryItem>
+```
+
+- **Load it when it's chosen.** Listen for `change` on the gallery, and ask the element with `checkVisibility()`.
+- **Keep its tools inside the frame**, so that the caption stays where it is. A finger in the frame is then for the view,
+  and doesn't go to the next picture.
+- **Say in the frame when it fails**, in an element with `role="status"`, and link to the file. Put it inside the element of
+  the view or in its place. Each thing directly in the item is as tall as the frame, so a second one is cut off.
 
 ## The large view
 
@@ -36,10 +59,15 @@ larger file address or `full={false}` to turn off the large view.
 next one. When the file is larger than the window, a click or the button "Full size" shows it as it is, and the arrow keys
 then scroll it. Escape or a click beside the picture closes it.
 
+The large view has the theme and the language of the part of the page it is from. Colors that you set on a part yourself
+don't reach it, so set them on the whole page.
+
 ## What needs script
 
-The shared script builds the small pictures, the choice between sets, the "Expand" link and the large view, and adds
-swiping. Without script, the items stand under each other with their captions.
+Choosing a picture or a set is HTML and CSS, so it works at once, and nothing moves when the script arrives. The script
+adds the large view and swiping. Without it, "Expand" is a link to the file.
+
+Give the radios of each set a `name` of their own. The components do that by themselves.
 
 ## For the keyboard and screen readers
 

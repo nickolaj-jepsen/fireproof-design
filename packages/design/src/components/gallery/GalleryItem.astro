@@ -1,34 +1,47 @@
 ---
-/** One picture, video, or drawing inside a `Gallery` or `GallerySet`. */
+/** One picture, video, or anything else that takes its place, inside a `Gallery` or `GallerySet`. */
 import type { HTMLAttributes } from "astro/types";
-import { type Text, classes, fill } from "../../astro.ts";
+import { type Text, classes, fill, needSlot, when } from "../../astro.ts";
+import Button from "../button/Button.astro";
 import "./gallery.module.css";
+import { EXPAND, NAME, fileIn } from "./parts.ts";
 
-export interface Props extends HTMLAttributes<"figure"> {
+export interface Props extends HTMLAttributes<"div"> {
   /** What it shows, in 1 or 2 words: "Front". It stands under the small picture. */
   name: string;
   /** A sentence about it, under the large picture. The name unless set. Or the slot `caption`. */
   caption?: Text;
-  /** A small version of the file. The image inside unless set. */
+  /** The address of a small version. The `src` of the picture inside unless set, or the `poster` of a video. */
   thumb?: string | undefined;
-  /** A larger version of the file for the large view, or `false` to turn it off. The image inside unless set. */
+  /** The address of a larger version, or `false` for no large view. The `src` of the picture inside unless set. */
   full?: string | false | undefined;
 }
 
 const { name, caption, thumb, full, slot: _, class: more, ...rest } = Astro.props;
+const { slots } = Astro;
+needSlot(slots, "GalleryItem", "default");
 ---
 
-<figure
-  {...rest}
-  class={classes("fp-gallery-item", more)}
-  data-name={name}
-  data-thumb={thumb}
-  data-full={full === false ? "false" : full}
->
-  <div class="fp-gallery-picture">
-    <slot />
-  </div>
-  <figcaption class="fp-gallery-caption">
-    <p set:html={fill(Astro.slots, "caption", caption ?? name)} />
-  </figcaption>
-</figure>
+{when(fill(slots, "default"), (picture) => {
+  const { src, still } = fileIn(picture);
+  const small = thumb ?? src ?? still;
+  const large = full ?? src;
+  return (
+    <div {...rest} class={classes("fp-gallery-item", more)}>
+      <div class="fp-gallery-picture" set:html={picture} />
+      <div class="fp-gallery-caption">
+        <p set:html={fill(slots, "caption", caption ?? name)} />
+        {large && (
+          <Button variant="underline" icon="expand" href={large} data-fp-gallery-expand="">
+            <Fragment set:html={EXPAND} />
+          </Button>
+        )}
+      </div>
+      <label class="fp-gallery-thumb">
+        <input type="radio" name={NAME} value={name} />
+        {small && <img src={small} alt="" loading="lazy" />}
+        <span>{name}</span>
+      </label>
+    </div>
+  );
+})}

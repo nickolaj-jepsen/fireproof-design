@@ -7,6 +7,7 @@ import {
   Filter,
   Gallery,
   GalleryItem,
+  GallerySet,
   Input,
   List,
   ListRow,
@@ -443,10 +444,7 @@ function Heard() {
       <Gallery aria-label="Pictures" onValueChange={(name) => say(`picture ${name}`)}>
         {["Front", "Side", "Back"].map((name) => (
           <GalleryItem key={name} name={name}>
-            <img
-              src="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='9' height='9'/>"
-              alt={`The ${name.toLowerCase()}`}
-            />
+            <img src={PICTURE} alt={`The ${name.toLowerCase()}`} />
           </GalleryItem>
         ))}
       </Gallery>
@@ -466,6 +464,77 @@ function InTabs() {
         ))}
       </Tabs>
       <Button onClick={() => setOpen("yarn")}>Yarn, please</Button>
+    </>
+  );
+}
+
+const PICTURE = "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='9' height='9'/>";
+
+/** A page often draws the pictures in a component of its own, which the gallery can't look into. */
+function Picture({ name }: { name: string }) {
+  return (
+    <GalleryItem name={name}>
+      <img src={PICTURE} alt={name} />
+    </GalleryItem>
+  );
+}
+function Pictures() {
+  const [n, setN] = useState(0);
+  const sets = ["Day", "Night"];
+  return (
+    <>
+      {["one", "two"].map((id) => (
+        <Gallery key={id} id={id} aria-label={id}>
+          <Picture name="Front" />
+          <Picture name="Side" />
+        </Gallery>
+      ))}
+      <Gallery id="sets" aria-label="Sets">
+        <>
+          {sets.map((set) => (
+            <GallerySet key={set} name={set}>
+              <Picture name={`${set} front`} />
+              <Picture name={`${set} side`} />
+              {n > 0 && <Picture name={`${set} back`} />}
+            </GallerySet>
+          ))}
+        </>
+      </Gallery>
+      <Gallery id="mixed" aria-label="Mixed">
+        <Picture name="Front" />
+        <GalleryItem name="Side">
+          <img src={PICTURE} alt="Side" />
+        </GalleryItem>
+      </Gallery>
+      <Button onClick={() => setN(n + 1)}>Drawn {n}</Button>
+    </>
+  );
+}
+
+/** The list behind the gallery changes while someone looks at it. */
+function Changing() {
+  const [names, setNames] = useState(["A", "B", "C"]);
+  const [sets, setSets] = useState(["Day", "Night", "Dusk"]);
+  return (
+    <>
+      <Gallery id="items" aria-label="Items">
+        {names.map((name) => (
+          <GalleryItem key={name} name={name}>
+            <img src={PICTURE} alt={name} />
+          </GalleryItem>
+        ))}
+      </Gallery>
+      <Gallery id="sets" aria-label="Sets">
+        {sets.map((set) => (
+          <GallerySet key={set} name={set}>
+            <Picture name={`${set} front`} />
+            <Picture name={`${set} side`} />
+          </GallerySet>
+        ))}
+      </Gallery>
+      <Button onClick={() => setNames(["Z", ...names])}>Add in front</Button>
+      <Button onClick={() => setNames(names.filter((name) => name !== "B"))}>Take B away</Button>
+      <Button onClick={() => setSets(sets.slice(1))}>Take a set away</Button>
     </>
   );
 }
@@ -490,6 +559,10 @@ function Late() {
         </Tab>
       </Tabs>
       <Slider name="infill" label="Infill" unit="%" defaultValue={15} />
+      <Gallery aria-label="Pictures">
+        <Picture name="Front" />
+        <Picture name="Side" />
+      </Gallery>
       <Button onClick={() => setN(n + 1)}>Drawn {n}</Button>
     </>
   );
@@ -506,5 +579,7 @@ export const cases: Record<string, ComponentType> = {
   "/search": Search,
   "/heard": Heard,
   "/tabs": InTabs,
+  "/pictures": Pictures,
+  "/changing": Changing,
   "/late": Late,
 };

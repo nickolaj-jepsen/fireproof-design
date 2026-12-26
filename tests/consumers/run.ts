@@ -72,7 +72,7 @@ const projects: Record<string, Check> = {
       '<td data-align="end">21 g</td>',
       'value="4K"/>The largest</label>',
     ],
-    notInScripts: ["fp-button"],
+    notInScripts: ["fp-state", "fp-segmented"],
   },
   // Under the strictest types that Astro has a preset for.
   examples: { from: "astro", out: "dist", examples: true },
@@ -87,7 +87,7 @@ const projects: Record<string, Check> = {
       '<td data-align="end">21 g</td>',
     ],
     // Written only by server components. The shared scripts name a few classes themselves, such as fp-gallery-item.
-    notInScripts: ["fp-button", "fp-list", "fp-radio", "fp-code", "codeToTokens"],
+    notInScripts: ["fp-list", "fp-radio", "fp-code", "codeToTokens"],
   },
 };
 

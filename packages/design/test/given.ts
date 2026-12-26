@@ -1,10 +1,26 @@
-import { createElement, type ReactNode } from "react";
+import { createElement, type ReactElement, type ReactNode } from "react";
+import { AllPictures } from "../src/gallery-choice.tsx";
 
 /** Markup that has to be there, in a slot in Astro and in the prop of the same name in React. */
 export const markup: Record<string, Record<string, { astro: string; react: ReactNode }>> = {
   GridTile: {
     picture: { astro: '<img alt="">', react: createElement("img", { alt: "" }) },
   },
+};
+
+const inGallery = (children: ReactElement): ReactElement =>
+  createElement(AllPictures, {
+    label: "Pictures",
+    expand: "Expand",
+    sets: ["Morning"],
+    bar: "",
+    first: undefined,
+    children,
+  });
+/** What a part has to stand in with React, which adds nothing to the HTML. */
+export const inside: Record<string, (part: ReactElement) => ReactElement> = {
+  GalleryItem: inGallery,
+  GallerySet: inGallery,
 };
 
 /** The least that each component has to be given, in the names React and Astro share. The rest need nothing. */

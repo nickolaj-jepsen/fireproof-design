@@ -1,8 +1,9 @@
 ---
 /** One named set of pictures inside a `Gallery`. */
 import type { HTMLAttributes } from "astro/types";
-import { classes } from "../../astro.ts";
+import { classes, fill, when } from "../../astro.ts";
 import "./gallery.module.css";
+import { asChoice, setMark } from "./parts.ts";
 
 export interface Props extends HTMLAttributes<"div"> {
   /** 1 or 2 words. They are in the choice above the pictures. */
@@ -10,8 +11,12 @@ export interface Props extends HTMLAttributes<"div"> {
 }
 
 const { name, slot: _, class: more, ...rest } = Astro.props;
+const { request, slots } = Astro;
 ---
 
-<div {...rest} class={classes("fp-gallery-set", more)} data-name={name}>
-  <slot />
-</div>
+<Fragment set:html={setMark(name)} />
+<div
+  {...rest}
+  class={classes("fp-gallery-set", more)}
+  set:html={when(fill(slots, "default"), (html) => asChoice(request, html))}
+/>

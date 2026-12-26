@@ -11,7 +11,7 @@ import { type ComponentType, createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, test } from "vitest";
 import type { Contract, Example } from "../src/contract.ts";
-import { childless, given, markup, others } from "./given.ts";
+import { childless, given, inside, markup, others } from "./given.ts";
 import { named, outline } from "./html.ts";
 
 type Element = DefaultTreeAdapterTypes.Element;
@@ -142,7 +142,7 @@ describe.skipIf(only)("what the parity with React does not show", () => {
     );
   });
 
-  test("dialog renders actions slot only when non-empty, and gallery item renders caption slot", async () => {
+  test("dialog renders actions slot only when non-empty", async () => {
     const withActions = await of(
       "dialog/Dialog",
       { id: "d", title: "T" },
@@ -151,12 +151,50 @@ describe.skipIf(only)("what the parity with React does not show", () => {
     expect(withActions).toContain('class="fp-dialog-actions"');
     const emptyActions = await of("dialog/Dialog", { id: "d", title: "T" }, { actions: "  " });
     expect(emptyActions).not.toContain("fp-dialog-actions");
-    const withCaption = await of(
-      "gallery/GalleryItem",
-      { name: "Front" },
-      { caption: "<em>Shown</em>" },
+  });
+
+  test("the gallery finds the address of a picture in what is inside", async () => {
+    const item = async (picture: string, more = {}) => {
+      const html = await of("gallery/GalleryItem", { name: "Fog", ...more }, { default: picture });
+      return [/fp-gallery-thumb.*?<img src="([^"]*)"/s, /<a [^>]*href="([^"]*)"/].map(
+        (found) => found.exec(html)?.[1],
+      );
+    };
+    const both = (address: string) => [address, address];
+    expect(await item('<img src="/fog.webp" alt="">')).toEqual(both("/fog.webp"));
+    expect(
+      await item("<picture><source srcset=/a.avif><img alt='a > b' src=/fog.webp></picture>"),
+    ).toEqual(both("/fog.webp"));
+    // Such as from the dev server of Astro, and from Markdown.
+    for (const and of ["&#38;", "&#038;", "&#x26;", "&amp;", "&"])
+      expect(await item(`<img data-src="/no" src="/_image?href=a${and}w=9" alt="">`)).toEqual(
+        both("/_image?href=a&amp;w=9"),
+      );
+    expect(await item('<video src="/a.mp4" poster="/fog.webp"><img src="/no"></video>')).toEqual([
+      "/fog.webp",
+      undefined,
+    ]);
+    expect(await item("<canvas></canvas>")).toEqual([undefined, undefined]);
+    const own = { thumb: "/small.webp", full: "/large.webp" };
+    expect(await item('<img src="/fog.webp">', own)).toEqual(["/small.webp", "/large.webp"]);
+    expect(await item('<img src="/fog.webp">', { full: false })).toEqual(["/fog.webp", undefined]);
+    await expect(of("gallery/GalleryItem", { name: "Fog" })).rejects.toThrow('slot "default"');
+    const caption = { default: "<canvas></canvas>", caption: "<em>Shown</em>" };
+    expect(await of("gallery/GalleryItem", { name: "Fog" }, caption)).toContain("<em>Shown</em>");
+  });
+
+  test("every gallery has names of its own for its radios, and the names of its sets are text", async () => {
+    const item = await of("gallery/GalleryItem", { name: "Fog" }, { default: '<img src="/a">' });
+    const sets = await Promise.all(
+      ['<b> & "c"', "Night"].map((name) => of("gallery/GallerySet", { name }, { default: item })),
     );
-    expect(withCaption).toContain("<em>Shown</em>");
+    const html = await of("gallery/Gallery", { "aria-label": "A" }, { default: sets.join("") });
+    expect(html).toContain('value="<b> &amp; &quot;c&quot;"');
+    expect(html).not.toContain("<!--");
+    expect(html.match(/ checked/g)?.length).toBe(3);
+    const one = await of("gallery/Gallery", { "aria-label": "A" }, { default: item + item });
+    expect(one.match(/ checked/g)?.length).toBe(1);
+    expect(new Set(one.match(/ name="[^"]*"/g)).size).toBe(1);
   });
 
   test("menu generates unique ids when label is given without id", async () => {
@@ -342,6 +380,7 @@ describe.each(names)("%s", async (name) => {
     const component = (await components[`../src/components/${name}/${part}.astro`]?.())
       ?.default as never;
     const Twin = (await react[at(name, "tsx")]?.())?.[part] as ComponentType;
+    const place = inside[part] ?? ((it) => it);
     const children = childless.has(part) ? undefined : "Words";
     const slots: Record<string, string> = children ? { default: children } : {};
     const parts: Record<string, unknown> = {};
@@ -355,7 +394,9 @@ describe.each(names)("%s", async (name) => {
     test.each(Object.entries(alike))("does the same as in React with %s", async (_, more) => {
       const props = { ...given[part], ...more };
       const twin = outline(
-        renderToStaticMarkup(createElement(Twin, { ...forReact(props), ...parts }, children)),
+        renderToStaticMarkup(
+          place(createElement(Twin, { ...forReact(props), ...parts }, children)),
+        ),
       ).text;
       const errors: string[] = [];
       const html = await draw(component, { props: { ...props, slot: "there" }, slots });
@@ -367,7 +408,7 @@ describe.each(names)("%s", async (name) => {
     test.each(others[part] ?? [])("does the same as in React with %j", async (more) => {
       const props = { ...given[part], ...more };
       const twin = renderToStaticMarkup(
-        createElement(Twin, { ...forReact(props), ...parts }, children),
+        place(createElement(Twin, { ...forReact(props), ...parts }, children)),
       );
       const html = await draw(component, { props, slots });
       expect(outline(html).text).toBe(named(outline(twin).text, outline(html).text));

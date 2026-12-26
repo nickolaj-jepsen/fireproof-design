@@ -328,6 +328,50 @@ describe.skipIf(!CHROMIUM)("React in a browser", () => {
     expect(await said(page)).toEqual(["picture Side"]);
   });
 
+  test("galleries keep their own choice when React draws them again", async () => {
+    const page = await open("/pictures");
+    const shown = () =>
+      page
+        .locator(".fp-gallery-picture > img:visible")
+        .evaluateAll((all: HTMLImageElement[]) => all.map((img) => img.alt));
+    // Their first picture is in a component of the page.
+    expect(await shown()).toEqual(["Front", "Front", "Day front", "Front"]);
+    expect(await page.locator("#mixed input:checked").getAttribute("value")).toBe("Front");
+    await page.locator("#one").getByRole("radio", { name: "Side" }).click();
+    await page.locator("#two").getByRole("radio", { name: "Side" }).click();
+    await page.getByText("Night", { exact: true }).click();
+    await page.getByRole("radio", { name: "Night side" }).click();
+    await page.getByRole("button", { name: "Drawn 0" }).click();
+    await page.getByRole("radio", { name: "Night back" }).waitFor();
+    expect(await shown()).toEqual(["Side", "Side", "Night side", "Front"]);
+    await page.getByRole("radio", { name: "Night back" }).click();
+    await page.getByText("Day", { exact: true }).click();
+    expect(await shown()).toEqual(["Side", "Side", "Day front", "Front"]);
+  });
+
+  test("a gallery keeps a picture on show when its list changes", async () => {
+    const page = await open("/changing");
+    const shown = (id: string) =>
+      page
+        .locator(`#${id} .fp-gallery-picture > img:visible`)
+        .evaluateAll((all: HTMLImageElement[]) => all.map((img) => img.alt));
+    const checked = (id: string) =>
+      page
+        .locator(`#${id} input:checked`)
+        .evaluateAll((all: HTMLInputElement[]) => all.map((radio) => radio.value));
+    await page.getByRole("radio", { name: "B", exact: true }).click();
+    await page.getByRole("button", { name: "Add in front" }).click();
+    await page.getByRole("radio", { name: "Z" }).waitFor();
+    expect(await shown("items")).toEqual(["B"]);
+    await page.getByRole("button", { name: "Take B away" }).click();
+    await expect.poll(() => shown("items")).toEqual(["Z"]);
+    expect(await checked("items")).toEqual(["Z"]);
+
+    await page.getByRole("button", { name: "Take a set away" }).click();
+    await expect.poll(() => shown("sets")).toEqual(["Night front"]);
+    expect(await checked("sets")).toEqual(["Night", "Night front", "Dusk front"]);
+  });
+
   test("tabs in state open by click, by key and by state", async () => {
     const page = await open("/tabs");
     const at = async () => [
@@ -358,7 +402,12 @@ describe.skipIf(!CHROMIUM)("React in a browser", () => {
     await expect.poll(shown).toEqual(["Bag comb"]);
     await page.getByLabel("Infill").fill("80");
     await page.getByRole("tab", { name: "b" }).click();
+    await page.getByRole("radio", { name: "Side" }).click();
+    await page.getByRole("link", { name: "Expand" }).click();
     await page.evaluate(() => (window as unknown as { hydrate(): void }).hydrate());
+    await page.waitForTimeout(300);
+    expect(await page.locator("dialog[open]").count()).toBe(1);
+    await page.keyboard.press("Escape");
     await page.getByRole("button", { name: "Drawn 0" }).click();
     await page.getByRole("button", { name: "Drawn 1" }).waitFor();
     expect(await said(page)).toEqual([]);
@@ -366,5 +415,9 @@ describe.skipIf(!CHROMIUM)("React in a browser", () => {
     expect(await shown()).toEqual(["Bag comb"]);
     expect(await page.locator("output").innerText()).toBe("80%");
     expect(await page.locator("[role=tabpanel]:visible").innerText()).toContain("Panel b");
+    expect(await page.getByRole("radio", { name: "Side" }).isChecked()).toBe(true);
+    expect(await page.locator(".fp-gallery-picture > img:visible").getAttribute("alt")).toBe(
+      "Side",
+    );
   });
 });

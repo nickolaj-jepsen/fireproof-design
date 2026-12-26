@@ -19,7 +19,7 @@ const example = async (component: string, name: string): Promise<string> => {
 
 let browser: Browser;
 
-const open = (body: string, options?: { path?: string; head?: string }): Promise<Page> =>
+const open = (body: string, options?: Parameters<typeof openPage>[2]): Promise<Page> =>
   openPage(browser, body, options);
 
 describe.skipIf(!CHROMIUM)("in a browser", () => {
@@ -426,10 +426,109 @@ ${await example("theme", "System, light or dark")}`);
       expect(await height()).toBe(before);
     });
 
-    test("shows the first one on load", async () => {
-      const page = await open(await example("gallery", "Pictures of one part"));
+    test("shows the first one when none is chosen", async () => {
+      const html = await example("gallery", "Pictures of one part");
+      const none = html.replaceAll(" checked", "");
+      for (const script of ["/scripts/auto.js", "/none.js"]) {
+        const page = await open(none, { script, files: { "/none.js": "" } });
+        expect(await shown(page)).toEqual(["A yellow bar with 3 slots."]);
+        expect(await page.locator(".fp-gallery-caption > p:visible").count()).toBe(1);
+      }
+      const page = await open(none);
+      expect(await page.getByRole("radio", { name: "Front" }).isChecked()).toBe(true);
+    });
+
+    test("is the same without the script, and nothing moves when it comes", async () => {
+      const html = `${await example("gallery", "Pictures of one part")}
+${await example("gallery", "Photos in 2 sets")}`;
+      const height = (page: Page) => page.evaluate(() => document.body.scrollHeight);
+      const page = await open(html, { script: "/none.js", files: { "/none.js": "" } });
+      expect(await height(page)).toBe(await height(await open(html)));
+      await page.getByRole("radio", { name: "Side" }).click();
+      await page.getByText("Night", { exact: true }).click();
+      await page.getByRole("radio", { name: "Dunes" }).click();
+      expect(await shown(page)).toEqual([
+        "The bar from its end, with 2 hooks behind it.",
+        "Dunes in the last light.",
+      ]);
+    });
+
+    test("a choice among the buttons does not hide a set", async () => {
+      const one = await example("gallery", "Pictures of one part");
+      const choice = await example("segmented", "In a form");
+      const page = await open(
+        one.replace(
+          "data-fp-gallery>",
+          `data-fp-gallery><div class="fp-gallery-bar">${choice}</div>`,
+        ),
+      );
+      await page.locator(".fp-gallery-bar input").last().check({ force: true });
       expect(await shown(page)).toEqual(["A yellow bar with 3 slots."]);
-      expect(await page.locator(".fp-gallery-caption > p:visible").count()).toBe(1);
+    });
+
+    test("a finger on a picture goes to the next one, and on anything else in the frame it doesn't", async () => {
+      const page = await open(await example("gallery", "Pictures of one part"));
+      const drag = (on: string) =>
+        page.locator(on).evaluate((target) => {
+          const at = (clientX: number) => new Touch({ identifier: 1, target, clientX, clientY: 9 });
+          const fire = (type: string, x: number, touches: Touch[]) =>
+            target.dispatchEvent(
+              new TouchEvent(type, { bubbles: true, touches, changedTouches: [at(x)] }),
+            );
+          fire("touchstart", 300, [at(300)]);
+          fire("touchend", 100, []);
+        });
+      await page
+        .locator(".fp-gallery-picture:visible")
+        .evaluate((frame) => frame.append(document.createElement("canvas")));
+      await drag("canvas");
+      expect(await shown(page)).toEqual(["A yellow bar with 3 slots."]);
+      await drag(".fp-gallery-picture > img:visible");
+      expect(await shown(page)).toEqual(["The bar from its end, with 2 hooks behind it."]);
+    });
+
+    test("the large view counts only what it can show", async () => {
+      const html = await example("gallery", "Pictures of one part");
+      const links = /<a class="fp-button"[\s\S]*?<\/a>/g;
+      let n = 0;
+      const page = await open(html.replaceAll(links, (link) => (n++ === 1 ? "" : link)));
+      await page.getByRole("link", { name: "Expand" }).click();
+      expect((await head(page))[1]).toBe("1 of 2");
+      await page.keyboard.press("ArrowRight");
+      expect(await head(page)).toEqual([
+        "In use, with 3 bags. The clip of a bag rests in the round end.",
+        "2 of 2",
+      ]);
+    });
+
+    test("the large view is in the language of the page, and gone when it is closed", async () => {
+      const page = await open(await example("gallery", "In another language"));
+      await page.getByRole("link", { name: "Vis stort" }).click();
+      await page.getByRole("button", { name: "Næste billede" }).click();
+      expect(await head(page)).toEqual(["Fra siden", "2 af 2"]);
+      await page.getByRole("button", { name: "Luk" }).click();
+      await expect.poll(() => page.locator("dialog").count()).toBe(0);
+      await page.getByRole("link", { name: "Vis stort" }).click();
+      expect(await head(page)).toEqual(["Fra siden", "2 af 2"]);
+    });
+
+    test("the large view looks like the part of the page it is from, and goes away with it", async () => {
+      const html = await example("gallery", "In another language");
+      const page = await open(`<div id="part" data-theme="dark" dir="rtl">${html}</div>`);
+      await page.getByRole("link", { name: "Vis stort" }).click();
+      const view = page.locator("dialog");
+      const has = await view.evaluate((e: HTMLElement) => [
+        e.lang,
+        e.dir,
+        getComputedStyle(e).backgroundColor,
+      ]);
+      const dark = await page.locator("#part").evaluate((part) => {
+        part.style.background = "var(--fp-bg)";
+        return getComputedStyle(part).backgroundColor;
+      });
+      expect(has).toEqual(["da", "rtl", dark]);
+      await page.evaluate(() => document.querySelector("#part")?.remove());
+      await expect.poll(() => view.count()).toBe(0);
     });
 
     test("the choice above shows one of the sets", async () => {
@@ -489,12 +588,7 @@ ${await example("theme", "System, light or dark")}`);
     test("the keyboard reaches the full size, and the arrows then move the picture", async () => {
       const html = await example("gallery", "Pictures of one part");
       const large = `data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="4000" height="3000"/>')}`;
-      const page = await open(
-        html.replaceAll(
-          '<figure class="fp-gallery-item"',
-          `<figure class="fp-gallery-item" data-full="${large}"`,
-        ),
-      );
+      const page = await open(html.replaceAll(/(<a [^>]*href=")[^"]+/g, `$1${large}`));
       await page.getByRole("link", { name: "Expand" }).focus();
       await page.keyboard.press("Enter");
       const zoom = page.getByRole("button", { name: "Full size" });

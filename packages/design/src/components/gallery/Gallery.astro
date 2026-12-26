@@ -1,9 +1,11 @@
 ---
 /** One picture of a thing at a time, with small ones under it to choose from. Put `GalleryItem`s (or `GallerySet`s) inside. */
 import type { HTMLAttributes } from "astro/types";
-import { classes, part, styles } from "../../astro.ts";
+import { classes, fill, ownId, part, styles, when } from "../../astro.ts";
 import { unless } from "../../attributes.ts";
+import Segmented from "../segmented/Segmented.astro";
 import "./gallery.module.css";
+import { asChoice, setsIn, withExpand } from "./parts.ts";
 
 /** The words of the gallery itself, for another language. */
 interface Words {
@@ -43,6 +45,7 @@ const {
   style,
   ...rest
 } = Astro.props;
+const { request, slots } = Astro;
 ---
 
 <div
@@ -52,12 +55,34 @@ const {
   style={styles({ "--fp-gallery-ratio": ratio, "--fp-gallery-height": height }, style)}
   data-fit={unless("contain", fit)}
   data-fp-gallery=""
-  data-fp-words={words ? JSON.stringify(words) : undefined}
+  data-fp-gallery-words={words && JSON.stringify(words)}
 >
-  {part(Astro.slots, "actions", undefined, (html) => (
-    <div class="fp-gallery-bar" set:html={html} />
-  ))}
-  <slot />
+  {when(fill(slots, "default"), (all) => {
+    const { sets, html } = setsIn(withExpand(all, words?.expand));
+    return (
+      <Fragment>
+        {sets.length > 1 ? (
+          <div class="fp-gallery-bar">
+            <Segmented
+              aria-label={words?.sets ?? "Show"}
+              name={ownId(request, "gallery", sets)}
+              options={sets}
+            />
+            <Fragment set:html={fill(slots, "actions")} />
+          </div>
+        ) : (
+          part(slots, "actions", undefined, (actions) => (
+            <div class="fp-gallery-bar" set:html={actions} />
+          ))
+        )}
+        {sets.length ? (
+          <Fragment set:html={html} />
+        ) : (
+          <div class="fp-gallery-set" set:html={asChoice(request, html)} />
+        )}
+      </Fragment>
+    );
+  })}
   <script>
     import { gallery } from "../../scripts/gallery.ts";
     import { run } from "../../scripts/run.ts";

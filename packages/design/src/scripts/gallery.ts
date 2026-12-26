@@ -1,15 +1,12 @@
 import { listen, say } from "./say.ts";
 
 const ITEM = ".fp-gallery-item";
-const SET = ".fp-gallery-set";
 /** How far a finger has to go to the side, in pixels. */
 const SWIPE = 40;
 /** How far an arrow key scrolls a picture in full size, in pixels. */
 const SCROLL = 80;
 
 interface Words {
-  sets: string;
-  expand: string;
   previous: string;
   next: string;
   zoom: string;
@@ -17,242 +14,53 @@ interface Words {
   count: string;
 }
 const WORDS: Words = {
-  sets: "Show",
-  expand: "Expand",
   previous: "Previous picture",
   next: "Next picture",
   zoom: "Full size",
   close: "Close",
   count: "{n} of {all}",
 };
+const wordsOf = (gallery: Element): Words => ({
+  ...WORDS,
+  ...(JSON.parse(gallery.getAttribute("data-fp-gallery-words") ?? "{}") as Partial<Words>),
+});
 
-let groupCount = 0;
-
-function wordsOf(root: Element): Words {
-  const raw = (root as HTMLElement).dataset.fpWords;
-  if (!raw) return WORDS;
-  try {
-    return { ...WORDS, ...(JSON.parse(raw) as Partial<Words>) };
-  } catch {
-    return WORDS;
-  }
-}
-
-const setsOf = (root: Element): HTMLElement[] =>
-  [...root.children].filter((e): e is HTMLElement => e.matches(SET));
-
-const itemsOf = (container: Element): HTMLElement[] =>
-  [...container.children].filter((e): e is HTMLElement => e.matches(ITEM));
-
+const radioOf = (item: Element): HTMLInputElement | null =>
+  item.querySelector(".fp-gallery-thumb > input");
 const linkOf = (item: Element): HTMLAnchorElement | null =>
   item.querySelector("a[data-fp-gallery-expand]");
 
-function activeContainer(root: Element): HTMLElement {
-  const sets = setsOf(root);
-  if (sets.length) return sets.find((s) => !s.hidden) ?? sets[0]!;
-  return root as HTMLElement;
-}
+const siblings = (item: Element): Element[] =>
+  [...(item.parentElement?.children ?? [])].filter((e) => e.matches(ITEM));
 
 /** The one on show in the set that is on show. */
-function current(root: Element): HTMLElement | undefined {
-  const items = itemsOf(activeContainer(root));
-  return items.find((i) => i.hasAttribute("data-fp-active")) ?? items[0];
-}
-
-function fullUrlOf(item: HTMLElement): string | undefined {
-  if (item.dataset.full === "false") return undefined;
-  return (
-    item.dataset.full ||
-    item.querySelector(".fp-gallery-picture img")?.getAttribute("src") ||
-    undefined
+function current(gallery: Element): Element | undefined {
+  const items = [...gallery.querySelectorAll(ITEM)].filter((i) =>
+    i.parentElement?.checkVisibility(),
   );
+  return items.find((i) => radioOf(i)?.checked) ?? items[0];
 }
 
-function thumbUrlOf(item: HTMLElement): string {
-  return (
-    item.dataset.thumb || item.querySelector(".fp-gallery-picture img")?.getAttribute("src") || ""
-  );
-}
-
-function prepareContainer(container: HTMLElement, say: Words): void {
-  const items = itemsOf(container);
-  if (!items.length) return;
-  const active = items.find((i) => i.hasAttribute("data-fp-active")) ?? items[0]!;
-  for (const item of items) {
-    if (item === active) item.setAttribute("data-fp-active", "");
-    else item.removeAttribute("data-fp-active");
-
-    const fullUrl = fullUrlOf(item);
-    const caption = item.querySelector(".fp-gallery-caption");
-    if (fullUrl && caption && !caption.querySelector("[data-fp-gallery-expand]")) {
-      const expand = document.createElement("a");
-      expand.href = fullUrl;
-      expand.dataset.fpGalleryExpand = "";
-      expand.textContent = say.expand;
-      caption.append(expand);
-    }
-  }
-
-  let thumbs = container.querySelector<HTMLElement>(":scope > [data-fp-gallery-thumbs]");
-  if (items.length < 2) {
-    thumbs?.remove();
-    return;
-  }
-  const existing = thumbs
-    ? [...thumbs.querySelectorAll<HTMLInputElement>("input[type=radio]")]
-    : [];
-  const same =
-    existing.length === items.length &&
-    items.every((item, i) => existing[i]?.value === (item.dataset.name ?? ""));
-  if (same) return;
-
-  const groupName = existing[0]?.name || `fp-gallery-${++groupCount}`;
-  thumbs ??= document.createElement("div");
-  thumbs.dataset.fpGalleryThumbs = "";
-  const labels = items.map((item) => {
-    const name = item.dataset.name ?? "";
-    const label = document.createElement("label");
-    label.dataset.fpGalleryThumb = "";
-    const input = document.createElement("input");
-    input.type = "radio";
-    input.name = groupName;
-    input.value = name;
-    input.checked = item === active;
-    const img = document.createElement("img");
-    img.src = thumbUrlOf(item);
-    img.alt = "";
-    img.loading = "lazy";
-    const span = document.createElement("span");
-    span.textContent = name;
-    label.append(input, img, span);
-    return label;
-  });
-  thumbs.replaceChildren(...labels);
-  if (!thumbs.parentElement) container.append(thumbs);
-}
-
-/** Builds set tabs, thumbnail strips, and expand links for a gallery. Safe to run again. */
-function prepare(root: Element): void {
-  const words = wordsOf(root);
-  const sets = setsOf(root);
-  if (sets.length > 1) {
-    let bar = root.querySelector<HTMLElement>(":scope > .fp-gallery-bar");
-    if (!bar) {
-      bar = document.createElement("div");
-      bar.className = "fp-gallery-bar";
-      root.prepend(bar);
-    }
-    let switcher = bar.querySelector<HTMLElement>(":scope > [data-fp-gallery-sets]");
-    const existing = switcher
-      ? [...switcher.querySelectorAll<HTMLInputElement>("input[type=radio]")]
-      : [];
-    const same =
-      existing.length === sets.length &&
-      sets.every((set, i) => existing[i]?.value === (set.dataset.name ?? ""));
-    if (!same) {
-      const activeSet = sets.find((s) => !s.hidden) ?? sets[0]!;
-      for (const set of sets) set.hidden = set !== activeSet;
-      const groupName = existing[0]?.name || `fp-gallery-sets-${++groupCount}`;
-      switcher ??= document.createElement("div");
-      switcher.setAttribute("role", "radiogroup");
-      switcher.setAttribute("aria-label", words.sets);
-      switcher.dataset.fpGallerySets = "";
-      switcher.replaceChildren(
-        ...sets.map((set) => {
-          const name = set.dataset.name ?? "";
-          const label = document.createElement("label");
-          const input = document.createElement("input");
-          input.type = "radio";
-          input.name = groupName;
-          input.value = name;
-          input.checked = set === activeSet;
-          label.append(input, name);
-          return label;
-        }),
-      );
-      bar.prepend(switcher);
-    }
-    for (const set of sets) prepareContainer(set, words);
-  } else if (sets.length === 1) {
-    sets[0]!.hidden = false;
-    prepareContainer(sets[0]!, words);
-  } else {
-    prepareContainer(root as HTMLElement, words);
-  }
-  if (!root.hasAttribute("data-fp-ready")) root.setAttribute("data-fp-ready", "");
-}
-
-function ensureView(root: Element): HTMLDialogElement {
-  const existing = root.querySelector<HTMLDialogElement>(":scope > dialog[data-fp-gallery-view]");
-  if (existing) return existing;
-  const words = wordsOf(root);
-  const view = document.createElement("dialog");
-  view.dataset.fpGalleryView = "";
-  view.setAttribute("aria-label", root.getAttribute("aria-label") ?? "");
-
-  const head = document.createElement("div");
-  head.dataset.fpGalleryHead = "";
-  const caption = document.createElement("p");
-  const count = document.createElement("p");
-  count.dataset.fpGalleryCount = "";
-
-  const makeButton = (label: string, attr: string, value = ""): HTMLButtonElement => {
-    const button = document.createElement("button");
-    button.type = "button";
-    button.setAttribute(attr, value);
-    button.setAttribute("aria-label", label);
-    button.title = label;
-    return button;
-  };
-  const zoomBtn = makeButton(words.zoom, "data-fp-gallery-zoom");
-  zoomBtn.setAttribute("aria-pressed", "false");
-  const prevBtn = makeButton(words.previous, "data-fp-gallery-step", "-1");
-  const nextBtn = makeButton(words.next, "data-fp-gallery-step", "1");
-
-  const form = document.createElement("form");
-  form.method = "dialog";
-  const closeBtn = document.createElement("button");
-  closeBtn.type = "submit";
-  closeBtn.dataset.fpGalleryClose = "";
-  closeBtn.setAttribute("aria-label", words.close);
-  closeBtn.title = words.close;
-  form.append(closeBtn);
-
-  head.append(caption, count, zoomBtn, prevBtn, nextBtn, form);
-
-  const large = document.createElement("div");
-  large.dataset.fpGalleryLarge = "";
-  const img = document.createElement("img");
-  img.alt = "";
-  large.append(img);
-
-  view.append(head, large);
-  root.append(view);
-  return view;
-}
+/** The large view, while it is on the page. */
+let shown: { gallery: Element; view: HTMLDialogElement; look: MutationObserver } | undefined;
+const viewOf = (gallery: Element): HTMLDialogElement | undefined =>
+  shown?.gallery === gallery && shown.view.isConnected ? shown.view : undefined;
 
 /** Chooses the next or the previous picture of the same set. After the last comes the first. */
-function step(root: Element, by: number): void {
-  const container = activeContainer(root);
-  const allItems = itemsOf(container);
-  const now = current(root);
+function step(gallery: Element, by: number): void {
+  const now = current(gallery);
   // A video has no large view, so the open one goes past it.
-  const large = root.querySelector(":scope > dialog[open]");
-  const all = now ? allItems.filter((item) => !large || item === now || linkOf(item)) : [];
+  const all = now ? siblings(now).filter((item) => !viewOf(gallery) || linkOf(item)) : [];
   const next = now && all.at((all.indexOf(now) + by) % all.length);
-  if (!next || next === now) return;
-  const idx = allItems.indexOf(next);
-  const radios = container.querySelectorAll<HTMLInputElement>(
-    ":scope > [data-fp-gallery-thumbs] input[type=radio]",
-  );
+  const radio = next && radioOf(next);
+  if (!radio || next === now) return;
   // As a reader would, so that whatever keeps track of the choice hears of it. React listens for the click.
-  radios[idx]?.click();
+  radio.click();
 }
 
 /** Puts the picture on show in the large view. */
-function fill(root: Element, view: HTMLDialogElement): void {
-  const container = activeContainer(root);
-  const item = current(root);
+function fill(gallery: Element, view: HTMLDialogElement): void {
+  const item = current(gallery);
   const link = item && linkOf(item);
   if (!item || !link) return;
   const large = view.querySelector<HTMLElement>("[data-fp-gallery-large]");
@@ -263,10 +71,9 @@ function fill(root: Element, view: HTMLDialogElement): void {
   if (picture.src !== link.href) picture.src = link.href;
   picture.alt = small?.alt ?? "";
   caption.textContent = item.querySelector(".fp-gallery-caption > p")?.textContent ?? "";
-  const all = itemsOf(container);
-  const words = wordsOf(root);
-  count.textContent = words.count
-    .replace("{n}", String(all.indexOf(item) + 1))
+  const all = siblings(item).filter(linkOf);
+  count.textContent = wordsOf(gallery)
+    .count.replace("{n}", String(all.indexOf(item) + 1))
     .replace("{all}", String(all.length));
   for (const button of view.querySelectorAll<HTMLElement>("[data-fp-gallery-step]"))
     button.hidden = all.length < 2;
@@ -328,10 +135,72 @@ function spot(picture: HTMLImageElement, { clientX, clientY }: MouseEvent): [num
   ];
 }
 
-function open(root: Element): void {
-  const view = ensureView(root);
-  if (view.open) return;
-  fill(root, view);
+const element = <K extends keyof HTMLElementTagNameMap>(
+  tag: K,
+  attributes: Record<string, string>,
+  ...inside: (Node | string)[]
+): HTMLElementTagNameMap[K] => {
+  const made = document.createElement(tag);
+  for (const [name, value] of Object.entries(attributes)) made.setAttribute(name, value);
+  made.append(...inside);
+  return made;
+};
+const iconButton = (icon: string, label: string, attributes: Record<string, string>) =>
+  element(
+    "button",
+    {
+      type: "button",
+      class: "fp-button",
+      "data-variant": "icon",
+      title: label,
+      ...attributes,
+    },
+    element("span", { class: "fp-icon", "data-icon": icon }),
+    element("span", { class: "fp-visually-hidden" }, label),
+  );
+
+/** What a part of the page can have of its own, and the large view of a gallery in it as well. */
+const INHERITED = ["lang", "dir", "data-theme", "data-density", "data-focus", "data-surface"];
+
+/**
+ * The large view. It is only on the page while it is open, and outside of the gallery: React throws away what it finds in a
+ * part that it takes over from the server.
+ */
+function draw(gallery: Element): HTMLDialogElement {
+  const words = wordsOf(gallery);
+  const view = element(
+    "dialog",
+    { "data-fp-gallery-view": "", "aria-label": gallery.getAttribute("aria-label") ?? "" },
+    element(
+      "div",
+      { "data-fp-gallery-head": "" },
+      element("p", {}),
+      element("p", { "data-fp-gallery-count": "" }),
+      iconButton("zoom", words.zoom, { "aria-pressed": "false", "data-fp-gallery-zoom": "" }),
+      iconButton("arrow-left", words.previous, { "data-fp-gallery-step": "-1" }),
+      iconButton("arrow-right", words.next, { "data-fp-gallery-step": "1" }),
+      element("form", { method: "dialog" }, iconButton("close", words.close, { type: "submit" })),
+    ),
+    element("div", { "data-fp-gallery-large": "" }, element("img", { alt: "" })),
+  );
+  // A popover closes when something outside of it opens.
+  const place = gallery.closest(":popover-open") ?? document.body;
+  for (const name of INHERITED) {
+    const part = gallery.closest(`[${name}]`);
+    if (part && !part.contains(place)) view.setAttribute(name, part.getAttribute(name) ?? "");
+  }
+  place.append(view);
+  return view;
+}
+
+function open(gallery: Element): void {
+  if (shown?.view.isConnected) return;
+  const view = draw(gallery);
+  // The gallery can go away under it, such as when a router shows another page.
+  const look = new MutationObserver(() => gallery.checkVisibility() || view.close());
+  shown = { gallery, view, look };
+  look.observe(document, { childList: true, subtree: true, attributeFilter: ["style"] });
+  fill(gallery, view);
   view.showModal();
   focusStep(view, 1);
   const picture = view.querySelector<HTMLImageElement>("[data-fp-gallery-large] > img");
@@ -339,22 +208,20 @@ function open(root: Element): void {
 }
 
 /**
- * Turns `[data-fp-gallery]` into an interactive gallery with thumbnails, set switcher, swipe, and a lazy large view.
- * Without script the items stand under each other with their captions.
+ * The large view of a `[data-fp-gallery]`, and swiping through it. Which picture is on show is up to its radios and
+ * the CSS, so choosing one works without this.
  */
 export function gallery(): void {
   listen();
-  const galleryOf = (target: EventTarget | null | undefined): Element | null | undefined =>
-    target instanceof Element ? target.closest("[data-fp-gallery]") : undefined;
-
-  const prepareAll = (): void => {
-    for (const root of document.querySelectorAll("[data-fp-gallery]")) prepare(root);
+  // Without a choice the first picture is on show, and a screen reader should hear the same.
+  for (const set of document.querySelectorAll("[data-fp-gallery] > .fp-gallery-set")) {
+    const radios = [...set.children].map(radioOf);
+    if (radios[0] && !radios.some((radio) => radio?.checked)) radios[0].checked = true;
+  }
+  const galleryOf = (target: EventTarget | null): Element | null => {
+    if (!(target instanceof Element)) return null;
+    return shown?.view.contains(target) ? shown.gallery : target.closest("[data-fp-gallery]");
   };
-  prepareAll();
-  new MutationObserver(prepareAll).observe(document.documentElement, {
-    childList: true,
-    subtree: true,
-  });
 
   document.addEventListener(
     "click",
@@ -368,7 +235,7 @@ export function gallery(): void {
         step(root, Number(button.dataset.fpGalleryStep));
         return;
       }
-      const view = at.closest("dialog[data-fp-gallery-view]");
+      const view = at.closest("dialog");
       const large = view?.querySelector<HTMLElement>("[data-fp-gallery-large]");
       const picture = large?.querySelector("img");
       if (large && picture && at.closest("[data-fp-gallery-zoom]")) {
@@ -378,7 +245,7 @@ export function gallery(): void {
       if (large?.contains(at) && picture) {
         const [x, y] = spot(picture, event);
         const beside = Math.abs(x - 0.5) > 0.5 || Math.abs(y - 0.5) > 0.5;
-        if (large.dataset.fpZoom !== "out" && beside) (view as HTMLDialogElement).close();
+        if (large.dataset.fpZoom !== "out" && beside) view?.close();
         else if (large.dataset.fpZoom) zoom(large, picture, x, y);
         return;
       }
@@ -397,36 +264,11 @@ export function gallery(): void {
   document.addEventListener(
     "change",
     (event) => {
-      const target = event.target;
-      if (!(target instanceof HTMLInputElement)) return;
-      const root = galleryOf(target);
-      if (!root) return;
-
-      const setSwitcher = target.closest("[data-fp-gallery-sets]");
-      if (setSwitcher) {
-        const radios = [...setSwitcher.querySelectorAll<HTMLInputElement>("input[type=radio]")];
-        const idx = radios.indexOf(target);
-        const sets = setsOf(root);
-        sets.forEach((set, i) => (set.hidden = i !== idx));
-      }
-
-      const thumbStrip = target.closest("[data-fp-gallery-thumbs]");
-      if (thumbStrip) {
-        const container = thumbStrip.parentElement;
-        if (container) {
-          const radios = [...thumbStrip.querySelectorAll<HTMLInputElement>("input[type=radio]")];
-          const idx = radios.indexOf(target);
-          itemsOf(container).forEach((item, i) => {
-            if (i === idx) item.setAttribute("data-fp-active", "");
-            else item.removeAttribute("data-fp-active");
-          });
-        }
-      }
-
+      const root = galleryOf(event.target);
       // One without sound can be a drawing that moves, and would stand still when the reader comes back.
-      for (const video of root.querySelectorAll("video"))
+      for (const video of root?.querySelectorAll("video") ?? [])
         if (!video.muted && !video.checkVisibility()) video.pause();
-      const view = root.querySelector<HTMLDialogElement>(":scope > dialog[open]");
+      const view = root && viewOf(root);
       if (!view) return;
       fill(root, view);
       const said = [...view.querySelectorAll<HTMLElement>("[data-fp-gallery-head] > p")];
@@ -448,9 +290,7 @@ export function gallery(): void {
   document.addEventListener("keydown", (event) => {
     const by = { ArrowLeft: -1, ArrowRight: 1 }[event.key];
     const down = { ArrowUp: -1, ArrowDown: 1 }[event.key];
-    const view = (event.target as Element).closest<HTMLElement>(
-      "[data-fp-gallery] > dialog[data-fp-gallery-view][open]",
-    );
+    const view = (event.target as Element).closest<HTMLElement>("[data-fp-gallery-view]");
     const root = galleryOf(view);
     if (!(by || down) || !view || !root || event.ctrlKey || event.metaKey || event.altKey) return;
     const full = view.querySelector('[data-fp-gallery-large][data-fp-zoom="out"]');
@@ -471,10 +311,12 @@ export function gallery(): void {
   document.addEventListener(
     "close",
     ({ target }) => {
-      const root =
-        (target as Element).matches("[data-fp-gallery] > dialog[data-fp-gallery-view]") &&
-        galleryOf(target);
-      const item = root && current(root);
+      if (!shown || target !== shown.view) return;
+      const { gallery: root, view, look } = shown;
+      shown = undefined;
+      look.disconnect();
+      view.remove();
+      const item = current(root);
       if (item) linkOf(item)?.focus({ preventScroll: true });
     },
     { capture: true },
@@ -495,8 +337,11 @@ export function gallery(): void {
   document.addEventListener(
     "touchstart",
     ({ touches, target }) => {
+      // A finger on anything else in the frame, such as a map or the time line of a video, is for that.
       const at = (target as Element).closest(
-        ".fp-gallery-picture, [data-fp-gallery-large]:not([data-fp-zoom=out])",
+        `.fp-gallery-item:has([data-fp-gallery-expand]) > .fp-gallery-picture :is(img, svg),
+        .fp-gallery-picture > :is(img, picture, video:not([controls])),
+        [data-fp-gallery-large]:not([data-fp-zoom=out])`,
       );
       start = at && touches.length === 1 ? touches[0] : undefined;
     },

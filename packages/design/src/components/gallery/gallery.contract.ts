@@ -7,11 +7,15 @@ export default contract({
   summary: "Shows one picture of a thing at a time, with small ones under it to choose from.",
   element: "div with role=group and an aria-label",
   parts: {
-    bar: "Above the pictures: buttons for the whole gallery, and the set choice added by the script.",
-    set: "Around a named group of pictures when there are 2 or more sets.",
-    item: "One picture, a `figure` with `data-name`.",
-    picture: "The large picture, an `img`, `video` or drawing. All of them have the same height.",
-    caption: "A `figcaption` with a `p`. The script adds the link that opens the large view.",
+    bar: "Above the pictures: a [segmented](../segmented/) choice between sets, and buttons for the whole gallery.",
+    set: "Around the pictures. With a choice in the bar there is one for each answer, in the same order.",
+    item: "Around the 3 parts of one picture.",
+    picture:
+      "The large picture: an `img`, a `video` or anything else. All of them have the same height.",
+    caption:
+      "A `p` with the words, and a link to the whole file, which opens it in the large view: a button with `data-variant=underline` and `data-fp-gallery-expand`.",
+    thumb:
+      "The small picture: a `label` around a radio, an `img` with an empty `alt`, and the name in a `span`. The checked radio decides which picture is on show, so each set has a name of its own for its radios.",
   },
   attributes: {
     "data-fit": {
@@ -21,12 +25,17 @@ export default contract({
       about:
         "`contain` shows the whole picture with space around it. `cover` is for photos of one shape: the picture fills its place.",
     },
-    "data-name": {
-      prop: "name",
-      values: "text",
-      about: "On each item and set: 1 or 2 words for the small picture or the choice.",
+    "data-fp-gallery": { values: "boolean", about: "For the script, which adds the large view." },
+    "data-fp-gallery-expand": {
+      values: "boolean",
+      about: "On the link that opens the large view.",
     },
-    "data-fp-gallery": { values: "boolean", about: "For the script." },
+    "data-fp-gallery-words": {
+      prop: "words",
+      values: "text",
+      about:
+        "The words of the large view in another language, as JSON: `previous`, `next`, `zoom`, `close`, and `count` for `{n} of {all}`.",
+    },
   },
   properties: {
     "--fp-gallery-height": {
@@ -40,6 +49,7 @@ export default contract({
         "The shape of the small pictures, such as `3 / 2`, and with `cover` of the large one too. Square unless set.",
     },
   },
+  uses: ["button", "icon", "segmented"],
   scripts: ["gallery"],
   react: ["Gallery", "GallerySet", "GalleryItem"],
 });

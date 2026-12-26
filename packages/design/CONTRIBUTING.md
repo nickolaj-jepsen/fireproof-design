@@ -41,6 +41,8 @@ reference for everything below.
 
 - It has to work in a server component and in an `.astro` file: no hook but `useId`, no context, no `cloneElement`. A
   `ref` or a handler is only there when the page gives state or a handler, because a server component can't have one.
+  The gallery is the exception. Its radios need the name of the set around them, also from a component of the page, so
+  `gallery-choice.tsx` has a context and is a client module. In an `.astro` file, which no context reaches, it throws.
 - What needs script uses a shared one from `src/scripts/`, hooked up with a `data-fp-*` attribute, and draws `<Scripts />`.
   When the page's state holds the value, React does the work and the attribute is left out. Never both.
 - What a script writes to gets `suppressHydrationWarning`. A part of the page that comes late is changed before React sees
