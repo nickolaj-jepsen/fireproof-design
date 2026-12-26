@@ -86,6 +86,8 @@ and React write the same HTML. Read the page of a component before you use it.
 ## Rules
 
 - Use a component or a pattern that exists before you write CSS. Look below, then in [patterns](docs/patterns.md).
+- Never write a \`style\` for layout, type or color. Use \`Row\`, \`Stack\` or another component, or a class of your own with
+  tokens. In HTML, \`style\` only sets a property that a component lists, such as \`--fp-list-columns\`.
 - Take every color, size and space from a token, \`var(--fp-…)\`. A raw color is right in one theme only.
 - A look is \`data-variant\` in HTML and \`variant\` in Astro and React. Leave out the default.
 - The accent marks what is chosen or current, and the one main action. Nothing else.
