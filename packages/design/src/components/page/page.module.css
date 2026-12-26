@@ -67,6 +67,12 @@
   }
 }
 
+/* Under all of the text, a list of what is above it is of no use. */
+@container (width < 67rem) {
+  .root > .main ~ .rail:not(:has(~ .main)) > [class~="fp-contents"] {
+    display: none;
+  }
+}
 /* Room for the main column, the gap and the rail. */
 @container (min-width: 67rem) {
   .root > .main {

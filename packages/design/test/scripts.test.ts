@@ -514,6 +514,28 @@ ${await example("theme", "System, light or dark")}`);
     });
   });
 
+  test("contents in a rail are only there beside the text or above it", async () => {
+    const rail = `<aside class="fp-page-rail" aria-label="Facts"><nav class="fp-contents" aria-label="On this page"><ul role="list">
+<li><a class="fp-contents-link" href="#main">Text</a></li></ul></nav></aside>`;
+    const main = `<main class="fp-page-main" id="main"><p>Text</p></main>`;
+    const shown = async (inside: string) => {
+      const page = await open(`<div class="fp-page">${inside}</div>`);
+      const seen: boolean[] = [];
+      for (const width of [390, 1000, 1400]) {
+        await page.setViewportSize({ width, height: 800 });
+        seen.push(await page.getByRole("navigation").isVisible());
+      }
+      return seen;
+    };
+    expect(await shown(main + rail)).toEqual([false, false, true]);
+    expect(await shown(rail + main)).toEqual([true, true, true]);
+    expect(await shown(`<div class="fp-page-main">Pictures</div>${rail}${main}`)).toEqual([
+      true,
+      true,
+      true,
+    ]);
+  });
+
   test("the contents mark the heading the reader is at", async () => {
     const text = `<div style="height:80vh"></div>`;
     const page = await open(

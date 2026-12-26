@@ -13,7 +13,8 @@ at the sides, and has a place for a rail. An app that fills the window uses [pan
   for links to other pages.
 - **The order in the markup is the order on a phone**, and the order it is read out in. The side is set apart from it.
   Put facts after the main part, and a [nav](../nav/) before it only when it is short. [Contents](../contents/) go
-  before the text and after the title, so they need the title above both columns.
+  before the text and after the title, so they need the title above both columns. With facts and contents in one rail, put
+  it after the main part. The contents then only show while the rail is beside the text.
 
 ## The rail
 
