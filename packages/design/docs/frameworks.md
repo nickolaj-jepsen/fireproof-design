@@ -60,8 +60,24 @@ changes it:
 | `Select`, `Segmented`, `RadioGroup`, `Slider`, `Filter`, `Tabs` | `value` with `onValueChange(value)`                      |
 | [`Dialog`](../src/components/dialog/dialog.md)                  | `open` with `onClose`                                    |
 
+Which control to use for what is in [patterns](patterns.md).
+
 `className` and `style` go on the outside of a component. `ref` and everything else go on the part people use, such as the
 `<input>`.
+
+With react-hook-form, `{...register("name")}` works on the first row. The others need a `Controller`, with
+`onValueChange={field.onChange}`.
+
+To make a control of your own from one of these, take its props without `type`. TypeScript then still asks for a name:
+
+```tsx
+import { Input, type Labelled } from "@fireproofed/design/react";
+import type { ComponentProps } from "react";
+
+type PriceProps = Omit<ComponentProps<"input">, "type"> & Labelled;
+
+export const Price = (props: PriceProps) => <Input inputMode="decimal" {...props} />;
+```
 
 ### Ids
 
@@ -146,8 +162,10 @@ that is the id:
 </Tabs>
 ```
 
-Astro removes line breaks between elements, as JSX does. Where a space counts, write `{" "}`. With another `compressHTML`
-than the default there can be a space where the design has none, also between 2 `CodeLine`s.
+Astro removes line breaks between elements, as JSX does. Where a space counts, write `{" "}`. Directly inside a component it
+also drops a space that stands alone between 2 values: `<Button>{label} {size}</Button>` gives "STL862 KB". Write
+``{`${label} ${size}`}`` there. With another `compressHTML` than the default there can be a space where the design has none,
+also between 2 `CodeLine`s.
 
 The React components work in Astro too, without a `client:` directive. Use them only for a page that is in React already.
 Such a page has to call `start()` from `@fireproofed/design/scripts` in a `<script>`, or tabs, copy buttons and the others
@@ -156,8 +174,8 @@ For Markdown pages and their code, see [Markdown](markdown.md).
 
 ## Svelte, Solid, Vue and others
 
-Write the HTML from the examples with your framework's own components. Import the stylesheet of each component, and call
-`start()` once in the browser. A button in Svelte:
+Write the HTML from the examples with your framework's own components. Import `css/fonts.css` and `css/core.css` once, then
+the stylesheet of each component you use, and call `start()` once in the browser. A button in Svelte:
 
 ```svelte
 <script>

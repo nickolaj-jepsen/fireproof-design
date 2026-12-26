@@ -26,7 +26,7 @@ Every page is for something, and one action says what.
 - **In a form, a dialog or a toolbar,** use a [button](../src/components/button/button.md) with `primary`. It comes first.
 - **Some pages have none.** An article is for reading.
 
-Other ways to do the same thing go beside it as quiet links, or behind [details](../src/components/details/details.md): "Other sizes".
+Other ways to do the same thing go beside it as underlined buttons, at most 2, or behind [details](../src/components/details/details.md): "Other sizes".
 
 ## Asking for something
 
@@ -45,6 +45,8 @@ Other ways to do the same thing go beside it as quiet links, or behind [details]
 | One of many known values           | [Select](../src/components/select/select.md)                       |
 | Any of a few                       | [Checkbox](../src/components/checkbox/checkbox.md), in a field set |
 | About how much                     | [Slider](../src/components/slider/slider.md)                       |
+
+How each of them is held in state is in [frameworks](frameworks.md).
 
 ## When something goes wrong
 

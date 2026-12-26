@@ -23,8 +23,10 @@ the parts of a page look like they have nothing to do with each other.
 A border adds to the height, and 40px rows become 41. So the padding on that side is one hairline smaller:
 
 ```css
-padding-block: var(--fp-space-2) calc(var(--fp-space-2) - var(--fp-hair));
-border-block-end: var(--fp-hair) solid var(--fp-rule);
+.row {
+  padding-block: var(--fp-space-2) calc(var(--fp-space-2) - var(--fp-hair));
+  border-block-end: var(--fp-hair) solid var(--fp-rule);
+}
 ```
 
 ## Past the edge

@@ -11,7 +11,20 @@ export const url = (path: string): string =>
 export const highlight = highlighter(
   await createHighlighter({
     themes: [fireproof],
-    langs: ["html", "tsx", "ts", "css", "bash", "json", "ini", "js", "astro", "md"],
+    langs: [
+      "html",
+      "tsx",
+      "ts",
+      "css",
+      "bash",
+      "json",
+      "ini",
+      "js",
+      "astro",
+      "md",
+      "svelte",
+      "nix",
+    ],
   }),
 );
 

@@ -45,8 +45,25 @@ const [asking, setAsking] = useState(false);
 `onClose` is told however it closed: by Escape, by a button, by a form or by your state. `event.currentTarget.returnValue`
 is the `value` of the button. It has closed by then, so the state has to follow.
 
+What is inside is drawn when it opens and gone when it closes, so a form starts empty each time. A `<form action={…}>`
+or a link doesn't close it, so do that when the work is done, or at the click:
+
+```tsx
+async function rename(form: FormData) {
+  await save(String(form.get("name")));
+  setAsking(false);
+}
+
+<Link href="/recordings" onClick={() => setAsking(false)}>
+  See them all
+</Link>;
+```
+
+When the dialog is a page of its own in your router, `onClose` goes back and the link needs nothing: the dialog goes with
+the page. In another framework, put `data-fp-held` on a dialog that your state opens, and a link leaves it alone as well.
+
 ## For screen readers
 
 `aria-labelledby` gives it its name. Focus starts on the first thing that can have it, which is the close button. Put
 `autofocus` on the field when there is one, and never on the button that destroys something. In React with `open`, focus
-starts in the first field by itself, because React doesn't write `autoFocus` in the browser.
+starts in the first field by itself. With an `id` in place of `open`, `autoFocus` works only in a page that the server drew.

@@ -18,6 +18,7 @@ own.
 Use [react-markdown](https://github.com/remarkjs/react-markdown), and give it these components:
 
 ```tsx
+import "@fireproofed/design/css/footnotes.css";
 import { Prose } from "@fireproofed/design/react";
 import { markdownComponents } from "@fireproofed/design/react/markdown";
 import Markdown from "react-markdown";
@@ -35,10 +36,14 @@ export const Text = ({ children }: { children: string }) => (
 );
 ```
 
-Call `markdownComponents` once, outside of your component. Inside, React would draw all of the text again each time.
+Call `markdownComponents` once, outside of your component. Inside, React would draw all of the text again each time. Leave
+the stylesheet out when the text has no footnotes. In a server component none of this goes to the browser, apart from the
+script that copies.
 
-MDX takes the same ones: `<Post components={components} />`. In a server component none of this goes to the browser, apart
-from the script that copies.
+MDX takes the same ones, `<Post components={components} />`, but doesn't pass on the `title` of a block of code. For titles
+use `rehypeFireproof` from below, as one of the `rehypePlugins`, and no components. Next.js can't pass a function to a
+plugin: put `export default () => rehypeFireproof({ highlight })` in a file, and give it the full path of that file. In Astro, use it for `.mdx` too. With
+both the plugin and the components, everything gets 2 frames.
 
 To draw something in your own way, add it after them: `components={{ ...components, img: Photo }}`.
 
@@ -61,11 +66,12 @@ export default defineConfig({
 });
 ```
 
-The page needs `css/prose.css`, and `code.css`, `copy.css`, `command.css`, `table.css` and `link.css` for what the text
-has. `all.css` has them all. Put the text in a `fp-prose`, and [start the scripts](frameworks.md) for the copy button. In
+The page needs `css/core.css` and `css/prose.css`, and `code.css`, `copy.css`, `command.css`, `table.css`, `link.css` and
+`footnotes.css` for what the text has. `all.css` has them all. Put the text in a `fp-prose`, and [start the scripts](frameworks.md) for the copy button. In
 Astro, [`Prose`](../src/components/prose/prose.md) brings its own stylesheet, but not those of what is in the text.
 
-Code that another plugin has colored before this one keeps its colors, and gets the frame.
+Code that another plugin has colored before this one keeps its colors, and gets the frame. Some drop the `title` on the way,
+and so does rehype-raw.
 
 ## Colors in code
 
@@ -82,7 +88,8 @@ export const highlight = highlighter(
 ```
 
 The same function goes in a [Code](../src/components/code/code.md) that you write yourself. Do it in the build or on the
-server: in the browser, Shiki alone is about 100 kB.
+server: in the browser, Shiki alone is about 100 kB. In Next.js with `cacheComponents`, make the component that
+draws the code `async` and put `"use cache"` in it, because Shiki reads the clock and the build stops there.
 
 ## Options
 

@@ -43,10 +43,23 @@ After the form of an action is sent, React puts every control back to its `defau
 nothing is lost:
 
 ```tsx
+const QUALITIES = ["draft", "fine"] as const;
+interface Sent {
+  height?: string;
+  quality?: (typeof QUALITIES)[number];
+  error?: string;
+}
+async function savePart(_: Sent, form: FormData): Promise<Sent> {
+  const height = String(form.get("height"));
+  const quality = QUALITIES.find((q) => q === form.get("quality"));
+  return Number(height) > 0.3 ? { height, quality, error: "Too thick. Use 0.3 or less." } : {};
+}
+
 const [sent, save] = useActionState(savePart, {});
 
 <form action={save}>
   <Input name="height" label="Layer height" error={sent.error} defaultValue={sent.height} />
+  <Select name="quality" label="Quality" options={QUALITIES} defaultValue={sent.quality} />
 </form>;
 ```
 

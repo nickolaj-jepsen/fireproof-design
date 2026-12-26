@@ -58,7 +58,7 @@ frameworks start that themselves, with `start()` from `@fireproofed/design/scrip
 <a class="fp-button" href="/start">Read the install steps</a>
 ```
 
-Copy `dist/` to where your site serves it from. Without the first 2 lines, the first visit is in the fallback fonts. For
+Copy `dist/` to where your site serves it from. Without the 2 preloads, the first visit is in the fallback fonts. For
 bundlers, see `dist/docs/type.md`.
 
 ## What's inside

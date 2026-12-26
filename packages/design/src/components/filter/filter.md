@@ -44,8 +44,8 @@ selects what is on the screen, which it can't when the script has only hidden th
 
 As the `end` of a [section](../section/) it takes no room of its own. The message is too long for the head, so give the
 filter `none={false}` and put a `FilterNone`, or `fp-filter-none`, right after the list. When nothing matches the list is
-hidden, and the message has its place. With the search in state, give it `term` and `onClear`, and draw it only when
-nothing matches.
+hidden, and the message has its place. With the search in state, draw it yourself when nothing matches, with `term` and
+`onClear`.
 
 ## With a choice beside it
 

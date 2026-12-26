@@ -9,7 +9,7 @@ editor. In a form, a dialog or a toolbar, use a primary [button](../button/) ins
 - **Start with a verb and say what they get:** "Download 4K", not "Get started".
 - **Put the size or the format in `hint`, or `fp-action-hint`,** when it can change someone's mind. It's part of the
   link, so a screen reader says it too.
-- **Other ways to do the same go beside it**, as underlined buttons: another format, the source. With more than 3,
+- **Other ways to do the same go beside it**, as underlined buttons: another format, the source. With more than 2,
   put them in [details](../details/).
 - **Pick the icon by what happens:** `download` saves a file, `arrow-right` goes to another page, `external` leaves the
   site.

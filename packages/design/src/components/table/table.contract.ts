@@ -19,7 +19,7 @@ export default contract({
   },
   properties: {
     "--fp-table-min": {
-      prop: "min",
+      prop: "minWidth",
       about:
         "How narrow the table gets before it scrolls sideways, such as 40rem. Unless set, a column of text keeps room for a few words.",
     },

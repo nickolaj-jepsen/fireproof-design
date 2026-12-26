@@ -42,10 +42,7 @@ export function componentMd(c: Component): string {
   return [
     `# ${c.title}`,
     c.summary,
-    c.guide
-      .trim()
-      .replaceAll(/\]\(\.\.\/([\w-]+)\/\)/g, "]($1.md)")
-      .replaceAll(/\]\((?:\.\.\/)+docs\/([\w-]+)\.md\)/g, "](../$1.md)"),
+    c.guide.trim(),
     "## Markup",
     `${c.classes.root ? `The class \`fp-${c.name}\` goes on: ${c.element}` : `It is a ${c.element}`}. Astro and React: ${c.react.map((r) => `\`${r}\``).join(", ")}.`,
     c.uses?.length && `It also needs the stylesheet of ${c.uses.map(link).join(", ")}.`,
@@ -69,6 +66,8 @@ export function componentMd(c: Component): string {
   ]
     .filter(Boolean)
     .join("\n\n")
+    .replaceAll(/\]\(\.\.\/([\w-]+)\/\)/g, "]($1.md)")
+    .replaceAll(/\]\((?:\.\.\/)+docs\/([\w-]+)\.md\)/g, "](../$1.md)")
     .concat("\n");
 }
 
@@ -104,9 +103,12 @@ and React write the same HTML. Read the page of a component before you use it.
   script it needs. Text goes in a prop, and markup in the slot with the name of that prop.
 - React: \`import { Button } from "@fireproofed/design/react"\`. What needs script starts it. Elsewhere call \`start()\` from
   \`@fireproofed/design/scripts\` once in the browser.
-- Controls take \`label\`, \`hint\` and \`error\` themselves. React makes the ids, and in Astro they follow from the \`id\` or
-  the \`name\`. Choices take \`options\`. In React, state goes in \`value\` with \`onValueChange\`, and for a dialog in
-  \`open\` with \`onClose\`.
+- \`Input\`, \`Textarea\`, \`Select\`, \`Slider\`, \`RadioGroup\` and \`Segmented\` take \`label\`, \`hint\` and \`error\`.
+  \`Checkbox\`, \`Switch\` and \`Radio\` take their words as children, with a \`hint\`, and a \`Checkbox\` an \`error\` too. React
+  makes the ids, and in Astro they follow from the \`id\` or the \`name\`. \`Select\`, \`RadioGroup\` and \`Segmented\` take
+  \`options\`.
+- State, in React only: \`value\` or \`checked\` with \`onChange\` on \`Input\`, \`Textarea\`, \`Checkbox\`, \`Switch\` and
+  \`Radio\`, \`value\` with \`onValueChange\` on the others, and \`open\` with \`onClose\` on a \`Dialog\`.
 - Text in Markdown: [markdown](docs/markdown.md). Never write a second renderer.
 - Other frameworks: [frameworks](docs/frameworks.md). All of it as data: \`components.json\`, \`tokens.json\`.
 - Switches, on any element: \`data-theme="light|dark"\`, \`data-density="compact"\`, \`data-surface="panels"\`,

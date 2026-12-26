@@ -70,3 +70,12 @@ A bundler gives the files other names. With Vite and Astro, import the address a
 import serif from "@fireproofed/design/fonts/source-serif-4-latin-opsz-normal.woff2?url";
 import mono from "@fireproofed/design/fonts/openmono-regular.woff2?url";
 ```
+
+In Next.js, ask for it like this:
+
+```ts
+const serif = new URL(
+  "@fireproofed/design/fonts/source-serif-4-latin-opsz-normal.woff2",
+  import.meta.url,
+).href;
+```

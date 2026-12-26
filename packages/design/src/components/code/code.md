@@ -43,7 +43,8 @@ export const highlight = highlighter(
 );
 ```
 
-Do that once for the whole site. Without a `highlight`, or in a language it hasn't loaded, the code is plain. For code in a
+Do that once for the whole site. In Next.js with `cacheComponents`, make the component that draws the code `async` and
+put `"use cache"` in it, because Shiki reads the clock. Without a `highlight`, or in a language it hasn't loaded, the code is plain. For code in a
 Markdown text, see [Markdown](../../../docs/markdown.md).
 
 Any other tool that can write a CSS value works as well: `color: var(--fp-code-keyword)`. The tokens have a light and a dark

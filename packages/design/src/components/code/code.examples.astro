@@ -28,9 +28,11 @@ cable-clip.3mf     31 kB    3 g       15 min`}
   <Code
     name="bag-comb.scad"
     copy
+    lang="scad"
     code={`slots = 3;
 thickness = 4; // The thickest bag that fits
 layer = 0.2;`}
+    highlight={highlight}
     marks={{ 2: "marked" }}
   />
 </fp-example>
@@ -39,12 +41,14 @@ layer = 0.2;`}
   <Code
     name="settings.json"
     copy
+    lang="json"
     code={`{
   "theme": "dark",
   "theme": "system",
   "accent": "ember",
   "density": "compact"
 }`}
+    highlight={highlight}
     marks={{ 2: "removed", 3: "added", 4: "added" }}
   />
 </fp-example>
@@ -54,8 +58,10 @@ layer = 0.2;`}
     name="AGENTS.md"
     copy
     wrap
+    lang="md"
     code={`# Parts
 - Measure the bag before you change the comb. The slot has to be 0.4 mm wider than the thickest bag.
   - Print one slot first. It takes 9 minutes and shows if the clip of the bag holds.`}
+    highlight={highlight}
   />
 </fp-example>
