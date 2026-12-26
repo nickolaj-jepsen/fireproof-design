@@ -1,4 +1,6 @@
 .root {
+  /* What the browser gives a popover, also where it is not one. */
+  width: fit-content;
   min-width: 12rem;
   max-width: min(24rem, 100vw - 2 * var(--fp-gutter));
   max-height: calc(100svh - 2 * var(--fp-gutter));

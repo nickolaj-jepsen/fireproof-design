@@ -52,6 +52,10 @@ legend.label {
   align-items: baseline;
   gap: var(--fp-space-3);
   margin-block-start: var(--fp-space-5);
+
+  &:first-child {
+    margin-block-start: 0;
+  }
 }
 
 /* Fields under each other share one label column. */
@@ -60,6 +64,10 @@ legend.label {
   display: grid;
   gap: var(--fp-space-5);
 
+  /* As wide as a dialog. A longer box looks like it wants a longer answer. */
+  &:not(:has(> [data-layout="row"])) {
+    max-width: 32rem;
+  }
   &:has(> [data-layout="row"]) {
     gap: 0;
 

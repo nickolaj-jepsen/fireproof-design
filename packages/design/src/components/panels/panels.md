@@ -13,7 +13,8 @@ same with less.
 - **Actions in the head are for the whole panel**, in `actions`, or after the title in `fp-panels-head`. They are
   underlined, 2 at most. An action for one row stands in the row.
 - **Text starts on one edge.** The title and what is under it are 16px from the edge of the panel. Only a picture, a
-  map or code goes all the way out, with `flush`, or `data-flush` on the body.
+  map or code goes all the way out, with `flush`, or `data-flush` on the body. A picture alone in there fills the
+  panel, and with `fill` its edges are cut off. Put it in a `div` to scroll to all of it.
 
 ## Layouts
 

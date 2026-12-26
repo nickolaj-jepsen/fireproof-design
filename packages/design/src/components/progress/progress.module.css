@@ -27,6 +27,8 @@
   --_fill: var(--fp-info);
 
   display: block;
+  /* It has no baseline, so in a row of a list it keeps to the middle. */
+  align-self: center;
   width: 100%;
   /* With its margins it takes 8px of the page. */
   height: calc(2 * var(--fp-mark) + 2 * var(--fp-hair));

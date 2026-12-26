@@ -7,6 +7,7 @@ Use an input for an answer only the reader can write. When there are a few known
 - **Set the `type`, `inputmode` and `autocomplete`** that fit. A phone then shows the right keyboard, and the browser
   can fill in what it knows.
 - **Make it about as wide as the answer.** A year in a full-width box looks like it wants a sentence.
+  A `FieldGroup`, or `fp-field-group`, keeps one field or a whole form from getting too wide.
 - **A placeholder shows the format**, such as `you@example.com`. It is never the only instruction.
 - **Use a `Textarea`, or `fp-input` on a `<textarea>`, for more than a line.** It grows with the text.
   In Astro, what it starts with is its `value`, or goes inside.

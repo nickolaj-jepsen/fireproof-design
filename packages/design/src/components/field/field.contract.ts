@@ -11,7 +11,8 @@ export default contract({
       "The label. A `label` whose `for` is the id of the control, or the `legend` of a fieldset.",
     hint: "What to know before filling it in. Its id is the control's id and `-hint`.",
     error: "What is wrong and how to fix it. Its id is the control's id and `-error`.",
-    group: "Around fields that belong together.",
+    group:
+      "Around fields that belong together. At most 32rem wide, unless the labels stand beside the controls.",
     actions: "The buttons that end the form, the main one first.",
   },
   attributes: {
