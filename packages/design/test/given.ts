@@ -59,6 +59,7 @@ export const given: Record<string, Record<string, unknown>> = {
   PagerLink: { rel: "next", href: "/bag-comb" },
   Panel: { title: "Agents" },
   Plate: { src: "/fog.webp", alt: "Fog", width: 1200, height: 800 },
+  Popover: { id: "install", "aria-label": "Install spellfix" },
   Progress: { id: "upload", label: "Upload", value: 40, max: 100 },
   ProgressBar: { value: 40, max: 100 },
   CopyButton: { value: "#CF6A4C" },

@@ -1,0 +1,64 @@
+.root {
+  --_width: min(var(--fp-popover-width, 24rem), 100% - 2 * var(--fp-gutter));
+
+  /* What folds inside goes by the room here, and not by that of the list or the page around the button. */
+  container-type: inline-size;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--fp-space-4);
+  width: var(--_width);
+  max-height: calc(100svh - 2 * var(--fp-gutter));
+  /* As the browser has it. What spaces the blocks around it would move it. */
+  margin: auto;
+  padding: calc(var(--fp-space-4) - var(--fp-hair));
+  overflow: auto;
+  overscroll-behavior: contain;
+  border: var(--fp-hair) solid var(--fp-rule-strong);
+  border-radius: var(--fp-radius-panel);
+  background: var(--fp-bg-overlay);
+  color: var(--fp-text);
+  /* It can stand in a cell of numbers or in a heading. The text in it is text all the same. */
+  font: var(--fp-weight-text) var(--fp-size-ui) / var(--fp-line-ui) var(--fp-serif);
+  letter-spacing: normal;
+  text-align: start;
+  text-wrap: pretty;
+  white-space: normal;
+
+  /* Only while it is open, or it would show when it is closed. A gap and no margins between the blocks, because a page
+     can hide the first or the last one, and a margin would stay. */
+  &:popover-open {
+    display: grid;
+
+    /* It would be on every page, over the text. */
+    @media print {
+      display: none;
+    }
+  }
+  /* In a grid they would be as wide as the panel. */
+  & > :is(a, button) {
+    justify-self: start;
+  }
+
+  /* From the start of the button, and further back where the window ends. Over the button when there is no room under
+     it. A browser that can't do this leaves it in the middle of the window. Not with a position-area: that grows with a
+     button that is scrolled half out of the window, and the panel would be out of it as well. */
+  @supports (position-area: block-end) {
+    &:popover-open {
+      position-anchor: auto;
+      inset: anchor(self-end) auto 0;
+      inset-inline-start: clamp(0px, anchor(self-start), 100% - var(--_width) - var(--fp-gutter));
+      align-self: start;
+      margin: var(--fp-space-1) 0 var(--fp-gutter);
+      position-try-fallbacks:
+        flip-block,
+        --fp-popover-tall,
+        flip-block --fp-popover-tall;
+    }
+  }
+}
+
+/* Too tall for both sides: it takes the first with about half of the window, which one of them always has, and scrolls. */
+@position-try --fp-popover-tall {
+  align-self: stretch;
+  height: auto;
+  min-height: calc(50svh - var(--fp-gutter) - var(--fp-space-9));
+}

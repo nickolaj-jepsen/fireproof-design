@@ -1,0 +1,43 @@
+---
+/** Something to read or copy, in a panel under the button of the page that opens it. */
+import type { HTMLAttributes } from "astro/types";
+import { type Announced, classes, styles } from "../../astro.ts";
+import "./popover.module.css";
+
+interface Own extends HTMLAttributes<"div"> {
+  /** What the button that opens it names in `popovertarget`. */
+  id: string;
+  /** How wide it is, as far as the window has the room. 24rem unless set. */
+  width?: string | undefined;
+  /** Whole blocks: text in a `<p>`, a `Command`, a `List`. */
+  children: unknown;
+}
+/** Say what is in it, and of which thing, such as "Install spellfix". */
+export type Props = Own & Announced;
+
+const {
+  width,
+  popover = "auto",
+  role = "group",
+  slot: _,
+  class: more,
+  style,
+  ...rest
+} = Astro.props;
+---
+
+<div
+  {...rest}
+  popover={popover}
+  role={role}
+  class={classes("fp-popover", more)}
+  style={styles({ "--fp-popover-width": width }, style)}
+>
+  <slot />
+  <script>
+    import { commands } from "../../scripts/commands.ts";
+    import { run } from "../../scripts/run.ts";
+
+    run({ commands });
+  </script>
+</div>

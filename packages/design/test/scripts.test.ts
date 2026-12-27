@@ -391,6 +391,148 @@ ${await example("gallery", "Pictures of one part")}</dialog><p id="away">Here</p
     expect(await page.evaluate(() => document.activeElement?.textContent)).toBe("Next");
   });
 
+  describe("popover", () => {
+    test("opens without script, is not there while it is closed, and closes with Escape", async () => {
+      const page = await open(await example("popover", "Something to copy"), {
+        script: "/none.js",
+        files: { "/none.js": "" },
+      });
+      const popover = page.locator(".fp-popover");
+      const opener = page.getByRole("button", { name: "Install" });
+      expect(await popover.isVisible()).toBe(false);
+      await opener.focus();
+      await page.keyboard.press("Enter");
+      expect(await popover.isVisible()).toBe(true);
+      expect(await page.getByRole("group", { name: "Install Ember" }).count()).toBe(1);
+      await page.keyboard.press("Tab");
+      await page.keyboard.press("Escape");
+      expect(await popover.isVisible()).toBe(false);
+      expect(await opener.evaluate((e) => e === document.activeElement)).toBe(true);
+    });
+
+    test("stays open when something in it is copied, and closes when Tab leaves it", async () => {
+      const page = await open(
+        `${await example("popover", "Something to copy")}<button>Next</button>`,
+      );
+      const popover = page.locator(".fp-popover");
+      await page.getByRole("button", { name: "Install" }).focus();
+      await page.keyboard.press("Enter");
+      await page.keyboard.press("Tab");
+      await page.keyboard.press("Enter");
+      await popover.getByText("Copied").waitFor();
+      expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(
+        "nix profile add nixpkgs#ember",
+      );
+      expect(await popover.isVisible()).toBe(true);
+      await page.keyboard.press("Tab");
+      expect(await popover.isVisible()).toBe(false);
+      expect(await page.evaluate(() => document.activeElement?.textContent)).toBe("Next");
+    });
+
+    test("stays in the window wherever its button is, also when it is taller than the room", async () => {
+      const at = ["top:0;left:0", "top:0;right:0", "bottom:0;left:0", "bottom:0;right:0"];
+      // The last two are half out of the window, as in a table that scrolls sideways.
+      const out = ["top:20%;left:-3rem", "top:20%;right:-3rem"];
+      const places = [...at, "top:45%;left:45%", ...out].flatMap((place, i) =>
+        ["A few words. ", "A few words. ".repeat(160)].map(
+          (
+            words,
+            j,
+          ) => `<button popovertarget="p${i}${j}" style="position:fixed;margin:1rem;${place}">Open</button>
+<div class="fp-popover" id="p${i}${j}" popover="auto" role="group" aria-label="Words" style="--fp-popover-width:34rem"><p>${words}</p></div>`,
+        ),
+      );
+      const page = await open(places.join(""));
+      for (const dir of ["ltr", "rtl"])
+        for (const width of [1440, 800, 390, 320]) {
+          await page.setViewportSize({ width, height: 700 });
+          const wrong = await page.evaluate((to) => {
+            document.documentElement.dir = to;
+            return [...document.querySelectorAll<HTMLElement>("[popovertarget]")].flatMap(
+              (button) => {
+                button.click();
+                const popover = document.querySelector<HTMLElement>(":popover-open")!;
+                const [box, by] = [popover, button].map((e) => e.getBoundingClientRect());
+                popover.hidePopover();
+                if (!box || !by) return ["closed"];
+                const { clientWidth, clientHeight } = document.documentElement;
+                const inside =
+                  box.left >= 0 &&
+                  box.right <= clientWidth &&
+                  box.top >= 4 &&
+                  box.bottom <= clientHeight - 4;
+                const beside = box.top >= by.bottom || box.bottom <= by.top;
+                return inside && beside ? [] : [`${popover.id} ${JSON.stringify(box)}`];
+              },
+            );
+          }, dir);
+          expect(wrong, `${dir} at ${width}`).toEqual([]);
+        }
+    });
+
+    test("leaves no gap where a page hides the first or the last block", async () => {
+      const page = await open(await example("popover", "Something to copy"), {
+        head: "<style>[data-hide] { display: none }</style>",
+      });
+      await page.getByRole("button", { name: "Install" }).click();
+      const space = (selector: string) =>
+        page.locator(selector).evaluate((e) => {
+          const [box, around] = [e, e.parentElement!].map((it) => it.getBoundingClientRect());
+          return [box!.top - around!.top, around!.bottom - box!.bottom];
+        });
+      const [above] = await space(".fp-popover > .fp-command");
+      const [, below] = await space(".fp-popover > p");
+      const hide = (selector: string, hidden: boolean) =>
+        page.locator(selector).evaluate((e, on) => e.toggleAttribute("data-hide", on), hidden);
+      await hide(".fp-popover > .fp-command", true);
+      expect(await space(".fp-popover > p")).toEqual([above, below]);
+      await hide(".fp-popover > .fp-command", false);
+      await hide(".fp-popover > p", true);
+      expect(await space(".fp-popover > .fp-command")).toEqual([above, below]);
+    });
+
+    test("reads the same and works the same in a row, a cell, an item and a tile that is a link", async () => {
+      const html = (await example("popover", "Something to copy"))
+        .replaceAll("ember-install", "ID")
+        .replace(
+          "</p>",
+          `</p><ul role="list" class="fp-list"><li class="fp-list-row"><a class="fp-list-name" href="#big">4K</a>
+<span class="fp-list-text">8 MB</span></li></ul>`,
+        );
+      const places = [
+        html,
+        `<ul role="list" class="fp-list"><li class="fp-list-row"><a class="fp-list-name" href="#a">A</a><span class="fp-list-end">${html}</span></li></ul>`,
+        `<div class="fp-table"><table><tbody><tr><td><a href="#a">A</a></td><td data-align="end">${html}</td></tr></tbody></table></div>`,
+        `<div class="fp-item"><a class="fp-item-name" href="#a">A</a><div class="fp-item-actions">${html}</div></div>`,
+        `<ul role="list" class="fp-grid"><li class="fp-grid-tile"><a class="fp-grid-name" href="#a">A</a><div class="fp-grid-meta">${html}</div></li></ul>`,
+      ];
+      const page = await open(places.map((place, i) => place.replaceAll("ID", `p${i}`)).join(""));
+      const looks = [];
+      for (const [i] of places.entries()) {
+        await page.locator("[popovertarget]").nth(i).click();
+        const popover = page.locator(":popover-open");
+        await popover.locator("p").first().click();
+        expect(new URL(page.url()).hash).toBe("");
+        looks.push(
+          await popover.evaluate((e) => {
+            const p = getComputedStyle(e.querySelector("p")!);
+            const row = e.querySelector(".fp-list-row")!.getBoundingClientRect();
+            return {
+              font: p.font,
+              align: p.textAlign,
+              color: p.color,
+              width: e.clientWidth,
+              target: document.elementFromPoint(row.right - 2, row.top + 9)?.textContent,
+            };
+          }),
+        );
+        await page.keyboard.press("Escape");
+      }
+      expect(looks[0]).toMatchObject({ width: 542, target: "4K" });
+      for (const look of looks) expect(look).toEqual(looks[0]);
+    });
+  });
+
   test("the scripts add nothing to the height of a page that fills the window", async () => {
     const page = await open('<div style="height:100dvh"></div>');
     await page.getByRole("status").waitFor({ state: "attached" });

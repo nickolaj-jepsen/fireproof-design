@@ -11,6 +11,7 @@ import {
   type Labelled,
   Menu,
   Nav,
+  Popover,
   RadioGroup,
   Segmented,
   Select,
@@ -105,4 +106,8 @@ export const wrong = [
   <Code lang="ts">const a = 1;</Code>,
   // @ts-expect-error a list of links needs a name
   <Nav>links</Nav>,
+  // @ts-expect-error so does a popover
+  <Popover id="install">Install it with Nix.</Popover>,
+  // @ts-expect-error nothing could open it
+  <Popover aria-label="Install spellfix">Install it with Nix.</Popover>,
 ];

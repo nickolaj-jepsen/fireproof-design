@@ -14,8 +14,8 @@
   grid-template-columns: minmax(0, 1fr);
   align-content: start;
 
-  /* What can be clicked on its own stays above the link that covers the tile. */
-  & :is(a, button, input, label, select, summary):not(.name, label *) {
+  /* What can be clicked on its own stays above the link that covers the tile. A popover is above it all already. */
+  & :is(a, button, input, label, select, summary):not(.name, label *, [popover] *) {
     position: relative;
     z-index: 2;
   }

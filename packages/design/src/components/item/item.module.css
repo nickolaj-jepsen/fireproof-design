@@ -29,7 +29,7 @@
   & > * {
     grid-column: 1;
   }
-  & :is(a, button, input, label, select, summary):not(.name, label *) {
+  & :is(a, button, input, label, select, summary):not(.name, label *, [popover] *) {
     position: relative;
     z-index: 2;
   }

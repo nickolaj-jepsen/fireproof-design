@@ -145,8 +145,8 @@
   & tr:hover > :first-child > a:only-child {
     text-decoration-color: var(--fp-text-soft);
   }
-  /* What can be clicked on its own stays above that link. */
-  & td:not(:first-child) :is(a, button, input, label, select):not(label *) {
+  /* What can be clicked on its own stays above that link. A popover is above it all already. */
+  & td:not(:first-child) :is(a, button, input, label, select):not(label *, :where([popover] *)) {
     position: relative;
     z-index: 2;
   }

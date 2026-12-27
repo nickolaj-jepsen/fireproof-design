@@ -30,12 +30,20 @@
   &[data-place="rail"] {
     --place: var(--fp-rail);
   }
-  /* A dialog that shows without its button. */
-  &[data-place="open"] dialog {
-    position: static;
-    display: flex;
-    flex-direction: column;
-    margin: 0;
+  /* A dialog or a popover that shows without its button. */
+  &[data-place="open"] {
+    & :is(dialog, [popover]) {
+      position: static;
+      margin: 0;
+    }
+    & dialog {
+      display: flex;
+      flex-direction: column;
+    }
+    & [popover] {
+      display: grid;
+      width: min(100%, var(--fp-popover-width, 24rem));
+    }
   }
 }
 .docs-look {

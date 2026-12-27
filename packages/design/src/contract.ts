@@ -57,8 +57,8 @@ export interface Example {
   html: string;
   /**
    * Attributes for the frame the docs draw it in: `data-density` and the like, or `data-place`. That is `narrow` for as
-   * much room as on a phone, `rail` for that of a rail, and `open` for a dialog that shows without its button. What is
-   * only there to show the example goes here, because people copy its source.
+   * much room as on a phone, `rail` for that of a rail, and `open` for a dialog or a popover that shows without its
+   * button. What is only there to show the example goes here, because people copy its source.
    */
   frame?: Record<string, string>;
 }

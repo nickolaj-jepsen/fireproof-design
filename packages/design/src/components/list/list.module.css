@@ -59,8 +59,8 @@
     grid-column: 1 / -1;
   }
 
-  /* What can be clicked on its own stays above the link that covers the row. */
-  & :is(a, button, input, label, select, summary):not(.name, label *) {
+  /* What can be clicked on its own stays above the link that covers the row. A popover is above it all already. */
+  & :is(a, button, input, label, select, summary):not(.name, label *, [popover] *) {
     position: relative;
     z-index: 2;
   }

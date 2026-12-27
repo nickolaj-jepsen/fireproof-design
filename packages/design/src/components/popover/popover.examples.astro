@@ -1,0 +1,93 @@
+---
+import Button from "../button/Button.astro";
+import Command from "../command/Command.astro";
+import Fact from "../facts/Fact.astro";
+import Facts from "../facts/Facts.astro";
+import Grid from "../grid/Grid.astro";
+import GridTile from "../grid/GridTile.astro";
+import Icon from "../icon/Icon.astro";
+import List from "../list/List.astro";
+import ListEnd from "../list/ListEnd.astro";
+import ListRow from "../list/ListRow.astro";
+import { fog, roofs } from "../plate/pictures.examples.ts";
+import Popover from "./Popover.astro";
+---
+
+<fp-example name="Something to read">
+  <Button popovertarget="comb-settings">Print settings <Icon name="chevron-down" /></Button>
+  <Popover id="comb-settings" aria-label="Print settings of the bag comb">
+    <p>Lay it on its back. The slots then need no support.</p>
+    <Facts>
+      <Fact label="Plastic">PETG</Fact>
+      <Fact label="Layer height" mono>0.2 mm</Fact>
+    </Facts>
+  </Popover>
+</fp-example>
+
+<fp-example name="Something to copy">
+  <Button variant="underline" popovertarget="ember-install">
+    Install <Icon name="chevron-down" />
+  </Button>
+  <Popover id="ember-install" aria-label="Install Ember" width="34rem">
+    <Command
+      command="nix profile add nixpkgs#ember"
+      copyLabel="Copy the command that installs Ember"
+    />
+    <p>
+      Needs a terminal with 24-bit color. To try it once, use <code>nix run</code>.
+    </p>
+  </Popover>
+</fp-example>
+
+<fp-example name="In every tile">
+  <Grid min="14rem">
+    <GridTile name="Fog on the fjord" href="#fog">
+      <img slot="picture" src={fog} alt="" loading="lazy" />
+      <Fragment slot="meta">
+        <Button variant="underline" popovertarget="fog-sizes">
+          Sizes <Icon name="chevron-down" />
+          <span class="fp-visually-hidden">of Fog on the fjord</span>
+        </Button>
+        <Popover id="fog-sizes" aria-label="Sizes of Fog on the fjord" width="18rem">
+          <List columns="minmax(0, 1fr) auto">
+            <ListRow name="3840 × 2160" href="/fog-4k.png">
+              <ListEnd>8.4 MB</ListEnd>
+            </ListRow>
+            <ListRow name="2560 × 1440" href="/fog-1440.png">
+              <ListEnd>3.1 MB</ListEnd>
+            </ListRow>
+          </List>
+        </Popover>
+      </Fragment>
+    </GridTile>
+    <GridTile name="Roofs in rain" href="#roofs">
+      <img slot="picture" src={roofs} alt="" loading="lazy" />
+      <Fragment slot="meta">
+        <Button variant="underline" popovertarget="roofs-sizes">
+          Sizes <Icon name="chevron-down" />
+          <span class="fp-visually-hidden">of Roofs in rain</span>
+        </Button>
+        <Popover id="roofs-sizes" aria-label="Sizes of Roofs in rain" width="18rem">
+          <List columns="minmax(0, 1fr) auto">
+            <ListRow name="5120 × 2880" href="/roofs-5k.png">
+              <ListEnd>14 MB</ListEnd>
+            </ListRow>
+            <ListRow name="2560 × 1440" href="/roofs-1440.png">
+              <ListEnd>3.9 MB</ListEnd>
+            </ListRow>
+          </List>
+        </Popover>
+      </Fragment>
+    </GridTile>
+  </Grid>
+</fp-example>
+
+<fp-example name="Drawn in place">
+  <Popover id="spellfix-install" aria-label="Install spellfix" width="34rem">
+    <Command
+      command="nix profile add nixpkgs#spellfix"
+      copyLabel="Copy the command that installs spellfix"
+    />
+    <p>It reads every message before you send it. You can turn it off for one project.</p>
+  </Popover>
+</fp-example>

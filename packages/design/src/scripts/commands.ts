@@ -17,20 +17,21 @@ function run(command: string | null, target: HTMLElement, value: string | undefi
   }
 }
 
-/** The button that opens a menu. */
-function openerOf(menu: Element): HTMLElement | undefined {
-  const id = CSS.escape(menu.id);
+/** The button that opens a menu or a popover. */
+function openerOf(popover: Element): HTMLElement | undefined {
+  const id = CSS.escape(popover.id);
   return [
     ...document.querySelectorAll<HTMLElement>(`[popovertarget="${id}"], [commandfor="${id}"]`),
-  ].find((button) => !menu.contains(button));
+  ].find((button) => !popover.contains(button));
 }
 
-/** A menu closes when the focus leaves it. It would otherwise stay open on top of what has the focus now. */
+/** A menu or a popover closes when the focus leaves it. It would otherwise stay open on top of what has the focus now. */
 function closeBehind(): void {
   document.addEventListener("focusin", (event) => {
     const at = event.target as Element;
-    for (const menu of document.querySelectorAll<HTMLElement>(".fp-menu:popover-open"))
-      if (!menu.contains(at) && !openerOf(menu)?.contains(at)) menu.hidePopover();
+    const open = document.querySelectorAll<HTMLElement>(":is(.fp-menu, .fp-popover):popover-open");
+    for (const popover of open)
+      if (!popover.contains(at) && !openerOf(popover)?.contains(at)) popover.hidePopover();
   });
 }
 
@@ -112,8 +113,8 @@ function closeStray(): void {
 }
 
 /**
- * Runs `commandfor` and `command` on a dialog or popover in browsers that do not know them yet. Closes a menu when
- * the focus leaves it, and looks after the focus when a menu opens a dialog.
+ * Runs `commandfor` and `command` on a dialog or popover in browsers that do not know them yet. Closes a menu or a
+ * popover when the focus leaves it, and looks after the focus when a menu opens a dialog.
  */
 export function commands(): void {
   closeChosen();
