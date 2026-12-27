@@ -29,7 +29,7 @@ Put it in a [details](../details/) in the rail, before the main part. Above the 
 the page doesn't start with a screen of links. Beside the text it is open, and the line is gone.
 
 ```tsx
-<PageRail as="div">
+<PageRail>
   <Details summary="All guides">
     <Nav aria-label="Guides">…</Nav>
   </Details>
@@ -48,7 +48,7 @@ pictures, the facts, and then the rest. Beside the text nothing changes, because
 <Page as="main" id="main">
   <Intro title="Bag comb" />
   <PageMain as="div">…pictures</PageMain>
-  <PageRail as="div">…facts</PageRail>
+  <PageRail>…facts</PageRail>
   <PageMain as="div">…the rest</PageMain>
 </Page>
 ```
@@ -59,10 +59,10 @@ Contents may be in that rail too. They are then above the text they are for.
 
 Anything else in the page takes its whole width. An [intro](../intro/) placed there stands above both columns, and on a
 phone the contents or a few facts can come between the title and the text. Make the page itself the `<main>` then, so
-that the title is part of it, and use a `<div>` for the 2 columns: `as="main"` on `Page`, and `as="div"` on `PageMain`
-and `PageRail`.
+that the title is part of it, and a `<div>` of the main part: `as="main"` on `Page`, and `as="div"` on `PageMain`.
 
 ## For screen readers
 
-The `<main>` has the id `main`, which is where "Skip to content" in the masthead goes. An `<aside>` needs an
-`aria-label` that says what is in it. Around a nav, which has a label already, use a `<div>`.
+The `<main>` has the id `main`, which is where "Skip to content" in the masthead goes. The rail is a `<div>`, because
+a nav in it has a label already. Facts beside the `<main>` go in an `<aside>`, with `as="aside"` and an `aria-label` that
+says what is in it. Inside the `<main>` they stay in a `<div>`.

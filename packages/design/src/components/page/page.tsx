@@ -37,11 +37,11 @@ export function PageMain({ as: Tag = "main", className, ...rest }: PageMainProps
 }
 
 export interface PageRailProps extends ComponentProps<"div"> {
-  /** `div` around a `Nav`, which is a landmark of its own, and inside a `main`. */
-  as?: "aside" | "div";
+  /** `aside` makes it a landmark, for facts beside a `main`. Give it an `aria-label`. */
+  as?: "div" | "aside";
 }
 
 /** Beside the main part where there is room. Else it is above or below, as in the markup. */
-export function PageRail({ as: Tag = "aside", className, ...rest }: PageRailProps) {
+export function PageRail({ as: Tag = "div", className, ...rest }: PageRailProps) {
   return <Tag {...rest} className={cx(styles.rail, className)} />;
 }

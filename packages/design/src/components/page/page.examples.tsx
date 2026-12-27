@@ -93,7 +93,7 @@ export default examples([
             bags without tearing them. Then print one strip for every 6 bags.
           </p>
         </PageMain>
-        <PageRail aria-label="Facts">
+        <PageRail as="aside" aria-label="Facts">
           <Facts>
             <Fact label="Size" mono>
               180 × 42 mm
@@ -135,7 +135,7 @@ export default examples([
       "First in the markup, so it goes above the main part where it doesn't fit beside it. Here too the id is `main` on a page of its own.",
     react: (
       <Page rail="start">
-        <PageRail as="div">
+        <PageRail>
           <Nav aria-label="Guides">
             <NavLink href="#first">Print your first part</NavLink>
             <NavLink href="#material" current>
@@ -181,7 +181,7 @@ export default examples([
       "One line above the text, so the page doesn't open with a screen of links. Beside the text the nav is open, and the line is gone.",
     react: (
       <Page rail="start">
-        <PageRail as="div">
+        <PageRail>
           <Details summary="All guides">
             <Nav aria-label="Guides">
               <NavGroup title="Print">
@@ -259,7 +259,7 @@ export default examples([
     react: (
       <Page as="main" id="main-task">
         <Intro title="Move the settings onto their own page" />
-        <PageRail as="div">
+        <PageRail>
           <Facts>
             <Fact label="State">
               <State state="running">In progress</State>

@@ -5,20 +5,20 @@ import { classes } from "../../astro.ts";
 import "./page.module.css";
 
 export interface Props extends HTMLAttributes<"div"> {
-  /** `div` around a `Nav`, which is a landmark of its own, and inside a `main`. */
-  as?: "aside" | "div" | undefined;
+  /** `aside` makes it a landmark, for facts beside a `main`. Give it an `aria-label`. */
+  as?: "div" | "aside" | undefined;
 }
 
-const { as: tag = "aside", slot: _, class: more, ...rest } = Astro.props;
+const { as: tag = "div", slot: _, class: more, ...rest } = Astro.props;
 const name = classes("fp-page-rail", more);
 ---
 
-{tag === "aside" ? (
-  <aside {...rest} class={name}>
-    <slot />
-  </aside>
-) : (
+{tag === "div" ? (
   <div {...rest} class={name}>
     <slot />
   </div>
+) : (
+  <aside {...rest} class={name}>
+    <slot />
+  </aside>
 )}

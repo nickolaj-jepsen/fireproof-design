@@ -84,7 +84,7 @@ const page = url(`/templates/${template.slug}/page/`);
         )}
       </Pager>
     </PageMain>
-    <PageRail as="div">
+    <PageRail>
       <Nav aria-label="Templates">
         {templates.map((t) => (
           <NavLink href={url(`/templates/${t.slug}/`)} current={t.slug === template.slug}>

@@ -45,7 +45,7 @@ export default function Article() {
             </>
           }
         />
-        <PageRail as="div">
+        <PageRail>
           <Contents headings={headings} />
         </PageRail>
         <PageMain as="div">

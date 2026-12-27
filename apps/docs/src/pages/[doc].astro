@@ -38,7 +38,7 @@ const parts = headings.filter((h) => h.depth === 2);
 
 <Site title={page.title} description={page.summary} section="guide">
   <Page rail="start">
-    <PageRail as="div">
+    <PageRail>
       <Details summary="All guides">
         <Nav aria-label="Guide">
           {docs.map((group) => (

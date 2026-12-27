@@ -30,7 +30,7 @@ export default function Settings() {
         </a>
       </Masthead>
       <Page rail="start">
-        <PageRail as="div">
+        <PageRail>
           <Nav aria-label="Settings">
             <NavLink href="#project" current>
               Project

@@ -8,7 +8,7 @@ export default contract({
   element: "div, or main with the id main when a title stands above both columns",
   parts: {
     main: "What the page is about. A `main` with the id `main`, or a `div` when the page is the `main`. With a rail it is as wide as a line of text should be, and else as wide as the page.",
-    rail: "What the reader may want while reading: facts, contents, other pages. An `aside` with `aria-label`, or a `div` around a nav and in a `main`.",
+    rail: "What the reader may want while reading: facts, contents, other pages. A `div`, or an `aside` with `aria-label` for facts beside a `main`.",
   },
   attributes: {
     "data-rail": {

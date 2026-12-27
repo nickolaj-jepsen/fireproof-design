@@ -24,6 +24,8 @@ version, and the entry says what to change.
   Without them, a list whose rows have no text used to give the name 12rem, and now gives it all the room that is left. A
   cell in the middle that isn't an `fp-list-text` is as wide as what is in it, where it used to take the rest.
 - `meta` of `Item`, `GridTile` and `Intro` takes a list of texts, and gives each its own element: `meta={["3 g", "15 min"]}`.
+- **`PageRail` is a `<div>`** unless told otherwise, so `as="div"` can go. For a rail with facts beside the `<main>`, write
+  `as="aside"` next to its `aria-label`. It used to be an `<aside>`.
 
 ## 0.0.1, 2026-12-27
 

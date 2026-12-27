@@ -110,7 +110,7 @@ export const others: Record<string, Record<string, unknown>[]> = {
   Masthead: [{ end: "1.2.0" }],
   Page: [{ as: "main" }],
   PageMain: [{ as: "div" }],
-  PageRail: [{ as: "div" }],
+  PageRail: [{ as: "aside" }],
   Panel: [{ as: "aside" }, { as: "div", flush: true }, { level: 3 }],
   Panels: [{ as: "main" }],
   Plate: [{ href: "/fog", caption: "Fog", credit: "Ida Holm" }, { credit: "Ida Holm" }],

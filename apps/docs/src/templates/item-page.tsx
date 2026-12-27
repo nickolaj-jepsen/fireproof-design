@@ -89,7 +89,7 @@ export default function ItemPage() {
             </GalleryItem>
           </Gallery>
         </PageMain>
-        <PageRail as="div">
+        <PageRail>
           <Facts layout="stack">
             <Fact label="Size" mono>
               180 × 42 × 4 mm
