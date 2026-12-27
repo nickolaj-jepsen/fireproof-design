@@ -44,21 +44,26 @@
   @supports (position-area: block-end) {
     &:popover-open {
       position-anchor: auto;
-      inset: anchor(self-end) auto 0;
+      /* Without an end: Firefox would place it from there, and far outside the window once the page is scrolled. */
+      inset: anchor(self-end) auto auto;
       inset-inline-start: clamp(0px, anchor(self-start), 100% - var(--_width) - var(--fp-gutter));
       align-self: start;
       margin: var(--fp-space-1) 0 var(--fp-gutter);
       position-try-fallbacks:
         flip-block,
         --fp-popover-tall,
-        flip-block --fp-popover-tall;
+        flip-block --fp-popover-tall,
+        --fp-popover-half,
+        flip-block --fp-popover-half;
     }
   }
 }
 
-/* Too tall for both sides: it takes the first with about half of the window, which one of them always has, and scrolls. */
+/* Too tall for both sides: it gets less height and scrolls. One side always has about half of the window. Not stretched to
+   the end of the window: on a scrolled page Firefox measures that from the wrong place. */
 @position-try --fp-popover-tall {
-  align-self: stretch;
-  height: auto;
-  min-height: calc(50svh - var(--fp-gutter) - var(--fp-space-9));
+  max-height: calc(75svh - var(--fp-gutter) - var(--fp-space-9));
+}
+@position-try --fp-popover-half {
+  max-height: calc(50svh - var(--fp-gutter) - var(--fp-space-9));
 }
