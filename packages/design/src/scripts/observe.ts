@@ -37,10 +37,18 @@ export function touches(records: MutationRecord[], selector: string): boolean {
   return false;
 }
 
+/** Each script hears only what it asked for. Otherwise one that writes an attribute could wake itself through another. */
+const wants = (entry: Entry, { type, attributeName }: MutationRecord): boolean =>
+  type === "childList" ||
+  (type === "characterData"
+    ? entry.characterData
+    : attributeName !== null && entry.attributes.includes(attributeName));
+
 function reconfigure(hub: Hub): void {
   const attributes = [...new Set(hub.entries.flatMap((entry) => entry.attributes))];
   const characterData = hub.entries.some((entry) => entry.characterData);
-  hub.observer.disconnect();
+  // On the same element this only changes what it looks for. Without a disconnect, which would drop what has happened
+  // since the last script started.
   hub.observer.observe(document.documentElement, {
     childList: true,
     subtree: true,
@@ -60,8 +68,10 @@ export function observe(
     const entries: Entry[] = [];
     const observer = new MutationObserver((records) => {
       for (const entry of entries) {
+        const own = records.filter((record) => wants(entry, record));
+        if (!own.length) continue;
         try {
-          entry.run(records);
+          entry.run(own);
         } catch (error) {
           reportError(error);
         }
