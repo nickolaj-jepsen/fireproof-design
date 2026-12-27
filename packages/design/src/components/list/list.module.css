@@ -64,6 +64,10 @@
   & > :is(a, button, .end):not(.name):nth-last-child(1 of :not([popover], dialog)) {
     grid-column-end: -1;
   }
+  /* A button is no wider than its words, also where another row has more there. The rules for a narrow place win. */
+  & > :is(a, button):not(.name):where(:nth-last-child(1 of :not([popover], dialog))) {
+    justify-self: end;
+  }
 
   /* What can be clicked on its own stays above the link that covers the row. A popover is above it all already. */
   & :is(a, button, input, label, select, summary):not(.name, label *, [popover] *) {

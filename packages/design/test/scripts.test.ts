@@ -1028,17 +1028,19 @@ ${await example("gallery", "Photos in 2 sets")}`;
       }),
     );
 
+  const name = `<a class="fp-list-name" href="#login">Fix the login redirect</a>`;
+  const state = `<span class="fp-state" data-state="waiting">Needs review</span>`;
+  const list = (rows: string[], style = "") =>
+    `<ul role="list" class="fp-list"${style}>${rows.map((r) => `<li class="fp-list-row">${r}</li>`).join("")}</ul>`;
+  const columns = ' style="--fp-list-columns:minmax(0, 1fr) auto auto"';
+
   test("the last cell ends the row, also when a cell is left out or a panel follows", async () => {
-    const name = `<a class="fp-list-name" href="#login">Fix the login redirect</a>`;
-    const state = `<span class="fp-state" data-state="waiting">Needs review</span>`;
     const text = `<span class="fp-list-text">Sends people back to the page they came from</span>`;
     const end = `<span class="fp-list-end">4 min</span>`;
-    const list = (rows: string[], columns = "") =>
-      `<ul role="list" class="fp-list"${columns}>${rows.map((r) => `<li class="fp-list-row">${r}</li>`).join("")}</ul>`;
     const all = (panel: string) =>
       list(
         [state + button, button, state + end, end].map((cells) => name + cells + panel),
-        ' style="--fp-list-columns:minmax(0, 1fr) auto auto"',
+        columns,
       ) +
       list([text + button, button, text + end + button, ""].map((cells) => name + cells + panel));
     const page = await open(all(""));
@@ -1046,16 +1048,39 @@ ${await example("gallery", "Photos in 2 sets")}`;
       await page.setViewportSize({ width, height: 800 });
       await draw(page, all(""));
       const plain = await boxes(page, ".fp-list-row, .fp-list-row > *");
-      const [{ right: edge } = { right: 0 }] = plain;
+      const [{ left: start, right: edge } = { left: 0, right: 0 }] = plain;
       // Of a date and a button after it, a narrow row keeps the date beside the name.
       const last = ".fp-list-row > :last-child:not(.fp-list-name, .fp-list-end + *)";
       const ends = (await boxes(page, last)).map((b) => b.right);
       expect(ends, `at ${width}`).toEqual(Array(6).fill(edge));
+      const [after] = await boxes(page, ".fp-list-text ~ .fp-list-end + .fp-button");
+      if (width === 390) expect(after?.left).toBe(start);
       for (const panel of await panels()) {
         await draw(page, all(panel));
         const cells = ".fp-list-row, .fp-list-row > :not([popover], dialog)";
         expect(await boxes(page, cells), panel).toEqual(plain);
       }
+    }
+  });
+
+  test("what ends a row stands there as in a list of its own", async () => {
+    const cells = [
+      `<span class="fp-list-end">2026-11-30</span>`,
+      `<button type="button" class="fp-button" data-variant="icon" aria-label="Actions"></button>`,
+      button,
+      `<button type="button" class="fp-button">Add</button>`,
+      `<a href="#log">Log</a>`,
+    ].map((cell) => name + cell);
+    const alone = cells.map((cell) => list([cell], columns)).join("");
+    const page = await open("");
+    for (const width of [1200, 320]) {
+      await page.setViewportSize({ width, height: 800 });
+      const ends = async (html: string) => {
+        await draw(page, html);
+        const all = await boxes(page, ".fp-list-row > :last-child");
+        return all.map(({ left, right }) => [left, right]);
+      };
+      expect(await ends(list(cells, columns)), `at ${width}`).toEqual(await ends(alone));
     }
   });
 
