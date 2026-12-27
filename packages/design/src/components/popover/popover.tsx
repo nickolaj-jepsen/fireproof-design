@@ -44,6 +44,7 @@ export function Popover({
   const panel = (
     <div
       popover="auto"
+      suppressHydrationWarning
       role="group"
       {...rest}
       id={id}

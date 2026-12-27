@@ -45,6 +45,13 @@
   }
 }
 
+/* How far a picture is from the frame. */
+@property --_gallery-at {
+  syntax: "<percentage>";
+  inherits: true;
+  initial-value: 0%;
+}
+
 /* One height for every picture, so that nothing moves when the next one is chosen. */
 .picture {
   grid-row: 1;
@@ -55,6 +62,11 @@
   overflow: clip;
   /* A swipe is for the next picture, and not for the page before this one. */
   touch-action: pan-y pinch-zoom;
+  /* The pictures go through the frame like a strip of film, and the frame stays where it is. */
+  --_gallery-at: 0%;
+  transition:
+    --_gallery-at calc(3 * var(--fp-fade)) cubic-bezier(0.3, 0, 0.1, 1),
+    content-visibility calc(3 * var(--fp-fade)) allow-discrete;
 
   /* The line lies on the picture, as on a plate. */
   &::after {
@@ -70,6 +82,7 @@
     width: 100%;
     height: 100%;
     object-fit: contain;
+    translate: var(--_gallery-at);
   }
   & > picture {
     display: contents;
@@ -78,32 +91,26 @@
       .set:not(:has(> .item > .thumb > input:checked)) > :first-child
     )
     > & {
-    display: none;
+    @supports not (content-visibility: hidden) {
+      display: none;
+    }
+    /* As if it were not there, for a screen reader, the browser's search and `checkVisibility()`. But it keeps its place
+       in the row, so it comes from there. */
+    content-visibility: hidden;
+    pointer-events: none;
+    --_gallery-at: calc(100% * var(--_gallery-side, 1) * var(--_gallery-way, 1));
+  }
+  /* The ones before the one on show. */
+  .item:has(~ .item > .thumb > input:checked) > & {
+    --_gallery-side: -1;
+  }
+  .item:dir(rtl) > & {
+    --_gallery-way: -1;
   }
   /* Only the script can open the large view from here. */
   @media not (scripting: none) {
     .item:has([data-fp-gallery-expand]) > & {
       cursor: zoom-in;
-    }
-  }
-}
-
-/* One picture fades into the next. Only where the last one can stay while it does: without it, the page would shine
-   through for a moment. */
-@supports (overlay: auto) {
-  .picture {
-    transition:
-      opacity var(--fp-fade),
-      display var(--fp-fade) allow-discrete;
-
-    @starting-style {
-      opacity: 0;
-    }
-    .item:has(> .thumb > input:not(:checked)):not(
-        .set:not(:has(> .item > .thumb > input:checked)) > :first-child
-      )
-      > & {
-      opacity: 0;
     }
   }
 }
@@ -260,9 +267,11 @@
   font-size: var(--fp-size-ui);
   line-height: var(--fp-line-ui);
 
+  /* Not only while it is open: it still shows for a moment after that. */
+  grid-template-rows: auto minmax(0, 1fr);
+
   &[open] {
     display: grid;
-    grid-template-rows: auto minmax(0, 1fr);
   }
 
   transition: opacity var(--fp-fade);
@@ -368,7 +377,12 @@ html:has([data-fp-gallery-view]:modal) {
   padding: 0 var(--fp-gutter) var(--fp-gutter);
   touch-action: pan-y pinch-zoom;
 
+  /* The last one is there too while it slides out. */
+  &:has(> img + img) {
+    overflow: clip;
+  }
   & > img {
+    grid-area: 1 / 1;
     width: 100%;
     height: 100%;
     min-height: 0;

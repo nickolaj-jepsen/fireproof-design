@@ -61,6 +61,24 @@ function step(gallery: Element, by: number): void {
   radio.click();
 }
 
+/** Slides the next picture in and the last one out, as the stylesheet does on the page. */
+function slide(picture: HTMLImageElement, last: HTMLImageElement, from: number): void {
+  const timing = { duration: 1.5 * time(picture), easing: MOVE };
+  if (!timing.duration) return;
+  // One that is still on its way out.
+  picture.nextElementSibling?.remove();
+  picture.after(last);
+  picture.animate({ translate: [`${100 * from}%`, "0%"] }, timing);
+  const out = last.animate({ translate: ["0%", `${-100 * from}%`] }, timing);
+  out.finished.then(
+    () => last.remove(),
+    () => {},
+  );
+}
+
+/** Which one the large view shows. */
+const inView = new WeakMap<HTMLDialogElement, Element>();
+
 /** Puts the picture on show in the large view. */
 function fill(gallery: Element, view: HTMLDialogElement): void {
   const item = current(gallery);
@@ -71,7 +89,25 @@ function fill(gallery: Element, view: HTMLDialogElement): void {
   const small = item.querySelector<HTMLImageElement>(".fp-gallery-picture img");
   const [caption, count] = view.querySelectorAll<HTMLElement>("[data-fp-gallery-head] > p");
   if (!large || !picture || !caption || !count) return;
-  if (picture.src !== link.href) picture.src = link.href;
+  const before = inView.get(view);
+  inView.set(view, item);
+  if (picture.src !== link.href) {
+    const last = picture.cloneNode() as HTMLImageElement;
+    last.alt = "";
+    picture.src = link.href;
+    if (before && large.dataset.fpZoom !== "out") {
+      const after = before.compareDocumentPosition(item) & Node.DOCUMENT_POSITION_FOLLOWING;
+      const from = !after === view.matches(":dir(rtl)") ? 1 : -1;
+      // Until the file is there, the last one stays.
+      if (picture.complete) slide(picture, last, from);
+      else {
+        const ready = (): void => {
+          if (picture.src === link.href) slide(picture, last, from);
+        };
+        picture.addEventListener("load", ready, { once: true });
+      }
+    }
+  }
   picture.alt = small?.alt ?? "";
   caption.textContent = item.querySelector(".fp-gallery-caption > p")?.textContent ?? "";
   const all = siblings(item).filter(linkOf);
@@ -340,7 +376,7 @@ export function gallery(): void {
       const root = galleryOf(event.target);
       // One without sound can be a drawing that moves, and would stand still when the reader comes back.
       for (const video of root?.querySelectorAll("video") ?? [])
-        // Not by what can be seen: the last one is still fading out.
+        // Not by what can be seen: the last one is still on its way out.
         if (!video.muted && root && video.closest(ITEM) !== current(root)) video.pause();
       const view = root && viewOf(root);
       if (!view) return;
@@ -355,7 +391,10 @@ export function gallery(): void {
   document.addEventListener(
     "load",
     ({ target }) => {
-      if (target instanceof HTMLImageElement && target.matches("[data-fp-gallery-large] > img"))
+      if (
+        target instanceof HTMLImageElement &&
+        target.matches("[data-fp-gallery-large] > img:first-child")
+      )
         measure(target);
     },
     { capture: true },

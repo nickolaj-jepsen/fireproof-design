@@ -17,9 +17,11 @@
   font-size: var(--fp-size-ui);
   line-height: var(--fp-line-ui);
 
+  /* Not only while it is open: it still shows for a moment after that. */
+  flex-direction: column;
+
   &[open] {
     display: flex;
-    flex-direction: column;
   }
   /* Black in both themes. Paper needs less of it to step back. */
   &::backdrop {
@@ -30,28 +32,13 @@
     transition: opacity var(--fp-fade);
   }
 
-  /* It fades in and comes down a little, as the veil falls. */
-  transition:
-    opacity var(--fp-fade),
-    translate calc(2 * var(--fp-fade));
-
   @starting-style {
-    &[open] {
-      opacity: 0;
-      translate: 0 calc(-1 * var(--fp-space-2));
-    }
     &[open]::backdrop {
       opacity: 0;
     }
   }
-  /* Only where it can stay on top of the page while it fades out. Elsewhere it is gone at once. */
+  /* As long as the sheet, which rolls up only where it can stay on top of the page until it has. */
   @supports (overlay: auto) {
-    transition:
-      opacity var(--fp-fade),
-      translate calc(2 * var(--fp-fade)),
-      display var(--fp-fade) allow-discrete,
-      overlay var(--fp-fade) allow-discrete;
-
     &::backdrop {
       transition:
         opacity var(--fp-fade),
@@ -62,8 +49,6 @@
     &:not([open]) {
       position: fixed;
       inset-block: 0;
-      opacity: 0;
-      interactivity: inert;
 
       &::backdrop {
         opacity: 0;

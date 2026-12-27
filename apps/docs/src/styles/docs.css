@@ -37,8 +37,12 @@
     & :is(dialog, [popover]) {
       position: static;
       margin: 0;
-      opacity: 1;
+      clip-path: none;
       interactivity: auto;
+
+      &::after {
+        content: none;
+      }
     }
     & dialog {
       display: flex;

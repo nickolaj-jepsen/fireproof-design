@@ -38,7 +38,13 @@ export function Menu({
   const made = useId();
   const id = given ?? `menu${made}`;
   const list = (
-    <div popover="auto" {...rest} id={id} className={cx(styles.root, className)}>
+    <div
+      popover="auto"
+      suppressHydrationWarning
+      {...rest}
+      id={id}
+      className={cx(styles.root, className)}
+    >
       <ul role="list">{children}</ul>
       <CommandsScript />
     </div>

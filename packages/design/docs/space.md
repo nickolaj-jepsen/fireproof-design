@@ -66,17 +66,18 @@ in a [segmented](../src/components/segmented/segmented.md) choice and in the [co
 and the fill in a [nav](../src/components/nav/nav.md). In the [masthead](../src/components/masthead/masthead.md) it does so
 from page to page, and the hairline goes under the words as the page scrolls. The words stay where they are.
 
-What you open fades in, and what it covers stays where it is:
+What you open is drawn, and the words in it stay where they are:
 
-- A [menu](../src/components/menu/menu.md) and a [popover](../src/components/popover/popover.md) come 4px out of their
-  button, and a [dialog](../src/components/dialog/dialog.md) comes down 8px as the page behind it goes dark.
+- A [menu](../src/components/menu/menu.md), a [popover](../src/components/popover/popover.md) and a
+  [dialog](../src/components/dialog/dialog.md) start with their hairline. It is drawn from the corner by the button, and
+  the sheet unrolls from it, up or down. A dialog starts at its top.
 - [Details](../src/components/details/details.md) unfold to their height, and push down what is under them.
-- The next picture of a [gallery](../src/components/gallery/gallery.md) fades in over the last one, and the large view
-  opens with the picture growing out of its place.
+- The pictures of a [gallery](../src/components/gallery/gallery.md) slide through the frame like a strip of film, in the
+  order of the small ones, and in the large view too. That view opens with the picture growing out of its place.
 - A check mark is drawn as with a pen, in a [checkbox](../src/components/checkbox/checkbox.md) and after
   [copying](../src/components/copy/copy.md), and the dot of a [radio](../src/components/radio/radio.md) grows from its middle.
 
-Closing is quicker than opening: it only fades, in 120ms. In Firefox and Safari it is gone at once, and details open in one
-step.
+Opening takes 240ms, a picture 360ms, and closing 120ms: the sheet rolls up again. In Firefox and Safari it is gone at once,
+and details open in one step.
 
 All of them stand still for people who ask for less motion.

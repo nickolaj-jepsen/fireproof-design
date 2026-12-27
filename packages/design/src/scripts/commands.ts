@@ -43,6 +43,26 @@ function openerOf(popover: Element): HTMLElement | undefined {
   return buttons.find((button) => button === used.get(popover)) ?? buttons[0];
 }
 
+/** A menu or a popover unrolls from the corner by its button. That is another one when there was no room under it. */
+function unrollFromButton(): void {
+  document.addEventListener(
+    "beforetoggle",
+    ({ target, newState }) => {
+      if (newState !== "open" || !(target as Element).matches(".fp-menu, .fp-popover")) return;
+      const popover = target as HTMLElement;
+      // It has its place by then, and has not been drawn yet.
+      requestAnimationFrame(() => {
+        const button = openerOf(popover)?.getBoundingClientRect();
+        if (!button) return;
+        const { top, left, right } = popover.getBoundingClientRect();
+        const end = Math.abs(right - button.right) < Math.abs(left - button.left);
+        popover.dataset.fpFrom = `${top < button.top ? "bottom" : "top"} ${end ? "right" : "left"}`;
+      });
+    },
+    true,
+  );
+}
+
 /**
  * What a click gave the focus to. A click on words gives it to the table, the dialog or the page around them, which
  * nobody chose. With Tab they did, and then the browser shows it.
@@ -167,6 +187,7 @@ export function commands(): void {
   closeChosen();
   forget();
   rememberOpener();
+  unrollFromButton();
   closeBehind();
   returnFocus();
   closeStray();

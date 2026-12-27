@@ -505,6 +505,8 @@ ${await example("popover", "Something to copy")}<button>Next</button><p style="m
                 const popover = document.querySelector<HTMLElement>(":popover-open")!;
                 const [box, by] = [popover, button].map((e) => e.getBoundingClientRect());
                 popover.hidePopover();
+                // Or all of them are on their way out together.
+                for (const a of popover.getAnimations()) a.finish();
                 if (!box || !by) return ["closed"];
                 const { clientWidth, clientHeight } = document.documentElement;
                 const inside =
@@ -637,6 +639,7 @@ ${await example("popover", "Something to copy")}<button>Next</button><p style="m
         const popover = page.locator(":popover-open");
         await popover.locator("p").first().click();
         expect(new URL(page.url()).hash).toBe("");
+        await settle(page);
         looks.push(
           await popover.evaluate((e) => {
             const p = getComputedStyle(e.querySelector("p")!);
@@ -686,6 +689,10 @@ ${await example("theme", "System, light or dark")}`);
         .evaluateAll((all: HTMLImageElement[]) => all.map((img) => img.alt));
     };
     const head = (page: Page) => page.locator("[data-fp-gallery-head] > p").allInnerTexts();
+
+    /** The frame of the picture on show. The others are there as well, with nothing to see in them. */
+    const FRAME =
+      ".fp-gallery-set:visible > .fp-gallery-item:has(> .fp-gallery-thumb > input:checked) > .fp-gallery-picture";
 
     test("a small picture shows the large one, and nothing moves", async () => {
       const page = await open(await example("gallery", "Pictures of one part"));
@@ -751,9 +758,7 @@ ${await example("gallery", "Photos in 2 sets")}`;
           fire("touchstart", 300, [at(300)]);
           fire("touchend", 100, []);
         });
-      await page
-        .locator(".fp-gallery-picture:visible")
-        .evaluate((frame) => frame.append(document.createElement("canvas")));
+      await page.locator(FRAME).evaluate((frame) => frame.append(document.createElement("canvas")));
       await drag("canvas");
       expect(await shown(page)).toEqual(["A yellow bar with 3 slots."]);
       await drag(".fp-gallery-picture > img:visible");
@@ -768,7 +773,7 @@ ${await example("gallery", "Photos in 2 sets")}`;
             .replace(/(<div class="fp-gallery-picture">).*?<\/div>/, `$1${inside}</div>`)
             .replace(expand ? /$^/ : /<a class="fp-button"[\s\S]*?<\/a>/, ""),
         );
-        await page.locator(`.fp-gallery-picture:visible ${on}`).evaluate((target) => {
+        await page.locator(`${FRAME} ${on}`).evaluate((target) => {
           const touch = (clientX: number) =>
             new Touch({ identifier: 1, target, clientX, clientY: 9 });
           const more = { bubbles: true, changedTouches: [touch(100)] };
@@ -800,7 +805,7 @@ ${await example("gallery", "Photos in 2 sets")}`;
             .replace(/(<div class="fp-gallery-picture">).*?<\/div>/, `$1${thing}</div>`),
         );
         return page
-          .locator(".fp-gallery-picture:visible")
+          .locator(FRAME)
           .evaluate((frame) =>
             [frame, frame.querySelector("img, canvas") ?? frame].map((e) =>
               Math.round(e.getBoundingClientRect().height),
@@ -1576,7 +1581,7 @@ ${ids.map((id) => `<li><a class="fp-contents-link" href="#${id}">${id}</a></li>`
           .toSorted();
       }, selector);
 
-    test("fades in, and stays on top and out of reach until it has faded out", async () => {
+    test("unrolls, and stays on top and out of reach until it has rolled up", async () => {
       const page = await ready(
         `${await example("menu", "Actions for one thing")}${await example("popover", "Something to copy")}`,
       );
@@ -1585,19 +1590,22 @@ ${ids.map((id) => `<li><a class="fp-contents-link" href="#${id}">${id}</a></li>`
         ["Install Ember", ".fp-popover"],
       ] as const) {
         await page.getByRole("button", { name, exact: true }).click();
-        expect(await under(page, root)).toContain("opacity");
+        expect(await under(page, root)).toEqual(
+          expect.arrayContaining(["--_sheet-line", "--_sheet-open"]),
+        );
         await settle(page);
         const now = () =>
           page.locator(root).evaluate((e) => {
             const { left, top, width } = e.getBoundingClientRect();
-            const { display, overlay, opacity } = getComputedStyle(e) as CSSStyleDeclaration & {
+            const { display, overlay } = getComputedStyle(e) as CSSStyleDeclaration & {
               overlay: string;
             };
+            const open = +getComputedStyle(e).getPropertyValue("--_sheet-open");
             const hit = e.contains(document.elementFromPoint(left + width / 2, top + 20));
-            return { left, top, shown: display !== "none", overlay, opacity: +opacity, hit };
+            return { left, top, shown: display !== "none", overlay, open, hit };
           });
         const opened = await now();
-        expect(opened).toMatchObject({ shown: true, overlay: "auto", opacity: 1, hit: true });
+        expect(opened).toMatchObject({ shown: true, overlay: "auto", open: 1, hit: true });
         // At the moment of closing, before the browser has drawn anything.
         const closing = await page
           .locator(root)
@@ -1611,7 +1619,7 @@ ${ids.map((id) => `<li><a class="fp-contents-link" href="#${id}">${id}</a></li>`
           .then(now);
         expect(closing).toMatchObject({ left: opened.left, top: opened.top });
         expect(closing).toMatchObject({ shown: true, overlay: "auto", hit: false });
-        expect(closing.opacity).toBeLessThan(1);
+        expect(closing.open).toBeLessThan(1);
         await page.evaluate(() => {
           for (const a of document.getAnimations()) a.finish();
         });
@@ -1619,50 +1627,121 @@ ${ids.map((id) => `<li><a class="fp-contents-link" href="#${id}">${id}</a></li>`
       }
     });
 
-    test("a menu comes out of its button, also when it stands over it", async () => {
+    test("a menu unrolls from the corner by its button, also from right to left", async () => {
       const page = await ready(
-        `<div id="place" style="position:fixed;top:2rem">${await example("menu", "Actions for one thing")}</div>`,
+        `<div id="place" style="position:fixed">${await example("menu", "Actions for one thing")}</div>`,
       );
-      for (const over of [false, true]) {
-        await page.locator("#place").evaluate((e, over) => {
-          e.style.top = over ? "calc(100vh - 4rem)" : "2rem";
-        }, over);
-        const gap = await page.getByRole("button", { name: "Actions" }).evaluate((button, over) => {
-          (button as HTMLElement).click();
-          const menu = document.querySelector(".fp-menu")!;
-          const from = button.getBoundingClientRect();
-          const gapNow = () => {
-            const at = menu.getBoundingClientRect();
-            return Math.round(over ? from.top - at.bottom : at.top - from.bottom);
-          };
-          const start = gapNow();
-          for (const a of menu.getAnimations()) a.finish();
-          return [start, gapNow()];
-        }, over);
-        expect(gap, over ? "over" : "under").toEqual([0, 4]);
-        await page.keyboard.press("Escape");
-        await settle(page);
-      }
+      /** What is cut off on each side when only half of the hairline is there, and then half of the sheet. */
+      const cut = (place: string, dir: string) =>
+        page.locator("#place").evaluate(
+          async (e, [place, dir]) => {
+            document.documentElement.dir = dir!;
+            e.setAttribute("style", `position:fixed;${place}`);
+            e.querySelector("button")!.click();
+            await new Promise(requestAnimationFrame);
+            await new Promise(requestAnimationFrame);
+            const menu = e.querySelector<HTMLElement>(".fp-menu")!;
+            const { width, height } = menu.getBoundingClientRect();
+            for (const a of menu.getAnimations({ subtree: true })) a.cancel();
+            const sides = () => {
+              // The sides of an inset, in pixels, as the browser would draw them.
+              return ["top", "right", "bottom", "left"].map((side) => {
+                const probe = document.createElement("i");
+                probe.style.cssText = `position:absolute;width:0;margin-left:var(--_sheet-${side});height:0`;
+                const room = document.createElement("div");
+                room.style.cssText = `position:absolute;width:${side === "top" || side === "bottom" ? height : width}px`;
+                room.append(probe);
+                menu.append(room);
+                const px = parseFloat(getComputedStyle(probe).marginLeft);
+                room.remove();
+                return px > 1 ? side : "";
+              });
+            };
+            menu.style.cssText = "transition:none;--_sheet-line:0.5;--_sheet-open:0";
+            const line = sides().filter(Boolean);
+            menu.style.cssText = "transition:none;--_sheet-line:1;--_sheet-open:0.5";
+            const sheet = sides().filter(Boolean);
+            menu.style.cssText = "";
+            menu.hidePopover();
+            return { line, sheet };
+          },
+          [place, dir] as const,
+        );
+      expect(await cut("top:2rem;left:2rem", "ltr")).toEqual({
+        line: ["right", "bottom"],
+        sheet: ["bottom"],
+      });
+      expect(await cut("bottom:2rem;left:2rem", "ltr")).toEqual({
+        line: ["top", "right"],
+        sheet: ["top"],
+      });
+      expect(await cut("bottom:2rem;right:2rem", "ltr")).toEqual({
+        line: ["top", "left"],
+        sheet: ["top"],
+      });
+      expect(await cut("top:2rem;right:2rem", "rtl")).toEqual({
+        line: ["bottom", "left"],
+        sheet: ["bottom"],
+      });
     });
 
-    test("a dialog fades out where it stood, also on a scrolled page", async () => {
+    test("a dialog rolls up where it stood and as it was, also on a scrolled page", async () => {
       const page = await ready(
         `<div style="height:200vh"></div>${await example("dialog", "A question")}<div style="height:200vh"></div>`,
       );
       await page.getByRole("button", { name: "Delete 3 recordings" }).click();
       expect(await under(page, "dialog")).toEqual(
-        expect.arrayContaining(["::backdrop opacity", "opacity", "translate"]),
+        expect.arrayContaining(["::backdrop opacity", "--_sheet-line", "--_sheet-open"]),
       );
       await settle(page);
-      const tops = await page.locator("dialog").evaluate((dialog) => {
-        const top = () => dialog.getBoundingClientRect().top;
-        const before = top();
+      const [before, after, display] = await page.locator("dialog").evaluate((dialog) => {
+        const places = () =>
+          [dialog, ...dialog.querySelectorAll("*")].map((e) => {
+            const { x, y, width, height } = e.getBoundingClientRect();
+            return [x, y, width, height].join();
+          });
+        const before = places();
         (dialog as HTMLDialogElement).close();
-        return [before, top(), getComputedStyle(dialog).display];
+        return [before, places(), getComputedStyle(dialog).display];
       });
-      expect(tops[1]).toBe(tops[0]);
-      expect(tops[2]).toBe("flex");
+      expect(after).toEqual(before);
+      expect(display).toBe("flex");
       await page.locator("dialog").waitFor({ state: "hidden" });
+    });
+
+    test("pictures slide through the frame, from the side they are on", async () => {
+      const page = await ready(await example("gallery", "Pictures of one part"));
+      /** The pictures that can be seen halfway: -1 for one that is left of the frame by then, and 1 for right. */
+      const halfway = (name: string) =>
+        page.locator(".fp-gallery").evaluate((root, name) => {
+          root.querySelector<HTMLElement>(`input[value="${name}"]`)!.click();
+          const frames = [...root.querySelectorAll(".fp-gallery-picture")];
+          for (const a of frames.flatMap((e) => e.getAnimations())) {
+            a.pause();
+            a.currentTime = 90;
+          }
+          const seen = frames.flatMap((frame) => {
+            const img = frame.querySelector("img")!;
+            if (!img.checkVisibility()) return [];
+            const way = img.getBoundingClientRect().left - frame.getBoundingClientRect().left;
+            return [`${img.alt.slice(0, 12)} ${Math.sign(way)}`];
+          });
+          for (const a of frames.flatMap((e) => e.getAnimations())) a.finish();
+          return seen;
+        }, name);
+      expect(await halfway("Side")).toEqual(["A yellow bar -1", "The bar from 1"]);
+      expect(await halfway("With bags")).toEqual(["The bar from -1", "The bar with 1"]);
+      // Back over the one between them, which doesn't show.
+      expect(await halfway("Front")).toEqual(["A yellow bar -1", "The bar with 1"]);
+      expect(await shown(page)).toEqual(["A yellow bar with 3 slots."]);
+      // The ones that wait lie on top of it, and must not take the click.
+      await page.locator(".fp-gallery-picture > img:visible").click();
+      await enlarged(page);
+      const large = page.locator("[data-fp-gallery-large] > img");
+      await page.keyboard.press("ArrowRight");
+      expect(await large.count()).toBe(2);
+      await expect.poll(() => large.count()).toBe(1);
+      expect(await large.getAttribute("alt")).toBe("The bar from its end, with 2 hooks behind it.");
     });
 
     test("details unfold to their height, and cut nothing off after that", async () => {

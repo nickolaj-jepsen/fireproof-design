@@ -125,7 +125,7 @@ describe.skipIf(!CHROMIUM)("React in a browser", () => {
       expect(await field.inputValue()).toBe("Bo");
     });
 
-    test("fades out with what it said, and is empty after that", async () => {
+    test("rolls up with what it said, and is empty after that", async () => {
       const page = await open("/gone");
       // Past the first colors of the page, which are drawn without a fade.
       await page.waitForTimeout(350);

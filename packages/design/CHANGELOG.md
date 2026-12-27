@@ -17,13 +17,16 @@ version, and the entry says what to change.
 - **The mark moves to the new current item** in tabs, segmented choices, contents and a nav, where it used to jump. The
   new script `marks` does it. The Astro and React components bring it, and `start()` and `auto.js` run it. In React,
   `Nav`, `Segmented` and `SegmentedNav` now send that small script to the browser.
-- **What you open and choose moves a little.** Menus, popovers and dialogs fade in and out, details unfold, a check mark is
-  drawn, and one picture of a gallery fades into the next. The large view of a gallery opens with the picture growing out
-  of its place. Nothing of it runs with reduced motion, and `--fp-fade: 0s` on `:root` turns it off. It needs no other
-  markup.
+- **What you open is drawn.** Menus, popovers and dialogs start with their hairline, and the sheet unrolls from it, away
+  from the button. Details unfold, and a check mark is drawn. Nothing of it runs with reduced motion, and `--fp-fade: 0s` on
+  `:root` turns it off. It needs no other markup. In HTML, `core.css` has a part of it.
+- **The pictures of a gallery slide** in and out of the frame, and in the large view. That view opens with the picture
+  growing out of its place.
 - What has closed stays on the page for 120ms in Chromium, out of reach. A test that looks at once has to wait for it.
-- In React, a dialog that state holds keeps its title and what is in it until it has faded out, also when the state
+- In React, a dialog that state holds keeps its title and what is in it until it is out of sight, also when the state
   behind them is gone.
+- A picture of a gallery that isn't on show has `content-visibility: hidden`, where it had `display: none`. Both keep it from
+  loading, and `checkVisibility()` says the same.
 - If your CSS shows closed `Details` with `content-visibility: visible`, add `block-size: auto` and `opacity: 1`.
 - **`ListText` and `ListEnd` are gone.** `ListRow` takes `text` and `end`, and buttons in `actions`. In place of
   `<ListText>Keeps 6 bags apart</ListText>`, write `text="Keeps 6 bags apart"` on the row. In Astro, markup goes in the

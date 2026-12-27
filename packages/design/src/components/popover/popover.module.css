@@ -41,7 +41,7 @@
   /* From the start of the button, and further back where the window ends. Over the button when there is no room under
      it. A browser that can't do this leaves it in the middle of the window. Not with a position-area: that grows with a
      button that is scrolled half out of the window, and the panel would be out of it as well. Also when it is closed, or
-     it would fade out in the middle of the window. */
+     it would roll up in the middle of the window. */
   @supports (position-area: block-end) {
     &[popover] {
       position-anchor: auto;
@@ -56,33 +56,6 @@
         flip-block --fp-popover-tall,
         --fp-popover-half,
         flip-block --fp-popover-half;
-    }
-  }
-
-  /* It fades in and comes out of its button, over it as well as under it: a side that is turned over takes its margin
-     along. */
-  transition:
-    opacity var(--fp-fade),
-    margin-block calc(2 * var(--fp-fade));
-
-  @starting-style {
-    &:popover-open {
-      margin-block-start: 0;
-      opacity: 0;
-    }
-  }
-  /* Only where it can stay on top of the page while it fades out. Elsewhere it is gone at once. */
-  @supports (overlay: auto) {
-    transition:
-      opacity var(--fp-fade),
-      margin-block calc(2 * var(--fp-fade)),
-      display var(--fp-fade) allow-discrete,
-      overlay var(--fp-fade) allow-discrete;
-
-    /* A second click is for what is under it. */
-    &[popover]:not(:popover-open) {
-      opacity: 0;
-      interactivity: inert;
     }
   }
 }

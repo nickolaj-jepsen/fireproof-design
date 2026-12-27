@@ -87,6 +87,91 @@
 }
 
 @layer fp.base {
+  /* How a menu, a popover and a dialog open: the hairline is drawn from the corner by the button, and the sheet unrolls
+     from it. Its far edge goes along, and the words stay where they are. */
+  @property --_sheet-line {
+    syntax: "<number>";
+    inherits: true;
+    initial-value: 1;
+  }
+  @property --_sheet-open {
+    syntax: "<number>";
+    inherits: true;
+    initial-value: 1;
+  }
+  :is(.fp-menu, .fp-popover, .fp-dialog) {
+    --_sheet-line: 1;
+    --_sheet-open: 1;
+    /* A focus ring goes past the sheet, so what is cut off starts a little outside of it. On the 2 sides that move, only
+       once they are there. */
+    --_sheet-out: calc(-1 * var(--fp-space-2));
+    --_sheet-across: calc(
+      100% * (1 - var(--_sheet-line)) + var(--_sheet-out) * max(0, 1000 * var(--_sheet-line) - 999)
+    );
+    --_sheet-down: calc(
+      (100% - var(--fp-hair)) * (1 - var(--_sheet-open)) + var(--_sheet-out) *
+        max(0, 1000 * var(--_sheet-open) - 999)
+    );
+    --_sheet-top: var(--_sheet-out);
+    --_sheet-right: var(--_sheet-across);
+    --_sheet-bottom: var(--_sheet-down);
+    --_sheet-left: var(--_sheet-out);
+    --_sheet-edge: calc((100% - var(--fp-hair)) * var(--_sheet-open));
+    clip-path: inset(var(--_sheet-top) var(--_sheet-right) var(--_sheet-bottom) var(--_sheet-left));
+    transition:
+      --_sheet-line calc(0.8 * var(--fp-fade)) ease-in,
+      --_sheet-open calc(1.2 * var(--fp-fade)) cubic-bezier(0.3, 0, 0.1, 1)
+        calc(0.8 * var(--fp-fade));
+
+    /* The far edge, while it is on its way. */
+    &::after {
+      content: "";
+      position: absolute;
+      inset-block-start: var(--_sheet-edge);
+      inset-inline: 0;
+      border-block-start: var(--fp-hair) solid var(--fp-rule-strong);
+      visibility: hidden;
+      pointer-events: none;
+      transition: visibility calc(2 * var(--fp-fade));
+    }
+    @starting-style {
+      &:is(:popover-open, [open]) {
+        --_sheet-line: 0;
+        --_sheet-open: 0;
+      }
+      &:is(:popover-open, [open])::after {
+        visibility: visible;
+      }
+    }
+
+    /* The script says which corner is by the button. Without it, that is the top one at the start. */
+    &:is(:dir(rtl):not([data-fp-from]), [data-fp-from~="right"]) {
+      --_sheet-right: var(--_sheet-out);
+      --_sheet-left: var(--_sheet-across);
+    }
+    &[data-fp-from~="bottom"] {
+      --_sheet-top: var(--_sheet-down);
+      --_sheet-bottom: var(--_sheet-out);
+      --_sheet-edge: calc((100% - var(--fp-hair)) * (1 - var(--_sheet-open)));
+    }
+
+    /* It rolls up again only where it can stay on top of the page until it has. Elsewhere it is gone at once. */
+    @supports (overlay: auto) {
+      &:is([popover]:not(:popover-open), dialog:not([open])) {
+        --_sheet-open: 0;
+        /* A second click is for what is under it. */
+        interactivity: inert;
+        transition:
+          --_sheet-open var(--fp-fade) cubic-bezier(0.3, 0, 0.1, 1),
+          display var(--fp-fade) allow-discrete,
+          overlay var(--fp-fade) allow-discrete;
+
+        &::after {
+          visibility: visible;
+        }
+      }
+    }
+  }
   html {
     scroll-padding-top: calc(var(--fp-mast) + var(--fp-space-9));
     scrollbar-color: var(--fp-rule-control) transparent;
