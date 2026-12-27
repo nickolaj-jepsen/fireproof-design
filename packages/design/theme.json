@@ -61,7 +61,11 @@
       "warningOnFill": "ECCB60",
       "danger": "E96355",
       "dangerFill": "551B18",
-      "dangerOnFill": "F89A8A"
+      "dangerOnFill": "F89A8A",
+      "chart1": "DAD8CE",
+      "chart2": "24837B",
+      "chart3": "8B7EC8",
+      "chart4": "E47DA8"
     },
     "syntax": {
       "text": "B7B5AC",
@@ -157,7 +161,11 @@
       "warningOnFill": "664D01",
       "danger": "AF3029",
       "dangerFill": "FFCABB",
-      "dangerOnFill": "6C201C"
+      "dangerOnFill": "6C201C",
+      "chart1": "282726",
+      "chart2": "24837B",
+      "chart3": "8B7EC8",
+      "chart4": "87285E"
     },
     "syntax": {
       "text": "403E3C",

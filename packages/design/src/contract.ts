@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 
-export type Group = "page" | "content" | "controls" | "feedback";
+export type Group = "page" | "content" | "charts" | "controls" | "feedback";
 
 export interface Attribute {
   /** The React prop that sets it. Left out when the names are the same. */

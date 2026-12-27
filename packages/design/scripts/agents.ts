@@ -13,6 +13,7 @@ export interface Component extends Contract {
 const GROUPS: Record<Group, string> = {
   page: "Page",
   content: "Content",
+  charts: "Charts",
   controls: "Controls",
   feedback: "Feedback",
 };

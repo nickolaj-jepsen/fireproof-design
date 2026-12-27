@@ -13,6 +13,7 @@ export type Component = (typeof components)[number];
 export const groups = [
   { id: "page", title: "Page" },
   { id: "content", title: "Content" },
+  { id: "charts", title: "Charts" },
   { id: "controls", title: "Controls" },
   { id: "feedback", title: "Feedback" },
 ] as const;
