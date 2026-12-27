@@ -56,6 +56,11 @@ export const docs: { group: string; pages: Doc[] }[] = [
         title: "Type",
         summary: "Uses a serif for reading and a mono for what you type.",
       },
+      {
+        slug: "charts",
+        title: "Charts",
+        summary: "Picks a drawing for each question, or no drawing.",
+      },
       { slug: "space", title: "Space", summary: "Keeps everything on an 8px rhythm." },
     ],
   },

@@ -16,6 +16,8 @@ Add a [filter](../src/components/filter/filter.md) above roughly 20 items. Put p
 command) in a [popover](../src/components/popover/popover.md). Put 3 to 5 key facts under a title in
 [facts](../src/components/facts/facts.md) with `layout="columns"`.
 
+For numbers that change over time or make up a whole, see [charts](charts.md).
+
 ## Actions
 
 - **Page primary action:** one [action link](../src/components/action/action.md) under the title, with at most 2

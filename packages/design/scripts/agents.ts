@@ -126,7 +126,7 @@ ${(Object.keys(GROUPS) as Group[]).map((g) => `### ${GROUPS[g]}\n\n${rows(g)}`).
 
 ## The rest
 
-[Principles](docs/principles.md), [color](docs/color.md), [type](docs/type.md), [space](docs/space.md),
-[Markdown](docs/markdown.md).
+[Principles](docs/principles.md), [color](docs/color.md), [type](docs/type.md), [charts](docs/charts.md),
+[space](docs/space.md), [Markdown](docs/markdown.md).
 `;
 }
