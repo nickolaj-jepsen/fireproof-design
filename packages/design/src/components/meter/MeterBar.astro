@@ -1,0 +1,33 @@
+---
+/** Only the rule, for a fact, a row or a table where the words say the numbers. */
+import type { HTMLAttributes } from "astro/types";
+import { classes, styles } from "../../astro.ts";
+import "./meter.module.css";
+
+export interface Props extends Omit<HTMLAttributes<"span">, "children"> {
+  /** The amount. `null` when nobody counted. */
+  value: number | null;
+  /** The limit, in the same unit. */
+  max: number;
+  /** `failed` when the value is over the limit, unless set. `warning` is for close to it. */
+  state?: "warning" | "failed" | undefined;
+  /** How many small parts the rule has. 4 unless set. */
+  ticks?: number | undefined;
+  children?: never;
+}
+
+const { value, max, state, ticks, slot: _, class: more, style, ...rest } = Astro.props;
+const own = {
+  "--fp-meter-value": value?.toString(),
+  "--fp-meter-max": max.toString(),
+  "--fp-meter-ticks": ticks?.toString(),
+};
+---
+
+<span
+  {...rest}
+  class={classes("fp-meter-bar", more)}
+  style={styles(own, style)}
+  aria-hidden="true"
+  data-state={state ?? (value !== null && value > max ? "failed" : undefined)}
+></span>

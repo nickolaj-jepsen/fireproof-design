@@ -1,0 +1,122 @@
+---
+import Fact from "../facts/Fact.astro";
+import Facts from "../facts/Facts.astro";
+import State from "../state/State.astro";
+import Table from "../table/Table.astro";
+import Meter from "./Meter.astro";
+import MeterBar from "./MeterBar.astro";
+---
+
+<fp-example name="With room left">
+  <Meter label="Disk" text="1,640" limit="GB of 2,000" value={1640} max={2000} />
+</fp-example>
+
+<fp-example name="Over the limit">
+  <Meter
+    label="Budget in December"
+    text="$43.10"
+    limit="of $40"
+    value={43.1}
+    max={40}
+    mark={{ at: 34.84, text: "Even pace $34.84" }}
+    scale={["0", "10", "20", "30", "$40"]}
+    ticks={40}
+  >
+    <State slot="status" state="failed">$3.10 over</State>
+  </Meter>
+</fp-example>
+
+<fp-example name="Against an even pace">
+  <Meter
+    label="Tokens this week"
+    text="14.2"
+    limit="million of 20"
+    status="2.9 million under an even pace"
+    value={14.2}
+    max={20}
+    mark={{ at: 17.1, text: "Even pace 17.1" }}
+    scale={["0", "5", "10", "15", "20"]}
+    ticks={20}
+  />
+</fp-example>
+
+<fp-example name="In facts, in a rail">
+  <Facts layout="stack">
+    <Fact label="Context" mono>
+      84k of 200k tokens <MeterBar value={84} max={200} />
+    </Fact>
+    <Fact label="Disk" mono>
+      1,640 of 2,000 GB <MeterBar value={1640} max={2000} />
+    </Fact>
+    <Fact label="Requests this hour" mono>
+      58 of 60 <State state="warning">2 left</State>{" "}
+      <MeterBar value={58} max={60} state="warning" />
+    </Fact>
+    <Fact label="Budget in December" mono>
+      $43.10 of $40 <State state="failed">$3.10 over</State> <MeterBar value={43.1} max={40} />
+    </Fact>
+  </Facts>
+</fp-example>
+
+<fp-example name="In a table">
+  <Table id="limits" caption="Limits on December 27">
+    <thead>
+      <tr>
+        <th scope="col">Name</th>
+        <th scope="col" data-align="end">
+          Used
+        </th>
+        <th scope="col" data-align="end">
+          Limit
+        </th>
+        <th scope="col" aria-hidden="true"></th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <th scope="row">Context</th>
+        <td data-align="end">84k</td>
+        <td data-align="end">200k</td>
+        <td aria-hidden="true">
+          <MeterBar value={84} max={200} />
+        </td>
+      </tr>
+      <tr>
+        <th scope="row">Tokens this week</th>
+        <td data-align="end">14.2 M</td>
+        <td data-align="end">20 M</td>
+        <td aria-hidden="true">
+          <MeterBar value={14.2} max={20} />
+        </td>
+      </tr>
+      <tr>
+        <th scope="row">Disk</th>
+        <td data-align="end">1,640 GB</td>
+        <td data-align="end">2,000 GB</td>
+        <td aria-hidden="true">
+          <MeterBar value={1640} max={2000} />
+        </td>
+      </tr>
+      <tr>
+        <th scope="row">
+          Requests this hour <State state="warning">2 left</State>
+        </th>
+        <td data-align="end">58</td>
+        <td data-align="end">60</td>
+        <td aria-hidden="true">
+          <MeterBar value={58} max={60} state="warning" />
+        </td>
+      </tr>
+      <tr>
+        <th scope="row">
+          Budget in December <State state="failed">$3.10 over</State>
+        </th>
+        <td data-align="end">$43.10</td>
+        <td data-align="end">$40</td>
+        <td aria-hidden="true">
+          <MeterBar value={43.1} max={40} />
+        </td>
+      </tr>
+    </tbody>
+  </Table>
+</fp-example>

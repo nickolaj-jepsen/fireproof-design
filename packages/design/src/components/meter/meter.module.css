@@ -1,0 +1,294 @@
+/* A steel rule, and on it a line that ends in an upright at the value, as on the drawing of a part. It stands alone in a
+   row, or in the root with its words. Lengths are parts of the limit, or of what is past it when something is. */
+.root,
+.bar {
+  --_value: max(var(--fp-meter-value, 0), 0);
+  /* A limit of 0, or one that is passed by far, keeps the start of its rule. */
+  --_max: max(var(--fp-meter-max), var(--_value) / 20, 0.000001);
+  --_all: max(var(--_value), var(--_max), var(--fp-meter-mark, 0));
+  /* How much of its place the rule takes. */
+  --_rule: calc(var(--_max) / var(--_all));
+}
+
+.root {
+  display: flex;
+  flex-wrap: wrap;
+  align-content: flex-start;
+  align-items: baseline;
+  justify-content: space-between;
+  column-gap: var(--fp-space-4);
+  color: var(--fp-text-soft);
+  font-size: var(--fp-size-ui);
+  line-height: var(--fp-line-ui);
+
+  /* Each has a line of its own, however short it is. */
+  & > :is(.bar, .scale) {
+    margin-inline-end: calc((1 - var(--_rule)) * 100%);
+  }
+  /* Larger than in a row. With the space around it, it is 32px tall. */
+  & > .bar {
+    --_up: calc(7 * var(--fp-mark));
+    --_down: calc(4 * var(--fp-mark));
+
+    margin-block: calc(var(--_up) + 3 * var(--fp-hair)) calc(2 * var(--fp-mark));
+  }
+}
+
+.label {
+  flex: 0 0 100%;
+  color: var(--fp-text-strong);
+  font-weight: var(--fp-weight-strong);
+  text-wrap: pretty;
+}
+
+.value {
+  /* The number. */
+  & > b {
+    margin-inline-end: var(--fp-space-1);
+    color: var(--fp-text-strong);
+    font-size: var(--fp-size-h1);
+    font-variant-numeric: lining-nums proportional-nums;
+    font-weight: var(--fp-weight-display);
+    letter-spacing: var(--fp-track-h1);
+    line-height: var(--fp-line-h1);
+  }
+}
+
+/* Serif and mono on one baseline take a pixel more than a line. The mono gives it. */
+.status > [class~="fp-state"],
+dd:has(> .bar) > [class~="fp-state"] {
+  line-height: calc(var(--fp-line-ui) - 2 * var(--fp-hair));
+}
+
+.bar {
+  --_up: calc(5 * var(--fp-mark));
+  --_down: calc(5 * var(--fp-hair));
+  /* With the space around it, it is as tall as a line of text. */
+  --_space: calc((var(--fp-line-ui) - var(--_up) - var(--_down) - 3 * var(--fp-hair)) / 2);
+  --_line: var(--fp-chart-1);
+  --_rest: var(--fp-rule-control);
+  --_end: var(--_line);
+  /* The rule as its insides see it: up to and with the stop at the limit, which is a border. */
+  --_whole: calc(100% + var(--fp-mark));
+  --_turn: 90deg;
+  --_small: calc(var(--_whole) / max(var(--fp-meter-ticks, var(--fp-meter-scale, 4)), 1));
+  --_large: calc(var(--_whole) / max(var(--fp-meter-scale, 1), 1));
+  /* Without it, a tick that starts in the middle of a pixel is 2 wide. */
+  --_in: 0.02px;
+  /* Closer than 4px they would be a gray bar, so they are left out. */
+  --_ticks: repeating-linear-gradient(
+    var(--_turn),
+    var(--_rest) var(--_in)
+      calc(var(--_in) + clamp(0px, (var(--_small) - 4px) * 100, var(--fp-hair))),
+    transparent 0 calc(var(--_in) + var(--_small))
+  );
+  --_marks: repeating-linear-gradient(
+    var(--_turn),
+    var(--_rest) var(--_in)
+      calc(var(--_in) + clamp(0px, (var(--_large) - 4px) * 100, var(--fp-hair))),
+    transparent 0 calc(var(--_in) + var(--_large))
+  );
+
+  position: relative;
+  display: block;
+  /* It has no baseline, so in a row of a list it keeps to the middle. */
+  align-self: center;
+  width: calc(var(--_rule) * 100%);
+  height: calc(var(--_down) + 3 * var(--fp-hair));
+  margin-block: calc(var(--_up) + var(--_space)) var(--_space);
+  border: 0 solid var(--_rest);
+  border-block-start-width: var(--fp-hair);
+  border-inline-end-width: var(--fp-mark);
+  /* The rule and its stop, in 1 piece: 2 borders with a color each would meet in a slant. */
+  border-image: linear-gradient(
+      calc(var(--_turn) + 180deg),
+      var(--_line) var(--fp-mark),
+      var(--_rest) 0
+    )
+    1 2;
+  /* The ticks, and longer ones over the numbers. All are sharp at any width. */
+  background:
+    var(--_ticks) 0 0 / 100% calc(5 * var(--fp-hair)) no-repeat,
+    var(--_marks) 0 0 / 100% var(--_down) no-repeat;
+  print-color-adjust: exact;
+
+  &:dir(rtl) {
+    --_turn: -90deg;
+  }
+  @media (forced-colors: active) {
+    --_line: CanvasText;
+    --_rest: CanvasText;
+
+    /* It would take the ticks away. */
+    forced-color-adjust: none;
+  }
+
+  /* The line up to where the color of a state starts, and from there to the value. */
+  &::before,
+  &::after {
+    content: "";
+    position: absolute;
+    /* Measured from the top edge of the rule, so that both end up on the same pixels when the page is zoomed. */
+    inset-block-start: calc(-1 * var(--fp-hair));
+    border: 0 solid var(--_line);
+    border-block-end-width: var(--fp-mark);
+  }
+  &::before {
+    inset-inline-start: 0;
+    width: calc(var(--_from, 0) / var(--_max) * var(--_whole));
+  }
+  /* Without a value the borders have none either, so when nobody counted there is only the rule. */
+  &::after {
+    /* At 0 the upright stands on the start of the rule, and not before it. */
+    inset-inline-end: min(
+      100% - var(--_value) / var(--_max) * var(--_whole),
+      100% - 2 * var(--fp-mark)
+    );
+    width: calc((var(--_value) - var(--_from, 0)) / var(--_max) * var(--_whole));
+    height: calc(var(--_up) + var(--fp-mark));
+    margin-block-start: calc(-1 * var(--_up));
+    border-color: var(--_end);
+    border-inline-end: calc(2 * var(--fp-mark) + 0px * var(--fp-meter-value)) solid var(--_end);
+  }
+
+  &[data-state="warning"] {
+    --_from: min(var(--_value), var(--fp-meter-mark, 0.9 * var(--_max)));
+    --_end: var(--fp-warning);
+  }
+  &[data-state="failed"] {
+    --_from: min(var(--_value), var(--_max));
+    --_end: var(--fp-danger);
+
+    /* Thicker, and long enough to see also when it is only a little over. */
+    &::after {
+      min-width: calc(4 * var(--fp-mark));
+      border-block-end-width: calc(2 * var(--fp-mark));
+    }
+  }
+  @media (forced-colors: active) {
+    &[data-state] {
+      --_end: CanvasText;
+    }
+  }
+}
+
+/* A second amount: its words over the rule, and a line from them down to it. The words are on the side with more room. */
+.mark {
+  --_at: calc(clamp(0, var(--fp-meter-mark), var(--_all)) / var(--_all));
+  /* 1 when they stand before the line, and 0 when they stand after it. */
+  --_before: clamp(0, (var(--_at) - 0.5) * 1000000, 1);
+  --_from-start: calc((1 - var(--_before)) * var(--_at) * 100%);
+  --_from-end: calc(var(--_before) * (100% - var(--_at) * 100% - var(--fp-hair)));
+  /* The space over the rule, where the upright at the value stands. */
+  --_above: calc(7 * var(--fp-mark) + 3 * var(--fp-hair));
+
+  display: flex;
+  flex: 0 0 calc(100% - var(--_from-start) - max(0px, var(--_from-end)));
+  justify-content: flex-end;
+  min-width: 0;
+  margin-block: var(--fp-space-2) calc(-1 * var(--_above));
+  margin-inline: var(--_from-start) max(0px, var(--_from-end));
+  padding-block-end: var(--_above);
+  padding-inline: calc((1 - var(--_before)) * var(--fp-space-2))
+    calc(var(--_before) * var(--fp-space-2));
+  border: 0 solid var(--fp-chart-1);
+  border-inline-width: calc((1 - var(--_before)) * var(--fp-hair))
+    calc(var(--_before) * var(--fp-hair));
+  font-family: var(--fp-mono);
+  font-size: var(--fp-size-tag);
+  font-variant-ligatures: none;
+  line-height: var(--fp-line-label);
+  text-align: end;
+
+  &::after {
+    content: "";
+    flex-grow: calc(1 - var(--_before));
+  }
+}
+
+/* The numbers under the rule, the same distance apart. */
+.scale {
+  container-type: inline-size;
+  display: flex;
+  flex: 0 0 calc(var(--_rule) * 100%);
+  color: var(--fp-text-quiet);
+  font-family: var(--fp-mono);
+  font-size: var(--fp-size-tag);
+  font-variant-ligatures: none;
+  line-height: var(--fp-line-label);
+  white-space: nowrap;
+
+  /* Each has the middle of its place under its tick, and the first and the last have half a place. */
+  & > span {
+    display: flex;
+    flex: 2 1 0;
+    justify-content: center;
+    min-width: 0;
+
+    &:first-child {
+      flex-grow: 1;
+      justify-content: flex-start;
+    }
+    &:last-child {
+      flex-grow: 1;
+      justify-content: flex-end;
+    }
+
+    /* Too narrow for all of them: only the ends, then only the limit, and nothing under a rule that is passed by far. */
+    &:not(:first-child, :last-child) {
+      @container (max-width: 15rem) {
+        visibility: hidden;
+      }
+    }
+    &:not(:last-child) {
+      @container (max-width: 6rem) {
+        visibility: hidden;
+      }
+    }
+    @container (max-width: 3rem) {
+      visibility: hidden;
+    }
+  }
+}
+
+/* Under a mono value, whose line in a fact is 2px less than one of text. */
+dd[data-mono] > .bar {
+  margin-block-start: calc(var(--_up) + var(--_space) + 2 * var(--fp-hair));
+}
+
+/* In a table it has the last column, on the line of the numbers. */
+td:has(> .bar:only-child) {
+  width: 30%;
+  vertical-align: top;
+}
+/* Where that is too narrow, it goes under the words of its row, and has the whole width of the table. It is measured from
+   its cell and not from the row: not every browser lets a row hold it. A table that scrolls has no such width, so there it
+   keeps its column. */
+[class~="fp-table"]:not([style*="--fp-table-min"]):has(td:last-child > .bar:only-child) {
+  @container (min-width: 17rem) and (max-width: 34rem) {
+    & tr:has(> td:last-child > .bar:only-child) > * {
+      padding-block-end: calc(
+        (var(--fp-row) - var(--fp-line-ui)) / 2 - var(--fp-hair) + var(--fp-line-ui)
+      );
+    }
+    & td:last-child:has(> .bar:only-child) {
+      position: relative;
+      width: auto;
+      min-width: 0;
+
+      & > .bar {
+        position: absolute;
+        inset-block-end: var(--fp-space-1);
+        inset-inline-end: calc((1 - var(--_rule)) * 100cqi);
+        width: calc(var(--_rule) * 100cqi);
+      }
+    }
+    /* The names get what the columns leave, and the one before it now stands at the end. */
+    & :is(th, td) {
+      padding-inline-end: var(--fp-space-3);
+    }
+    & :is(th, td):nth-last-child(-n + 2) {
+      padding-inline-end: 0;
+    }
+  }
+}
