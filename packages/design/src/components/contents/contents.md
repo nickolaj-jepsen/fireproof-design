@@ -39,7 +39,7 @@ off.
 
 It is on the last heading above a line a third of the way down the window. That follows what fills the screen, and not
 what has just left it. The line moves down at the end of the page, so short sections there are marked too. A link that
-was clicked stays marked until the reader scrolls on. Before the first heading, nothing is marked.
+was clicked stays marked until the reader scrolls on. Before the first heading, nothing is marked. The mark moves along the hairline to the next link.
 
 ## For screen readers
 

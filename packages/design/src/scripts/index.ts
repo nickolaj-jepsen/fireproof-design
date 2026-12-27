@@ -7,6 +7,7 @@ import { contents } from "./contents.ts";
 import { copy } from "./copy.ts";
 import { filter } from "./filter.ts";
 import { gallery } from "./gallery.ts";
+import { marks } from "./marks.ts";
 import { run } from "./run.ts";
 import { listen, say } from "./say.ts";
 import { slider } from "./slider.ts";
@@ -15,7 +16,7 @@ import { theme, themeInit, themeInitHash } from "./theme.ts";
 
 /** Starts every script. Calling it again does nothing. */
 export function start(): void {
-  run({ listen, commands, contents, copy, filter, gallery, slider, tabs, theme });
+  run({ listen, commands, contents, copy, filter, gallery, marks, slider, tabs, theme });
 }
 
 export { say, themeInit, themeInitHash };

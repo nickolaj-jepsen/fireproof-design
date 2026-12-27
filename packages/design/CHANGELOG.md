@@ -14,6 +14,9 @@ version, and the entry says what to change.
   that stays, so at the top of a page the masthead is taller than that.
 - **A link to another page of the site fades to it**, and the mark in the masthead moves to the new link. To turn it off,
   put `@view-transition { navigation: none; }` in the CSS of the site.
+- **The mark moves to the new current item** in tabs, segmented choices, contents and a nav, where it used to jump. The
+  new script `marks` does it. The Astro and React components bring it, and `start()` and `auto.js` run it. In React,
+  `Nav`, `Segmented` and `SegmentedNav` now send that small script to the browser.
 
 ## 0.0.1, 2026-12-27
 

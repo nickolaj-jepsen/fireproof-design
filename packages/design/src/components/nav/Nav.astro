@@ -14,4 +14,10 @@ const { slot: _, class: more, ...rest } = Astro.props;
   <ul role="list">
     <slot />
   </ul>
+  <script>
+    import { marks } from "../../scripts/marks.ts";
+    import { run } from "../../scripts/run.ts";
+
+    run({ marks });
+  </script>
 </nav>

@@ -27,5 +27,6 @@ export default contract({
         "How far the fill of the current link reaches past the text, on both sides. `var(--fp-reach)` unless set.",
     },
   },
+  scripts: ["marks"],
   react: ["Nav", "NavGroup", "NavLink"],
 });

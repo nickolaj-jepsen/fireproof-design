@@ -33,6 +33,7 @@ export function componentMd(c: Component): string {
     a.default ? `\`${a.default}\`` : "",
     a.about,
   ]);
+  const needed = (c.scripts ?? []).filter((name) => name !== "marks");
   const parts = Object.entries(c.parts ?? {}).map(([p, about]) => [`\`fp-${c.name}-${p}\``, about]);
   const properties = Object.entries(c.properties ?? {}).map(([name, p]) => [
     `\`${name}\``,
@@ -46,8 +47,10 @@ export function componentMd(c: Component): string {
     "## Markup",
     `${c.classes.root ? `The class \`fp-${c.name}\` goes on: ${c.element}` : `It is a ${c.element}`}. Astro and React: ${c.react.map((r) => `\`${r}\``).join(", ")}.${c.astro ? ` Only Astro: ${c.astro.map((a) => `\`${a}\``).join(", ")}.` : ""}`,
     c.uses?.length && `It also needs the stylesheet of ${c.uses.map(link).join(", ")}.`,
-    c.scripts?.length &&
-      `It needs the shared script \`${c.scripts.join("`, `")}\`, which \`start()\` runs. The Astro component brings it.`,
+    needed.length &&
+      `It needs the shared script \`${needed.join("`, `")}\`, which \`start()\` runs. The Astro component brings it.`,
+    c.scripts?.includes("marks") &&
+      "With the shared script `marks`, which comes in the same ways, its mark moves to the new current item. Without it the mark is there at once.",
     parts.length && table(["Class", "For"], parts),
     attributes.length && table(["Attribute", "Prop", "Values", "Default", "Meaning"], attributes),
     properties.length && table(["Property", "Prop", "For"], properties),

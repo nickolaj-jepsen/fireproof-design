@@ -27,6 +27,6 @@ export default contract({
         "`rule` has a hairline under the whole row. `underline` has only the mark of the chosen tab, for a small choice inside something else.",
     },
   },
-  scripts: ["tabs"],
+  scripts: ["marks", "tabs"],
   react: ["Tabs", "Tab"],
 });

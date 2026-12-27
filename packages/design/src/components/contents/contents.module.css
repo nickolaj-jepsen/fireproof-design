@@ -41,9 +41,6 @@
 /* The words keep the edge of what is above the list. A quiet hairline track ties the rail together, and the active
    mark rides along it in one line for both levels. */
 .link {
-  --_track: var(--fp-rule);
-  --_track-width: var(--fp-hair);
-
   position: relative;
   display: block;
   margin-inline-start: calc(-1 * var(--fp-reach));
@@ -64,9 +61,8 @@
     position: absolute;
     inset-block: 0;
     inset-inline-start: 0;
-    width: var(--_track-width);
-    background: var(--_track);
-    transition: background-color var(--fp-fade);
+    width: var(--fp-hair);
+    background: var(--fp-rule);
 
     @media (forced-colors: active) {
       forced-color-adjust: none;
@@ -83,27 +79,39 @@
     outline-offset: calc(-1 * var(--fp-mark));
   }
 
-  /* Not bolder: bold serif is wider, and a line that breaks somewhere else would move the ones below it. */
+  /* Not bolder: bold serif is wider, and a line that breaks somewhere else would move the ones below it. The mark lies on
+     the track, which stays whole while the script moves it here from the last one. */
   &[aria-current="true"] {
-    --_track: var(--fp-accent-ink);
-    --_track-width: var(--fp-mark);
-
     color: var(--fp-text-strong);
 
-    @media (forced-colors: active) {
-      &::before {
+    &::after {
+      content: "";
+      position: absolute;
+      inset-block: 0;
+      inset-inline-start: 0;
+      width: var(--fp-mark);
+      background: var(--fp-accent-ink);
+
+      @media (forced-colors: active) {
+        forced-color-adjust: none;
         background: Highlight;
       }
     }
   }
+  /* On its own, because a browser that doesn't know it leaves out the whole rule. */
   .root:not([data-fp-contents="on"]) &:target-current {
-    --_track: var(--fp-accent-ink);
-    --_track-width: var(--fp-mark);
-
     color: var(--fp-text-strong);
 
-    @media (forced-colors: active) {
-      &::before {
+    &::after {
+      content: "";
+      position: absolute;
+      inset-block: 0;
+      inset-inline-start: 0;
+      width: var(--fp-mark);
+      background: var(--fp-accent-ink);
+
+      @media (forced-colors: active) {
+        forced-color-adjust: none;
         background: Highlight;
       }
     }

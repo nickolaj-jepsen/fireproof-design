@@ -53,8 +53,8 @@ Each component brings its own stylesheet, and the bundler leaves out the ones yo
 [load the fonts first](type.md).
 
 All of them work in a server component, and most send nothing to the browser. Each component that needs a script brings
-only its own, for copying, filtering, tabs, the theme, the contents marker, the value of a slider, the large view of a
-gallery, menus, popovers and dialogs. Each script starts once, and a page without those components gets none of them.
+only its own, for copying, filtering, tabs, the theme, the contents marker, the marks that move, the value of a
+slider, the large view of a gallery, menus, popovers and dialogs. Each script starts once, and a page without those components gets none of them.
 
 ### State
 

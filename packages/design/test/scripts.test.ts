@@ -1474,6 +1474,132 @@ ${ids.map((id) => `<li><a class="fp-contents-link" href="#${id}">${id}</a></li>`
     await expect.poll(at).toBe(0);
   });
 
+  describe("the mark of the current item", () => {
+    /** The marks that have left since the last time: the item, and where the mark starts from it. */
+    const moving = (page: Page) =>
+      page.evaluate(() =>
+        (window as unknown as { left: Animation[] }).left.splice(0).flatMap(({ effect }) => {
+          if (!(effect instanceof KeyframeEffect) || effect.pseudoElement !== "::after") return [];
+          const [from] = effect.getKeyframes();
+          const start = parseFloat(String(from!.left ?? from!.top));
+          return [{ item: effect.target!.textContent!.trim(), start }];
+        }),
+      );
+    /** A page past its first colors, which are drawn without a fade. Whatever moves in it stops halfway in time. */
+    const settled = async (html: string) => {
+      const page = await open(html);
+      await page.waitForTimeout(350);
+      await page.evaluate(() => {
+        const left: Animation[] = [];
+        const { animate } = Element.prototype;
+        Element.prototype.animate = function (...how) {
+          const animation = animate.apply(this, how);
+          animation.pause();
+          animation.currentTime = 120;
+          left.push(animation);
+          return animation;
+        };
+        Object.assign(window, { left });
+      });
+      return page;
+    };
+    const finish = (page: Page) =>
+      page.evaluate(() => {
+        for (const a of (window as unknown as { left: Animation[] }).left.splice(0)) a.finish();
+        for (const a of document.getAnimations()) a.finish();
+      });
+    const nav = `<nav class="fp-nav" aria-label="Pages"><ul role="list">
+${["One", "Two", "Three"].map((t, i) => `<li><a class="fp-nav-link" href="#x"${i ? "" : ' aria-current="page"'}>${t}</a></li>`).join("")}
+</ul></nav>`;
+    const go = (page: Page, to: number) =>
+      page.evaluate((to) => {
+        document.querySelectorAll(".fp-nav-link").forEach((a, i) => {
+          if (i === to) a.setAttribute("aria-current", "page");
+          else a.removeAttribute("aria-current");
+        });
+      }, to);
+
+    test("comes from the last one, in all that have one", async () => {
+      const page = await settled(
+        (await example("tabs", "Parts of one thing")) +
+          (await example("segmented", "Above what it changes")) +
+          nav,
+      );
+      expect(await moving(page)).toEqual([]);
+      await page.getByRole("tab", { name: "Files" }).click();
+      const [tab] = await moving(page);
+      expect(tab!.item).toBe("Files");
+      expect(tab!.start).toBeLessThan(0);
+      await finish(page);
+      // The other way, and over the choices between them.
+      await page.getByText("Done", { exact: true }).click();
+      await finish(page);
+      await page.getByText("All", { exact: true }).click();
+      const [choice] = await moving(page);
+      expect(choice!.item).toBe("All");
+      expect(choice!.start).toBeGreaterThan(100);
+      const over = page.locator(".fp-segmented-item").first();
+      expect(await over.evaluate((e) => getComputedStyle(e).zIndex)).toBe("3");
+      await finish(page);
+      expect(await over.evaluate((e) => getComputedStyle(e).zIndex)).toBe("auto");
+      await go(page, 2);
+      const [link] = await moving(page);
+      expect(link).toEqual({ item: "Three", start: -64 });
+    });
+
+    test("goes down the contents as the page scrolls", async () => {
+      const ids = ["one", "two", "three"];
+      const page = await settled(
+        `<nav class="fp-contents" aria-label="On this page" data-fp-contents style="position:fixed"><ul role="list">
+${ids.map((id) => `<li><a class="fp-contents-link" href="#${id}">${id}</a></li>`).join("")}
+</ul></nav><main style="margin-left:20rem">${ids.map((id) => `<h2 id="${id}">${id}</h2><div style="height:80vh"></div>`).join("")}</main>`,
+      );
+      await page.evaluate(() => scrollTo(0, 650));
+      await page.waitForFunction(() => (window as unknown as { left: unknown[] }).left.length);
+      expect(await moving(page)).toEqual([{ item: "two", start: -32 }]);
+    });
+
+    test("goes on from where it is when another one is chosen on the way", async () => {
+      const page = await settled(nav);
+      await go(page, 2);
+      await moving(page);
+      const at = () =>
+        page
+          .locator(".fp-nav-link[aria-current]")
+          .evaluate(
+            (e) => e.getBoundingClientRect().top + parseFloat(getComputedStyle(e, "::after").top),
+          );
+      const before = await at();
+      await go(page, 0);
+      const [{ start } = { start: 0 }] = await moving(page);
+      const [first] = await boxes(page, ".fp-nav-link");
+      expect(first!.top + start).toBeCloseTo(before, 0);
+      expect(start).toBeGreaterThan(0);
+      expect(start).toBeLessThan(64);
+    });
+
+    test("is at its new place at once where a move would say nothing", async () => {
+      const page = await settled(await example("segmented", "Above what it changes"));
+      // The page chose this one itself, and the mark was drawn there.
+      await page.evaluate(() => {
+        document.querySelector<HTMLInputElement>('input[value="all"]')!.checked = true;
+      });
+      await page.getByText("In progress").click();
+      const [{ start } = { start: 0 }] = await moving(page);
+      const [all, , running] = await boxes(page, ".fp-segmented-item");
+      expect(start).toBeCloseTo(all!.left - running!.left, 0);
+      await finish(page);
+      // On another line.
+      await page.addStyleTag({ content: ".fp-segmented { width: 13rem }" });
+      await page.getByText("All", { exact: true }).click();
+      expect(await moving(page)).toEqual([]);
+      await page.emulateMedia({ reducedMotion: "reduce" });
+      await page.addStyleTag({ content: ".fp-segmented { width: auto }" });
+      await page.getByText("Done", { exact: true }).click();
+      expect(await moving(page)).toEqual([]);
+    });
+  });
+
   test("the scripts share one MutationObserver, and tabs clone rich titles safely", async () => {
     const page = await open(
       `<div class="fp-tabs" role="group" aria-label="Install with" data-fp-tabs>
@@ -1488,7 +1614,7 @@ ${ids.map((id) => `<li><a class="fp-contents-link" href="#${id}">${id}</a></li>`
       ];
       return hub?.entries.length ?? 0;
     });
-    expect(entries).toBe(5);
+    expect(entries).toBe(6);
     expect(await page.locator('[role="tab"] code').allInnerTexts()).toEqual(["nix", "npm"]);
     await page.evaluate(() => {
       document.getElementById("other")!.textContent = "Updated";

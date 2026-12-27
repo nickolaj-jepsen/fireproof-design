@@ -44,6 +44,9 @@ main:has(input[value="parts"]:checked) .assembled {
 
 In Astro, put it in a `<style is:global>`. A plain `<style>` doesn't reach a `<main>` in your layout.
 
+The line moves to the new choice when the shared script `marks` is on the page, and the components bring that. Without
+script it is there at once.
+
 ## For the keyboard and screen readers
 
 Radios are 1 stop: Tab goes to the chosen one, and the arrow keys choose. Links are a stop each.

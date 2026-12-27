@@ -18,6 +18,6 @@ export default contract({
         "Always there. The script finds the list by it, and sets `aria-current=true` on the link of the heading that is being read. It sets the value to `on` when it does.",
     },
   },
-  scripts: ["contents"],
+  scripts: ["contents", "marks"],
   react: ["Contents"],
 });

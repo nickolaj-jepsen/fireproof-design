@@ -49,9 +49,10 @@ const {
     {dark}
   </label>
   <script>
+    import { marks } from "../../scripts/marks.ts";
     import { run } from "../../scripts/run.ts";
     import { theme } from "../../scripts/theme.ts";
 
-    run({ theme });
+    run({ marks, theme });
   </script>
 </div>

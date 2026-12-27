@@ -19,6 +19,11 @@ The words line up with what is above and below the list. The fill of the current
 them on both sides, so the place around it needs that much room. A sidebar that scrolls needs it as padding, or the mark
 is cut off. Set `--fp-nav-inset` to the padding of a sidebar to let the fill reach its edges.
 
+## The mark
+
+When the current link changes without a new page, as in an app with a router, the fill moves to it. From one page to
+another it is at its new place at once. The shared script `marks` does it, and the components bring that.
+
 ## On a phone
 
 It is the same list, at full width and with taller rows. Put a long one after the text, or in a [details](../details/),

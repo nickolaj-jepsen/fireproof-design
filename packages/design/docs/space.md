@@ -59,4 +59,11 @@ the page. [Page](../src/components/page/page.md) puts them together.
 Colors fade in 120ms, and press states change at once with no delay. Nothing grows, lifts or bounces. A
 [switch](../src/components/switch/switch.md) slides its knob inside its own track, and a
 [progress](../src/components/progress/progress.md) bar or busy [button](../src/components/button/button.md) moves its
-dashes. All of them stand still for people who ask for less motion.
+dashes.
+
+What marks the current item moves when another one becomes current, in 240ms: the line in [tabs](../src/components/tabs/tabs.md),
+in a [segmented](../src/components/segmented/segmented.md) choice and in the [contents](../src/components/contents/contents.md),
+and the fill in a [nav](../src/components/nav/nav.md). In the [masthead](../src/components/masthead/masthead.md) it does so
+from page to page, and the hairline goes under the words as the page scrolls. The words stay where they are.
+
+All of them stand still for people who ask for less motion.

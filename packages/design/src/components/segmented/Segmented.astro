@@ -54,45 +54,50 @@ const prefix = rest.id ?? name;
 const words = { label, hint, error };
 ---
 
-{when(read(slots, "Segmented", words, prefix), (said) => {
-  const radios = answers.map((o) => (
-    <label class="fp-segmented-item">
-      <input
-        type="radio"
-        name={name}
-        value={o.value}
-        checked={o.value === chosen}
-        required={required}
-        disabled={o.disabled ?? disabled}
-      />
-      {o.label}
-    </label>
-  ));
-  if (!said)
-    return (
-      <div
-        {...rest}
-        role={role ?? "radiogroup"}
-        class={classes("fp-segmented", more)}
-        data-variant={look}
+{/* The compiler of Astro loses a script in markup that a variable holds, so the row is handed to a function. */}
+{when(read(slots, "Segmented", words, prefix), (said) =>
+  ((row) =>
+    said ? (
+      <FieldSet
+        {...(rest as HTMLAttributes<"fieldset">)}
+        role={role}
+        label={said.label}
+        hint={said.hint}
+        error={said.error}
+        prefix={prefix}
+        layout={layout}
+        class={more}
       >
-        {radios}
-      </div>
-    );
-  return (
-    <FieldSet
-      {...(rest as HTMLAttributes<"fieldset">)}
-      role={role}
-      label={said.label}
-      hint={said.hint}
-      error={said.error}
-      prefix={prefix}
-      layout={layout}
-      class={more}
+        {row}
+      </FieldSet>
+    ) : (
+      row
+    ))(
+    <div
+      {...(said ? {} : rest)}
+      role={said ? undefined : (role ?? "radiogroup")}
+      class={said ? "fp-segmented" : classes("fp-segmented", more)}
+      data-variant={look}
     >
-      <div class="fp-segmented" data-variant={look}>
-        {radios}
-      </div>
-    </FieldSet>
-  );
-})}
+      {answers.map((o) => (
+        <label class="fp-segmented-item">
+          <input
+            type="radio"
+            name={name}
+            value={o.value}
+            checked={o.value === chosen}
+            required={required}
+            disabled={o.disabled ?? disabled}
+          />
+          {o.label}
+        </label>
+      ))}
+      <script>
+        import { marks } from "../../scripts/marks.ts";
+        import { run } from "../../scripts/run.ts";
+
+        run({ marks });
+      </script>
+    </div>,
+  ),
+)}

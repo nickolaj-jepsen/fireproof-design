@@ -48,8 +48,8 @@ Use what HTML and CSS already do before writing script. It works before the scri
 the keyboard and the screen reader come with it.
 
 **It costs** control: a date picker looks like the browser's own. **It settles:** a dialog is `<dialog>`, a menu is a
-popover, and script is only for copying, filtering, tabs, the theme, the contents marker, the value of a slider, the large
-view of a gallery, the focus around a menu or a popover, and dialogs in older browsers.
+popover, and script is only for copying, filtering, tabs, the theme, the contents marker, the marks that move, the value of
+a slider, the large view of a gallery, the focus around a menu or a popover, and dialogs in older browsers.
 
 ## The look
 

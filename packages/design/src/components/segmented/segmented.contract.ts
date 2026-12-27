@@ -28,5 +28,6 @@ export default contract({
       about: "On the link to the view the reader is on.",
     },
   },
+  scripts: ["marks"],
   react: ["Segmented", "SegmentedNav", "SegmentedLink"],
 });

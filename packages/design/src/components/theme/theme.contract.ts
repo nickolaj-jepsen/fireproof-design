@@ -18,6 +18,6 @@ export default contract({
     },
   },
   uses: ["segmented"],
-  scripts: ["theme"],
+  scripts: ["marks", "theme"],
   react: ["ThemePicker"],
 });

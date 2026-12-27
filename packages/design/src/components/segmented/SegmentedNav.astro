@@ -16,4 +16,10 @@ const { variant, slot: _, class: more, ...rest } = Astro.props;
 
 <nav {...rest} class={classes("fp-segmented", more)} data-variant={unless("frame", variant)}>
   <slot />
+  <script>
+    import { marks } from "../../scripts/marks.ts";
+    import { run } from "../../scripts/run.ts";
+
+    run({ marks });
+  </script>
 </nav>

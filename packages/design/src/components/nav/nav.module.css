@@ -3,6 +3,8 @@
 .root {
   --_inset: var(--fp-nav-inset, var(--fp-reach));
 
+  /* The fill lies under the words, and above the ground that the nav stands on. */
+  isolation: isolate;
   margin-inline: calc(-1 * var(--_inset));
   font-family: var(--fp-mono);
   font-size: var(--fp-size-label);
@@ -33,24 +35,37 @@
     outline-offset: calc(-1 * var(--fp-mark));
   }
 
-  /* Bold mono is as wide as regular, so the words stay where they are. */
+  /* Bold mono is as wide as regular, so the words stay where they are. The fill and the mark at its edge are one box,
+     which the script moves here from the last one. */
   &[aria-current]:not([aria-current="false"]) {
-    overflow: clip;
-    background: var(--fp-bg-fill);
+    --_mark: var(--fp-accent-ink);
+    --_fill: var(--fp-bg-fill);
+    --_to: right;
+
+    background: none;
     color: var(--fp-text-strong);
     font-weight: var(--fp-weight-name);
 
-    &::before {
+    &:dir(rtl) {
+      --_to: left;
+    }
+    &::after {
       content: "";
       position: absolute;
-      inset-block: 0;
-      inset-inline-start: 0;
-      width: calc(var(--fp-mark) + var(--fp-hair));
-      background: var(--fp-accent-ink);
+      z-index: -1;
+      inset: 0;
+      border-radius: inherit;
+      background: linear-gradient(
+        to var(--_to),
+        var(--_mark) calc(var(--fp-mark) + var(--fp-hair)),
+        var(--_fill) 0
+      );
 
       @media (forced-colors: active) {
+        --_mark: Highlight;
+        --_fill: Canvas;
+
         forced-color-adjust: none;
-        background: Highlight;
       }
     }
   }

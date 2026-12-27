@@ -12,6 +12,7 @@ import {
   unless,
   type ValueOf,
 } from "../../lib.ts";
+import { MarksScript } from "../../scripts/react/marks.tsx";
 import { FieldSet } from "../field/field.tsx";
 import styles from "./segmented.module.css";
 
@@ -60,6 +61,7 @@ export function Segmented<const O extends Option>({
           {o.label}
         </label>
       ))}
+      <MarksScript />
     </div>
   );
   if (label === undefined) return row({ role: "radiogroup", ...rest, style });
@@ -73,9 +75,12 @@ export function Segmented<const O extends Option>({
 export type SegmentedNavProps = ComponentProps<"nav"> & Own & Announced;
 
 /** The same, for views that each have an address of their own. */
-export function SegmentedNav({ variant, className, ...rest }: SegmentedNavProps) {
+export function SegmentedNav({ variant, className, children, ...rest }: SegmentedNavProps) {
   return (
-    <nav {...rest} className={cx(styles.root, className)} data-variant={unless("frame", variant)} />
+    <nav {...rest} className={cx(styles.root, className)} data-variant={unless("frame", variant)}>
+      {children}
+      <MarksScript />
+    </nav>
   );
 }
 
