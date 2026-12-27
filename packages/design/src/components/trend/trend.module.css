@@ -1,0 +1,54 @@
+/* A drawing the size of a word. Each value has the same few pixels, always whole ones, and its column leaves 1 of them free
+   on both sides. */
+.root {
+  --_share: round(1em / 3, 1px);
+
+  display: inline-block;
+  flex: none;
+  vertical-align: baseline;
+  width: calc(var(--fp-trend-count) * var(--_share));
+  max-width: none;
+  height: round(1em, 1px);
+  /* It stands on the baseline like a letter, and adds nothing to the line: the words set how tall that is. */
+  margin-block-start: calc(-1 * round(1em, 1px));
+  /* The first column starts on the edge of the text around it, and the last one is a space away from its number. */
+  margin-inline: calc(-1 * var(--fp-hair));
+
+  & path {
+    fill: none;
+    stroke: var(--fp-rule-control);
+    stroke-width: calc(var(--_share) - var(--fp-mark));
+    vector-effect: non-scaling-stroke;
+    /* The top of a column rarely falls on a pixel, and a pale row on so small a drawing makes it look blurred. */
+    shape-rendering: crispEdges;
+
+    /* Forced colors leave the lines of a drawing as they are, on a ground that can be any color. */
+    @media (forced-colors: active) {
+      stroke: color-mix(in srgb, CanvasText 55%, Canvas);
+    }
+  }
+  & .last {
+    stroke: var(--fp-chart-1);
+
+    @media (forced-colors: active) {
+      stroke: CanvasText;
+    }
+  }
+}
+
+/* The trend and its number in a sentence. No character keeps a line from ending after a drawing. */
+:where(span:not([class])):has(> .root) {
+  white-space: nowrap;
+}
+
+/* In facts with the label above the value, a column that is taller than a letter would stand right under that label. They
+   stand a little lower there, and the row stays as tall. */
+:where([class~="fp-facts"]:not([data-size="large"]) dd):has(> .root) {
+  position: relative;
+  inset-block-start: var(--fp-space-1);
+}
+:where([class~="fp-facts"]:not([data-size="large"], [data-layout="stack"]) dd):has(> .root) {
+  @container (min-width: 30rem) {
+    inset-block-start: 0;
+  }
+}

@@ -1,0 +1,42 @@
+---
+/** Which way a number goes, in a drawing the size of a word. */
+import type { HTMLAttributes } from "astro/types";
+import { type Announced, classes, styles } from "../../astro.ts";
+import { trend } from "../../chart.ts";
+import "./trend.module.css";
+
+interface Own extends Omit<HTMLAttributes<"svg">, "values" | "max"> {
+  /** The oldest first. The last one is the number beside it. `null` is for a time when nobody counted. */
+  values: readonly (number | null)[];
+  /** What a column as tall as the text stands for. Give the same to all that are compared. The largest value unless set. */
+  max?: number | undefined;
+  children?: never;
+}
+export type Props = Own &
+  (Announced | { /** When the words around it say the same. */ "aria-hidden": true | "true" });
+
+const {
+  values,
+  max,
+  role = Astro.props["aria-hidden"] ? undefined : "img",
+  slot: _,
+  class: more,
+  style,
+  ...rest
+} = Astro.props;
+const [before, last] = trend(values, max);
+---
+
+{values.length > 0 && (
+  <svg
+    {...rest}
+    role={role}
+    viewBox="0 0 100 100"
+    preserveAspectRatio="none"
+    class={classes("fp-trend", more)}
+    style={styles({ "--fp-trend-count": String(values.length) }, style)}
+  >
+    <path d={before} />
+    <path class="fp-trend-last" d={last} />
+  </svg>
+)}

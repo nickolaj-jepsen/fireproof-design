@@ -1,0 +1,169 @@
+---
+import Fact from "../facts/Fact.astro";
+import Facts from "../facts/Facts.astro";
+import Prose from "../prose/Prose.astro";
+import Table from "../table/Table.astro";
+import Trend from "./Trend.astro";
+---
+
+<fp-example name="In a sentence">
+  <Prose>
+    <p>
+      Since October, fireproof-design went from almost nothing to{" "}
+      <span>
+        <Trend
+          values={[0.4, 0.6, 0.5, 1.1, 1.8, 2.4, 2.2, 3.1, 4.6, 5.2, 7.9, 9.4]}
+          aria-hidden="true"
+        />{" "}
+        9.4
+      </span>{" "}
+      million tokens a week. The work on small-parts held steady all the time, and took{" "}
+      <span>
+        <Trend
+          values={[3.2, 3.6, 2.9, 3.4, 4.1, 3.8, 3.3, 3.6, 2.7, 2.9, 2.4, 2.6]}
+          max={9.4}
+          aria-hidden="true"
+        />{" "}
+        2.6
+      </span>{" "}
+      million this week.
+    </p>
+  </Prose>
+</fp-example>
+
+<fp-example name="In a table">
+  <Table id="tokens" caption="Tokens a week for 12 weeks, in millions">
+    <thead>
+      <tr>
+        <th scope="col">Project</th>
+        <th scope="col" data-align="end">
+          This week
+        </th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <th scope="row">fireproof-design</th>
+        <td data-align="end">
+          <Trend
+            values={[0.4, 0.6, 0.5, 1.1, 1.8, 2.4, 2.2, 3.1, 4.6, 5.2, 7.9, 9.4]}
+            max={9.4}
+            aria-label="12 weeks, rising"
+          />{" "}
+          9.4
+        </td>
+      </tr>
+      <tr>
+        <th scope="row">small-parts</th>
+        <td data-align="end">
+          <Trend
+            values={[3.2, 3.6, 2.9, 3.4, 4.1, 3.8, 3.3, 3.6, 2.7, 2.9, 2.4, 2.6]}
+            max={9.4}
+            aria-label="12 weeks, fairly steady"
+          />{" "}
+          2.6
+        </td>
+      </tr>
+      <tr>
+        <th scope="row">errands</th>
+        <td data-align="end">
+          <Trend
+            values={[0.8, 0.9, 1.2, 0.9, 0.7, 1, 5.8, 2.1, 1.2, 1.4, 1.6, 1.5]}
+            max={9.4}
+            aria-label="12 weeks, steady but for one peak"
+          />{" "}
+          1.5
+        </td>
+      </tr>
+      <tr>
+        <th scope="row">slow-weather</th>
+        <td data-align="end">
+          <Trend
+            values={[1.9, 1.7, 2.1, 1.6, 1.4, 1.5, 1.2, 1.3, 0.9, 1.1, 0.6, 0.7]}
+            max={9.4}
+            aria-label="12 weeks, falling"
+          />{" "}
+          0.7
+        </td>
+      </tr>
+    </tbody>
+  </Table>
+</fp-example>
+
+<fp-example name="In facts in a rail">
+  <Facts layout="stack">
+    <Fact label="Runs a day, for 28 days" mono>
+      <Trend
+        values={[
+          33, 38, 32, 17, 36, 12, 11, 38, 33, 29, 37, 17, 8, 12, 24, 41, 39, 23, 27, 14, 20, 21, 20,
+          41, 34, 35, 10, 17,
+        ]}
+        aria-label="28 days, fewer on weekends"
+      />{" "}
+      17 today
+    </Fact>
+    <Fact label="Failed a day" mono>
+      <Trend
+        values={[
+          2, 3, 1, 1, 0, 0, 1, 2, 11, 1, 0, 6, 1, 1, 2, 6, 1, 1, 1, 1, 0, 0, 1, 1, 1, 2, 0, 1,
+        ]}
+        aria-label="28 days, with a few peaks"
+      />{" "}
+      1 today
+    </Fact>
+    <Fact label="Agents" mono>
+      4
+    </Fact>
+  </Facts>
+</fp-example>
+
+<fp-example name="With a week nobody counted">
+  <Table id="downloads" caption="Downloads a week. Nobody counted in the week of November 9.">
+    <thead>
+      <tr>
+        <th scope="col">Wallpaper</th>
+        <th scope="col" data-align="end">
+          12 weeks
+        </th>
+        <th scope="col" data-align="end">
+          This week
+        </th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <th scope="row">Fog on the fjord</th>
+        <td data-align="end">
+          <Trend
+            values={[310, 420, 380, 560, 610, null, 720, 690, 880, 940, 1120, 1284]}
+            max={1284}
+            aria-label="Rising, 1 week not counted"
+          />
+        </td>
+        <td data-align="end">1,284</td>
+      </tr>
+      <tr>
+        <th scope="row">Night ferry</th>
+        <td data-align="end">
+          <Trend
+            values={[640, 610, 700, 590, 660, null, 620, 680, 640, 710, 650, 667]}
+            max={1284}
+            aria-label="Steady, 1 week not counted"
+          />
+        </td>
+        <td data-align="end">667</td>
+      </tr>
+      <tr>
+        <th scope="row">Last light on the dunes</th>
+        <td data-align="end">
+          <Trend
+            values={[410, 360, 330, 300, 240, null, 190, 170, 120, 140, 90, 97]}
+            max={1284}
+            aria-label="Falling, 1 week not counted"
+          />
+        </td>
+        <td data-align="end">97</td>
+      </tr>
+    </tbody>
+  </Table>
+</fp-example>
