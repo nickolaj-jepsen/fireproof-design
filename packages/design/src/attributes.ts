@@ -14,3 +14,10 @@ export const currentAs = (
 /** An attribute's value, or nothing when it is the default, so the markup stays as short as the HTML docs. */
 export const unless = <T>(fallback: T, value: T | undefined): T | undefined =>
   value === fallback ? undefined : value;
+
+/**
+ * What a button is called that opens a panel: the name of the panel, which also says what it belongs to. Only when the
+ * words on the button are in it, because people who use their voice say those.
+ */
+export const openerName = (label: string, panel: string | null | undefined): string | undefined =>
+  panel?.toLowerCase().includes(label.toLowerCase()) ? panel : undefined;

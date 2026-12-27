@@ -115,6 +115,11 @@ export const others: Record<string, Record<string, unknown>[]> = {
     { prev: { href: "/clip", title: "Clip" }, prevLabel: "Older", nextLabel: "Newer" },
     { prev: false, next: null },
   ],
+  Popover: [
+    { label: "Install" },
+    { label: "install", id: "nix", variant: "underline" },
+    { label: "How" },
+  ],
   Panel: [{ as: "aside" }, { as: "div", flush: true }, { level: 3 }],
   Panels: [{ as: "main" }],
   Plate: [{ href: "/fog", caption: "Fog", credit: "Ida Holm" }, { credit: "Ida Holm" }],

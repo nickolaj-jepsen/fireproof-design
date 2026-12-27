@@ -51,6 +51,9 @@ export const right = [
   <Price name="price" label="Price" />,
   <Named id={undefined} label="Price" />,
   <Filter list="parts" things="parts" />,
+  <Popover label="Install" aria-label="Install spellfix">
+    Install it with Nix.
+  </Popover>,
   <Filter things="parts" value="" onValueChange={act} shown={1} all={2} />,
   <Button command="--rename" commandfor="name" onClick={act}>
     Rename
@@ -108,6 +111,8 @@ export const wrong = [
   <Nav>links</Nav>,
   // @ts-expect-error so does a popover
   <Popover id="install">Install it with Nix.</Popover>,
+  // @ts-expect-error also when it draws its button, which doesn't say what it belongs to
+  <Popover label="Install">Install it with Nix.</Popover>,
   // @ts-expect-error nothing could open it
   <Popover aria-label="Install spellfix">Install it with Nix.</Popover>,
 ];

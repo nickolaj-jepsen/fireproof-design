@@ -220,6 +220,30 @@ describe.skipIf(only)("what the parity with React does not show", () => {
     expect(idA).not.toBe(idB);
   });
 
+  test("a popover opens from the button it draws, which has the name of the panel when its words are in it", async () => {
+    const button = async (label: string, name: string) => {
+      const html = await of("popover/Popover", { label, "aria-label": name });
+      const [, id = "", rest = ""] =
+        /<button[^>]* popovertarget="([^"]+)"([^>]*)>/.exec(html) ?? [];
+      expect(id).toMatch(/^fp-popover-/);
+      expect(html).toContain(`id="${id}"`);
+      return { id, name: /aria-label="([^"]*)"/.exec(rest)?.[1] };
+    };
+    const fog = await button("Sizes", "Sizes of Fog");
+    const roofs = await button("Sizes", "Sizes of Roofs");
+    expect([fog.name, roofs.name]).toEqual(["Sizes of Fog", "Sizes of Roofs"]);
+    expect(fog.id).not.toBe(roofs.id);
+    expect((await button("Installieren", "Ember installieren")).name).toBe("Ember installieren");
+    expect((await button("How", "Install Ember")).name).toBeUndefined();
+  });
+
+  test("a pager draws nothing without a page to go to", async () => {
+    for (const none of [undefined, null, false])
+      expect(
+        (await of("pager/Pager", { "aria-label": "Parts", prev: none, next: none })).trim(),
+      ).toBe("");
+  });
+
   test("the ids of the words around a control follow from its id, or else from its name", async () => {
     const words = { label: "Size", hint: "In mm", error: "Too large" };
     const wide = await of("input/Input", { ...words, id: "wide", name: "size" });

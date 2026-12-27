@@ -75,9 +75,9 @@ export function outline(html: string): { text: string; seen: Seen } {
   return { text, seen };
 }
 
-/** An id from `useId`, with what a component puts around it. Astro has no such thing, so its menu and its gallery make one. */
+/** An id from `useId`, with what a component puts around it. Astro has no such thing, so its menu, its popover and its gallery make one. */
 const MADE =
-  /(?:(?<=")[^"]*?|(?<= )[^" ]*?)_R_\w*?_(?:-[\w-]+)?(?![\w-])|(?<=(?:id|popovertarget)=")fp-menu-[\w-]+|(?<=name=")fp-gallery-[\w-]+/g;
+  /(?:(?<=")[^"]*?|(?<= )[^" ]*?)_R_\w*?_(?:-[\w-]+)?(?![\w-])|(?<=(?:id|popovertarget)=")fp-(?:menu|popover)-[\w-]+|(?<=name=")fp-gallery-[\w-]+/g;
 
 /**
  * Gives the ids that React made up the names they have in the written HTML. Each has to stand for the same name

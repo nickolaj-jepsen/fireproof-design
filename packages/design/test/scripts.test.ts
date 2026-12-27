@@ -423,14 +423,17 @@ ${await example("gallery", "Pictures of one part")}</dialog><p id="away">Here</p
     const page = await open(`${await example("menu", "Actions for one thing")}
 ${await example("popover", "Something to copy")}<button>Next</button><p style="margin-top:30rem">Words</p>`);
     const focus = () => page.evaluate(() => document.activeElement?.textContent?.trim());
-    for (const name of ["Actions", "Install"]) {
+    for (const [name, words] of [
+      ["Actions", "Actions"],
+      ["Install Ember", "Install"],
+    ] as const) {
       const opener = page.getByRole("button", { name, exact: true });
       await opener.click();
       await page.keyboard.press("Tab");
-      expect(await focus()).not.toBe(name);
+      expect(await focus()).not.toBe(words);
       await page.getByText("Words").click();
       expect(await page.locator(":popover-open").count()).toBe(0);
-      await expect.poll(focus).toBe(name);
+      await expect.poll(focus).toBe(words);
       // What was clicked keeps the focus.
       await opener.click();
       await page.getByRole("button", { name: "Next" }).click();

@@ -8,7 +8,7 @@ import {
   type RefCallback,
 } from "react";
 
-export { type Current, currentAs, unless } from "./attributes.ts";
+export { type Current, currentAs, openerName, unless } from "./attributes.ts";
 
 declare module "react" {
   // React writes both to the page, but its types don't have them yet.

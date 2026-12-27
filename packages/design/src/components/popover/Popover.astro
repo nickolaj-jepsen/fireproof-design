@@ -1,35 +1,67 @@
 ---
-/** Something to read or copy, in a panel under the button of the page that opens it. */
+/** A button, and the panel with something to read or copy that it opens. */
 import type { HTMLAttributes } from "astro/types";
-import { type Announced, classes, styles } from "../../astro.ts";
+import { type Announced, classes, ownId, styles } from "../../astro.ts";
+import { openerName, unless } from "../../attributes.ts";
+import "../icon/icon.module.css";
+import "../button/button.module.css";
 import "./popover.module.css";
 
-interface Own extends HTMLAttributes<"div"> {
-  /** What the button that opens it names in `popovertarget`. */
-  id: string;
+interface Own extends Omit<HTMLAttributes<"div">, "id"> {
+  /** How the button looks. `underline` in a row, a tile or a table. */
+  variant?: "frame" | "primary" | "underline" | undefined;
   /** How wide it is, as far as the window has the room. 24rem unless set. */
   width?: string | undefined;
   /** Whole blocks: text in a `<p>`, a `Command`, a `List`. */
   children: unknown;
 }
-/** Say what is in it, and of which thing, such as "Install spellfix". */
-export type Props = Own & Announced;
+type Opener =
+  | {
+      /** What the button says. `id` is made up unless set. */
+      label: string;
+      id?: string | undefined;
+    }
+  | {
+      /** What your own button names in `popovertarget`. */
+      id: string;
+      label?: undefined;
+    };
+/** Say what is in it, and of which thing, such as "Install spellfix". The button is called that too. */
+export type Props = Own & Opener & Announced;
 
 const {
+  id: given,
+  label,
+  variant,
   width,
   popover = "auto",
   role = "group",
+  "aria-label": name,
   slot: _,
   class: more,
   style,
   ...rest
 } = Astro.props;
+const id = given ?? ownId(Astro.request, "popover", [label, name]);
 ---
 
+{label !== undefined && (
+  <button
+    type="button"
+    class="fp-button"
+    data-variant={unless("frame", variant)}
+    popovertarget={id}
+    aria-label={openerName(label, name)}
+  >
+    {label} <span class="fp-icon" data-icon="chevron-down"></span>
+  </button>
+)}
 <div
   {...rest}
+  id={id}
   popover={popover}
   role={role}
+  aria-label={name}
   class={classes("fp-popover", more)}
   style={styles({ "--fp-popover-width": width }, style)}
 >

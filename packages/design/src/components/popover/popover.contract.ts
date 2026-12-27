@@ -15,7 +15,7 @@ export default contract({
     "aria-label": {
       values: "text",
       about:
-        "What is in it, and of which thing. `aria-labelledby` with the id of words that say it does the same.",
+        "What is in it, and of which thing. `aria-labelledby` with the id of words that say it does the same. Also on the button, where many say the same word.",
     },
   },
   properties: {
@@ -24,6 +24,7 @@ export default contract({
       about: "How wide it is, as far as the window has the room. 24rem unless set.",
     },
   },
+  uses: ["button", "icon"],
   scripts: ["commands"],
   react: ["Popover"],
 });

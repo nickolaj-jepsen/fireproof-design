@@ -7,15 +7,25 @@ sizes of this picture. For actions use a [menu](../menu/), and for a question a 
 - **Use it where nothing may move**, as in a row or a tile. Elsewhere use [details](../details/), which cover nothing. A
   long text gets a page.
 - **The button says what opens:** "Install" or "Print settings", with a `chevron-down` after the word. When there are
-  many, a `fp-visually-hidden` at the end says which one it is for: "Install spellfix".
+  many, its `aria-label` says which one it is for: "Install spellfix". The word on the button has to be in it, because
+  people who use their voice say that.
 - **Put whole blocks in it:** text in a `<p>`, small things on one line in a [row](../row/). Each part gets a line of its
   own, also a link in the middle of loose words. A page can hide any of the blocks, and leaves no gap.
 - **Nothing in it opens a dialog or another popover.** It closes then, and the focus has no button to go back to.
 
 ## Opening and closing
 
-You bring the button. Its `popovertarget`, or `popoverTarget` in React, holds the id of the popover, which comes right
-after it. A `<p>` can't hold one, so in a text it comes after the paragraph.
+`Popover` draws the button as well, with `label`, and `variant` for how it looks. It makes up an `id` for you unless you
+pass one, and calls the button what you call the panel, in `aria-label`:
+
+```tsx
+<Popover label="Install" variant="underline" aria-label="Install spellfix">
+  <Command command="nix profile add nixpkgs#spellfix" />
+</Popover>
+```
+
+Leave out `label` to bring your own button, and pass the `id` that it names in `popovertarget`, or `popoverTarget` in
+React. The popover comes right after its button. A `<p>` can't hold one, so in a text it comes after the paragraph.
 
 The browser opens it, also without script. The button says whether it's open, Escape or a click outside closes it, and
 only 1 is open at a time. The shared script closes it when Tab leaves it. It stays open when something in it is copied,

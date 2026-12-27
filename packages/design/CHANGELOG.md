@@ -29,6 +29,8 @@ version, and the entry says what to change.
 - **`PagerLink` is gone.** `Pager` takes the 2 pages, and draws nothing when there is neither:
   `prev={{ href: "/clip", title: "Clip" }}` and `next`. The words for the direction are in `prevLabel` and `nextLabel`,
   where they were in `label`. For titles in `<code>`, set `code`. The HTML is the same.
+- `Popover` draws its own button when it gets a `label`, as `Menu` does, and makes up the `id`. The button has the
+  `aria-label` of the panel. A button of your own still works.
 - `FieldGroup` takes `layout="row"` for all that is in it, and so does `fp-field-group` with `data-layout="row"`. On each
   field and switch it still works.
 
