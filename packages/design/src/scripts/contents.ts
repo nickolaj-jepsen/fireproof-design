@@ -59,6 +59,8 @@ export function contents(): void {
   /** It has been in view, so when it no longer is, the reader has scrolled on. */
   let arrived = false;
   let queued = false;
+  /** Lists beside a page that has left its start. */
+  const away = new WeakSet<Element>();
 
   const mark = (list: HTMLElement): void => {
     const pairs = [...list.querySelectorAll<HTMLAnchorElement>('a[href*="#"]')].flatMap((link) => {
@@ -68,16 +70,23 @@ export function contents(): void {
     const [first] = pairs;
     if (!first) return;
     list.dataset.fpContents = "on";
-    const limit = line(scroller(first.heading));
+    const page = scroller(first.heading);
+    const limit = line(page);
     const current =
       pairs.find((p) => p.heading === chosen) ??
       pairs.findLast((p) => p.heading.getBoundingClientRect().top <= limit);
+    if (page.scrollTop > 0) away.add(list);
     for (const { link } of pairs) {
       if (link !== current?.link) link.removeAttribute("aria-current");
       else if (!link.hasAttribute("aria-current")) {
         link.setAttribute("aria-current", "true");
         keepInSight(link);
       }
+    }
+    // Back at the start of the page, the rail is too: what stands above the list is worth seeing again.
+    if (page.scrollTop <= 0 && away.delete(list)) {
+      const rail = scroller(list);
+      if (rail !== page) rail.scrollTop = 0;
     }
   };
 
