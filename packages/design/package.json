@@ -67,7 +67,6 @@
     "./package.json": "./package.json",
     "./tokens.json": "./dist/tokens.json",
     "./AGENTS.md": "./dist/AGENTS.md",
-    "./GUIDE.md": "./dist/GUIDE.md",
     "./docs/*": "./dist/docs/*"
   },
   "scripts": {

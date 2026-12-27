@@ -1,12 +1,8 @@
-Use a stack where nothing spaces the blocks yet, such as in a form. A [section](../section/), a [page](../page/), a
-[panel](../panels/), a [dialog](../dialog/) and [prose](../prose/) already do.
+Use a stack where nothing spaces sibling blocks yet (such as a form combining a notice, field group and table).
+[Section](../section/), [page](../page/), [panels](../panels/), [dialog](../dialog/) and [prose](../prose/) already
+space their children; inline items use [row](../row/).
 
-## Rules
-
-- **It takes whole blocks**: a notice, a group of fields, a table. In HTML, `fp-stack` can also stand on the `<form>`.
-- **Fields go in a `FieldGroup`** from [field](../field/) first. It sets how wide they are, and the stack doesn't.
-- **Text goes in [prose](../prose/)**, which gives a heading more space above than below.
-- **Small things on one line are a [row](../row/).**
-- **Never put it between the heading of a section and its list or table.** The rows hang from the line under the
-  heading, and the stack would come between them.
-- **A block with a margin of its own keeps it**, so a component stands as far away as it asks for.
+- **Keep fields inside `FieldGroup`** ([field](../field/)) so their max-width still applies.
+- **Never insert a stack between a [section](../section/) head and a hanging list or table** (it breaks the flush
+  hairline alignment).
+- **Children with their own margin keep it.**

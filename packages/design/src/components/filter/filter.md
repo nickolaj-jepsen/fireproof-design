@@ -1,34 +1,19 @@
-Use a filter above a list, a grid or a table that is on the page as a whole, from about 20 things. Under that, looking is
-faster than typing. To search what isn't on the page, use an [input](../input/) in a form that goes to the results.
+Use a filter to search a list, grid or table already on the page (worth adding from about 20 items). For server-side
+search, use an [input](../input/) in a form.
 
-## Rules
+- **Placement:** directly above the list on the same edge, or in its [section](../section/) head.
+- **Matching:** matches every word in any order, case- and accent-insensitively across item text, image `alt`, and
+  `data-fp-filter-words` (ignoring menus, popovers and dialogs). Opens closed [details](../details/) containing a match
+  until cleared, and inserts the empty message right after the list.
+- **Shortcut `/`:** pass `slash` (`aria-keyshortcuts="/"`) only on pages where searching is the primary task (single-key
+  shortcuts interfere with voice control).
+- **URL sync (`url`):** to prevent a flash of the unfiltered list on load, load the filter script in `<head>` with
+  `blocking="render"` only on pages that use `url`.
 
-- **Put it right above what it searches**, on the same edge, or in the head of its [section](../section/). How many there
-  are in all stands in that head.
-- **It finds every word, in any order**, and doesn't care about case or accents: "fjord fog" finds "Fog on the fjord". It
-  searches the text of each item and the `alt` of its pictures, but not what is in a menu, a popover or a dialog. Add
-  words with `data-fp-filter-words`.
-- **When nothing matches it repeats the search and offers a way out:** "No wallpapers match “fjrod”. Clear the search."
-  The message stands where the list was.
-- **Keep the search in the address** with `url`, or `data-fp-filter-url`, when people would share the result or go back
-  to it.
-- **The key `/` is for a page where searching is the main thing to do.** Some people speak to their computer or hit keys
-  by accident, and one key alone can then take them somewhere they didn't ask for. Set it with `slash`, or
-  `aria-keyshortcuts="/"`.
+## Controlled state (React)
 
-## What it searches
-
-The items are the children of the element it names, or the rows in the body of a table. When they stand in groups, mark
-each with `data-fp-filter-item`. A group without a match is hidden, and closed [details](../details/) with a match are
-opened until the search is cleared.
-
-The script creates the message right after the list when nothing matches, and removes it when the field leaves the page.
-It works the same whether the filter is above the list or in the head of its [section](../section/).
-
-## When React draws the list
-
-The script works on a list that stays as it is. A list that comes from state is searched there. Keep the search in state,
-draw what matches, and tell the filter how many there are:
+When React state owns the list, filter in state with `matches` (same matching logic as the script) and pass `shown` and
+`all`:
 
 ```tsx
 const [search, setSearch] = useState("");
@@ -38,14 +23,10 @@ const shown = jobs.filter((job) => matches(search, job.name, job.state));
 {shown.length ? <List>{shown.map((job) => …)}</List> : <Empty title={`No jobs match “${search.trim()}”.`} />}
 ```
 
-`matches` is what the script uses too: every word, in any order, whatever the case and the accents. "Select all" then
-selects what is on the screen, which it can't when the script has only hidden the rest.
+## Combining with a segmented filter (no script)
 
-## With a choice beside it
-
-A [segmented](../segmented/) choice, such as "All, Printed, In progress", needs no script. It stands between the head and
-the list. Leave out a choice that holds nothing, because no message says so. Give each row an attribute that says which it
-is:
+Put a [segmented](../segmented/) choice between the head and the list (omitting empty categories) and hide non-matching
+rows in CSS; the filter automatically searches and counts only visible rows:
 
 ```html
 <div class="fp-segmented" role="radiogroup" aria-label="State">
@@ -61,39 +42,23 @@ is:
 </ul>
 ```
 
-Then hide the others in CSS, and the filter searches and counts only what is left:
-
 ```css
 main:has(input[value="printed"]:checked) #parts > :not([data-print="printed"]) {
   display: none;
 }
 ```
 
-In Astro, put it in a `<style is:global>`. A plain `<style>` doesn't reach a `<main>` in your layout.
+In Astro, use `<style is:global>` because scoped styles cannot reach `<main>` in the layout.
 
-## With the search in the address
+## Localization
 
-The page is drawn with the whole list, and jumps when the script applies the search. To avoid it, put the script in the
-`<head>` with `blocking="render"`. The page then waits for it, so do that only where the search is in the address.
+Pass the plural noun in `things` and override labels in `words` (in HTML: `data-fp-filter-count`,
+`data-fp-filter-empty`, `data-fp-filter-clear-text`):
 
-## Without script
-
-The filter needs it, so `data-fp-script` takes it off the page, and the whole list is there.
-
-## In another language
-
-Give the plural in `things`, and the rest in `words`:
-
-| Key           | Unless set                      |
+| Key           | Default                         |
 | ------------- | ------------------------------- |
 | `label`       | `Search wallpapers`             |
 | `count`       | `{shown} of {all}`              |
 | `clear`       | `Clear`                         |
 | `empty`       | `No wallpapers match “{term}”.` |
 | `clearSearch` | `Clear the search`              |
-
-In HTML the wording goes in `data-fp-filter-count`, `data-fp-filter-empty` and `data-fp-filter-clear-text`.
-
-## For screen readers
-
-The count is read out when the reader stops typing: "12 of 40". Escape clears the field, and the whole count is read out.

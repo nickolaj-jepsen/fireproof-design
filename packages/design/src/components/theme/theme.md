@@ -1,21 +1,16 @@
-Use it on a site people come back to or stay in for long. "System" is chosen until they say something else, and it's
-right for most. Leave the picker out of a small site: without it, the page follows the system.
+Use the theme picker on sites people return to or stay in for long (omit on small sites, which follow the system
+automatically).
 
-## Rules
+- **Placement:** end of the [footer](../footer/) or in an app sidebar. Keep all 3 options ("System", "Light", "Dark") so
+  readers can return to system preference.
+- **Multiple pickers:** if a page has more than one, give the second picker's radios a different `name`.
 
-- **Put it at the end of the [footer](../footer/)**, or in the sidebar of an app. It is set once and then left alone.
-- **One on a page is enough.** If there are 2, give the radios of the second another `name`. The script finds them by
-  `data-fp-theme`.
-- **Keep all 3 choices.** With only "Light" and "Dark", nobody can go back to following the system.
-- **Look at your pictures in both themes.** A drawing with black lines disappears in the dark.
+## Preventing theme flash
 
-## Without a flash
+Because the server does not know the stored preference, run `themeInit` inline in `<head>` before any stylesheet
+(otherwise the page flashes the wrong theme).
 
-The choice is kept in the browser, and the server does not know it. So one line of script has to set the theme before
-the page is drawn. It's `themeInit`, and it goes in the `<head>`, above the stylesheets. In a file of its own, or
-further down, the page shows in the wrong theme for a moment.
-
-**React.** The line changes `<html>` before React sees it, so tell React to expect that:
+**React** (`suppressHydrationWarning` prevents hydration mismatches on `<html>`):
 
 ```tsx
 import { themeInit } from "@fireproofed/design/scripts";
@@ -33,8 +28,7 @@ export default function Layout({ children }: { children: ReactNode }) {
 }
 ```
 
-**Astro.** `is:inline` keeps Astro from moving it to a file. `data-astro-rerun` runs it again after `<ClientRouter />` has
-changed the page, which otherwise takes the theme away:
+**Astro** (`is:inline` keeps it inline; `data-astro-rerun` preserves the theme across `<ClientRouter />` navigations):
 
 ```astro
 ---
@@ -46,7 +40,7 @@ import { themeInit } from "@fireproofed/design/scripts";
 </head>
 ```
 
-**Plain HTML.** This is the same line, written out:
+**Plain HTML:**
 
 ```html
 <script>
@@ -57,16 +51,5 @@ import { themeInit } from "@fireproofed/design/scripts";
 </script>
 ```
 
-A site with a content security policy has to allow it, by its hash or a nonce. `themeInitHash` from
-`@fireproofed/design/scripts` gives the SHA-256 hash to put in `script-src` (in single quotes).
-
-## How it works
-
-The shared script listens to the radios inside `[data-fp-theme]`. The components bring it, and elsewhere `auto.js` or
-`start()` does. It sets `data-theme` on `<html>`, or removes it for "System", and other open tabs follow. Without script the picker can't
-work, so `data-fp-script` hides it.
-
-## For screen readers
-
-It's a [segmented choice](../segmented/) with a name, "Theme" unless you set `aria-label`. The name doesn't show, because
-the words "System", "Light" and "Dark" say enough to those who see them together.
+With a Content Security Policy, allow the inline script via nonce or `themeInitHash` from `@fireproofed/design/scripts`
+(put in `script-src` in single quotes). The `theme` script syncs `data-theme` on `<html>` across open tabs.

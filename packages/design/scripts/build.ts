@@ -278,8 +278,14 @@ for (const file of globSync("*.md", { cwd: join(ROOT, "docs") }))
         `](${homepage}templates/$1/)`,
       ),
   );
-cpSync(join(ROOT, "GUIDE.md"), join(DIST, "GUIDE.md"));
-for (const c of components) write(join(DIST, "docs/components", `${c.name}.md`), componentMd(c));
+for (const c of components)
+  write(
+    join(DIST, "docs/components", `${c.name}.md`),
+    componentMd(c).replaceAll(
+      /\]\([./]+\/apps\/docs\/src\/templates\/([\w-]+)\.tsx\)/g,
+      `](${homepage}templates/$1/)`,
+    ),
+  );
 write(join(DIST, "AGENTS.md"), agentsMd(components));
 
 // What only the build needs does not ship.

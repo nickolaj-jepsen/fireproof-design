@@ -1,7 +1,9 @@
-The HTML is the design system. The stylesheets, the scripts, and the Astro and React components are all written against it,
-so a page in any language that gives the same HTML looks and works the same.
+The HTML is the design system. The stylesheets, scripts, and Astro and React components are all written against it, so
+a page in any language that gives the same HTML looks and works the same.
 
 ## Plain HTML
+
+Copy `dist/` to where your site serves it from, keeping `css/` and `fonts/` beside each other:
 
 ```html
 <!doctype html>
@@ -10,36 +12,15 @@ so a page in any language that gives the same HTML looks and works the same.
     <script>
       /* themeInit, only with the theme picker */
     </script>
-    <link
-      rel="preload"
-      href="/fireproof/fonts/source-serif-4-latin-opsz-normal.woff2"
-      as="font"
-      type="font/woff2"
-      crossorigin
-    />
-    <link
-      rel="preload"
-      href="/fireproof/fonts/openmono-regular.woff2"
-      as="font"
-      type="font/woff2"
-      crossorigin
-    />
-    <link
-      rel="preload"
-      href="/fireproof/fonts/openmono-bold.woff2"
-      as="font"
-      type="font/woff2"
-      crossorigin
-    />
+    <!-- Preload the 3 fonts here; see docs/type.md -->
     <link rel="stylesheet" href="/fireproof/css/fonts.css" />
     <link rel="stylesheet" href="/fireproof/css/all.css" />
     <script type="module" src="/fireproof/scripts/auto.js"></script>
   </head>
 ```
 
-Copy `dist/` to where your site serves it from, and keep `css/` and `fonts/` beside each other. `all.css` holds everything.
-To send less, use `core.css` and a file for each component you use, such as `button.css`. The 3 fonts are
-[loaded first](type.md), or the first visit is in the fallback.
+`all.css` holds everything. To send less, load `core.css` plus one file per component you use, such as `button.css`.
+[Preload the 3 fonts](type.md#loading) so the first visit does not fall back.
 
 ## React
 
@@ -49,17 +30,12 @@ import "@fireproofed/design/css/core.css";
 import { Button, Notice } from "@fireproofed/design/react";
 ```
 
-Each component brings its own stylesheet, and the bundler leaves out the ones you don't use. Also
-[load the fonts first](type.md).
-
-All of them work in a server component, and most send nothing to the browser. Each component that needs a script brings
-only its own, for copying, filtering, tabs, the theme, the contents marker, the marks that move, the value of a
-slider, the large view of a gallery, menus, popovers and dialogs. Each script starts once, and a page without those components gets none of them.
+Each component brings its own stylesheet (unused ones are tree-shaken) and works in a server component. Only interactive
+components send their own small script, which starts once. Also [preload the fonts](type.md#loading).
 
 ### State
 
-The browser keeps what is typed and chosen, and a form sends it. When your own state has to hold it, give the value and what
-changes it:
+The browser keeps what is typed and chosen, and a form sends it. When your own state holds it:
 
 | Component                                                       | State                                                    |
 | --------------------------------------------------------------- | -------------------------------------------------------- |
@@ -67,15 +43,11 @@ changes it:
 | `Select`, `Segmented`, `RadioGroup`, `Slider`, `Filter`, `Tabs` | `value` with `onValueChange(value)`                      |
 | [`Dialog`](../src/components/dialog/dialog.md)                  | `open` with `onClose`                                    |
 
-Which control to use for what is in [patterns](patterns.md).
+`className` and `style` go on the outside of a component; `ref` and everything else go on the interactive element (or
+the `<li>` in a list row, file, item or tile). With react-hook-form, `{...register("name")}` works on the first row; the
+others need a `Controller` with `onValueChange={field.onChange}`.
 
-`className` and `style` go on the outside of a component. `ref` and everything else go on the part people use, such as the
-`<input>`. In a list row, a file, an item and a tile, that is the `<li>` and not the link in it.
-
-With react-hook-form, `{...register("name")}` works on the first row. The others need a `Controller`, with
-`onValueChange={field.onChange}`.
-
-To make a control of your own from one of these, take its props without `type`. TypeScript then still asks for a name:
+To wrap a control while keeping TypeScript's accessible-name requirement, omit `type` and intersect `Labelled`:
 
 ```tsx
 import { Input, type Labelled } from "@fireproofed/design/react";
@@ -86,23 +58,17 @@ type PriceProps = Omit<ComponentProps<"input">, "type"> & Labelled;
 export const Price = (props: PriceProps) => <Input inputMode="decimal" {...props} />;
 ```
 
-### Ids
+### Ids, bundling and tests
 
-Ids are made from the `name` and a number. Next.js can count the same number twice, in a layout and in the page inside it, or
-in 2 parts that are cached by themselves. That only matters when both have a field with the same `name`. Give one of them an
-`id` then.
-
-### Tests
-
-Vitest can't read a stylesheet in a package by itself. Add `test: { server: { deps: { inline: ["@fireproofed/design"] } } }`
-to its settings. jsdom doesn't know `showModal`, so test a dialog in a browser.
-
-Next.js follows imports from the index well. If your bundler keeps too much, import from the component:
-`@fireproofed/design/react/button`.
+- **Ids:** generated from `name` and a counter. In Next.js, a layout and a page (or 2 cached parts) can hit the same
+  counter; give one an explicit `id` if both have a field with the same `name`.
+- **Tests:** Vitest needs `test: { server: { deps: { inline: ["@fireproofed/design"] } } }` to read package CSS.
+  jsdom lacks `showModal`, so test dialogs in a browser.
+- **Deep imports:** if your bundler keeps too much from `@fireproofed/design/react`, import `@fireproofed/design/react/button`.
 
 ### In a router
 
-Give `link` the link of your router, and it's drawn with that and not with an `<a>`. Everything that is a link takes it:
+Pass your router's link component as `link` on any component that draws a link:
 
 ```tsx
 import Link from "next/link";
@@ -110,9 +76,11 @@ import Link from "next/link";
 <ListRow name="Bag comb" href="/parts/bag-comb" link={Link} />;
 ```
 
-A link that wants something else than `href`, such as `to`, needs a small component around it.
+A router link that takes `to` instead of `href` needs a small wrapper.
 
 ## Astro
+
+Components are written for Astro 7 with no React:
 
 ```astro
 ---
@@ -132,104 +100,36 @@ import State from "@fireproofed/design/astro/State.astro";
 <Button href="/start">Read the install steps</Button>
 ```
 
-Put the 2 stylesheets in the layout, and also [load the fonts first](type.md). A whole one looks like this:
+Put `fonts.css`, `core.css`, the [3 font preloads](type.md#loading), [`Masthead`](../src/components/masthead/masthead.md)
+and [`Footer`](../src/components/footer/footer.md) in your layout, with each page putting a
+[`Page`](../src/components/page/page.md) in `<slot />` (which owns `#main` for "Skip to content"). Add
+`data-theme="dark"` on `<html>` for a single-theme site, or the inline [`themeInit`](../src/components/theme/theme.md)
+script for a theme picker.
 
-```astro
----
-import "@fireproofed/design/css/fonts.css";
-import "@fireproofed/design/css/core.css";
-import Footer from "@fireproofed/design/astro/Footer.astro";
-import Masthead from "@fireproofed/design/astro/Masthead.astro";
-import monoBold from "@fireproofed/design/fonts/openmono-bold.woff2?url";
-import mono from "@fireproofed/design/fonts/openmono-regular.woff2?url";
-import serif from "@fireproofed/design/fonts/source-serif-4-latin-opsz-normal.woff2?url";
+Differences from React:
 
-const { title, description } = Astro.props;
-const fonts = [serif, mono, monoBold];
-const { pathname } = Astro.url;
-const at = (path: string) =>
-  pathname === path ? "page" : pathname.startsWith(path) ? "true" : undefined;
----
+- **One import path per component.** There is no index, because Astro bundles CSS for every component reachable from an
+  index even when unused.
+- **Markup goes in a slot** named after the prop (use `<Fragment slot="meta">` for multiple elements, or
+  `<Fragment set:html={html} />` for raw HTML). Plain text lists need no slot: `meta={["3 g", "15 min"]}`. A non-empty
+  slot overrides the prop.
+- **HTML attribute names:** `class`, `for`, `value`, `checked` (not `defaultValue`/`defaultChecked`).
+- **Ids are not generated.** A labelled control defaults its id to `name` unless `id` is set. `Table` with `caption`,
+  `Progress`, and `FieldSet` with `hint`/`error` need an `id`.
+- **Scripts come along** only on pages that draw the component (calling `start()` ships all of them).
+- **No `link` prop and no controlled state.** Astro uses plain `<a>` and browser events.
+- **Size props (`minWidth`, `columns`)** emit a `style` attribute, which needs `style-src-attr 'unsafe-inline'` under CSP.
+- **Spaces between values:** directly inside a component, Astro drops a lone space between expressions
+  (`<Button>{label} {size}</Button>` becomes `"STL862 KB"`). Write ``{`${label} ${size}`}`` or `{" "}`.
 
-<!doctype html>
-<html lang="en">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>{title}</title>
-    <meta name="description" content={description} />
-    {fonts.map((href) => (
-      <link rel="preload" {href} as="font" type="font/woff2" crossorigin />
-    ))}
-  </head>
-  <body>
-    <Masthead name="Small Parts" href="/">
-      <a href="/parts/" aria-current={at("/parts/")}>
-        Parts
-      </a>
-      <a href="/notes/" aria-current={at("/notes/")}>
-        Notes
-      </a>
-    </Masthead>
-    <slot />
-    <Footer>The parts are CC0.</Footer>
-  </body>
-</html>
-```
-
-The page puts a [`Page`](../src/components/page/page.md) in the slot, which has the `main` that "Skip to content" goes to.
-A site with one theme has `data-theme="dark"` on the `<html>`. One where the reader chooses needs the line of the
-[theme picker](../src/components/theme/theme.md) in the `<head>`.
-
-The components are written for Astro 7, and need no React. They have the same names and props as in React, apart from this:
-
-- **One import for each component,** from a path of its own. There is no index, because Astro puts the CSS of everything a
-  page can reach on that page, also of what it never draws.
-- **Markup goes in a slot** with the name of the prop, as `meta` does above. For more than one element, use a
-  `<Fragment slot="meta">`. Facts that are only text need no slot: `meta={["3 g", "15 min"]}`. A slot wins over the prop,
-  unless it turns out to be empty. For HTML that you have as text, put a `<Fragment set:html={html} />` in it.
-- **Attributes have the names of HTML:** `class`, `for`, and `value` and `checked` in place of `defaultValue` and
-  `defaultChecked`.
-- **Ids aren't made up.** A control with a `label` takes its `name` for one, unless it gets an `id`. A `Table` with a
-  `caption` and a `Progress` need an `id`, and so does a `FieldSet` with a hint or an error.
-- **Scripts come along.** A component that needs one brings its own, and only to the pages it's drawn on. A page can call
-  `start()` too, but that sends all of them. Only the theme picker needs a line in the `<head>`, as in
-  [its guide](../src/components/theme/theme.md).
-- **There is no `link` prop, and no state.** Astro's router works with a plain `<a>`, and a script of the page listens to
-  the controls as to any others.
-
-Props for a size, such as `minWidth` and `columns`, become a `style` attribute. With a Content Security Policy they need
-`style-src-attr 'unsafe-inline'`.
-
-A component that holds named parts takes them as child components:
-
-```astro
-<Tabs aria-label="Install with">
-  <Tab id="nix" label="Nix">
-    <Command command="nix profile install nixpkgs#ember" />
-  </Tab>
-  <Tab id="npm" label="npm">
-    <Command command="npm install --global ember" />
-  </Tab>
-</Tabs>
-```
-
-Astro removes line breaks between elements, as JSX does. Where a space counts, write `{" "}`. Directly inside a component it
-also drops a space that stands alone between 2 values: `<Button>{label} {size}</Button>` gives "STL862 KB". Write
-``{`${label} ${size}`}`` there.
-
-The React components work in Astro too, without a `client:` directive. Use them only for a page that is in React already.
-Such a page has to call `start()` from `@fireproofed/design/scripts` in a `<script>`, or tabs, copy buttons and the others
-that need one do nothing.
-
-Only a `Gallery` can't be written in an `.astro` file with them: it reads what is inside, and Astro has made that into HTML
-already. Use the one for Astro, or write the whole gallery in a `.tsx` file.
-For Markdown pages and their code, see [Markdown](markdown.md).
+React components also work in Astro without `client:` if a page is already in React: call `start()` from
+`@fireproofed/design/scripts` in a `<script>`, and use the Astro `Gallery` (React `Gallery` cannot inspect Astro's
+rendered children). For Markdown, see [Markdown](markdown.md).
 
 ## Svelte, Solid, Vue and others
 
-Write the HTML from the examples with your framework's own components. Import `css/fonts.css` and `css/core.css` once, then
-the stylesheet of each component you use, and call `start()` once in the browser. A button in Svelte:
+Emit the HTML from the component examples, import `css/fonts.css`, `css/core.css`, and each component's stylesheet, and
+call `start()` once in the browser:
 
 ```svelte
 <script>
@@ -242,36 +142,38 @@ the stylesheet of each component you use, and call `start()` once in the browser
 </button>
 ```
 
-`components.json` has all of it as data: the element, parts, attributes with their values and defaults, scripts, and every
-example as HTML. A wrapper is right when it gives the HTML of the examples, and that can be a test.
+`components.json` holds every element, part, attribute, default, script and HTML example as data, so you can test
+wrappers against the documented HTML.
+
+## Scripts and accessibility
+
+- **Progressive enhancement:** mark any control of your own that requires JavaScript with `data-fp-script`; without
+  script it is hidden.
+- **Announcements:** announce async updates that appear away from focus with `role="status"`, or call `say()` from
+  `@fireproofed/design/scripts`.
+- **Targets and contrast:** contrast is checked in every build; interactive targets are at least 24px (40px on touch);
+  high contrast (`forced-colors`, `prefers-contrast: more`) and reduced motion are supported.
+- **Not tested:** components are tested in Chromium and Firefox with axe and the keyboard, not with a screen reader or
+  in Safari.
 
 ## The contract
 
-These are public. A change to one is breaking, and comes with a new minor version until 1.0:
+These are public. Until 1.0, breaking changes come in a minor version:
 
-- **Class names,** `fp-<component>` and `fp-<component>-<part>`.
-- **Attributes:** `data-variant` for a look, others by their meaning, such as `data-state` and `data-tone`.
-- **Hooks for scripts,** `data-fp-*`.
-- **Tokens,** `--fp-*`, and the properties each component lists.
-- **The markup** each component needs.
+- **Class names:** `fp-<component>` and `fp-<component>-<part>`
+- **Attributes:** `data-variant`, meaning attributes (`data-state`, `data-tone`), and script hooks (`data-fp-*`)
+- **Tokens:** `--fp-*` and component custom properties
+- **Required markup** per component
 
-A changed color, size or breakpoint is not breaking. Properties that start with `--_` are private.
+Changed colors, sizes or breakpoints are not breaking. Properties starting with `--_` are private.
 
 ## Changing something
 
-All of the CSS is in layers, and your own is outside them, so it always wins without `!important`:
+All package CSS lives in `@layer fp.*`, so unlayered CSS always wins without `!important`. In Astro, a scoped `<style>`
+reaches a component's root element, but parts inside need `.parts :global(.fp-section-end)`.
 
-```css
-.fp-button {
-  border-radius: 2px;
-}
-```
-
-In Astro, a plain `<style>` reaches the outside of a component, by the `class` you give it or by its own, such as
-`.fp-button`. For a part inside it, write `.parts :global(.fp-section-end)`. Without that the rule does nothing, and the
-build doesn't say so.
-
-Change a token before you change a component. Everything then changes with it:
+Override tokens before overriding components. Color tokens must also target `[data-theme]`, and size/space tokens must
+also target `[data-density]`, because those attributes redeclare the tokens:
 
 ```css
 :root {
@@ -283,12 +185,9 @@ Change a token before you change a component. Everything then changes with it:
 }
 ```
 
-A color goes on `[data-theme]` too, because a part of a page with a theme of its own sets all of its colors again. A size or
-a space goes on `[data-density]` too, for the same reason.
-
 ## Nix
 
-The flake gives the colors and font names as data:
+The flake exports colors (`colors`, `roles`, `syntax`, `ansi` under `theme.dark` and `theme.light`) and font names:
 
 ```nix
 {
@@ -296,5 +195,3 @@ The flake gives the colors and font names as data:
   # inputs.fireproof.lib.theme.dark.colors.accent == "CF6A4C"
 }
 ```
-
-`theme.dark` and `theme.light` each have `colors`, `roles`, `syntax` and the 16 terminal colors in `ansi`.

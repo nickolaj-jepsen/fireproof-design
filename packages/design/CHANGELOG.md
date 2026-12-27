@@ -55,6 +55,9 @@ version, and the entry says what to change.
 - `Facts` has `layout="columns"`, for 3 to 5 short facts side by side under a title.
 - `NavLink` has `icon`.
 
+- **`GUIDE.md`, `docs/panels.md` and `docs/accessibility.md` are gone.** Their unique details now live in `docs/space.md`,
+  `docs/color.md`, `docs/frameworks.md` and `docs/components/panels.md`.
+
 ## 0.0.1, 2026-12-27
 
 The first version.

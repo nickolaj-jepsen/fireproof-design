@@ -1,5 +1,5 @@
-2 typefaces, each with a job. Source Serif 4 is for reading. OpenMono is for what is typed, counted or copied:
-commands, files, versions, sizes, states, and the labels of controls.
+2 typefaces, each with a job: Source Serif 4 for reading, and OpenMono for what is typed, counted or copied (commands,
+files, versions, sizes, states, control labels).
 
 ## Sizes
 
@@ -17,20 +17,16 @@ commands, files, versions, sizes, states, and the labels of controls.
 | `label`    | 15 / 24     | Mono: controls, states, facts            |
 | `tag`      | 13 / 20     | Mono: tags                               |
 
-Each is a pair, `--fp-size-ui` and `--fp-line-ui`. Use both, or the rhythm breaks. On a phone the large ones get smaller.
+Always pair `--fp-size-*` with its matching `--fp-line-*` to keep the 8px rhythm. Large steps shrink on phones.
 
-## Rules
-
-- **A heading is stronger by size and weight,** never by color or capitals. Page titles and section heads use `--fp-weight-display` (`550`) with slight negative tracking (`--fp-track-h1`, `--fp-track-title`, `--fp-track-h2`) so the optical size carries the form.
-- **Keep reading text within `--fp-measure`,** 42rem. Longer lines are hard to follow back.
-- **Use italic for quotes, captions and credits,** not for whole sections of UI.
-- **Mono in a sentence is made a little smaller** by the base styles, so both faces look the same height.
-- **Numbers in a column are mono**, lined up on the right.
-- **Don't use small caps or all capitals.** They are harder to read, and the size already says it's a label.
+- Headings use size, `--fp-weight-display` (`550`), and negative tracking (`--fp-track-h1`, `--fp-track-title`,
+  `--fp-track-h2`), never color, small caps or all capitals.
+- Keep reading text within `--fp-measure` (42rem). Numbers in columns are mono and right-aligned.
+- Base styles scale inline mono by `--fp-mono-ratio` so both faces match in x-height.
 
 ## Other fonts
 
-A site can bring its own. Set these 3 properties, and leave `fonts.css` out:
+Leave `fonts.css` out and override these 3 tokens (`--fp-mono-ratio` is the serif x-height divided by the mono x-height):
 
 ```css
 :root {
@@ -40,14 +36,10 @@ A site can bring its own. Set these 3 properties, and leave `fonts.css` out:
 }
 ```
 
-`--fp-mono-ratio` is the x-height of the serif divided by that of the mono. It makes them look the same height in a
-sentence.
-
 ## Loading
 
-The fonts use `font-display: optional`: when one is late, the visit goes on in the fallback, and the text doesn't change
-shape while someone reads it. Preload the 3 files that the first screen needs: the serif, the mono, and the bold mono for
-the link in the masthead to where the reader is:
+The fonts use `font-display: optional` so late fonts never reflow text mid-read. Preload the 3 files needed on first
+paint (serif, regular mono, and bold mono for the active masthead link):
 
 ```html
 <link
@@ -73,7 +65,7 @@ the link in the masthead to where the reader is:
 />
 ```
 
-A bundler gives the files other names. With Vite and Astro, import the address and use that as the `href`:
+With Vite and Astro, import the hashed URLs:
 
 ```ts
 import serif from "@fireproofed/design/fonts/source-serif-4-latin-opsz-normal.woff2?url";
@@ -81,7 +73,7 @@ import mono from "@fireproofed/design/fonts/openmono-regular.woff2?url";
 import monoBold from "@fireproofed/design/fonts/openmono-bold.woff2?url";
 ```
 
-In Next.js, ask for it like this:
+In Next.js:
 
 ```ts
 const serif = new URL(
@@ -90,5 +82,5 @@ const serif = new URL(
 ).href;
 ```
 
-A test that takes pictures starts without a cache, so a font can be late each time, and waiting for
-`document.fonts.ready` doesn't help. Serve the CSS with `font-display: block` there.
+In visual tests with an empty cache, `font-display: optional` can miss even after `document.fonts.ready`. Serve
+`fonts.css` with `font-display: block` there.

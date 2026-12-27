@@ -16,7 +16,7 @@ import { components, docText } from "../lib/content.ts";
 import { url } from "../lib/markdown.ts";
 
 const lead = "A design system for sites and tools that stay quiet until something matters.";
-// "## Quiet until it matters, even over lively", and the first sentence under it.
+// "## Quiet until it matters, even over lively"
 const principles = [...docText("principles").matchAll(/^## (.+), (even over .+)$/gm)].map(
   ([, name = "", over = ""]) => ({
     name,

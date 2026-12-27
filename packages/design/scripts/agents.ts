@@ -69,8 +69,8 @@ export function componentMd(c: Component): string {
   ]
     .filter(Boolean)
     .join("\n\n")
-    .replaceAll(/\]\(\.\.\/([\w-]+)\/\)/g, "]($1.md)")
-    .replaceAll(/\]\((?:\.\.\/)+docs\/([\w-]+)\.md\)/g, "](../$1.md)")
+    .replaceAll(/\]\(\.\.\/([\w-]+)\/(#[^)]+)?\)/g, "]($1.md$2)")
+    .replaceAll(/\]\((?:\.\.\/)+docs\/([\w-]+)\.md(#[^)]+)?\)/g, "](../$1.md$2)")
     .concat("\n");
 }
 
@@ -126,6 +126,6 @@ ${(Object.keys(GROUPS) as Group[]).map((g) => `### ${GROUPS[g]}\n\n${rows(g)}`).
 ## The rest
 
 [Principles](docs/principles.md), [color](docs/color.md), [type](docs/type.md), [space](docs/space.md),
-[panels and density](docs/panels.md), [Markdown](docs/markdown.md), [accessibility](docs/accessibility.md).
+[Markdown](docs/markdown.md).
 `;
 }

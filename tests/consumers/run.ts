@@ -178,12 +178,7 @@ async function consume(name: string, check: Check, tarball: string): Promise<str
   expect(css.indexOf("@layer fp.reset") >= 0, "the layers are missing");
   expect(globSync("**/*.woff2", { cwd: out }).length > 0, "no font was copied");
   const installed = join(cwd, "node_modules/@fireproofed/design");
-  for (const file of [
-    "dist/AGENTS.md",
-    "dist/GUIDE.md",
-    "dist/components.json",
-    "dist/tokens.json",
-  ])
+  for (const file of ["dist/AGENTS.md", "dist/components.json", "dist/tokens.json"])
     expect(existsSync(join(installed, file)), `${file} is missing from the packed package`);
   for (const h of check.html ?? []) expect(html.includes(h), `the HTML lacks ${h}`);
   for (const t of check.notInScripts ?? [])

@@ -45,20 +45,7 @@ section without anything to add has no introduction.
 ## The platform first, even over a custom finish
 
 Use what HTML and CSS already do before writing script. It works before the script has loaded, in every framework, and
-the keyboard and the screen reader come with it.
+the keyboard and screen reader come with it.
 
 **It costs** control: a date picker looks like the browser's own. **It settles:** a dialog is `<dialog>`, a menu is a
-popover, and script is only for copying, filtering, tabs, the theme, the contents marker, the marks that move, the value of
-a slider, the large view of a gallery, the focus around a menu or a popover, and dialogs in older browsers.
-
-## The look
-
-These are choices of taste, and they follow from the principles without being proved by them.
-
-- **Hairlines and space** set things apart, not boxes, shadows or gradients.
-- **Square corners**, except in [panels](panels.md).
-- **An 8px rhythm.** Lines, rows and controls are multiples of 8, or of 4 in compact, so things side by side stay level.
-- **Serif for reading, mono for what is typed, counted or copied.** You can tell a name from a command without reading it.
-- **Pictures carry the color.** The page around them stays neutral.
-- **No box in a box.** Inside a frame or a panel, use a hairline or an underline.
-- **No middle dots, and no ligatures in mono.** Space separates. A character looks like what it is.
+popover, and script is only for behavior HTML and CSS cannot do on their own.

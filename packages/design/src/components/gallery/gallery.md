@@ -1,45 +1,22 @@
-Use a gallery for a few pictures of one thing: a part from 3 sides, an app in 2 states. For one picture, use a
-[plate](../plate/). To let people choose between things, use a [grid](../grid/): it shows them all at once.
+Use a gallery for 2 to 8 pictures of one thing. For a single picture use a [plate](../plate/); to compare different
+things side by side use a [grid](../grid/).
 
-## Rules
+- **Never auto-advance**, and never hide essential steps or warnings inside a gallery.
+- **Uniform photos:** set `fit="cover"` and `ratio="3 / 2"` (`data-fit="cover"`, `--fp-gallery-ratio`); keep the default
+  `contain` for drawings, renders and screenshots.
+- **Sets:** with 2 to 6 sets, put every `GallerySet` directly inside `Gallery` (it reads their names there) and pass
+  gallery-level controls in `actions`. In an `.astro` file, use the Astro `Gallery` (the React version throws because it
+  cannot inspect rendered Astro slots).
 
-- **The best picture comes first.** Many people never see the second one.
-- **2 to 8 pictures.** With more, make [sets](#sets) of them.
-- **Name each picture in 1 or 2 words:** "Front", "With bags". The name stands under the small picture, and a screen
-  reader says it.
-- **The caption says what the picture can't.** Without one, the name stands there.
-- **Don't put anything in a gallery that people have to see.** A warning or a step belongs in the text.
-- **It never moves on its own.** The reader decides when to go on.
+## Image sources and video
 
-## The place of the picture
+`GalleryItem` infers `thumb` and `full` from the child `<img>` (including Astro and Next.js `Image`). Pass `thumb` and
+`full` explicitly for different file sizes or when the image sits inside a custom component. Videos get no lightbox and
+use their `poster` as the thumbnail.
 
-Every picture has the same height, so nothing moves when the next one is chosen. The whole picture shows, with space
-around it. That is right for drawings, renders and screenshots, most of all when their background is the page or none.
+## Live items (3D views, maps)
 
-Photos of one shape look better without the space. Set `fit="cover"` and `ratio="3 / 2"`, or `data-fit="cover"` and
-`--fp-gallery-ratio`. The place then has the shape of the photos.
-
-## Sets
-
-With 2 to 6 sets, such as a part and what it's made of, there is a choice above the pictures. Each set remembers which
-picture was chosen. Put every `GallerySet` directly inside the `Gallery`, because it reads their names there. `actions`
-puts buttons beside the choice.
-
-In an `.astro` file, use the `Gallery` for Astro. The React one can't read what Astro puts inside it, and says so.
-
-## The addresses of a picture
-
-`GalleryItem` takes the small picture and the large one from the `src` of the `img` inside, also when an `Image` of Astro
-or Next.js draws it. Give `thumb` when there is a smaller file, and `full` when there is a larger one. Give both when the
-picture is in a component of your own, because its `src` can't be read from outside in React.
-
-A video has no large view, and its `poster` is the small picture. Say in the name that it is a video: "Video", or
-"Folding".
-
-## Something live
-
-An item can hold anything, such as a 3D view or a map. It is chosen like a picture. Without a `thumb` it has an empty
-frame above its name:
+An item can hold interactive content; without `thumb`, its thumbnail shows an empty frame:
 
 ```tsx
 <GalleryItem name="In 3D" thumb="/bag-comb-3d.webp" full={false}>
@@ -47,30 +24,13 @@ frame above its name:
 </GalleryItem>
 ```
 
-- **Load it when it's chosen.** Listen for `change` on the gallery, and ask the element with `checkVisibility()`. The one
-  before it slides out, so for a moment it still says that it's visible.
-- **Keep its tools inside the frame**, so that the caption stays where it is. A finger in the frame is then for the view,
-  and doesn't go to the next picture.
-- **Say in the frame when it fails**, in an element with `role="status"`, and link to the file. Put it inside the element of
-  the view or in its place. Each thing directly in the item is as tall as the frame, so a second one is cut off.
+- **Lazy loading:** listen for `change` on the gallery and check `checkVisibility()` (note the outgoing item stays
+  visible briefly while sliding out).
+- **Layout:** keep controls inside the frame (so touch gestures do not swipe the gallery). Each direct child of an item
+  fills the full frame height, so put any fallback `role="status"` message inside or in place of the view element.
 
-## The large view
+## Lightbox and progressive enhancement
 
-"Expand", or a click on the picture, opens it as large as the window. The arrow keys, the buttons and a swipe go to the
-next one. When the file is larger than the window, a click or the button "Full size" shows it as it is, and the arrow keys
-then scroll it. Escape or a click beside the picture closes it.
-
-The large view has the theme and the language of the part of the page it is from. Colors that you set on a part yourself
-don't reach it, so set them on the whole page.
-
-## What needs script
-
-Choosing a picture or a set is HTML and CSS, so it works at once, and nothing moves when the script arrives. The script
-adds the large view and swiping. Without it, "Expand" is a link to the file.
-
-Give the radios of each set a `name` of their own. The components do that by themselves.
-
-## For the keyboard and screen readers
-
-The small pictures are one stop for the Tab key, and the arrow keys go through them. `alt` on the large picture says what
-it shows. The small one has an empty `alt`, because its name is beside it.
+Switching pictures and sets works with HTML and CSS alone (no layout shift); the script adds the lightbox and touch
+swiping (without script, "Expand" links directly to the image). The lightbox inherits `data-theme` and `lang` from the
+gallery's subtree, but custom CSS color overrides set only on a subtree do not reach it; set them on `:root`.

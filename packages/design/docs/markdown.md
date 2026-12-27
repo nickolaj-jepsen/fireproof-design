@@ -1,6 +1,5 @@
-Write the text in Markdown, and let the tool you use already read it. This package draws the result: code gets its colors,
-its name and a copy button, a wide table scrolls inside itself, and a link to another site says so. It has no parser of its
-own.
+Write text in Markdown and let your existing tool parse it. This package draws the result with the design system's
+components and has no parser of its own.
 
 | Markdown                                | Becomes                                                                                 |
 | --------------------------------------- | --------------------------------------------------------------------------------------- |
@@ -11,11 +10,11 @@ own.
 | A table                                 | [Table](../src/components/table/table.md), with right-aligned numbers at the end        |
 | A link that starts with `http`          | [Link](../src/components/link/link.md) to another site                                  |
 | A heading                               | The same, or lower with `level`                                                         |
-| Text, lists, quotes, pictures and notes | What it was. [Prose](../src/components/prose/prose.md) styles it                        |
+| Text, lists, quotes, pictures and notes | Plain HTML, styled by [Prose](../src/components/prose/prose.md)                         |
 
 ## In React
 
-Use [react-markdown](https://github.com/remarkjs/react-markdown), and give it these components:
+Use [react-markdown](https://github.com/remarkjs/react-markdown) with `markdownComponents`:
 
 ```tsx
 import "@fireproofed/design/css/footnotes.css";
@@ -36,21 +35,18 @@ export const Text = ({ children }: { children: string }) => (
 );
 ```
 
-Call `markdownComponents` once, outside of your component. Inside, React would draw all of the text again each time. Leave
-the stylesheet out when the text has no footnotes. In a server component none of this goes to the browser, apart from the
-script that copies.
+Call `markdownComponents` once outside your component (inside, React re-renders all text each time). Omit
+`footnotes.css` when there are no footnotes. Override individual tags after spreading:
+`components={{ ...components, img: Photo }}`.
 
-MDX takes the same ones, `<Post components={components} />`, but doesn't pass on the `title` of a block of code. For titles
-use `rehypeFireproof` from below, as one of the `rehypePlugins`, and no components. Next.js can't pass a function to a
-plugin: put `export default () => rehypeFireproof({ highlight })` in a file, and give it the full path of that file. In Astro, use it for `.mdx` too. With
-both the plugin and the components, everything gets 2 frames.
-
-To draw something in your own way, add it after them: `components={{ ...components, img: Photo }}`.
+MDX takes the same `components` prop, but drops code block `title` metadata. For titles, use `rehypeFireproof` alone
+(using both doubles every frame). In Next.js, plugins cannot take inline functions: export
+`export default () => rehypeFireproof({ highlight })` from a file and pass its path. In Astro, use `rehypeFireproof` for
+`.mdx` too.
 
 ## In Astro, and without React
 
-`rehypeFireproof` does the same to the HTML, in every tool that takes rehype plugins. For Astro, also install
-`@astrojs/markdown-remark`:
+`rehypeFireproof` works in any rehype pipeline. In Astro, install `@astrojs/markdown-remark`:
 
 ```js
 import { rehypeHeadingIds, unified } from "@astrojs/markdown-remark";
@@ -66,8 +62,7 @@ export default defineConfig({
 });
 ```
 
-In Astro, put the text in a `MarkdownProse`. It is [`Prose`](../src/components/prose/prose.md) with the styles for all of
-this, and the script for the copy button:
+Wrap rendered content in `MarkdownProse`, which brings the styles and copy script:
 
 ```astro
 ---
@@ -82,19 +77,16 @@ const { Content } = await render(Astro.props.entry);
 </MarkdownProse>
 ```
 
-For HTML that you have as text, write `<MarkdownProse set:html={html} />`.
+For an HTML string, write `<MarkdownProse set:html={html} />`.
 
-Elsewhere, put the text in a `fp-prose`, and [start the scripts](frameworks.md) for the copy button. The page needs
-`css/core.css` and `css/prose.css`, and `code.css`, `copy.css`, `command.css`, `table.css`, `link.css` and `footnotes.css`
-for what the text has. `all.css` has them all.
-
-Code that another plugin has colored before this one keeps its colors, and gets the frame. Some drop the `title` on the way,
-and so does rehype-raw.
+Outside Astro, wrap in `fp-prose`, [start the scripts](frameworks.md), and load `core.css`, `prose.css`, plus `code.css`,
+`copy.css`, `command.css`, `table.css`, `link.css`, and `footnotes.css` (or `all.css`). Code already highlighted by
+another plugin keeps its colors and gets the frame; some plugins (and `rehype-raw`) drop `title`.
 
 ## Colors in code
 
-[Shiki](https://shiki.style) finds the words, and the theme in this package gives them colors from the page. They are right
-in both themes, so the code is read once. Make `highlight` once for the whole site, with the languages you use:
+[Shiki](https://shiki.style) tokenizes code using the Fireproof theme, which outputs CSS custom properties so code is
+highlighted once for both themes. Create `highlight` once for the whole site:
 
 ```ts
 import { fireproof, highlighter } from "@fireproofed/design/shiki";
@@ -105,38 +97,35 @@ export const highlight = highlighter(
 );
 ```
 
-The same function goes in a [Code](../src/components/code/code.md) that you write yourself. Do it in the build or on the
-server: in the browser, Shiki alone is about 100 kB. In Next.js with `cacheComponents`, make the component that
-draws the code `async` and put `"use cache"` in it, because Shiki reads the clock and the build stops there.
+The same function goes into [`Code`](../src/components/code/code.md). Run it at build time or on the server (Shiki is
+about 100 kB in the browser). In Next.js with `cacheComponents`, mark the code-rendering component `async` with
+`"use cache"`, because Shiki reads the clock.
 
 ## Options
 
-Both take the first 3.
+Both `markdownComponents` and `rehypeFireproof` take the first 3:
 
-| Option         | What it does                                                                                          |
-| -------------- | ----------------------------------------------------------------------------------------------------- |
-| `highlight`    | Colors the code. Without it, the code is plain                                                        |
-| `level`        | The level a `##` gets. 3 when the text stands under a heading of the page. 2 unless set               |
-| `words`        | "Copy", "Copied" and what a screen reader says, for a text in another language                        |
-| `link`         | Only in React. Draws the links that stay on the site, such as [the one of your router](frameworks.md) |
-| `urlTransform` | Only in the plugin. Gives a link or a picture another address. react-markdown has its own             |
+| Option         | What it does                                                                          |
+| -------------- | ------------------------------------------------------------------------------------- |
+| `highlight`    | Colors code blocks. Without it, code is plain                                         |
+| `level`        | Heading level for `##` (default 2; pass 3 when under a page heading)                  |
+| `words`        | Localized "Copy", "Copied" and screen-reader labels                                   |
+| `link`         | React only. Draws internal links with [your router's link](frameworks.md#in-a-router) |
+| `urlTransform` | Plugin only. Rewrites link `href` and image `src` (`react-markdown` has its own)      |
 
-With `urlTransform`, files can link to each other as files, and the site shows them as pages. It gets the address, and `href`
-for a link or `src` for a picture:
+With `urlTransform`, Markdown files can link to each other as files and render as site URLs:
 
 ```js
 rehypeFireproof({ urlTransform: (url) => url.replace(/^([\w-]+)\.md(?=#|$)/, "/$1/") });
 ```
 
-Astro looks for the pictures beside a text before this runs. The file has to be at the address in the text, and the new one
-is for something in `public/` or on another site. Links and pictures written as HTML in the text stay as they are.
+Astro resolves relative images beside a Markdown file before rehype runs, so `urlTransform` on images only works for
+`public/` or external URLs. Raw HTML links and images are untouched.
 
 ## What to watch for
 
-- **Text from strangers.** react-markdown leaves out raw HTML and dangerous addresses. Another tool may not, and the rehype
-  plugin only adds what is in the table above. Clean the HTML before it.
-- **The top heading.** The page has one already. Leave a `#` at the start of the text out before you draw it.
-- **Ids on headings.** Add [rehype-slug](https://github.com/rehypejs/rehype-slug) for links and for
-  [contents](../src/components/contents/contents.md), before `rehypeFireproof`. Astro makes ids by itself, but only after
-  the plugins, and a heading with a link to another site then gets "external-site" in its id. `rehypeHeadingIds` before
-  `rehypeFireproof`, as above, makes them first.
+- **Untrusted input:** `react-markdown` strips raw HTML and unsafe URLs; `rehypeFireproof` does not. Sanitize before it.
+- **Top heading:** strip any leading `#` heading when the page already draws an `<h1>` in `Intro`.
+- **Heading ids:** run [rehype-slug](https://github.com/rehypejs/rehype-slug) (or `rehypeHeadingIds` in Astro, as above)
+  before `rehypeFireproof`; otherwise Astro generates ids after `rehypeFireproof` and appends `"external-site"` to
+  headings that hold external links.

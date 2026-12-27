@@ -1,83 +1,79 @@
-2 themes, light and dark, and they are equals: every pair of text and background is held to the same contrast in both. A
-page follows the system unless the reader chooses.
+2 equal themes, light and dark: every text and background pair is checked to the same contrast in both. A page follows
+the system unless the reader chooses.
 
 ## Use roles, not colors
 
-A role is named after its job, so it's right in both themes: `--fp-text-soft`, `--fp-rule`, `--fp-warning`. The raw
-palette, which is [Flexoki](https://stephango.com/flexoki) with an accent of its own, is in `palette.css`. It's for
-pictures and charts.
+Always use semantic role tokens (`--fp-text-soft`, `--fp-rule`, `--fp-warning`) so styles work in both themes. The raw
+[Flexoki](https://stephango.com/flexoki) palette is in `palette.css`, for pictures and charts only.
 
-| Job                                  | Role                                                           |
-| ------------------------------------ | -------------------------------------------------------------- |
-| Names and headings                   | `text-strong`                                                  |
-| Reading                              | `text`                                                         |
-| What supports it                     | `text-soft`                                                    |
-| Counts and dates                     | `text-quiet`                                                   |
-| Under everything                     | `bg`                                                           |
-| Cards, code blocks and fields        | `bg-raised`                                                    |
-| Dialogs, menus, popovers and pickers | `bg-overlay`                                                   |
-| Hover, the current row               | `bg-fill`                                                      |
-| Between rows                         | `rule`                                                         |
-| Under a head, around a dialog        | `rule-strong`                                                  |
-| The frame of a control               | `rule-control`, which has 3:1 so that the control can be found |
+| Job                                  | Role           |
+| ------------------------------------ | -------------- |
+| Names and headings                   | `text-strong`  |
+| Reading                              | `text`         |
+| Supporting text                      | `text-soft`    |
+| Counts and dates                     | `text-quiet`   |
+| Page ground                          | `bg`           |
+| Cards, code blocks and fields        | `bg-raised`    |
+| Dialogs, menus, popovers and pickers | `bg-overlay`   |
+| Hover, current row                   | `bg-fill`      |
+| Between rows                         | `rule`         |
+| Under a head, around a dialog        | `rule-strong`  |
+| Control frame (3:1 contrast)         | `rule-control` |
 
-## The accent
+## The accent and focus
 
-It marks 2 things: what is chosen or current, and the one main action. Links are text-colored with a gray underline,
-and the focus ring is black or white, so the accent keeps its meaning.
+The accent marks 2 things: what is chosen or current, and the one main action. Links stay text-colored with a gray
+underline, and the focus ring defaults to black or white so the accent keeps its meaning.
 
-- **Lines and words** use `accent-ink`. In light it's a darker shade, because the original is too pale on paper.
-- **Fills** use `accent` with `text-on-accent`, the same in both themes, with `accent-hover` under the pointer and `accent-active` while pressed.
+- **Lines and words:** `accent-ink` (darker in light for paper contrast).
+- **Fills:** `accent` with `text-on-accent` (plus `accent-hover` and `accent-active`).
+- **Accent focus ring:** set `data-focus="accent"` on `<html>` or a section if you want an accent-colored focus ring
+  (3:1 contrast against page and panels).
 
 ### Other accents
 
-A site can carry its own accent with `data-accent` on `html` or any part of a page. 4 Flexoki presets come with `tokens.css`, each checked to 4.5:1 in both themes: `teal`, `slate`, `plum` and `moss`.
+Set `data-accent` on `html` or any subtree to switch to one of the 4 built-in presets checked to 4.5:1 in both themes:
+`teal`, `slate`, `plum`, `moss`.
 
 ```html
 <html lang="en" data-accent="teal">
 ```
 
-To use another color, override `--fp-accent`, `--fp-accent-hover`, `--fp-accent-active` and `--fp-accent-ink` in your own stylesheet and keep `--fp-text-on-accent` readable on all 3 fills.
+For a custom accent, override `--fp-accent`, `--fp-accent-hover`, `--fp-accent-active` and `--fp-accent-ink` (on `:root`
+and `[data-theme]`) and keep `--fp-text-on-accent` readable on all 3 fills.
 
 ## States
 
-Success, warning, danger and info each have a color for words and lines, and a fill for a tinted tag.
-
-- **The word says it too.** About 1 in 12 men has trouble telling red from green.
-- **A warning is yellow.** Orange can't be told from the accent.
-- **Nothing is colored when all is well.**
+Success, warning, danger and info each have a foreground token and a tinted fill (`*-fill`, `*-on-fill`). Always pair
+color with words, use yellow (not orange) for warnings so it stays distinct from the accent, and leave healthy rows
+uncolored.
 
 ## Contrast
 
-| What                                  | At least | Checked by                                   |
-| ------------------------------------- | -------- | -------------------------------------------- |
-| Text on every background it's used on | 4.5:1    | every build                                  |
-| Frames of controls, the focus ring    | 3:1      | every build                                  |
-| Hairlines between rows                | none     | They only decorate. Space does the same job. |
-
-A role lists the backgrounds it may stand on. `text-quiet` on a stronger fill isn't one of them. `tokens.json` also reports
-the APCA perceptual contrast (`Lc`) for every checked pair alongside its WCAG ratio.
+Every build checks text pairs to at least 4.5:1 and control frames/focus rings to 3:1 (hairlines between rows are
+decorative). Only pair roles on backgrounds they are checked for (for example, never `text-quiet` on `bg-fill-strong`).
+`tokens.json` lists WCAG ratios and APCA `Lc` values for every checked pair.
 
 ## Switching
 
-A page follows the system. `data-theme` keeps it in one theme, on `html` or on any part of a page:
+Lock a page or subtree to one theme with `data-theme`:
 
 ```html
 <figure data-theme="dark">Dark on every page</figure>
 ```
 
-Use `data-theme`, not the CSS property `color-scheme` on its own: some build tools rewrite `light-dark()` in a way that
-only follows the attribute. To let the reader choose, use the [theme picker](../src/components/theme/theme.md).
+Use `data-theme`, not `color-scheme` alone: some build tools rewrite `light-dark()` to follow only the attribute. To let
+readers choose, use the [theme picker](../src/components/theme/theme.md).
 
 ## Outside of CSS
 
-A canvas can't use a role. `getPropertyValue("--fp-accent-ink")` gives the text `light-dark(#B14D2F, #CF6A4C)`, and a canvas
-ignores that without an error. Give the canvas the color, and read it from there:
+`<canvas>` ignores raw `light-dark(...)` strings from `getPropertyValue("--fp-accent-ink")` silently. Resolve through a
+computed color instead, and re-read on theme change:
 
 ```js
 canvas.style.color = "var(--fp-accent-ink)";
 const ink = getComputedStyle(canvas).color; // rgb(177, 77, 47) in light
 ```
 
-Read it again when the theme changes. For a `theme-color`, or a picture made in the build,
-`@fireproofed/design/theme.json` has the values of both themes without the `#`, such as `theme.dark.roles.bg`.
+For `<meta name="theme-color">` or build-time images, read `@fireproofed/design/theme.json` (hex values without `#`,
+such as `theme.dark.roles.bg`).
