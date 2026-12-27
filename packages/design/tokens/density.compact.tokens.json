@@ -280,27 +280,11 @@
         "unit": "rem"
       }
     },
-    "mast": {
-      "$type": "dimension",
-      "$value": {
-        "value": 3,
-        "unit": "rem"
-      }
-    },
     "rail": {
       "$type": "dimension",
       "$value": {
         "value": 16,
         "unit": "rem"
-      }
-    }
-  },
-  "line": {
-    "brand": {
-      "$type": "dimension",
-      "$value": {
-        "value": 4,
-        "unit": "px"
       }
     }
   },

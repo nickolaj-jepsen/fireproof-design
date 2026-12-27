@@ -3,6 +3,18 @@
 What changed for the people who use it. Until 1.0, a renamed token or class, or different markup, comes with a new minor
 version, and the entry says what to change.
 
+## Unreleased
+
+- **The masthead has a new look.** The name is in the serif, and the hairline runs from it to the links. When the page
+  scrolls, the hairline goes under the words, and 40px of the masthead stays where it was 80px. On a phone, 3 links or
+  more have a row of their own, which stays without the name.
+- **The bar before the name is gone.** In HTML, take `<span class="fp-masthead-mark"></span>` out. In Astro, take
+  `logo={false}` out. The token `--fp-brand` is gone too.
+- `--fp-mast` is 2.5rem in both densities, and 3rem on a touch screen. It was 5rem, and 3rem in compact. It is the part
+  that stays, so at the top of a page the masthead is taller than that.
+- **A link to another page of the site fades to it**, and the mark in the masthead moves to the new link. To turn it off,
+  put `@view-transition { navigation: none; }` in the CSS of the site.
+
 ## 0.0.1, 2026-12-27
 
 The first version.

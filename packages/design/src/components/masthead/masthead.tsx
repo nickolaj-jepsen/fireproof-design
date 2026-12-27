@@ -7,7 +7,7 @@ export interface MastheadProps extends ComponentProps<"header"> {
   name: ReactNode;
   /** The front page. */
   href?: string;
-  /** Goes before the name, in place of the bar. */
+  /** Goes before the name. */
   logo?: ReactNode;
   /** What a screen reader calls the links. */
   navLabel?: string;
@@ -50,7 +50,7 @@ export function Masthead({
         {skip}
       </a>
       <A className={styles.brand} href={href}>
-        {logo ?? <span className={styles.mark} />}
+        {logo}
         {name}
       </A>
       {children && (

@@ -1,34 +1,33 @@
-/* The ground goes from side to side, so nothing shows beside the bar when the page scrolls under it. What is on
-   it, and its hairline, keep to the edges of the page. */
+/* At the top of the page its hairline runs between the words. On the way to the top of the window the words rise past
+   it, until it lies under them from side to side. The space above the words then scrolls away, and one row stays. */
 .root {
   --_side: max(var(--fp-gutter), (100% - var(--fp-wide)) / 2);
-  --_pad: max(0px, 0.5rem - (var(--fp-control) - var(--fp-line-label)) / 2);
+  --_air: var(--fp-space-5);
+  /* Between the words and the hairline. */
+  --_gap: var(--fp-space-5);
+  /* What goes out of the window before the rest stays. */
+  --_away: var(--_air);
+  /* In a property, or the minifier of Vite puts it in `animation`, where no browser takes it. */
+  --_scroll: scroll();
 
   container-type: inline-size;
   position: sticky;
   z-index: var(--fp-layer-bar);
-  inset-block-start: 0;
+  inset-block-start: calc(-1 * var(--_away));
   display: flex;
   flex-wrap: wrap;
-  align-content: stretch;
   align-items: center;
   justify-content: space-between;
-  column-gap: var(--fp-space-5);
+  column-gap: var(--_gap);
   /* On a phone the end stands before the links. The Tab key goes the way it looks. */
   reading-flow: flex-visual;
-  min-height: var(--fp-mast);
-  /* At least 8px between the words and the edges, also when the links have a row of their own. */
-  padding: var(--_pad) var(--_side);
+  padding: var(--_air) var(--_side) 0;
+  /* The ground goes from side to side, so nothing shows beside the bar when the page scrolls under it. */
   background: var(--fp-bg);
   font-family: var(--fp-mono);
   font-size: var(--fp-size-label);
   font-variant-ligatures: none;
   line-height: var(--fp-line-label);
-
-  /* A frame needs some air above it. Words have it of their own. */
-  &:has(> .end :is([class~="fp-segmented"], [class~="fp-input"], [class~="fp-select"])) {
-    padding-block-start: max(var(--fp-space-1), var(--_pad));
-  }
 
   /* On half a pixel, Firefox would show a row of the page above it. */
   &::before {
@@ -39,17 +38,66 @@
     height: 1px;
     background: var(--fp-bg);
   }
+  /* As tall as the masthead, so that it finds the middle of the first row however many there are. */
   &::after {
     content: "";
     position: absolute;
-    inset-block-end: 0;
+    z-index: -1;
+    inset-block: 0;
     inset-inline: var(--_side);
     border-block-end: var(--fp-hair) solid var(--fp-rule-control);
+    transform: translateY(calc(-100% + var(--_air) + var(--fp-mast) / 2));
+    pointer-events: none;
+    /* Firefox needs a duration, although the scrolling sets the time. */
+    animation: 1s linear both global(fp-masthead-rule);
+    animation-timeline: var(--_scroll);
+    animation-range: 0 var(--_away);
+
+    @media (prefers-reduced-motion: reduce) {
+      animation-timing-function: step-end;
+    }
+  }
+  /* Where it can't follow the page, it is under the words from the start. */
+  @supports not (animation-timeline: scroll()) {
+    &:not([data-position="static"])::after {
+      transform: none;
+    }
+  }
+  /* In the main part it is an example of one. */
+  main &::after {
+    animation: none;
   }
 
+  @media (max-width: 43rem) {
+    --_air: var(--fp-space-3);
+    --_gap: var(--fp-space-4);
+
+    /* The links have a row of their own, and it is the one that stays. */
+    &:has(> .nav + .end, > .nav > :nth-child(3)) {
+      --_away: calc(var(--_air) + var(--fp-mast));
+
+      /* What has the focus is in view, also in the row that went. */
+      &:has(> .skip:focus, > .brand:focus-visible, > .end :focus-visible) {
+        --_away: var(--_air);
+      }
+    }
+  }
+
+  /* Under it is an app as tall as what is left of the window, so it has no space to give away. */
+  @media screen and (min-width: 40rem) {
+    html:has([data-fill]) & {
+      --_air: 0px;
+
+      &::after {
+        transform: none;
+        animation: none;
+      }
+    }
+  }
   /* Above panels it is a bar of its own. Its words stand on the edge of the words in the panels. */
   [data-surface="panels"] & {
     --_side: calc(var(--fp-space-2) + var(--fp-space-4));
+    --_air: 0px;
 
     &::after {
       content: none;
@@ -66,10 +114,66 @@
 
   &[data-position="static"] {
     position: relative;
+    inset-block-start: auto;
+
+    &::after {
+      animation: none;
+    }
   }
-  /* On a phone held sideways it would take a fifth of the screen. */
+  /* On a phone held sideways it would take a tenth of the screen. */
   @media (max-height: 30rem) {
     position: relative;
+    inset-block-start: auto;
+
+    &::after {
+      animation: none;
+    }
+  }
+}
+
+@keyframes :global(fp-masthead-rule) {
+  to {
+    transform: none;
+  }
+}
+
+/* From one page to the next the mark goes to its new link, and the rest of the page fades. Two of a name on one page
+   would stop that, so an example in the main part has none. */
+.root:not(main *) {
+  view-transition-name: fp-masthead;
+
+  & .nav a[aria-current]:not([aria-current="false"])::after {
+    view-transition-name: fp-masthead-mark;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition {
+    navigation: auto;
+  }
+}
+::view-transition-group(fp-masthead),
+::view-transition-group(fp-masthead-mark) {
+  animation-duration: calc(2 * var(--fp-fade));
+}
+::view-transition-old(*),
+::view-transition-new(*) {
+  animation-duration: var(--fp-fade);
+}
+
+/* Each hides the hairline behind its words, and only there: under them it shows when it gets to the bottom. */
+.brand,
+.nav,
+.end {
+  position: relative;
+  isolation: isolate;
+
+  &::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset-block: calc(50% - var(--fp-line-label) / 2);
+    inset-inline: calc(-1 * var(--_gap)) 0;
+    background: var(--fp-bg);
   }
 }
 
@@ -78,7 +182,7 @@
   reading-order: -1;
   position: absolute;
   z-index: 1;
-  inset-block-start: calc((var(--fp-mast) - var(--fp-control)) / 2);
+  inset-block-start: calc(var(--_air) + (var(--fp-mast) - var(--fp-control)) / 2);
   inset-inline-start: var(--_side);
   padding: calc((var(--fp-control) - var(--fp-line-label)) / 2) var(--fp-space-3);
   border-radius: var(--fp-radius-control);
@@ -93,32 +197,37 @@
 .brand {
   display: inline-flex;
   align-items: center;
-  gap: var(--fp-space-2);
-  padding-block: calc((var(--fp-control) - var(--fp-line-label)) / 2);
+  gap: var(--fp-space-3);
+  min-height: var(--fp-mast);
   color: var(--fp-text-strong);
-  font-weight: var(--fp-weight-name);
-}
-/* A border, which forced colors keep. */
-.mark {
-  flex: none;
-  height: 1.25rem;
-  border-inline-start: var(--fp-brand) solid var(--fp-accent);
+  font-family: var(--fp-serif);
+  font-size: var(--fp-size-h3);
+  font-weight: var(--fp-weight-strong);
+  line-height: var(--fp-line-h3);
+
+  &::before {
+    inset-inline: 0 calc(-1 * var(--_gap));
+  }
+  &:focus-visible {
+    outline-offset: calc(-1 * var(--fp-mark));
+  }
 }
 
 .nav {
   display: flex;
   flex-wrap: wrap;
-  align-self: stretch;
-  align-items: stretch;
-  margin-block: calc(-1 * var(--_pad));
   /* Tighter only on the narrowest phones, where five short links then still make one row. */
   column-gap: clamp(var(--fp-space-2), 22cqi - 3.5rem, var(--fp-space-5));
+
+  &:has(+ .end)::before {
+    inset-inline-end: calc(-1 * var(--_gap));
+  }
 
   & a {
     position: relative;
     display: inline-flex;
     align-items: center;
-    padding-block: calc((var(--fp-control) - var(--fp-line-label)) / 2);
+    min-height: var(--fp-mast);
     color: var(--fp-text-soft);
     text-decoration-line: none;
     white-space: nowrap;
@@ -130,14 +239,15 @@
     &:focus-visible {
       outline-offset: calc(-1 * var(--fp-mark));
     }
-    /* The active mark sits flush on the masthead hairline, matching the tab bar grammar. */
+    /* Bold mono is as wide as regular, so the other links stay where they are. The mark ends up on the hairline, as in
+       tabs. */
     &[aria-current]:not([aria-current="false"]) {
       color: var(--fp-text-strong);
+      font-weight: var(--fp-weight-name);
 
       &::after {
         content: "";
         position: absolute;
-        z-index: 1;
         inset-inline: 0;
         inset-block-end: 0;
         height: var(--fp-mark);
@@ -160,7 +270,13 @@
     &:has(+ .end) {
       flex-basis: 100%;
       order: 1;
-      margin-block-start: 0;
+    }
+  }
+  /* On a phone the links stay without the name, so they have to be in a row of their own. */
+  @media (max-width: 43rem) {
+    &:is(:has(+ .end), :has(> :nth-child(3))) {
+      flex-basis: 100%;
+      order: 1;
     }
   }
 }
@@ -169,6 +285,7 @@
   display: flex;
   align-items: center;
   gap: var(--fp-space-1);
+  min-height: var(--fp-mast);
 
   /* The drawing of an icon button ends where the hairline does. */
   &:has(> [data-variant="icon"]:last-child) {

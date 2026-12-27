@@ -8,8 +8,7 @@ export default contract({
   element: "header",
   parts: {
     skip: "The first thing in it: an `a` to the main content, `#main`. It shows when the keyboard gets to it.",
-    brand: "The name of the site, as a link to its front page.",
-    mark: "The bar before the name. A site with a logo has the logo there instead.",
+    brand: "The name of the site, as a link to its front page. A logo goes before the name in it.",
     nav: "Links to the main parts, each an `a` without a class. A `nav` with `aria-label`. Up to 5 fit on a phone.",
     end: "One tool for the whole site, such as a search field or an icon button.",
   },

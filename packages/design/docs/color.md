@@ -23,9 +23,8 @@ pictures and charts.
 
 ## The accent
 
-It marks 2 things: what is chosen or current, and the one main action. The only other place is the bar before the name of
-the site. Links are text-colored with a gray
-underline, and the focus ring is black or white, so the accent keeps its meaning.
+It marks 2 things: what is chosen or current, and the one main action. Links are text-colored with a gray underline,
+and the focus ring is black or white, so the accent keeps its meaning.
 
 - **Lines and words** use `accent-ink`. In light it's a darker shade, because the original is too pale on paper.
 - **Fills** use `accent` with `text-on-accent`, the same in both themes, with `accent-hover` under the pointer and `accent-active` while pressed.

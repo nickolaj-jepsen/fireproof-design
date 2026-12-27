@@ -299,10 +299,10 @@
     "mast": {
       "$type": "dimension",
       "$value": {
-        "value": 5,
+        "value": 2.5,
         "unit": "rem"
       },
-      "$description": "The masthead, which stays at the top."
+      "$description": "The part of the masthead that stays at the top."
     },
     "icon": {
       "$type": "dimension",
@@ -379,14 +379,6 @@
         "unit": "px"
       },
       "$description": "What is chosen, the focus ring, the edge of a notice."
-    },
-    "brand": {
-      "$type": "dimension",
-      "$value": {
-        "value": 5,
-        "unit": "px"
-      },
-      "$description": "The bar before the name of the site in the masthead."
     },
     "reach": {
       "$type": "dimension",

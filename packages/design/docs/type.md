@@ -47,7 +47,7 @@ sentence.
 
 The fonts use `font-display: optional`: when one is late, the visit goes on in the fallback, and the text doesn't change
 shape while someone reads it. Preload the 3 files that the first screen needs: the serif, the mono, and the bold mono for
-the name in the masthead:
+the link in the masthead to where the reader is:
 
 ```html
 <link

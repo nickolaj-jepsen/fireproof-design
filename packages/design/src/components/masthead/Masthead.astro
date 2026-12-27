@@ -4,16 +4,14 @@
  * reader is in.
  */
 import type { HTMLAttributes } from "astro/types";
-import { type Text, classes, need, or, part } from "../../astro.ts";
+import { type Text, classes, need, part } from "../../astro.ts";
 import { unless } from "../../attributes.ts";
 import "./masthead.module.css";
 
-/** In the slot `logo`: what goes before the name, in place of the bar. */
+/** In the slot `logo`: what goes before the name. */
 export interface Props extends HTMLAttributes<"header"> {
   /** The name of the site. Or the slot `name`. */
   name?: Text;
-  /** `false` leaves out the bar before the name. */
-  logo?: false | undefined;
   /** The front page. */
   href?: string | undefined;
   /** What a screen reader calls the links. */
@@ -30,7 +28,6 @@ export interface Props extends HTMLAttributes<"header"> {
 
 const {
   name,
-  logo,
   href = "/",
   navLabel = "Site",
   skip = "Skip to content",
@@ -50,11 +47,9 @@ need(slots, "Masthead", "name", name);
     {skip}
   </a>
   <a class="fp-masthead-brand" href={href}>
-    {logo !== false &&
-      or(
-        part(slots, "logo", undefined, (html) => <Fragment set:html={html} />),
-        () => <span class="fp-masthead-mark"></span>,
-      )}
+    {part(slots, "logo", undefined, (html) => (
+      <Fragment set:html={html} />
+    ))}
     {part(slots, "name", name, (html) => (
       <Fragment set:html={html} />
     ))}

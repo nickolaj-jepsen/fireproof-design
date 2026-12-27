@@ -7,6 +7,7 @@ import { join } from "node:path";
 import type { Browser, Page } from "playwright-core";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
+import { build } from "vite";
 import { afterAll, beforeAll, describe, expect, test } from "vitest";
 import { CHROMIUM } from "../scripts/chromium.ts";
 import type { Example } from "../src/contract.ts";
@@ -1286,6 +1287,100 @@ ${await example("gallery", "Photos in 2 sets")}`;
     });
     await page.locator(".fp-masthead a").last().focus();
     expect(await page.evaluate(() => scrollY)).toBeLessThan(40);
+  });
+
+  /** How far the hairline of the masthead is above where it ends up. */
+  const lineAbove = (page: Page) =>
+    page.locator(".fp-masthead").evaluate((e) => {
+      const { transform } = getComputedStyle(e, "::after");
+      return Math.abs(Math.round(new DOMMatrix(transform === "none" ? "" : transform).f));
+    });
+
+  test("the hairline of the masthead goes under the words when the page scrolls", async () => {
+    const bar = await example("masthead", "Name and links");
+    const page = await open(`${bar}<main style="height:5000px"></main>`);
+    const [atRest] = await boxes(page, ".fp-masthead");
+    expect(atRest!.bottom).toBe(64);
+    expect(await lineAbove(page)).toBe(20);
+    await page.evaluate(() => scrollTo(0, 24));
+    await expect.poll(() => lineAbove(page)).toBe(0);
+    await page.evaluate(() => scrollTo(0, 1500));
+    const [stays] = await boxes(page, ".fp-masthead");
+    expect(stays!.bottom).toBe(40);
+    // On a page that doesn't scroll it is between the words, and so it is in one that scrolls away.
+    expect(await lineAbove(await open(bar))).toBe(20);
+    const away = bar.replace('class="fp-masthead"', '$& data-position="static"');
+    const gone = await open(`${away}<main style="height:5000px"></main>`);
+    await gone.evaluate(() => scrollTo(0, 1500));
+    expect(await lineAbove(gone)).toBe(20);
+    expect((await boxes(gone, ".fp-masthead"))[0]!.bottom).toBeLessThan(0);
+  });
+
+  test("the hairline of the masthead still moves when Vite has minified it", async () => {
+    const result = await build({
+      root: join(import.meta.dirname, ".."),
+      configFile: false,
+      logLevel: "error",
+      // As Astro builds. For older browsers it leaves the timeline alone.
+      build: { write: false, target: "esnext", rolldownOptions: { input: "dist/css/all.css" } },
+    });
+    const files = [result].flat().flatMap((r) => ("output" in r ? r.output : []));
+    const css = files.find((f) => f.fileName.endsWith(".css"));
+    if (css?.type !== "asset") throw new Error("Vite gave no stylesheet");
+    const page = await open(
+      `${await example("masthead", "Name and links")}<main style="height:5000px"></main>`,
+      { files: { "/css/all.css": String(css.source) } },
+    );
+    expect(await lineAbove(page)).toBe(20);
+    await page.evaluate(() => scrollTo(0, 24));
+    await expect.poll(() => lineAbove(page)).toBe(0);
+  });
+
+  test("on a phone the links stay, and the name comes back for the focus", async () => {
+    for (const name of ["5 links", "Icons at the end"]) {
+      const page = await open(
+        `${await example("masthead", name)}<main style="height:5000px"></main>`,
+      );
+      await page.setViewportSize({ width: 390, height: 800 });
+      await page.evaluate(() => scrollTo(0, 1500));
+      const top = async (part: string) =>
+        Math.round((await boxes(page, `.fp-masthead-${part}`))[0]!.top);
+      expect(await top("nav")).toBe(0);
+      expect(await top("brand")).toBe(-40);
+      await page.keyboard.press("Tab");
+      await page.keyboard.press("Tab");
+      expect(await page.evaluate(() => document.activeElement!.className)).toBe(
+        "fp-masthead-brand",
+      );
+      expect(await top("brand")).toBe(0);
+      expect(await page.evaluate(() => scrollY)).toBe(1500);
+    }
+    // With 2 there is only one row, so all of it stays.
+    const page = await open(
+      `${await example("masthead", "Name and links")}<main style="height:5000px"></main>`,
+    );
+    await page.setViewportSize({ width: 390, height: 800 });
+    await page.evaluate(() => scrollTo(0, 1500));
+    expect((await boxes(page, ".fp-masthead-brand"))[0]!.top).toBe(0);
+  });
+
+  test("the mark in the masthead goes from page to page", async () => {
+    const bar = (await example("masthead", "Name and links")).replace("#parts", "/parts");
+    const head = `<script>addEventListener("pagereveal", (e) => { window.moved = !!e.viewTransition; e.viewTransition?.ready.then(() => { window.groups = document.getAnimations().map((a) => a.effect.pseudoElement).filter((p) => p?.includes("group")); }, () => {}); });</script>`;
+    // The example in the main part has the same names, and would stop it.
+    const page = await open(`${bar}<main>${bar}</main>`, { head });
+    if (!(await page.evaluate(() => "CSSViewTransitionRule" in window))) return;
+    const go = async () => {
+      await page.getByRole("link", { name: "Parts" }).first().click();
+      await page.waitForURL("**/parts");
+    };
+    await go();
+    const groups = () => page.evaluate(() => (window as unknown as { groups?: string[] }).groups);
+    await expect.poll(groups).toContain("::view-transition-group(fp-masthead-mark)");
+    await page.goto("https://fp.test/");
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await go();
+    expect(await page.evaluate(() => (window as unknown as { moved: boolean }).moved)).toBe(false);
   });
 
   test("facts take a line of their own in a row, and don't shrink to nothing", async () => {

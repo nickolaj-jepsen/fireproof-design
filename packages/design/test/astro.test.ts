@@ -109,8 +109,6 @@ describe.skipIf(only)("what the parity with React does not show", () => {
     expect(await of("command/Command", { command: "ls" }, { copy: "" })).toContain(
       'class="fp-copy"',
     );
-    expect(await of("masthead/Masthead", { name: "F" }, { logo: "" })).toContain("masthead-mark");
-    expect(await of("masthead/Masthead", { name: "F", logo: false })).not.toContain("mark");
     // MDX passes an empty one when there are 2 others.
     const plate = { src: "/a.webp", alt: "A", width: 1, height: 1 };
     expect(await of("plate/Plate", plate, { default: "", caption: "A" })).toContain("<img");

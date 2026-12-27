@@ -6,7 +6,7 @@ import { Masthead } from "./masthead.tsx";
 export default examples([
   {
     name: "Name and links",
-    about: "With a few links it stays on one line on a phone too.",
+    about: "With 2 links it stays on one line on a phone too.",
     react: (
       <Masthead name="fireproof">
         <a href="#wallpapers" aria-current="page">
@@ -17,7 +17,7 @@ export default examples([
     ),
     html: `<header class="fp-masthead">
   <a class="fp-masthead-skip" href="#main">Skip to content</a>
-  <a class="fp-masthead-brand" href="/"><span class="fp-masthead-mark"></span>fireproof</a>
+  <a class="fp-masthead-brand" href="/">fireproof</a>
   <nav class="fp-masthead-nav" aria-label="Site">
     <a href="#wallpapers" aria-current="page">Wallpapers</a>
     <a href="#parts">Parts</a>
@@ -27,7 +27,7 @@ export default examples([
   {
     name: "5 links",
     about:
-      "The most that fit. On a phone they get a row of their own. `aria-current` is `true` when the reader is on a page further down in that part.",
+      "The most that fit. On a phone they get a row of their own, which stays when the name scrolls away. `aria-current` is `true` when the reader is on a page further down in that part.",
     react: (
       <Masthead name="fireproof">
         <a href="#walls">Walls</a>
@@ -41,7 +41,7 @@ export default examples([
     ),
     html: `<header class="fp-masthead">
   <a class="fp-masthead-skip" href="#main">Skip to content</a>
-  <a class="fp-masthead-brand" href="/"><span class="fp-masthead-mark"></span>fireproof</a>
+  <a class="fp-masthead-brand" href="/">fireproof</a>
   <nav class="fp-masthead-nav" aria-label="Site">
     <a href="#walls">Walls</a>
     <a href="#parts" aria-current="true">Parts</a>
@@ -76,7 +76,7 @@ export default examples([
     ),
     html: `<header class="fp-masthead">
   <a class="fp-masthead-skip" href="#main">Skip to content</a>
-  <a class="fp-masthead-brand" href="/"><span class="fp-masthead-mark"></span>fireproof</a>
+  <a class="fp-masthead-brand" href="/">fireproof</a>
   <nav class="fp-masthead-nav" aria-label="Site">
     <a href="#wallpapers">Wallpapers</a>
     <a href="#parts" aria-current="page">Parts</a>
