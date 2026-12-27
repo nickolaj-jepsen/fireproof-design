@@ -5,6 +5,8 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import type { Browser, Page } from "playwright-core";
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
 import { afterAll, beforeAll, describe, expect, test } from "vitest";
 import { CHROMIUM } from "../scripts/chromium.ts";
 import type { Example } from "../src/contract.ts";
@@ -506,7 +508,9 @@ ${await example("popover", "Something to copy")}<button>Next</button><p style="m
                   box.right <= clientWidth &&
                   box.top >= 4 &&
                   box.bottom <= clientHeight - 4;
-                const beside = box.top >= by.bottom || box.bottom <= by.top;
+                const beside = [box.top - by.bottom, by.top - box.bottom].some(
+                  (gap) => gap >= 0 && gap <= 8,
+                );
                 return inside && beside ? [] : [`${popover.id} ${JSON.stringify(box)}`];
               },
             );
@@ -1222,6 +1226,68 @@ ${await example("gallery", "Photos in 2 sets")}`;
     expect(frame!.right - label!.right).toBe(16);
   });
 
+  test("a word too long for its line breaks after a sign, and is copied as it was", async () => {
+    const command = "npx skills add 'nickolaj-jepsen/agents#dist@grill-me'";
+    const { Command } = await import("../src/components/command/command.tsx");
+    const html = renderToStaticMarkup(createElement(Command, { command }));
+    const page = await open(`<div id="place">${html}</div>`);
+    const linesAt = (width: number) =>
+      page.locator(".fp-command-text").evaluate((code, rem) => {
+        document.getElementById("place")!.style.width = `${rem}rem`;
+        const found: string[] = [];
+        let last = -1;
+        const walk = document.createTreeWalker(code, NodeFilter.SHOW_TEXT);
+        for (let node = walk.nextNode(); node; node = walk.nextNode())
+          for (let i = 0; i < node.textContent!.length; i++) {
+            const range = document.createRange();
+            range.setStart(node, i);
+            range.setEnd(node, i + 1);
+            const { top } = range.getBoundingClientRect();
+            const letter = node.textContent![i]!;
+            if (top > last + 4) found.push(letter);
+            else found.push(found.pop()! + letter);
+            last = Math.max(last, top);
+          }
+        return found.map((line) => line.trim());
+      }, width);
+    for (let width = 15; width <= 30; width++) {
+      const lines = await linesAt(width);
+      expect(lines.length).toBeGreaterThan(1);
+      for (const line of lines.slice(0, -1))
+        expect(line, `${width}rem`).toMatch(/(add|skills|[-/@#])$/);
+    }
+    await page.getByRole("button").click();
+    await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toBe(command);
+  });
+
+  test("a long name in a narrow list row keeps clear of what ends the row", async () => {
+    const page = await open(
+      `<div style="width:14rem"><ul role="list" class="fp-list"><li class="fp-list-row"><a class="fp-list-name" href="#a">manifest-reference-of-the-parts.md</a><span class="fp-list-end">GitHub</span></li></ul></div>`,
+    );
+    const [name] = await boxes(page, ".fp-list-name");
+    const [end] = await boxes(page, ".fp-list-end");
+    expect(end!.left - name!.right).toBeGreaterThanOrEqual(12);
+  });
+
+  test("the focus on a link in the masthead leaves the page where it is", async () => {
+    const page = await open(
+      `${await example("masthead", "Name and links")}<main style="height:5000px"></main>`,
+    );
+    await page.evaluate(() => scrollTo(0, 1500));
+    for (const link of await page.locator(".fp-masthead a").all()) {
+      await link.focus();
+      expect(await page.evaluate(() => scrollY)).toBe(1500);
+    }
+    // One that doesn't stay has to come back into view.
+    await page.setViewportSize({ width: 1200, height: 400 });
+    await page.getByRole("main").evaluate((main) => {
+      (document.activeElement as HTMLElement).blur();
+      main.scrollIntoView({ block: "end" });
+    });
+    await page.locator(".fp-masthead a").last().focus();
+    expect(await page.evaluate(() => scrollY)).toBeLessThan(40);
+  });
+
   test("facts take a line of their own in a row, and don't shrink to nothing", async () => {
     const facts = await example("facts", "A few values, and short labels");
     const page = await open(
@@ -1292,6 +1358,25 @@ ${["one", "two", "three"].map((id) => `<li><a class="fp-contents-link" href="#${
     await expect.poll(marked).toEqual(["two"]);
     await page.getByRole("link", { name: "three" }).click();
     await expect.poll(marked).toEqual(["three"]);
+  });
+
+  test("a rail that followed the reader is back at its start when the page is", async () => {
+    const ids = Array.from({ length: 30 }, (_, i) => `part-${i}`);
+    const page = await open(
+      `<div id="rail" style="position:fixed;height:300px;overflow:auto"><p style="height:400px">Above the list</p><nav class="fp-contents" aria-label="On this page" data-fp-contents><ul role="list">
+${ids.map((id) => `<li><a class="fp-contents-link" href="#${id}">${id}</a></li>`).join("")}
+</ul></nav></div><main style="margin-left:20rem">${ids.map((id) => `<h2 id="${id}">${id}</h2><div style="height:30vh"></div>`).join("")}</main>`,
+    );
+    const at = () => page.evaluate(() => document.getElementById("rail")!.scrollTop);
+    // Moving the rail by hand before the page has moved is left alone.
+    await page.evaluate(() => (document.getElementById("rail")!.scrollTop = 40));
+    await page.evaluate(() => dispatchEvent(new Event("resize")));
+    await page.waitForTimeout(100);
+    expect(await at()).toBe(40);
+    await page.evaluate(() => scrollTo(0, document.body.scrollHeight));
+    await expect.poll(at).toBeGreaterThan(100);
+    await page.evaluate(() => scrollTo(0, 0));
+    await expect.poll(at).toBe(0);
   });
 
   test("the scripts share one MutationObserver, and tabs clone rich titles safely", async () => {
