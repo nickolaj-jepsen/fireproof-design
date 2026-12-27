@@ -558,6 +558,28 @@ ${await example("popover", "Something to copy")}<button>Next</button><p style="m
       expect(await page.evaluate(() => document.activeElement?.ariaLabel)).toBe("Themes");
     });
 
+    test("knows which of 2 buttons opened it", async () => {
+      const page = await open(`<button popovertarget="sizes">First</button>
+<button popovertarget="sizes">Second</button>
+<div class="fp-popover" id="sizes" popover="auto" role="group" aria-label="Sizes"><a href="#4k">4K</a></div>
+<p style="margin-top:30rem">Words</p>`);
+      const popover = page.locator(".fp-popover");
+      const focus = () => page.evaluate(() => document.activeElement?.textContent);
+      for (const hidden of [false, true]) {
+        await page.getByText("First").evaluate((e, on) => e.toggleAttribute("hidden", on), hidden);
+        await page.getByText("Second").click();
+        await page.getByText("Words").click();
+        await expect.poll(focus).toBe("Second");
+        await page.keyboard.press("Enter");
+        await page.keyboard.press("Tab");
+        expect(await focus()).toBe("4K");
+        await page.keyboard.press("Shift+Tab");
+        expect(await focus()).toBe("Second");
+        expect(await popover.isVisible()).toBe(true);
+        await page.keyboard.press("Escape");
+      }
+    });
+
     test("reads the same and works the same in a row, a cell, an item and a tile that is a link", async () => {
       const html = (await example("popover", "Something to copy"))
         .replaceAll("ember-install", "ID")

@@ -17,12 +17,30 @@ function run(command: string | null, target: HTMLElement, value: string | undefi
   }
 }
 
-/** The button that opens a menu or a popover. */
+/** The button that was used last for each menu and popover. */
+const used = new WeakMap<Element, Element>();
+
+/** A page can have 2 buttons for one popover, such as one for wide windows and one for phones. */
+function rememberOpener(): void {
+  document.addEventListener(
+    "click",
+    (event) => {
+      const button = (event.target as Element).closest("[popovertarget], [commandfor]");
+      const id = button?.getAttribute("popovertarget") ?? button?.getAttribute("commandfor");
+      const popover = id && document.getElementById(id);
+      if (button && popover) used.set(popover, button);
+    },
+    true,
+  );
+}
+
+/** The button that opened a menu or a popover, or the first one that can. */
 function openerOf(popover: Element): HTMLElement | undefined {
   const id = CSS.escape(popover.id);
-  return [
+  const buttons = [
     ...document.querySelectorAll<HTMLElement>(`[popovertarget="${id}"], [commandfor="${id}"]`),
-  ].find((button) => !popover.contains(button));
+  ].filter((button) => !popover.contains(button));
+  return buttons.find((button) => button === used.get(popover)) ?? buttons[0];
 }
 
 /**
@@ -148,6 +166,7 @@ function closeStray(): void {
 export function commands(): void {
   closeChosen();
   forget();
+  rememberOpener();
   closeBehind();
   returnFocus();
   closeStray();
