@@ -6,7 +6,8 @@ faster than typing. To search what isn't on the page, use an [input](../input/) 
 - **Put it right above what it searches**, on the same edge, or in the head of its [section](../section/). How many there
   are in all stands in that head.
 - **It finds every word, in any order**, and doesn't care about case or accents: "fjord fog" finds "Fog on the fjord". It
-  searches the text of each item and the `alt` of its pictures. Add words with `data-fp-filter-words`.
+  searches the text of each item and the `alt` of its pictures, but not what is in a menu, a popover or a dialog. Add
+  words with `data-fp-filter-words`.
 - **When nothing matches it repeats the search and offers a way out:** "No wallpapers match “fjrod”. Clear the search."
   The message stands where the list was.
 - **Keep the search in the address** with `url`, or `data-fp-filter-url`, when people would share the result or go back

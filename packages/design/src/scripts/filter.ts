@@ -27,20 +27,20 @@ function itemsOf(list: HTMLElement): HTMLElement[] {
   return [...list.children] as HTMLElement[];
 }
 
-/** The text of an item, without the code that a component in it brought along. */
-function textOf(item: HTMLElement): string {
-  let text = item.textContent;
-  for (const { textContent } of item.querySelectorAll("script, style"))
-    if (textContent) text = text.replace(textContent, () => "");
-  return text;
+/** In an item, but not to be read there: code, and what opens over the page, such as a menu. */
+const ELSEWHERE = "script, style, dialog, [popover]";
+
+/** The text in an item, and the `alt` of its pictures. */
+function textOf(node: Node): string {
+  if (node instanceof Text) return node.data;
+  if (node instanceof HTMLImageElement) return ` ${node.alt} `;
+  return [...node.childNodes]
+    .map((n) => (n instanceof Element && n.matches(ELSEWHERE) ? "" : textOf(n)))
+    .join("");
 }
 
 const wordsOf = (item: HTMLElement): string =>
-  [
-    textOf(item),
-    item.dataset.fpFilterWords,
-    ...[...item.querySelectorAll("img")].map((img) => img.alt),
-  ].join(" ");
+  `${textOf(item)} ${item.dataset.fpFilterWords ?? ""}`;
 
 /** What this hid. What the page hides itself stays hidden. */
 const ours = new WeakSet<Element>();

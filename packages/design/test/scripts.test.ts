@@ -68,6 +68,31 @@ describe.skipIf(!CHROMIUM)("in a browser", () => {
       expect(await shown(page)).toEqual([]);
     });
 
+    test("does not search what a row opens over the page", async () => {
+      const row = (name: string, panel: string) =>
+        `<li class="fp-list-row"><span class="fp-list-name">${name}</span>${panel}</li>`;
+      const menu = await example("menu", "Actions for one thing");
+      const rows = [
+        row("Bag comb", menu),
+        // The words of a panel are also in the name, and one can have another in it.
+        row("Book shelf", `<div popover>ok<img alt="Oak"><dialog>shelf</dialog></div>`),
+      ].join("");
+      const list = `<ul role="list" class="fp-list" id="parts">${rows}</ul>`;
+      const field = `<input type="search" aria-label="Search" data-fp-filter="parts">`;
+      const found = async (page: Page, search: string) => {
+        await page.getByRole("searchbox").fill(search);
+        return shown(page);
+      };
+      const page = await open(field + list);
+      for (const word of ["rename", "delete", "oak"]) expect(await found(page, word)).toEqual([]);
+      expect(await found(page, "actions")).toEqual(["Bag comb"]);
+      for (const word of ["book", "shelf"]) expect(await found(page, word)).toEqual(["Book shelf"]);
+      // A list that stands in one itself is searched as any other.
+      const inside = await open(`<dialog open>${field}${list}</dialog>`);
+      expect(await found(inside, "delete")).toEqual([]);
+      expect(await found(inside, "comb")).toEqual(["Bag comb"]);
+    });
+
     test("repeats a search without a match, and offers a way out", async () => {
       const page = await open(await example("filter", "Above a list"));
       await page.getByRole("searchbox").fill("fjrod");
