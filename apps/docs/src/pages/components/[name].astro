@@ -1,6 +1,7 @@
 ---
 import allCss from "@fireproofed/design/css/all.css?url";
 import {
+  Details,
   Fact,
   Facts,
   Intro,
@@ -86,6 +87,23 @@ const looks = [
 <Site title={component.title} description={component.summary} section="components">
   <link slot="head" rel="stylesheet" href={allCss} />
   <Page rail="start">
+    <PageRail as="div">
+      <Details summary="All components">
+        <Nav aria-label="Components">
+          {groups.map((group) => (
+            <NavGroup title={group.title}>
+              {components
+                .filter((c) => c.group === group.id)
+                .map((c) => (
+                  <NavLink href={url(`/components/${c.name}/`)} current={c.name === component.name}>
+                    {c.title}
+                  </NavLink>
+                ))}
+            </NavGroup>
+          ))}
+        </Nav>
+      </Details>
+    </PageRail>
     <PageMain>
       <Intro title={component.title} lead={component.summary} />
 
@@ -216,21 +234,6 @@ const looks = [
         </p>
       </Section>
     </PageMain>
-    <PageRail as="div">
-      <Nav aria-label="Components">
-        {groups.map((group) => (
-          <NavGroup title={group.title}>
-            {components
-              .filter((c) => c.group === group.id)
-              .map((c) => (
-                <NavLink href={url(`/components/${c.name}/`)} current={c.name === component.name}>
-                  {c.title}
-                </NavLink>
-              ))}
-          </NavGroup>
-        ))}
-      </Nav>
-    </PageRail>
   </Page>
   <script>
     // The list is longer than the window, so it opens at the page the reader is on.

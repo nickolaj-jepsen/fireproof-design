@@ -2,6 +2,7 @@
 import MarkdownProse from "@fireproofed/design/astro/MarkdownProse.astro";
 import {
   Contents,
+  Details,
   Intro,
   Nav,
   NavGroup,
@@ -37,6 +38,21 @@ const parts = headings.filter((h) => h.depth === 2);
 
 <Site title={page.title} description={page.summary} section="guide">
   <Page rail="start">
+    <PageRail as="div">
+      <Details summary="All guides">
+        <Nav aria-label="Guide">
+          {docs.map((group) => (
+            <NavGroup title={group.group}>
+              {group.pages.map((p) => (
+                <NavLink href={url(`/${p.slug}/`)} current={p.slug === page.slug}>
+                  {p.title}
+                </NavLink>
+              ))}
+            </NavGroup>
+          ))}
+        </Nav>
+      </Details>
+    </PageRail>
     <PageMain>
       <Intro title={page.title}>{lead && <Fragment slot="lead" set:html={lead} />}</Intro>
       {parts.length > 5 && <Contents headings={parts} />}
@@ -55,18 +71,5 @@ const parts = headings.filter((h) => h.depth === 2);
         )}
       </Pager>
     </PageMain>
-    <PageRail as="div">
-      <Nav aria-label="Guide">
-        {docs.map((group) => (
-          <NavGroup title={group.group}>
-            {group.pages.map((p) => (
-              <NavLink href={url(`/${p.slug}/`)} current={p.slug === page.slug}>
-                {p.title}
-              </NavLink>
-            ))}
-          </NavGroup>
-        ))}
-      </Nav>
-    </PageRail>
   </Page>
 </Site>
