@@ -15,14 +15,14 @@ import Switch from "./Switch.astro";
 </fp-example>
 
 <fp-example name="In a page of settings">
-  <FieldGroup>
-    <Switch layout="row" name="backup" hint="Every night at 2. The last 7 are kept." checked>
+  <FieldGroup layout="row">
+    <Switch name="backup" hint="Every night at 2. The last 7 are kept." checked>
       Nightly backup
     </Switch>
-    <Switch layout="row" name="notify">
+    <Switch name="notify">
       Send a message when a task has a question
     </Switch>
-    <Input label="Keep recordings" layout="row" name="keep" value="30 days" />
+    <Input label="Keep recordings" name="keep" value="30 days" />
   </FieldGroup>
 </fp-example>
 

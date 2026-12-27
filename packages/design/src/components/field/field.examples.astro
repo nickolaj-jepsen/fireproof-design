@@ -23,18 +23,11 @@ import FieldSet from "./FieldSet.astro";
 </fp-example>
 
 <fp-example name="Label beside the control">
-  <FieldGroup>
-    <Input label="Name" layout="row" id="name" value="Bag comb" />
-    <Input
-      label="Export path"
-      hint="Relative to the project."
-      layout="row"
-      id="path"
-      value="out/stl"
-    />
+  <FieldGroup layout="row">
+    <Input label="Name" id="name" value="Bag comb" />
+    <Input label="Export path" hint="Relative to the project." id="path" value="out/stl" />
     <Segmented
       label="Format"
-      layout="row"
       name="format"
       options={[
         { value: "stl", label: "STL" },

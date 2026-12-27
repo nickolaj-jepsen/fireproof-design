@@ -24,8 +24,8 @@ legend.label {
   line-height: var(--fp-line-small);
 }
 
-/* Label beside the control, where there is room for both. */
-.root[data-layout="row"] {
+/* Label beside the control, where there is room for both. Said by the group, or by the field itself. */
+.root:is([data-layout="row"], :where(.group[data-layout="row"]) > *) {
   /* A legend that floats is an ordinary part of the grid. Otherwise it would stand above the padding of the row. */
   & > legend.label {
     float: inline-start;
@@ -65,10 +65,10 @@ legend.label {
   gap: var(--fp-space-5);
 
   /* As wide as a dialog. A longer box looks like it wants a longer answer. */
-  &:not(:has(> [data-layout="row"])) {
+  &:not([data-layout="row"], :has(> [data-layout="row"])) {
     max-width: 32rem;
   }
-  &:has(> [data-layout="row"]) {
+  &:is([data-layout="row"], :has(> [data-layout="row"])) {
     gap: 0;
 
     & > .root {

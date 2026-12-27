@@ -17,7 +17,7 @@ export interface Text {
   hint?: ReactNode;
   /** What is wrong and how to fix it. It marks the control as wrong as well. */
   error?: ReactNode;
-  /** `row` puts the label beside the control, in a `FieldGroup` with room for both. */
+  /** `row` puts the label beside the control, in a `FieldGroup` with room for both. Set it there for all of them. */
   layout?: "stack" | "row";
 }
 type NoText = { [K in keyof Text]?: undefined };

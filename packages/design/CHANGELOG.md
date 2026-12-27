@@ -26,6 +26,8 @@ version, and the entry says what to change.
 - `meta` of `Item`, `GridTile` and `Intro` takes a list of texts, and gives each its own element: `meta={["3 g", "15 min"]}`.
 - **`PageRail` is a `<div>`** unless told otherwise, so `as="div"` can go. For a rail with facts beside the `<main>`, write
   `as="aside"` next to its `aria-label`. It used to be an `<aside>`.
+- `FieldGroup` takes `layout="row"` for all that is in it, and so does `fp-field-group` with `data-layout="row"`. On each
+  field and switch it still works.
 
 ## 0.0.1, 2026-12-27
 

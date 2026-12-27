@@ -115,8 +115,8 @@
     }
   }
 
-  /* A setting on a line of its own, as tall as a field in the same group. */
-  &[data-layout="row"] {
+  /* A setting on a line of its own, as tall as a field in the same group. Said by the group, or by the switch itself. */
+  &:is([data-layout="row"], :where([class~="fp-field-group"][data-layout="row"]) > *) {
     width: auto;
     padding-block: calc(var(--fp-space-3) + (var(--fp-control) - var(--fp-line-ui)) / 2)
       calc(var(--fp-space-3) + (var(--fp-control) - var(--fp-line-ui)) / 2 - var(--fp-hair));

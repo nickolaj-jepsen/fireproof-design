@@ -16,7 +16,7 @@ export default contract({
       values: ["inline", "row"],
       default: "inline",
       about:
-        "`row` is for a page of settings: the text at the start, the switch at the end, and a hairline under it. It is as tall as a field in the same group.",
+        "`row` is for a page of settings: the text at the start, the switch at the end, and a hairline under it. It is as tall as a field in the same group. Set it on the group, and every switch in it has it.",
     },
     switch: {
       values: "boolean",

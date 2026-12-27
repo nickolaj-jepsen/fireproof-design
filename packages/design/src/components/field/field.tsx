@@ -104,18 +104,21 @@ export function FieldSet({
 }
 
 export interface FieldGroupProps extends ComponentProps<"div"> {
+  /** `row` puts the labels beside the controls, where there is room for both. For all that is in the group. */
+  layout?: "stack" | "row";
   /** How wide the labels are when they stand beside the controls. 10rem unless set. */
   labelWidth?: string;
 }
 
 /** Fields under each other. */
-export function FieldGroup({ labelWidth, className, style, ...rest }: FieldGroupProps) {
+export function FieldGroup({ layout, labelWidth, className, style, ...rest }: FieldGroupProps) {
   const width = labelWidth ? ({ "--fp-field-label": labelWidth } as CSSProperties) : undefined;
   return (
     <div
       {...rest}
       className={cx(styles.group, className)}
       style={width ? { ...width, ...style } : style}
+      data-layout={unless("stack", layout)}
     />
   );
 }

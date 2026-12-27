@@ -45,18 +45,16 @@ export default examples([
     name: "Label beside the control",
     about: "For a page of settings. In a narrow place the label goes back above.",
     react: (
-      <FieldGroup>
-        <Input label="Name" layout="row" id="name" defaultValue="Bag comb" />
+      <FieldGroup layout="row">
+        <Input label="Name" id="name" defaultValue="Bag comb" />
         <Input
           label="Export path"
           hint="Relative to the project."
-          layout="row"
           id="path"
           defaultValue="out/stl"
         />
         <Segmented
           label="Format"
-          layout="row"
           name="format"
           options={[
             { value: "stl", label: "STL" },
@@ -65,17 +63,17 @@ export default examples([
         />
       </FieldGroup>
     ),
-    html: `<div class="fp-field-group">
-  <div class="fp-field" data-layout="row">
+    html: `<div class="fp-field-group" data-layout="row">
+  <div class="fp-field">
     <label class="fp-field-label" for="name">Name</label>
     <input class="fp-input" id="name" type="text" value="Bag comb">
   </div>
-  <div class="fp-field" data-layout="row">
+  <div class="fp-field">
     <label class="fp-field-label" for="path">Export path</label>
     <input class="fp-input" id="path" type="text" value="out/stl" aria-describedby="path-hint">
     <p class="fp-field-hint" id="path-hint">Relative to the project.</p>
   </div>
-  <fieldset class="fp-field" data-layout="row">
+  <fieldset class="fp-field">
     <legend class="fp-field-label">Format</legend>
     <div class="fp-segmented">
       <label class="fp-segmented-item"><input type="radio" name="format" value="stl" checked>STL</label>

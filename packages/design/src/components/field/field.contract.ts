@@ -21,7 +21,7 @@ export default contract({
       values: ["stack", "row"],
       default: "stack",
       about:
-        "`row` puts the label beside the control, with a hairline under each field. It needs the group around it, and goes back to `stack` where the group is narrow.",
+        "`row` puts the label beside the control, with a hairline under each field. On the group it is for all that is in it. On a single field it still needs the group around it. Where the group is narrow it goes back to `stack`.",
     },
     "aria-describedby": {
       values: "text",

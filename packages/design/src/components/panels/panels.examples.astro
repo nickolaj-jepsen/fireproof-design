@@ -38,18 +38,16 @@ import Panels from "./Panels.astro";
         Turn off
       </Button>
       <p>Suggests fixes for misspelled words in the draft of a prompt.</p>
-      <FieldGroup>
+      <FieldGroup layout="row">
         <Input
           label="Dictionaries"
           hint="With a comma between them."
-          layout="row"
           id="dictionaries"
           value="en_US,da_DK"
         />
         <Input
           label="Your words"
           hint="Words you add are saved here."
-          layout="row"
           id="words"
           value="~/.hunspell_words"
         />

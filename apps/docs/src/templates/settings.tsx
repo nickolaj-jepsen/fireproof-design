@@ -49,18 +49,16 @@ export default function Settings() {
             </Notice>
 
             <Section id="general" title="General">
-              <FieldGroup>
-                <Input label="Name" layout="row" name="name" defaultValue="Bag comb" required />
+              <FieldGroup layout="row">
+                <Input label="Name" name="name" defaultValue="Bag comb" required />
                 <Input
                   label="Folder"
                   hint="Where finished work is saved. Relative to your home folder."
-                  layout="row"
                   name="folder"
                   defaultValue="dev/bag-comb"
                 />
                 <Select
                   label="Start from"
-                  layout="row"
                   name="branch"
                   defaultValue="main"
                   options={["main", "next", "The branch that is open"]}
@@ -69,7 +67,6 @@ export default function Settings() {
                   label="Stop after"
                   hint="In minutes."
                   error="“an hour” is not a number. Write the minutes, such as 60."
-                  layout="row"
                   name="timeout"
                   id="timeout"
                   inputMode="numeric"
@@ -96,20 +93,15 @@ export default function Settings() {
             </Section>
 
             <Section id="notifications" title="Notifications">
-              <Switch layout="row" name="done" defaultChecked>
-                When a task is done
-              </Switch>
-              <Switch
-                layout="row"
-                name="asks"
-                defaultChecked
-                hint="Also while the window is closed."
-              >
-                When a task has a question
-              </Switch>
-              <Switch layout="row" name="weekly">
-                A summary every Monday
-              </Switch>
+              <FieldGroup layout="row">
+                <Switch name="done" defaultChecked>
+                  When a task is done
+                </Switch>
+                <Switch name="asks" defaultChecked hint="Also while the window is closed.">
+                  When a task has a question
+                </Switch>
+                <Switch name="weekly">A summary every Monday</Switch>
+              </FieldGroup>
             </Section>
 
             <FieldActions>

@@ -25,32 +25,25 @@ export default examples([
     name: "In a page of settings",
     about: "Every switch is on the end edge, and the rows are as tall as the fields beside them.",
     react: (
-      <FieldGroup>
-        <Switch
-          layout="row"
-          name="backup"
-          defaultChecked
-          hint="Every night at 2. The last 7 are kept."
-        >
+      <FieldGroup layout="row">
+        <Switch name="backup" defaultChecked hint="Every night at 2. The last 7 are kept.">
           Nightly backup
         </Switch>
-        <Switch layout="row" name="notify">
-          Send a message when a task has a question
-        </Switch>
-        <Input label="Keep recordings" layout="row" name="keep" defaultValue="30 days" />
+        <Switch name="notify">Send a message when a task has a question</Switch>
+        <Input label="Keep recordings" name="keep" defaultValue="30 days" />
       </FieldGroup>
     ),
-    html: `<div class="fp-field-group">
-  <label class="fp-switch" data-layout="row">
+    html: `<div class="fp-field-group" data-layout="row">
+  <label class="fp-switch">
     <input type="checkbox" role="switch" switch name="backup" checked>
     Nightly backup
     <span class="fp-switch-hint">Every night at 2. The last 7 are kept.</span>
   </label>
-  <label class="fp-switch" data-layout="row">
+  <label class="fp-switch">
     <input type="checkbox" role="switch" switch name="notify">
     Send a message when a task has a question
   </label>
-  <div class="fp-field" data-layout="row">
+  <div class="fp-field">
     <label class="fp-field-label" for="keep">Keep recordings</label>
     <input class="fp-input" id="keep" name="keep" type="text" value="30 days">
   </div>

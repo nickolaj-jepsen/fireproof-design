@@ -38,7 +38,7 @@ interface Around {
   hint?: Text;
   /** What is wrong and how to fix it. It marks the control as wrong as well. Or the slot `error`. */
   error?: Text;
-  /** `row` puts the label beside the control, in a `FieldGroup` with room for both. */
+  /** `row` puts the label beside the control, in a `FieldGroup` with room for both. Set it there for all of them. */
   layout?: "stack" | "row" | undefined;
 }
 /** A label, or one of these where something else on the page says it, such as the head of a table. */

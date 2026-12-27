@@ -32,6 +32,11 @@
     margin-block-end: 0;
   }
   &:has(
+    + [class~="fp-field-group"][data-layout="row"],
+    + form > [class~="fp-field-group"][data-layout="row"]:first-child,
+    + form
+      > [class~="fp-stack"]:first-child
+      > [class~="fp-field-group"][data-layout="row"]:first-child,
     + [class~="fp-field-group"] > [data-layout="row"],
     + form > [class~="fp-field-group"]:first-child > [data-layout="row"],
     + form

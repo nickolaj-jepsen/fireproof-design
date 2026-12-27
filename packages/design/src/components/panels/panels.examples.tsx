@@ -34,18 +34,16 @@ export default examples([
         </Panel>
         <Panel title="spellfix" actions={<Button variant="underline">Turn off</Button>}>
           <p>Suggests fixes for misspelled words in the draft of a prompt.</p>
-          <FieldGroup>
+          <FieldGroup layout="row">
             <Input
               label="Dictionaries"
               hint="With a comma between them."
-              layout="row"
               id="dictionaries"
               defaultValue="en_US,da_DK"
             />
             <Input
               label="Your words"
               hint="Words you add are saved here."
-              layout="row"
               id="words"
               defaultValue="~/.hunspell_words"
             />
@@ -81,13 +79,13 @@ export default examples([
     </header>
     <div class="fp-panels-body">
       <p>Suggests fixes for misspelled words in the draft of a prompt.</p>
-      <div class="fp-field-group">
-        <div class="fp-field" data-layout="row">
+      <div class="fp-field-group" data-layout="row">
+        <div class="fp-field">
           <label class="fp-field-label" for="dictionaries">Dictionaries</label>
           <input class="fp-input" id="dictionaries" type="text" value="en_US,da_DK" aria-describedby="dictionaries-hint">
           <p class="fp-field-hint" id="dictionaries-hint">With a comma between them.</p>
         </div>
-        <div class="fp-field" data-layout="row">
+        <div class="fp-field">
           <label class="fp-field-label" for="words">Your words</label>
           <input class="fp-input" id="words" type="text" value="~/.hunspell_words" aria-describedby="words-hint">
           <p class="fp-field-hint" id="words-hint">Words you add are saved here.</p>

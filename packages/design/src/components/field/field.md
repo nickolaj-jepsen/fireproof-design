@@ -27,9 +27,9 @@ what happens: "Save", not "OK".
 Fields go in a `FieldGroup`, or `fp-field-group`, also when there is only one. It sets the space between them and keeps
 them at most 32rem wide. With the labels beside them, they are as wide as their place.
 
-Use `layout="row"`, or `data-layout="row"`, for settings, where people look down the labels to find one. Use the default
-for a form that is filled in from top to bottom. The labels in a group share one column. Set how wide it is with
-`labelWidth`, or `--fp-field-label`, when 10rem is too much or too little.
+Set `layout="row"`, or `data-layout="row"`, on the group for settings, where people look down the labels to find one. Use
+the default for a form that is filled in from top to bottom. The labels in a group share one column. Set how wide it is
+with `labelWidth`, or `--fp-field-label`, when 10rem is too much or too little.
 
 ## In React
 

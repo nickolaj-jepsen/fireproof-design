@@ -2,20 +2,24 @@
 /** Fields under each other. */
 import type { HTMLAttributes } from "astro/types";
 import { classes, styles } from "../../astro.ts";
+import { unless } from "../../attributes.ts";
 import "./field.module.css";
 
 export interface Props extends HTMLAttributes<"div"> {
+  /** `row` puts the labels beside the controls, where there is room for both. For all that is in the group. */
+  layout?: "stack" | "row" | undefined;
   /** How wide the labels are when they stand beside the controls. 10rem unless set. */
   labelWidth?: string | undefined;
 }
 
-const { labelWidth, slot: _, class: more, style, ...rest } = Astro.props;
+const { layout, labelWidth, slot: _, class: more, style, ...rest } = Astro.props;
 ---
 
 <div
   {...rest}
   class={classes("fp-field-group", more)}
   style={styles({ "--fp-field-label": labelWidth }, style)}
+  data-layout={unless("stack", layout)}
 >
   <slot />
 </div>

@@ -7,7 +7,7 @@ button, use a [checkbox](../checkbox/): people expect a switch to have worked wh
 - **The words stay the same when it's turned.** If they change too, it's no longer clear what is on.
 - **If it could not be turned, turn it back** and say why in a [notice](../notice/) beside it.
 - **Don't turn on what costs money or can't be undone.** Use a [button](../button/), which says what will happen.
-- **One `layout` in a group.** Mixing the 2 puts the switches on 2 edges.
+- **Set the `layout` on the group**, not on 1 switch in it. Mixing the 2 puts the switches on 2 edges.
 - **Say in the `hint`, or `fp-switch-hint`, what to know before turning it on**, such as when it runs or why it can't be
   turned.
 
@@ -18,8 +18,9 @@ button, use a [checkbox](../checkbox/): people expect a switch to have worked wh
 | Inline, the default | 1 or 2 beside other controls, or a short list. The switch comes first |
 | `row`               | A page of settings. The switches line up at the end, under each other |
 
-Set `layout="row"`, or `data-layout="row"`. Rows go in a field group, together with [fields](../field/) of the same
-layout. They are as tall as each other. For rows under a heading, put the group in a section of its own.
+Rows go in a [field group](../field/) with `layout="row"`, or `data-layout="row"`, together with fields. They are as tall
+as each other. A switch that stands alone takes the same attribute itself. For rows under a heading, put the group in a
+section of its own.
 
 ## For screen readers
 

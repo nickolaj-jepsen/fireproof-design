@@ -1099,6 +1099,36 @@ ${await example("gallery", "Photos in 2 sets")}`;
     }
   });
 
+  test("a group of fields sets the row layout for all in it, as each of them can itself", async () => {
+    const group = await example("switch", "In a page of settings");
+    const set = await example("field", "A few controls, one question");
+    const said = group.replace("</div>", `</div>${set}`);
+    const each = said
+      .replace(' data-layout="row"', "")
+      .replaceAll(/class="fp-(?:switch|field)"/g, '$& data-layout="row"');
+    expect(each).not.toBe(said);
+    const page = await open("");
+    const head = `<div class="fp-section-head"><h2 class="fp-section-title">Backup</h2></div>`;
+    const within = [
+      (html: string) => html,
+      (html: string) => `<form>${html}</form>`,
+      (html: string) => `<form><div class="fp-stack">${html}</div></form>`,
+    ];
+    for (const width of [1280, 390]) {
+      await page.setViewportSize({ width, height: 900 });
+      for (const around of within) {
+        const drawn = async (html: string) => {
+          await draw(page, `<section class="fp-section">${head}${around(html)}</section>`);
+          return boxes(page, ".fp-section *");
+        };
+        const plain = await drawn(said.replace(' data-layout="row"', ""));
+        const row = await drawn(said);
+        expect(row, `${around("")} at ${width}`).toEqual(await drawn(each));
+        expect(row).not.toEqual(plain);
+      }
+    }
+  });
+
   test("a list makes the columns that its fullest row needs", async () => {
     const text = `<span class="fp-list-text">Sends people back to the page they came from</span>`;
     const end = `<span class="fp-list-end">4 min</span>`;
