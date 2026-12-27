@@ -1,0 +1,38 @@
+---
+/** One step. Set `open` on the one that runs, or that needs someone. */
+import type { HTMLAttributes } from "astro/types";
+import { type Text, classes, fill, need, part, when } from "../../astro.ts";
+import "./steps.module.css";
+
+/** The lines it gave go inside. Without them there is nothing to open. */
+export interface Props extends Omit<HTMLAttributes<"details">, "name"> {
+  /** What was done, or to what: a file, a command. Or the slot `name`. */
+  name?: Text;
+  /** How it went, in a word or a number. Or the slot `end`, for a `State` when it needs someone. */
+  end?: Text;
+}
+
+const { name, end, open, slot: _, class: more, ...rest } = Astro.props;
+const { slots } = Astro;
+need(slots, "Step", "name", name);
+const words = fill(slots, "name", name);
+---
+
+{when(fill(slots, "default"), (lines) =>
+  lines ? (
+    <details {...rest} open={open} class={classes("fp-steps-step", more)}>
+      <summary class="fp-steps-head">
+        <span class="fp-steps-name" set:html={words} />
+        {part(slots, "end", end, (html) => [" ", <span class="fp-steps-end" set:html={html} />])}
+      </summary>
+      <ul role="list" class="fp-steps-lines" set:html={lines} />
+    </details>
+  ) : (
+    <div {...(rest as HTMLAttributes<"div">)} class={classes("fp-steps-step", more)}>
+      <div class="fp-steps-head">
+        <span class="fp-steps-name" set:html={words} />
+        {part(slots, "end", end, (html) => [" ", <span class="fp-steps-end" set:html={html} />])}
+      </div>
+    </div>
+  ),
+)}

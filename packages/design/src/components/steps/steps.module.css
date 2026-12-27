@@ -1,0 +1,142 @@
+/* What each step gave stands under it, a level in. The line from its chevron says how far that goes. */
+.root {
+  font-family: var(--fp-mono);
+  font-size: var(--fp-size-label);
+  font-variant-ligatures: none;
+  font-variant-numeric: tabular-nums;
+  line-height: var(--fp-line-label);
+}
+
+/* How far it is, on the line the steps hang from. With its margins it takes no room, so nothing moves when it goes. */
+.bar {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: var(--fp-mark);
+  margin-block: calc(-1 * var(--fp-hair));
+  border: 0;
+  background: var(--fp-rule);
+  appearance: none;
+  print-color-adjust: exact;
+
+  @media (forced-colors: active) {
+    forced-color-adjust: none;
+    background: GrayText;
+  }
+  &::-webkit-progress-bar {
+    background: none;
+  }
+  &::-webkit-progress-value {
+    background: var(--fp-text-strong);
+
+    @media (forced-colors: active) {
+      background: Highlight;
+    }
+  }
+  &::-moz-progress-bar {
+    background: var(--fp-text-strong);
+
+    @media (forced-colors: active) {
+      background: Highlight;
+    }
+  }
+}
+
+.step {
+  border-block-end: var(--fp-hair) solid var(--fp-rule);
+}
+
+/* How it went stands at the end of the line. Where the name would get too little room, it goes under it. */
+.head {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: var(--fp-space-4);
+  min-height: calc(var(--fp-row) - var(--fp-hair));
+  margin-inline: calc(-1 * var(--fp-reach));
+  padding-block: calc((var(--fp-row) - var(--fp-line-label)) / 2)
+    calc((var(--fp-row) - var(--fp-line-label)) / 2 - var(--fp-hair));
+  /* The names line up, also that of a step without a chevron. */
+  padding-inline: calc(var(--fp-reach) + var(--fp-icon) + var(--fp-space-2)) var(--fp-reach);
+  color: var(--fp-text-strong);
+  overflow-wrap: anywhere;
+
+  &:is(summary) {
+    cursor: pointer;
+
+    &::-webkit-details-marker {
+      display: none;
+    }
+    /* Beside the first line of a long name. */
+    &::before {
+      content: "";
+      position: absolute;
+      inset-block-start: calc((var(--fp-row) - var(--fp-line-label)) / 2);
+      inset-inline-start: var(--fp-reach);
+      width: var(--fp-icon);
+      height: var(--fp-line-label);
+      background: var(--fp-text-soft);
+      mask: icon("chevron-right") center / var(--fp-icon) no-repeat;
+
+      @media (forced-colors: active) {
+        forced-color-adjust: none;
+        background: CanvasText;
+      }
+    }
+    :dir(rtl) > &::before {
+      scale: -1 1;
+    }
+    /* Turned at once: it says how things stand, and has nothing to act out. */
+    [open] > &::before {
+      mask-image: icon("chevron-down");
+    }
+    &:hover {
+      & > .name {
+        text-decoration-color: var(--fp-text-soft);
+      }
+      &::before {
+        background: var(--fp-text-strong);
+      }
+    }
+    /* The steps touch, so a ring outside one would lie on the next. */
+    &:focus-visible {
+      outline-offset: calc(-1 * var(--fp-mark));
+    }
+  }
+}
+
+.name {
+  flex: 1 1 8rem;
+  text-decoration-line: underline;
+  text-decoration-color: transparent;
+  text-decoration-thickness: var(--fp-hair);
+  text-underline-offset: 0.25em;
+  transition: text-decoration-color var(--fp-fade);
+}
+
+.end {
+  color: var(--fp-text-soft);
+}
+
+.lines {
+  margin-block-end: var(--fp-space-4);
+  margin-inline-start: calc(var(--fp-icon) / 2);
+  border-inline-start: var(--fp-hair) solid var(--fp-rule-strong);
+
+  & > li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    column-gap: var(--fp-space-4);
+    padding-block: var(--fp-space-1);
+    /* As far in from the name as the name is from the chevron. */
+    padding-inline-start: calc(1.5 * var(--fp-icon) + 2 * var(--fp-space-2) - var(--fp-hair));
+    color: var(--fp-text-soft);
+    overflow-wrap: anywhere;
+
+    & > :not(.end) {
+      flex: 1 1 8rem;
+    }
+  }
+}

@@ -1,0 +1,45 @@
+---
+import Section from "../section/Section.astro";
+import State from "../state/State.astro";
+import Step from "./Step.astro";
+import StepLine from "./StepLine.astro";
+import Steps from "./Steps.astro";
+---
+
+<fp-example name="The log of a task">
+  <Steps>
+    <Step name="bag-comb.scad" open>
+      <State slot="end" state="warning">
+        Too wide
+      </State>
+      <StepLine end="182 mm">Width</StepLine>
+      <StepLine end="180 mm">Print bed</StepLine>
+    </Step>
+    <Step name="cable-clip.scad" end="Fits">
+      <StepLine end="24 mm">Width</StepLine>
+      <StepLine end="180 mm">Print bed</StepLine>
+    </Step>
+    <Step name="lamp-foot.scad" end="Fits">
+      <StepLine end="120 mm">Width</StepLine>
+      <StepLine end="180 mm">Print bed</StepLine>
+    </Step>
+  </Steps>
+</fp-example>
+
+<fp-example name="While it runs">
+  <Section id="log" title="Log" end="4 of 7 checks">
+    <Steps value={4} max={7} barLabel="Checks done">
+      <Step name="tokens.ts" end="4 of 4">
+        <StepLine end="36 passed">Roles in light</StepLine>
+        <StepLine end="36 passed">Roles in dark</StepLine>
+        <StepLine end="4 passed">Accent presets</StepLine>
+        <StepLine end="10 passed">Code colors</StepLine>
+      </Step>
+      <Step name="components" end="0 of 3" open>
+        <StepLine end="212 of 556">Light</StepLine>
+        <StepLine>Dark is next, then forced colors</StepLine>
+      </Step>
+      <Step name="astro" end="Waiting" />
+    </Steps>
+  </Section>
+</fp-example>

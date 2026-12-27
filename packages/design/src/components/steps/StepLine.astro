@@ -1,0 +1,20 @@
+---
+/** A line that a step gave. */
+import type { HTMLAttributes } from "astro/types";
+import { type Text, part } from "../../astro.ts";
+import "./steps.module.css";
+
+export interface Props extends HTMLAttributes<"li"> {
+  /** A number or a word at the end of the line. Or the slot `end`. */
+  end?: Text;
+}
+
+const { end, slot: _, ...rest } = Astro.props;
+---
+
+<li {...rest}>
+  <span>
+    <slot />
+  </span>
+  {part(Astro.slots, "end", end, (html) => [" ", <span class="fp-steps-end" set:html={html} />])}
+</li>

@@ -1,0 +1,31 @@
+---
+/** What was done, one step at a time. */
+import type { HTMLAttributes } from "astro/types";
+import { classes } from "../../astro.ts";
+import "./steps.module.css";
+
+type Far =
+  | {
+      /** How much is done, while it runs. It fills up the line above the steps. Leave it out when nothing runs. */
+      value?: undefined;
+      max?: number | undefined;
+      barLabel?: string | undefined;
+    }
+  | {
+      value: number;
+      /** How much there is. */
+      max: number;
+      /** What a screen reader calls that line, such as "Checks done". */
+      barLabel: string;
+    };
+export type Props = HTMLAttributes<"div"> & Far;
+
+const { value, max, barLabel, slot: _, class: more, ...rest } = Astro.props;
+---
+
+<div {...rest} class={classes("fp-steps", more)}>
+  {value !== undefined && (
+    <progress class="fp-steps-bar" value={value} max={max} aria-label={barLabel}></progress>
+  )}
+  <slot />
+</div>

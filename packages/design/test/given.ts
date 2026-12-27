@@ -75,6 +75,7 @@ export const given: Record<string, Record<string, unknown>> = {
   SegmentedLink: { href: "/4k" },
   SegmentedNav: { "aria-label": "Size" },
   Slider: { id: "infill" },
+  Step: { name: "bag-comb.scad" },
   Tab: { id: "nix", label: "Nix" },
   Tabs: { "aria-label": "Install with" },
   Table: { id: "sizes", caption: "Sizes" },
@@ -90,6 +91,7 @@ export const childless = new Set(
 /** Props that draw another element, or the same one in another place. No example has all of them. */
 export const others: Record<string, Record<string, unknown>[]> = {
   Fact: [{ mono: true }],
+  Facts: [{ layout: "columns" }],
   Footnote: [{ backLabel: "Back" }],
   Footer: [{ end: "Built today" }],
   Intro: [{ meta: "1.2.0" }, { meta: ["1.2.0", "GPL-3.0"] }],
@@ -101,12 +103,14 @@ export const others: Record<string, Record<string, unknown>[]> = {
     { meta: [] },
     { meta: [false, null] },
   ],
+  List: [{ layout: "stack" }],
   ListRow: [
     { text: "Keeps 6 bags apart", end: "4 min" },
     { text: "a <b>", end: 0 },
     { text: false, end: "" },
   ],
   Masthead: [{ end: "1.2.0" }],
+  NavLink: [{ icon: "search", count: 0 }],
   Page: [{ as: "main" }],
   PageMain: [{ as: "div" }],
   PageRail: [{ as: "aside" }],
@@ -186,4 +190,7 @@ export const others: Record<string, Record<string, unknown>[]> = {
   ],
   Row: [{ gap: "tight" }, { gap: "wide" }],
   Section: [{ count: 0, level: 3 }],
+  Step: [{ end: "Fits", open: true }],
+  StepLine: [{ end: "24 mm" }],
+  Steps: [{ value: 4, max: 7, barLabel: "Checks done" }],
 };

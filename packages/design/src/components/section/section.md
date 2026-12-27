@@ -14,9 +14,9 @@ Use a section for each part of a page that people may look for or link to. For h
 
 A section keeps its distance from what is above it, and the first one on a page starts at the top. Some components bring
 the space of a row with them, so they hang from the line: a [list](../list/), [files](../files/), a list of
-[items](../item/), a [table](../table/), [facts](../facts/), [details](../details/), a [changelog](../changelog/),
-[fields](../field/) and [switches](../switch/) in the row layout, and [empty](../empty/) where one of them would be. Anything else gets space above it, and so does each block after the
-first.
+[items](../item/), a [table](../table/), [facts](../facts/), [details](../details/), [steps](../steps/), a
+[changelog](../changelog/), [fields](../field/) and [switches](../switch/) in the row layout, and [empty](../empty/) where
+one of them would be. Anything else gets space above it, and so does each block after the first.
 
 ## For screen readers
 

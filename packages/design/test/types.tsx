@@ -16,6 +16,8 @@ import {
   Segmented,
   Select,
   Slider,
+  Step,
+  Steps,
   Table,
   Tabs,
 } from "@fireproofed/design/react";
@@ -31,6 +33,7 @@ const Price = (props: PriceProps) => <Input inputMode="decimal" {...props} />;
 declare const size: "s" | "m";
 declare const setSize: (size: "s" | "m") => void;
 declare const act: () => void;
+declare const done: number | undefined;
 
 export const right = [
   <Input id="named-elsewhere" />,
@@ -58,6 +61,7 @@ export const right = [
   <Button command="--rename" commandfor="name" onClick={act}>
     Rename
   </Button>,
+  <Steps value={done} max={7} barLabel="Checks done" />,
 ];
 
 export const wrong = [
@@ -115,4 +119,10 @@ export const wrong = [
   <Popover label="Install">Install it with Nix.</Popover>,
   // @ts-expect-error nothing could open it
   <Popover aria-label="Install spellfix">Install it with Nix.</Popover>,
+  // @ts-expect-error a line that fills up needs a name
+  <Steps value={4} max={7} />,
+  // @ts-expect-error 4 of how many?
+  <Steps value={4} barLabel="Checks done" />,
+  // @ts-expect-error what was done?
+  <Step end="Fits" />,
 ];
