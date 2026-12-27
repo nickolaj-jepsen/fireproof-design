@@ -124,8 +124,13 @@ export const others: Record<string, Record<string, unknown>[]> = {
     { label: "install", id: "nix", variant: "underline" },
     { label: "How" },
   ],
-  Panel: [{ as: "aside" }, { as: "div", flush: true }, { level: 3 }],
-  Panels: [{ as: "main" }],
+  Panel: [
+    { as: "aside" },
+    { as: "div", flush: true },
+    { level: 3 },
+    { reading: true, front: true },
+  ],
+  Panels: [{ as: "main" }, { variant: "panes" }],
   Plate: [{ href: "/fog", caption: "Fog", credit: "Ida Holm" }, { credit: "Ida Holm" }],
   Prose: [{ as: "article", size: "small" }],
   // Each control with the words around it, which it draws itself.

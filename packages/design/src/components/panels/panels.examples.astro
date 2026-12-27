@@ -1,12 +1,17 @@
 ---
 import Button from "../button/Button.astro";
+import Details from "../details/Details.astro";
+import Fact from "../facts/Fact.astro";
+import Facts from "../facts/Facts.astro";
 import FieldActions from "../field/FieldActions.astro";
 import FieldGroup from "../field/FieldGroup.astro";
 import Input from "../input/Input.astro";
+import Intro from "../intro/Intro.astro";
 import List from "../list/List.astro";
 import ListRow from "../list/ListRow.astro";
 import Nav from "../nav/Nav.astro";
 import NavLink from "../nav/NavLink.astro";
+import Section from "../section/Section.astro";
 import State from "../state/State.astro";
 import Panel from "./Panel.astro";
 import Panels from "./Panels.astro";
@@ -138,5 +143,108 @@ import Panels from "./Panels.astro";
         </p>
       </Panel>
     </Panels>
+  </Panels>
+</fp-example>
+
+<fp-example name="An app in panes">
+  <Panels variant="panes" layout="sidebar" side="15rem" fill height="26rem">
+    <Panel as="div" title="Small parts">
+      <Details summary="Menu">
+        <Nav aria-label="Rooms">
+          <NavLink href="#kitchen" icon="folder" count="3" current>
+            Kitchen
+          </NavLink>
+          <NavLink href="#workshop" icon="folder" count="14">
+            Workshop
+          </NavLink>
+        </Nav>
+        <Nav aria-label="Small parts">
+          <NavLink href="#search" icon="search">
+            Search
+          </NavLink>
+          <NavLink href="#settings" icon="settings">
+            Settings
+          </NavLink>
+        </Nav>
+      </Details>
+    </Panel>
+    <Panels variant="panes" layout="sidebar" side="21rem">
+      <Panel id="kitchen-parts" title="Kitchen" front>
+        <Button slot="actions" icon="plus">
+          New part
+        </Button>
+        <List layout="stack">
+          <ListRow name="Drawer divider" href="#drawer-divider" end="84 g">
+            <State state="failed">Too wide</State>
+          </ListRow>
+          <ListRow id="bag-comb-row" name="Bag comb" href="#bag-comb" current end="21 g">
+            <State>Printed</State>
+          </ListRow>
+          <ListRow name="Cable clip" href="#cable-clip" end="2 g">
+            <State>Not printed</State>
+          </ListRow>
+        </List>
+      </Panel>
+      <Panel id="bag-comb" reading>
+        <Button slot="back" variant="underline" icon="arrow-left" href="#bag-comb-row">
+          Kitchen
+        </Button>
+        <Fragment slot="actions">
+          <State>Printed</State>
+          <Button>Edit</Button>
+          <Button variant="primary">Print</Button>
+        </Fragment>
+        <Intro title="Bag comb" lead="Keeps 6 bags apart on a pegboard." />
+        <Facts layout="columns">
+          <Fact label="Width" mono>
+            180 mm
+          </Fact>
+          <Fact label="Depth" mono>
+            42 mm
+          </Fact>
+          <Fact label="Height" mono>
+            30 mm
+          </Fact>
+        </Facts>
+        <Section id="files" title="Files">
+          <List columns="minmax(0, 1fr) auto">
+            <ListRow name="bag-comb.stl" href="/bag-comb.stl" code end="1.2 MB" />
+            <ListRow name="bag-comb.3mf" href="/bag-comb.3mf" code end="640 kB" />
+          </List>
+        </Section>
+      </Panel>
+    </Panels>
+  </Panels>
+</fp-example>
+
+<fp-example name="One at a time in a narrow place">
+  <Panels variant="panes" layout="sidebar" side="18rem">
+    <Panel id="tasks" title="Tasks">
+      <List layout="stack">
+        <ListRow
+          id="login-redirect-row"
+          name="Fix the login redirect"
+          href="#login-redirect"
+          current
+          end="4 min"
+        >
+          <State state="warning">Needs review</State>
+        </ListRow>
+        <ListRow name="Update the icons" href="#new-icons" end="12 min">
+          <State>Running</State>
+        </ListRow>
+      </List>
+    </Panel>
+    <Panel id="login-redirect" front reading>
+      <Button slot="back" variant="underline" icon="arrow-left" href="#login-redirect-row">
+        Tasks
+      </Button>
+      <Fragment slot="actions">
+        <State state="warning">Needs review</State>
+        <Button variant="primary">Open diff</Button>
+      </Fragment>
+      <Intro title="Fix the login redirect" lead="Sends people back to the page they came from." />
+      <p>Changes 2 files, and adds a test for a link that has expired.</p>
+    </Panel>
   </Panels>
 </fp-example>

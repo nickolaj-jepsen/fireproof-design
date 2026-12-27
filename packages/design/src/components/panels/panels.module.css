@@ -1,5 +1,6 @@
 .root {
-  container-type: inline-size;
+  /* Named, for what is in a list or another part that is a container itself. */
+  container: fp-panels / inline-size;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: var(--fp-space-2);
@@ -43,11 +44,62 @@
         overflow: auto;
         overscroll-behavior: contain;
       }
+      /* The room for a scrollbar is there from the start, also in the head. So what opens moves nothing sideways, and
+         the text still ends where the head does. */
+      & .panel[data-reading] > :is(.head, .body) {
+        scrollbar-gutter: stable;
+      }
+      & .panel[data-reading] > .head {
+        overflow: hidden;
+      }
+    }
+  }
+}
+
+/* On the ground of the page, with a hairline where the gap was: the ground of the area shows between them. */
+.root[data-variant="panes"] {
+  gap: var(--fp-hair);
+  padding: 0;
+  background: var(--fp-rule);
+  print-color-adjust: exact;
+
+  /* Only the hairlines are for paper. The rest is up to the reader, as everywhere else. */
+  @media print {
+    & > .panel {
+      background: Canvas;
+
+      & > * {
+        print-color-adjust: economy;
+      }
+    }
+  }
+}
+/* Under each other, a long list would push what it opens out of sight. So one shows: the front one, or the one that the
+   address names. */
+.root:has(> [data-front]) > .panel {
+  @container (max-width: 48rem) {
+    grid-column: 1 / -1;
+
+    /* A link to something in a panel shows that panel too. */
+    &:not([data-front], :target, :has(:target)) {
+      display: none;
+    }
+    .root:has(> :target, > .panel :target) > &:not(:target, :has(:target)) {
+      display: none;
+    }
+  }
+  /* Nothing is open beside the list. */
+  &:not([data-reading]) > .body [class~="fp-list-row"]::before {
+    @container fp-panels (max-width: 48rem) {
+      content: none;
     }
   }
 }
 
 .panel {
+  /* From the edge of the panel to the words. */
+  --_inset: var(--fp-space-4);
+
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   grid-template-rows: auto minmax(0, 1fr);
@@ -66,6 +118,31 @@
   @media (forced-colors: active) {
     outline: var(--fp-hair) solid CanvasText;
   }
+
+  /* Links and rows go from side to side. */
+  [data-variant="panes"] > & {
+    --_inset: min(var(--fp-space-5), var(--fp-gutter));
+    --fp-nav-inset: var(--_inset);
+    --fp-list-inset: var(--_inset);
+
+    border-radius: 0;
+  }
+  /* What opens over a pane has a padding of its own. */
+  [data-variant="panes"] > &[data-reading],
+  [data-variant="panes"] > & :is([popover], dialog) {
+    --fp-nav-inset: initial;
+    --fp-list-inset: initial;
+  }
+}
+/* There the hairlines are as wide as the fill, which stands between them. */
+[data-variant="panes"] > .panel:not([data-reading]) > .body {
+  & > [class~="fp-list"] > [class~="fp-list-row"]::before {
+    inset-block: 0;
+    border-radius: 0;
+  }
+  & [class~="fp-nav-link"] {
+    border-radius: 0;
+  }
 }
 
 .head {
@@ -74,7 +151,7 @@
   align-items: baseline;
   gap: 0 var(--fp-space-4);
   min-height: calc(var(--fp-control) + 2 * var(--fp-space-2));
-  padding: var(--fp-space-2) var(--fp-space-4);
+  padding: var(--fp-space-2) var(--_inset);
 
   /* On one line with the title. A control is taller than that line, and must not make the head taller. */
   & > :not(.title) {
@@ -82,6 +159,44 @@
   }
   & > [data-variant="icon"] {
     align-self: center;
+  }
+
+  /* As tall in every pane, so its hairline is one line across them all. */
+  [data-variant="panes"] > .panel > & {
+    align-items: center;
+    /* What doesn't fit goes under the rest, at the end. What is wider than the pane still shows its start. */
+    justify-content: safe flex-end;
+    gap: var(--fp-space-2) var(--fp-space-3);
+    min-height: calc(var(--fp-control) + 2 * var(--fp-space-4));
+    padding-block: var(--fp-space-4) calc(var(--fp-space-4) - var(--fp-hair));
+    border-block-end: var(--fp-hair) solid var(--fp-rule);
+
+    & > * {
+      margin-block: 0;
+    }
+  }
+  /* How the thing is stands where a title would. */
+  [data-variant="panes"] > .panel > & > [class~="fp-state"]:first-child,
+  & > .back + [class~="fp-state"] {
+    margin-inline-end: auto;
+  }
+  @container (max-width: 48rem) {
+    .root:has(> [data-front]) > .panel > & > .back + [class~="fp-state"] {
+      flex-basis: 100%;
+      order: 1;
+    }
+  }
+}
+
+/* The way back to what is in front, where only one of them shows. */
+.back {
+  display: none;
+
+  .root:has(> [data-front]) > .panel > .head > & {
+    @container (max-width: 48rem) {
+      display: block;
+      margin-inline-end: auto;
+    }
   }
 }
 
@@ -92,6 +207,13 @@
   font-size: var(--fp-size-h3);
   font-weight: var(--fp-weight-strong);
   line-height: var(--fp-line-h3);
+
+  /* A long name goes on under itself. */
+  [data-variant="panes"] > .panel > .head > & {
+    flex-basis: min-content;
+    min-width: 0;
+    overflow-wrap: break-word;
+  }
 }
 
 /* Without weight, so that a block with a margin of its own keeps it. */
@@ -100,7 +222,7 @@
 }
 .body {
   grid-row: 2;
-  padding: 0 var(--fp-space-4) var(--fp-space-4);
+  padding: 0 var(--_inset) var(--fp-space-4);
   /* The hairline under the head. The first layer is the ground and moves with the text, so it covers the line
      until something has gone under the head. */
   background:
@@ -125,8 +247,192 @@
     }
   }
 
+  /* The head has the line. */
+  [data-variant="panes"] > .panel > &[data-flush] {
+    --fp-nav-inset: 0px;
+    --fp-list-inset: 0px;
+
+    border: 0;
+  }
+  [data-variant="panes"] > .panel > &:not([data-flush]) {
+    padding-block: var(--fp-space-5);
+    background: none;
+
+    /* Rows bring their own space, and hang from the line. */
+    &:has(> [class~="fp-list"]:first-child) {
+      padding-block-start: 0;
+    }
+    &:has(> [class~="fp-nav"]:first-child) {
+      padding-block: var(--fp-space-2);
+    }
+  }
+  [data-variant="panes"] > .panel[data-reading] > &:not([data-flush]) {
+    padding-block: var(--fp-space-7) var(--fp-space-9);
+
+    @container (max-width: 48rem) {
+      padding-block-start: var(--fp-space-5);
+    }
+
+    /* Closer than on a page. After a title and a sentence of a line each, the lines then meet those of a list beside it
+       that has 2 lines a row. */
+    & > [class~="fp-intro"] {
+      margin-block-end: calc(var(--fp-space-7) - var(--fp-space-3) - var(--fp-hair));
+    }
+    & > [class~="fp-section"]:not(:first-child) {
+      margin-block-start: var(--fp-space-6);
+    }
+  }
+
   /* The panel cuts off what is outside it, and that is where the ring would be. */
   &:focus-visible {
     outline-offset: calc(-1 * var(--fp-mark));
+  }
+}
+
+/* Read from top to bottom: no wider than a line of text should be, and what is in the head ends there too. */
+[data-variant="panes"] > .panel[data-reading] {
+  @container (width > 48rem) {
+    --_inset: var(--fp-gutter);
+  }
+}
+.panel[data-reading] > :is(.head, .body:not([data-flush])) {
+  padding-inline-end: max(var(--_inset), 100% - var(--fp-measure) - var(--_inset));
+}
+
+/* A nav in details that are all a pane holds is the sidebar of an app. Without room for it beside the rest, its pane is a
+   bar across the top, and the nav opens under that. */
+.root[data-variant="panes"]:has(
+    > .panel
+      > .body
+      > [class~="fp-details"]:only-child
+      > [class~="fp-details-body"]
+      > [class~="fp-nav"]
+  ) {
+  @media screen and (min-width: 40rem) {
+    &[data-fill] {
+      /* The open nav scrolls in half of the window. The page doesn't, so what is under it has to stay in reach. */
+      grid-template-rows: fit-content(50%) minmax(0, 1fr);
+
+      & > :not([data-span="all"]) {
+        grid-row: 1 / -1;
+        min-height: 0;
+
+        @container (max-width: 67rem) {
+          grid-row: auto;
+        }
+      }
+      /* Under a bar of the whole area. */
+      &:has(> [data-span="all"]:first-child) {
+        grid-template-rows: auto fit-content(50%) minmax(0, 1fr);
+
+        & > :not([data-span="all"]) {
+          @container (width > 67rem) {
+            grid-row: 2 / -1;
+          }
+        }
+      }
+    }
+  }
+  & > * {
+    @container (max-width: 67rem) {
+      grid-column: 1 / -1;
+    }
+  }
+}
+[data-variant="panes"]
+  > .panel:has(
+    > .body > [class~="fp-details"]:only-child > [class~="fp-details-body"] > [class~="fp-nav"]
+  ) {
+  position: relative;
+
+  /* While the nav is folded, the line under the bar is the one between 2 panes. */
+  &:not(:has(> .body > [open])) > .head {
+    @container (max-width: 67rem) {
+      min-height: calc(var(--fp-control) + 2 * var(--fp-space-4) - var(--fp-hair));
+      border-block-end: 0;
+    }
+  }
+  /* A long title keeps clear of the button that opens the nav. */
+  & > .head {
+    @container (max-width: 67rem) {
+      padding-inline-end: calc(var(--_inset) + 6rem);
+    }
+    @container (max-width: 14rem) {
+      padding-inline-end: var(--_inset);
+    }
+  }
+}
+[data-variant="panes"]
+  > .panel
+  > .body:has(> [class~="fp-details"]:only-child > [class~="fp-details-body"] > [class~="fp-nav"]) {
+  padding-block: 0;
+
+  /* The summary finds its place in the bar, and not in here. */
+  @container (max-width: 67rem) {
+    position: static;
+  }
+  & > [class~="fp-details"] > [class~="fp-details-body"] {
+    display: grid;
+    gap: var(--fp-space-4);
+    padding-block: var(--fp-space-2);
+
+    & > * {
+      margin-block: 0;
+    }
+  }
+
+  @container (width > 67rem) {
+    /* A browser that can't open it from CSS keeps the summary. */
+    @supports selector(::details-content) {
+      & > [class~="fp-details"] {
+        display: grid;
+        min-height: 100%;
+
+        &::details-content {
+          content-visibility: visible;
+          display: grid;
+          block-size: auto;
+          overflow-y: visible;
+          opacity: 1;
+          transition: none;
+        }
+        & > [class~="fp-details-summary"] {
+          display: none;
+        }
+        /* A second nav is for the whole app, and stands at the bottom. */
+        & > [class~="fp-details-body"] {
+          align-content: space-between;
+        }
+      }
+    }
+  }
+  @container (max-width: 67rem) {
+    /* In the bar, as a button. */
+    & > [class~="fp-details"] > [class~="fp-details-summary"] {
+      position: absolute;
+      inset-block-start: var(--fp-space-4);
+      inset-inline-end: var(--_inset);
+      min-height: var(--fp-control);
+      padding: calc((var(--fp-control) - var(--fp-line-label)) / 2 - var(--fp-hair))
+        calc(var(--fp-space-3) - var(--fp-hair));
+      border: var(--fp-hair) solid var(--fp-rule-control);
+      border-radius: var(--fp-radius-control);
+      font-family: var(--fp-mono);
+      font-size: var(--fp-size-label);
+      font-weight: var(--fp-weight-text);
+      line-height: var(--fp-line-label);
+      text-decoration: none;
+
+      &:hover {
+        background: var(--fp-bg-fill);
+      }
+    }
+  }
+  /* No room for it beside any title. */
+  @container (max-width: 14rem) {
+    & > [class~="fp-details"] > [class~="fp-details-summary"] {
+      position: static;
+      margin-block-end: var(--fp-space-4);
+    }
   }
 }

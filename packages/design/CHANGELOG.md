@@ -44,6 +44,16 @@ version, and the entry says what to change.
   `aria-label` of the panel. A button of your own still works.
 - `FieldGroup` takes `layout="row"` for all that is in it, and so does `fp-field-group` with `data-layout="row"`. On each
   field and switch it still works.
+- **Panels can be panes**, for a tool that people have open all day: `<Panels variant="panes">`, or `data-variant="panes"`.
+  They share one ground, with a hairline between them, and need no `data-surface`. In a pane:
+  - `reading` holds the text to a width that is good to read.
+  - `front` picks the pane to show where there is room for only 1. A link to the id of another one shows that instead,
+    and `back` is the way back.
+  - A `Nav` in `Details` is the sidebar. Where there is no room for it, it goes into a menu in a bar across the top.
+- `Steps` is new: what a task did, one step at a time, with a line that fills up while it runs.
+- `List` has `layout="stack"`, with 2 lines a row, for a list beside what it opens.
+- `Facts` has `layout="columns"`, for 3 to 5 short facts side by side under a title.
+- `NavLink` has `icon`.
 
 ## 0.0.1, 2026-12-27
 

@@ -3,8 +3,8 @@ change.
 
 ## Panels
 
-`data-surface="panels"` turns the page into floating panels with 8px corners, on a ground of another shade. Use it for an app or a page
-with many sections that are used side by side: a dashboard, a list with its details, an editor.
+`data-surface="panels"` turns the page into floating panels with 8px corners, on a ground of another shade. Use it for a
+page with many sections that are used side by side: a dashboard, settings, an overview.
 
 ```html
 <body data-surface="panels">
@@ -15,7 +15,9 @@ with many sections that are used side by side: a dashboard, a list with its deta
 - **Nothing inside a panel is another box.** Set things apart with a hairline or space.
 - **Don't mix panels and plain parts on a page.** A single panel on a plain page looks like an advertisement.
 
-[Panels](../src/components/panels/panels.md) lays them out.
+[Panels](../src/components/panels/panels.md) lays them out. It also has panes, for a tool that people have open all day: a
+list with its details, an editor. They share the ground of the page, with a hairline between them, so they go without
+this switch.
 
 ## Density
 

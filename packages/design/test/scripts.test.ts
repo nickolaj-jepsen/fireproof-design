@@ -1033,6 +1033,198 @@ ${await example("gallery", "Photos in 2 sets")}`;
     }
   });
 
+  describe("panes", () => {
+    const link = (name: string, current = "") =>
+      `<li><a class="fp-nav-link" href="#nav-${name}"${current}><span class="fp-icon" data-icon="folder"></span>${name}</a></li>`;
+    const row = (name: string, state: string, to: string, current = "") =>
+      `<li class="fp-list-row"><a class="fp-list-name" href="#${to}"${current}>${name}</a><span class="fp-state"${state}</span><span class="fp-list-end">2 min</span></li>`;
+    const fact = (label: string) => `<div><dt>${label}</dt><dd data-mono>worker-2</dd></div>`;
+    const app = `<div class="fp-panels" data-variant="panes" data-layout="sidebar" data-fill style="--fp-panels-side:15rem">
+<div class="fp-panels-panel" id="side"><header class="fp-panels-head"><h2 class="fp-panels-title">Errands</h2></header>
+<div class="fp-panels-body"><details class="fp-details"><summary class="fp-details-summary">Menu</summary><div class="fp-details-body">
+<nav class="fp-nav" aria-label="Projects"><ul role="list">${link("parts", ' aria-current="page"')}${link("weather")}</ul></nav>
+<nav class="fp-nav" aria-label="Errands"><ul role="list">${link("settings")}</ul></nav></div></details></div></div>
+<main id="main" class="fp-panels" data-variant="panes" data-layout="sidebar" style="--fp-panels-side:24rem">
+<section class="fp-panels-panel" id="tasks" data-front><header class="fp-panels-head"><h2 class="fp-panels-title">parts</h2><button type="button" class="fp-button">New task</button></header>
+<div class="fp-panels-body"><ul role="list" class="fp-list" data-layout="stack">
+${row("Export", ">Done", "export")}${row("Upload", ' data-state="failed">Failed', "upload")}${row("Check", ">Running", "check", ' aria-current="true"')}${row("Print", ">Done", "print")}</ul></div></section>
+<section class="fp-panels-panel" id="check" data-reading><header class="fp-panels-head"><div class="fp-panels-back"><a class="fp-button" data-variant="underline" href="#tasks">Tasks</a></div><span class="fp-state">Running</span><button type="button" class="fp-button">Stop</button></header>
+<div class="fp-panels-body"><header class="fp-intro"><h1 class="fp-intro-title">Check</h1><p class="fp-intro-lead">Reads every color.</p></header>
+<dl class="fp-facts" data-layout="columns">${["Agent", "Started", "Took", "Branch"].map(fact).join("")}</dl>
+<section class="fp-section" id="log"><div class="fp-section-head"><h2 class="fp-section-title">Log</h2></div><div class="fp-steps"><progress class="fp-steps-bar" value="7" max="10" aria-label="Checks done"></progress>
+<details class="fp-steps-step"><summary class="fp-steps-head"><span class="fp-steps-name">astro</span></summary><ul role="list" class="fp-steps-lines"><li><span>Light</span></li></ul></details></div></section></div></section></main></div>`;
+    const at = async (page: Page, selector: string) => {
+      const boxes = await page.locator(selector).evaluateAll((all) =>
+        all.map((e) => {
+          const { left, right, top, bottom } = e.getBoundingClientRect();
+          return { left, right, top, bottom };
+        }),
+      );
+      return boxes;
+    };
+    const on = async (width: number, height = 900, html = app) => {
+      const page = await open(html);
+      await page.setViewportSize({ width, height });
+      return page;
+    };
+
+    test("the hairlines beside each other are one line", async () => {
+      const page = await on(1440);
+      const heads = await at(page, ".fp-panels-head");
+      expect(heads.map((h) => h.bottom)).toEqual([64, 64, 64]);
+      expect((await at(page, ".fp-list-row")).map((r) => r.bottom)).toEqual([144, 224, 304, 384]);
+      expect((await at(page, ".fp-facts")).map((f) => [f.top, f.bottom])).toEqual([[223, 304]]);
+      // The bar is 1 hairline thicker than the line it lies on.
+      expect((await at(page, ".fp-steps-bar")).map((b) => [b.top, b.bottom])).toEqual([[383, 385]]);
+      const [side] = await at(page, "#side");
+      const [tasks] = await at(page, "#tasks");
+      const [first] = await at(page, ".fp-list-row");
+      expect([side?.right, tasks?.left]).toEqual([240, 241]);
+      expect([first?.left, first?.right]).toEqual([tasks?.left, tasks?.right]);
+      const [project] = await at(page, ".fp-nav-link");
+      expect([project?.left, project?.right]).toEqual([side?.left, side?.right]);
+      // The fill of the current row stands between its hairlines.
+      const inset = await page.evaluate(() => {
+        const row = document.querySelector(".fp-list-row:has([aria-current])")!;
+        const { top, bottom, left, right } = getComputedStyle(row, "::before");
+        return [top, bottom, left, right];
+      });
+      expect(inset).toEqual(["0px", "0px", "0px", "0px"]);
+    });
+
+    test("the heads are as tall when a control is larger or smaller", async () => {
+      const compact = await on(1440, 900, `<div data-density="compact">${app}</div>`);
+      expect((await at(compact, ".fp-panels-head")).map((h) => h.bottom)).toEqual([52, 52, 52]);
+      const context = await browser.newContext({ hasTouch: true, isMobile: true });
+      const css = readFileSync(join(import.meta.dirname, "../dist/css/all.css"), "utf8");
+      const phone = await context.newPage();
+      await phone.setContent(
+        `<!doctype html><html lang="en"><meta name="viewport" content="width=device-width"><style>${css}</style><body>${app}`,
+      );
+      await phone.setViewportSize({ width: 1180, height: 820 });
+      expect((await at(phone, ".fp-panels-head")).map((h) => h.bottom)).toEqual([72, 72, 72]);
+      // In the bar, the button and the title are level.
+      await phone.setViewportSize({ width: 390, height: 844 });
+      const [title] = await at(phone, "#side .fp-panels-title");
+      const [menu] = await at(phone, "#side summary");
+      expect(title!.top + title!.bottom).toBe(menu!.top + menu!.bottom);
+      await context.close();
+    });
+
+    test("the text that is read is no wider than a line should be, and nothing makes it narrower", async () => {
+      const page = await on(1920, 420);
+      const text = async () => (await at(page, ".fp-facts, #check .fp-button"))[0]!;
+      const before = await text();
+      expect(before.right - before.left).toBeLessThanOrEqual(672);
+      const gutter = (part: string) =>
+        page
+          .locator(`#check > ${part}`)
+          .evaluate((e) => [getComputedStyle(e).scrollbarGutter, getComputedStyle(e).overflowY]);
+      expect(await gutter(".fp-panels-head")).toEqual(["stable", "hidden"]);
+      expect(await gutter(".fp-panels-body")).toEqual(["stable", "auto"]);
+      await page.locator(".fp-steps-head").click();
+      expect(await text()).toEqual(before);
+    });
+
+    test("an open nav leaves room for what is under it, and scrolls", async () => {
+      const page = await on(
+        1000,
+        400,
+        app.replace("</ul></nav>", `${link("x").repeat(20)}</ul></nav>`),
+      );
+      await page.locator("summary", { hasText: "Menu" }).click();
+      expect((await at(page, "#tasks"))[0]!.top).toBeLessThanOrEqual(201);
+      const last = page.getByRole("link", { name: "settings" });
+      await last.focus();
+      const box = (await last.boundingBox())!;
+      expect(box.y + box.height).toBeLessThanOrEqual(200);
+    });
+
+    test("a nav in details above some text is not the sidebar", async () => {
+      const other = `<details class="fp-details"><summary class="fp-details-summary">Other pages</summary><div class="fp-details-body"><nav class="fp-nav" aria-label="Other pages"><ul role="list">${link("other")}</ul></nav></div></details>`;
+      const page = await on(1200, 800, app.replace('<header class="fp-intro">', `${other}$&`));
+      const [tasks] = await at(page, "#tasks");
+      const [check] = await at(page, "#check");
+      expect(check!.top).toBe(tasks!.top);
+      const summary = page.locator("summary", { hasText: "Other pages" });
+      expect((await summary.boundingBox())!.y).toBeGreaterThan(64);
+    });
+
+    test("the nav is in its place, or behind a button in a bar where there is no room", async () => {
+      const page = await on(1440);
+      const menu = page.locator("summary", { hasText: "Menu" });
+      const [projects, app] = [page.locator(".fp-nav").first(), page.locator(".fp-nav").last()];
+      expect(await menu.isVisible()).toBe(false);
+      expect(await projects.isVisible()).toBe(true);
+      // Held open, it is also not faded out or cut off, as closed details are.
+      const held = await page.locator("#side details").evaluate((e) => {
+        const { opacity, height } = getComputedStyle(e, "::details-content");
+        return [opacity, Number.parseFloat(height) > 800];
+      });
+      expect(held).toEqual(["1", true]);
+      // The one for the whole app stands at the bottom.
+      expect((await app.boundingBox())!.y).toBeGreaterThan(800);
+
+      await page.setViewportSize({ width: 1000, height: 900 });
+      expect(await projects.isVisible()).toBe(false);
+      expect((await at(page, "#tasks"))[0]?.top).toBe(64);
+      const button = (await menu.boundingBox())!;
+      expect([button.y, button.x + button.width]).toEqual([16, 976]);
+      await menu.click();
+      expect(await app.isVisible()).toBe(true);
+      expect((await at(page, "#tasks"))[0]?.top).toBeGreaterThan(200);
+      expect(await menu.boundingBox()).toEqual(button);
+    });
+
+    test("in a narrow place one shows, and a link shows the other", async () => {
+      const page = await on(390);
+      const [tasks, check] = [page.locator("#tasks"), page.locator("#check")];
+      const back = page.getByRole("link", { name: "Tasks" });
+      const fill = () =>
+        page.evaluate(() => {
+          const row = document.querySelector(".fp-list-row:has([aria-current])")!;
+          return getComputedStyle(row, "::before").content;
+        });
+      expect([await tasks.isVisible(), await check.isVisible()]).toEqual([true, false]);
+      // Nothing is open beside it.
+      expect(await fill()).toBe("none");
+      await page.getByRole("link", { name: "Check" }).click();
+      expect([await tasks.isVisible(), await check.isVisible()]).toEqual([false, true]);
+      // Something in it can be named too, and it stays.
+      await page.evaluate(() => (location.hash = "log"));
+      expect([await tasks.isVisible(), await check.isVisible()]).toEqual([false, true]);
+      await back.click();
+      expect([await tasks.isVisible(), await check.isVisible()]).toEqual([true, false]);
+
+      await page.setViewportSize({ width: 900, height: 900 });
+      expect([await tasks.isVisible(), await check.isVisible()]).toEqual([true, true]);
+      expect(await back.isVisible()).toBe(false);
+      expect(await fill()).toBe('""');
+    });
+
+    test("each scrolls on its own, and the whole row comes into view with the focus", async () => {
+      const page = await on(1440, 300);
+      const list = page.locator("#tasks .fp-panels-body");
+      const seen = async () => {
+        const box = (await list.boundingBox())!;
+        const row = (await page
+          .locator(".fp-list-row", { has: page.locator(":focus") })
+          .boundingBox())!;
+        return row.y >= box.y && row.y + row.height <= box.y + box.height;
+      };
+      await page.getByRole("button", { name: "New task" }).focus();
+      for (let i = 0; i < 4; i++) {
+        await page.keyboard.press("Tab");
+        expect(await seen()).toBe(true);
+      }
+      for (let i = 0; i < 3; i++) {
+        await page.keyboard.press("Shift+Tab");
+        expect(await seen()).toBe(true);
+      }
+      expect(await page.evaluate(() => document.documentElement.scrollHeight)).toBe(300);
+    });
+  });
+
   test("a rail between 2 main parts is beside both, or between them on a phone", async () => {
     const part = (name: string, text: string, lines = 9) =>
       `<div class="fp-page-${name}" id="${name}">${text.repeat(lines)}</div>`;

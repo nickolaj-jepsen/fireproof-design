@@ -28,6 +28,7 @@
 | Long names, or details that matter    | `item`. As a `card` when each stands alone, on a page without panels       |
 | Choosing by looking                   | `grid`                                                                     |
 | Comparing numbers                     | `table`                                                                    |
+| What a task did, step by step         | `steps`                                                                    |
 | The one thing a page is for           | `action`                                                                   |
 | The one thing a form or dialog is for | `button` with `primary`                                                    |
 | A control in a list row or a notice   | `button` with `underline`                                                  |
@@ -36,6 +37,7 @@
 | Buttons, states or words side by side | `row`                                                                      |
 | Blocks that nothing spaces yet        | `stack`                                                                    |
 | Many sections side by side            | `data-surface="panels"`                                                    |
+| A tool that people have open all day  | `panels` with `panes`                                                      |
 | Scanning for a long time              | `data-density="compact"`                                                   |
 
 [More patterns](docs/patterns.md)

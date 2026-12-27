@@ -9,6 +9,7 @@ What to use for the things that come up on every site. Each answer is the defaul
 | Choose by looking                               | [Grid](../src/components/grid/grid.md)    |
 | Compare numbers across rows                     | [Table](../src/components/table/table.md) |
 | Read the facts about one thing                  | [Facts](../src/components/facts/facts.md) |
+| See what a task did, and how it went            | [Steps](../src/components/steps/steps.md) |
 | Download files                                  | [Files](../src/components/files/files.md) |
 
 **One kind of thing in one kind of view.** If half the rows are something else, they are 2 lists.
@@ -19,6 +20,9 @@ What to use for the things that come up on every site. Each answer is the defaul
 
 **What is only for the one they picked** goes in a [popover](../src/components/popover/popover.md) in its row or its tile,
 such as the command that installs it.
+
+**The 3 to 5 facts that people check each time** stand side by side under the title, in
+[facts](../src/components/facts/facts.md) with `layout="columns"`.
 
 ## The one main action
 
@@ -77,6 +81,7 @@ Use [empty](../src/components/empty/empty.md) where the list would have been, on
 - **Longer:** say the step, and leave the page as it is. Don't replace the text with gray bars: they move when the text
   comes.
 - **When it can be counted:** [progress](../src/components/progress/progress.md) with a number.
+- **When it has steps that people look into:** [steps](../src/components/steps/steps.md), with the one that runs open.
 - **When it goes on in the background:** a [state](../src/components/state/state.md) on the row it's about.
 
 ## Before something is destroyed
@@ -89,6 +94,8 @@ Use [empty](../src/components/empty/empty.md) where the list would have been, on
 
 - **In a site:** the [masthead](../src/components/masthead/masthead.md) has at most 5 links.
 - **In a manual or an app:** a [nav](../src/components/nav/nav.md) in a rail or a panel.
+- **In a tool that people have open all day:** [panels](../src/components/panels/panels.md) as panes: where to go, what there
+  is, and the one that is open.
 - **In a long page:** [contents](../src/components/contents/contents.md) in the rail.
 - **To the next one:** a [pager](../src/components/pager/pager.md) at the end.
 - **Up:** [breadcrumbs](../src/components/breadcrumbs/breadcrumbs.md) above the title, from 2 levels down.

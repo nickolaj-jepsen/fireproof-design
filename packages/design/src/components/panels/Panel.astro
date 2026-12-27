@@ -4,7 +4,10 @@ import type { HTMLAttributes } from "astro/types";
 import { type Text, classes, or, part } from "../../astro.ts";
 import "./panels.module.css";
 
-/** In the slot `actions`: buttons and links for the whole panel, beside the title. */
+/**
+ * In the slot `actions`: buttons and links for the whole panel, beside the title. In `back`: the link to the one in front,
+ * on the other one. It is there only where a single one shows.
+ */
 export interface Props extends Omit<HTMLAttributes<"div">, "title"> {
   /** `aside` for what goes with another panel, and `div` around a `Nav`, which is a landmark of its own. */
   as?: "section" | "aside" | "div" | undefined;
@@ -14,8 +17,12 @@ export interface Props extends Omit<HTMLAttributes<"div">, "title"> {
   level?: 1 | 2 | 3 | 4 | undefined;
   /** What is in it reaches the edges of the panel, such as a picture. */
   flush?: boolean | undefined;
+  /** It is read from top to bottom, so its text is no wider than a line should be. */
+  reading?: boolean | undefined;
   /** `all` takes the whole width in a sidebar layout or a grid. */
   span?: "all" | undefined;
+  /** In a narrow place only this one shows. A link to the `id` of the other shows that one instead. */
+  front?: boolean | undefined;
   /** Attributes for the body. One that scrolls and holds only text needs `tabindex`, a role and a name. */
   bodyProps?: HTMLAttributes<"div"> | undefined;
 }
@@ -25,35 +32,45 @@ const {
   title,
   level = 2,
   flush,
+  reading,
   span,
+  front,
   bodyProps,
   slot: _,
   class: more,
   ...rest
 } = Astro.props;
 const { slots } = Astro;
-const name = classes("fp-panels-panel", more);
+const attributes = {
+  class: classes("fp-panels-panel", more),
+  "data-reading": reading ? "" : undefined,
+  "data-span": span,
+  "data-front": front ? "" : undefined,
+};
 const { class: bodyMore, ...body } = bodyProps ?? {};
 const Title = `h${level}` as const;
 ---
 
 {((inside: unknown) =>
   tag === "section" ? (
-    <section {...rest} class={name} data-span={span}>
+    <section {...rest} {...attributes}>
       {inside}
     </section>
   ) : tag === "aside" ? (
-    <aside {...rest} class={name} data-span={span}>
+    <aside {...rest} {...attributes}>
       {inside}
     </aside>
   ) : (
-    <div {...rest} class={name} data-span={span}>
+    <div {...rest} {...attributes}>
       {inside}
     </div>
   ))([
   or(
     part(slots, "title", title, (html) => (
       <header class="fp-panels-head">
+        {part(slots, "back", undefined, (link) => (
+          <div class="fp-panels-back" set:html={link} />
+        ))}
         {level === 2 ? (
           <h2 class="fp-panels-title" set:html={html} />
         ) : (
@@ -63,9 +80,18 @@ const Title = `h${level}` as const;
       </header>
     )),
     () =>
-      part(slots, "actions", undefined, (html) => (
-        <header class="fp-panels-head" set:html={html} />
-      )),
+      or(
+        part(slots, "back", undefined, (html) => (
+          <header class="fp-panels-head">
+            <div class="fp-panels-back" set:html={html} />
+            <slot name="actions" />
+          </header>
+        )),
+        () =>
+          part(slots, "actions", undefined, (html) => (
+            <header class="fp-panels-head" set:html={html} />
+          )),
+      ),
   ),
   <div {...body} class={classes("fp-panels-body", bodyMore)} data-flush={flush ? "" : undefined}>
     <slot />
