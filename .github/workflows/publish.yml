@@ -1,11 +1,7 @@
 name: Publish
 
 # A tag such as v0.1.1 publishes that version. npm trusts this workflow by name (Trusted Publishing), so there is
-# no token to keep. npm allows that only for a package that exists, so the first version is published by hand, from
-# packages/design:
-#   pnpm publish --access public
-#   npm trust github --file publish.yml --env npm --allow-publish
-# Then take out "not on npm yet" in README.md and on the front page of the docs.
+# no token to keep. The first version, 0.0.1, was published by hand, because npm allows that only for a package that exists.
 on:
   push:
     tags: ["v*"]

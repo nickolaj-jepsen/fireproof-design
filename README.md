@@ -11,9 +11,6 @@ I made it because the same design had been copied into 3 of my sites, and each c
 npm install @fireproofed/design
 ```
 
-It is not on npm yet. Until it is, run `pnpm install` and `pnpm --filter @fireproofed/design pack` in a clone of this
-repository, and install the file it makes.
-
 In Astro:
 
 ```astro
