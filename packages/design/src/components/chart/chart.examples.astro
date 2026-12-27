@@ -1,0 +1,388 @@
+---
+import Table from "../table/Table.astro";
+import Chart from "./Chart.astro";
+import ChartColumns from "./ChartColumns.astro";
+import ChartLines from "./ChartLines.astro";
+---
+
+<fp-example name="Runs a day">
+  <Chart
+    title="Runs a day"
+    text="719 runs, 90 more than in the 28 days before. 48 failed, the most on Dec 8."
+    tableLabel="All 28 days"
+  >
+    <ChartColumns
+      aria-label="Runs a day, Nov 30 to Dec 27, and how many failed"
+      columns={[
+        { value: 33, part: 2, read: ["Nov 30", "33 runs", "2 failed"], date: "Nov 30" },
+        { value: 38, part: 3, read: ["Dec 1", "38 runs", "3 failed"] },
+        { value: 32, part: 1, read: ["Dec 2", "32 runs", "1 failed"] },
+        { value: 17, part: 1, read: ["Dec 3", "17 runs", "1 failed"] },
+        { value: 36, read: ["Dec 4", "36 runs", "0 failed"] },
+        { value: 12, read: ["Dec 5", "12 runs", "0 failed"] },
+        { value: 11, part: 1, read: ["Dec 6", "11 runs", "1 failed"] },
+        { value: 38, part: 2, read: ["Dec 7", "38 runs", "2 failed"], apart: true },
+        {
+          value: 33,
+          part: 11,
+          read: ["Dec 8", "33 runs", "11 failed"],
+          date: "Dec 8",
+          failed: "11 failed",
+        },
+        { value: 29, part: 1, read: ["Dec 9", "29 runs", "1 failed"] },
+        { value: 37, read: ["Dec 10", "37 runs", "0 failed"] },
+        { value: 17, part: 6, read: ["Dec 11", "17 runs", "6 failed"] },
+        { value: 8, part: 1, read: ["Dec 12", "8 runs", "1 failed"] },
+        { value: 12, part: 1, read: ["Dec 13", "12 runs", "1 failed"] },
+        { value: 24, part: 2, read: ["Dec 14", "24 runs", "2 failed"], apart: true },
+        { value: 41, part: 6, read: ["Dec 15", "41 runs", "6 failed"], text: 41 },
+        { value: 39, part: 1, read: ["Dec 16", "39 runs", "1 failed"] },
+        { value: 23, part: 1, read: ["Dec 17", "23 runs", "1 failed"] },
+        { value: 27, part: 1, read: ["Dec 18", "27 runs", "1 failed"] },
+        { value: 14, part: 1, read: ["Dec 19", "14 runs", "1 failed"] },
+        { value: 20, read: ["Dec 20", "20 runs", "0 failed"] },
+        { value: 21, read: ["Dec 21", "21 runs", "0 failed"], apart: true },
+        { value: 20, part: 1, read: ["Dec 22", "20 runs", "1 failed"] },
+        { value: 41, part: 1, read: ["Dec 23", "41 runs", "1 failed"] },
+        { value: 34, part: 1, read: ["Dec 24", "34 runs", "1 failed"] },
+        { value: 35, part: 2, read: ["Dec 25", "35 runs", "2 failed"] },
+        { value: 10, read: ["Dec 26", "10 runs", "0 failed"] },
+        {
+          value: 17,
+          part: 1,
+          read: ["Dec 27, so far", "17 runs", "1 failed"],
+          text: 17,
+          date: "Dec 27",
+          note: "so far",
+          open: true,
+        },
+      ]}
+    />
+    <Table slot="table" aria-label="Runs a day">
+      <thead>
+        <tr>
+          <th scope="col">Day</th>
+          <th scope="col" data-align="end">
+            Runs
+          </th>
+          <th scope="col" data-align="end">
+            Failed
+          </th>
+        </tr>
+      </thead>
+      <tbody>
+        {[
+          ["Nov 30", 33, 2],
+          ["Dec 1", 38, 3],
+          ["Dec 2", 32, 1],
+          ["Dec 3", 17, 1],
+          ["Dec 4", 36, 0],
+          ["Dec 5", 12, 0],
+          ["Dec 6", 11, 1],
+          ["Dec 7", 38, 2],
+          ["Dec 8", 33, 11],
+          ["Dec 9", 29, 1],
+          ["Dec 10", 37, 0],
+          ["Dec 11", 17, 6],
+          ["Dec 12", 8, 1],
+          ["Dec 13", 12, 1],
+          ["Dec 14", 24, 2],
+          ["Dec 15", 41, 6],
+          ["Dec 16", 39, 1],
+          ["Dec 17", 23, 1],
+          ["Dec 18", 27, 1],
+          ["Dec 19", 14, 1],
+          ["Dec 20", 20, 0],
+          ["Dec 21", 21, 0],
+          ["Dec 22", 20, 1],
+          ["Dec 23", 41, 1],
+          ["Dec 24", 34, 1],
+          ["Dec 25", 35, 2],
+          ["Dec 26", 10, 0],
+          ["Dec 27", 17, 1],
+        ].map(([day, runs, failed]) => (
+          <tr>
+            <th scope="row">{day}</th>
+            <td data-align="end">{runs}</td>
+            <td data-align="end">{failed}</td>
+          </tr>
+        ))}
+      </tbody>
+    </Table>
+  </Chart>
+</fp-example>
+
+<fp-example name="In a rail, with a limit">
+  <Chart
+    title="Runs a day in summer"
+    text="3 days after the holiday went over the limit."
+    tableLabel="All 28 days"
+  >
+    <ChartColumns
+      aria-label="Runs a day, Jul 20 to Aug 16, against the limit of 20, without Aug 5"
+      columns={[
+        { value: 0, read: ["Jul 20", "0 runs", "0 failed"], date: "Jul 20" },
+        { value: 0, read: ["Jul 21", "0 runs", "0 failed"] },
+        { value: 0, read: ["Jul 22", "0 runs", "0 failed"] },
+        { value: 0, read: ["Jul 23", "0 runs", "0 failed"] },
+        { value: 0, read: ["Jul 24", "0 runs", "0 failed"] },
+        { value: 0, read: ["Jul 25", "0 runs", "0 failed"] },
+        { value: 0, read: ["Jul 26", "0 runs", "0 failed"] },
+        { value: 16, part: 1, read: ["Jul 27", "16 runs", "1 failed"], apart: true },
+        { value: 18, part: 1, read: ["Jul 28", "18 runs", "1 failed"] },
+        { value: 16, part: 1, read: ["Jul 29", "16 runs", "1 failed"] },
+        { value: 19, part: 1, read: ["Jul 30", "19 runs", "1 failed"] },
+        { value: 9, read: ["Jul 31", "9 runs", "0 failed"] },
+        { value: 5, read: ["Aug 1", "5 runs", "0 failed"] },
+        { value: 8, read: ["Aug 2", "8 runs", "0 failed"] },
+        { value: 21, part: 1, read: ["Aug 3", "21 runs", "1 failed"], apart: true },
+        { value: 10, read: ["Aug 4", "10 runs", "0 failed"] },
+        { value: null, read: ["Aug 5", "no count"], date: "Aug 5", note: "no count" },
+        { value: 22, part: 2, read: ["Aug 6", "22 runs", "2 failed"], text: 22 },
+        { value: 22, part: 1, read: ["Aug 7", "22 runs", "1 failed"] },
+        { value: 7, part: 1, read: ["Aug 8", "7 runs", "1 failed"] },
+        { value: 7, part: 1, read: ["Aug 9", "7 runs", "1 failed"] },
+        { value: 15, read: ["Aug 10", "15 runs", "0 failed"], apart: true },
+        { value: 19, part: 1, read: ["Aug 11", "19 runs", "1 failed"] },
+        { value: 13, read: ["Aug 12", "13 runs", "0 failed"] },
+        { value: 16, part: 5, read: ["Aug 13", "16 runs", "5 failed"] },
+        { value: 18, part: 1, read: ["Aug 14", "18 runs", "1 failed"] },
+        { value: 6, read: ["Aug 15", "6 runs", "0 failed"] },
+        { value: 7, read: ["Aug 16", "7 runs", "0 failed"], text: 7, date: "Aug 16" },
+      ]}
+      limit={{ value: 20, text: "Limit 20" }}
+      height={5}
+    />
+    <Table slot="table" aria-label="Runs a day in summer">
+      <thead>
+        <tr>
+          <th scope="col">Day</th>
+          <th scope="col" data-align="end">
+            Runs
+          </th>
+          <th scope="col" data-align="end">
+            Failed
+          </th>
+        </tr>
+      </thead>
+      <tbody>
+        {[
+          ["Jul 20", 0, 0],
+          ["Jul 21", 0, 0],
+          ["Jul 22", 0, 0],
+          ["Jul 23", 0, 0],
+          ["Jul 24", 0, 0],
+          ["Jul 25", 0, 0],
+          ["Jul 26", 0, 0],
+          ["Jul 27", 16, 1],
+          ["Jul 28", 18, 1],
+          ["Jul 29", 16, 1],
+          ["Jul 30", 19, 1],
+          ["Jul 31", 9, 0],
+          ["Aug 1", 5, 0],
+          ["Aug 2", 8, 0],
+          ["Aug 3", 21, 1],
+          ["Aug 4", 10, 0],
+          ["Aug 5", "no count", ""],
+          ["Aug 6", 22, 2],
+          ["Aug 7", 22, 1],
+          ["Aug 8", 7, 1],
+          ["Aug 9", 7, 1],
+          ["Aug 10", 15, 0],
+          ["Aug 11", 19, 1],
+          ["Aug 12", 13, 0],
+          ["Aug 13", 16, 5],
+          ["Aug 14", 18, 1],
+          ["Aug 15", 6, 0],
+          ["Aug 16", 7, 0],
+        ].map(([day, runs, failed]) => (
+          <tr>
+            <th scope="row">{day}</th>
+            <td data-align="end">{runs}</td>
+            <td data-align="end">{failed}</td>
+          </tr>
+        ))}
+      </tbody>
+    </Table>
+  </Chart>
+</fp-example>
+
+<fp-example name="4 lines">
+  <Chart
+    title="Tokens a week, in millions"
+    text="Most of it now goes to fireproof-design. The peak in November is errands."
+    tableLabel="All 12 weeks"
+  >
+    <ChartLines
+      aria-label="Tokens a week for 4 projects, Oct 5 to Dec 21"
+      series={[
+        {
+          name: "fireproof-design",
+          values: [0.4, 0.6, 0.5, 1.1, 1.8, 2.4, 2.2, 3.1, 4.6, 5.2, 7.9, 9.4],
+          text: 9.4,
+        },
+        {
+          name: "small-parts",
+          values: [3.2, 3.6, 2.9, 3.4, 4.1, 3.8, 3.3, 3.6, 2.7, 2.9, 2.4, 2.6],
+          text: 2.6,
+        },
+        {
+          name: "slow-weather",
+          values: [1.9, 1.7, 2.1, 1.6, 1.4, 1.5, 1.2, 1.3, 0.9, 1.1, 0.6, 0.7],
+          text: 0.7,
+        },
+        {
+          name: "errands",
+          values: [0.8, 0.9, 1.2, 0.9, 0.7, 1, 5.8, 2.1, 1.2, 1.4, 1.6, 1.5],
+          text: 1.5,
+          mark: { at: 6, text: 5.8 },
+        },
+      ]}
+      start="Oct 5"
+      end="Dec 21"
+    />
+    <Table slot="table" aria-label="Tokens a week, in millions">
+      <thead>
+        <tr>
+          <th scope="col">Week of</th>
+          <th scope="col" data-align="end">
+            fireproof-design
+          </th>
+          <th scope="col" data-align="end">
+            small-parts
+          </th>
+          <th scope="col" data-align="end">
+            slow-weather
+          </th>
+          <th scope="col" data-align="end">
+            errands
+          </th>
+        </tr>
+      </thead>
+      <tbody>
+        {[
+          ["Oct 5", "0.4", "3.2", "1.9", "0.8"],
+          ["Oct 12", "0.6", "3.6", "1.7", "0.9"],
+          ["Oct 19", "0.5", "2.9", "2.1", "1.2"],
+          ["Oct 26", "1.1", "3.4", "1.6", "0.9"],
+          ["Nov 2", "1.8", "4.1", "1.4", "0.7"],
+          ["Nov 9", "2.4", "3.8", "1.5", "1.0"],
+          ["Nov 16", "2.2", "3.3", "1.2", "5.8"],
+          ["Nov 23", "3.1", "3.6", "1.3", "2.1"],
+          ["Nov 30", "4.6", "2.7", "0.9", "1.2"],
+          ["Dec 7", "5.2", "2.9", "1.1", "1.4"],
+          ["Dec 14", "7.9", "2.4", "0.6", "1.6"],
+          ["Dec 21", "9.4", "2.6", "0.7", "1.5"],
+        ].map(([week, design, parts, weather, errands]) => (
+          <tr>
+            <th scope="row">{week}</th>
+            <td data-align="end">{design}</td>
+            <td data-align="end">{parts}</td>
+            <td data-align="end">{weather}</td>
+            <td data-align="end">{errands}</td>
+          </tr>
+        ))}
+      </tbody>
+    </Table>
+  </Chart>
+</fp-example>
+
+<fp-example name="Against the time before">
+  <Chart
+    title="Runs this week"
+    text="116 by Thursday, 11 fewer than last week."
+    tableLabel="All 7 days"
+  >
+    <ChartLines
+      aria-label="Runs a day from Monday to Sunday, this week until Thursday, and last week"
+      series={[
+        { name: "This week", values: [21, 20, 41, 34, null, null, null], text: 34 },
+        { name: "Last week", values: [24, 41, 39, 23, 27, 14, 20], text: 20, rest: true },
+      ]}
+      start="Mon"
+      end="Sun"
+      height={5}
+    />
+    <Table slot="table" aria-label="Runs a day, this week and last week">
+      <thead>
+        <tr>
+          <th scope="col">Day</th>
+          <th scope="col" data-align="end">
+            This week
+          </th>
+          <th scope="col" data-align="end">
+            Last week
+          </th>
+        </tr>
+      </thead>
+      <tbody>
+        {[
+          ["Mon", 21, 24],
+          ["Tue", 20, 41],
+          ["Wed", 41, 39],
+          ["Thu", 34, 23],
+          ["Fri", "", 27],
+          ["Sat", "", 14],
+          ["Sun", "", 20],
+        ].map(([day, now, before]) => (
+          <tr>
+            <th scope="row">{day}</th>
+            <td data-align="end">{now}</td>
+            <td data-align="end">{before}</td>
+          </tr>
+        ))}
+      </tbody>
+    </Table>
+  </Chart>
+</fp-example>
+
+<fp-example name="1 line">
+  <Chart
+    title="What is on the disk, in GB"
+    text="460 more than in January. There is room for 360 more."
+    tableLabel="All 12 months"
+  >
+    <ChartLines
+      aria-label="What is on the disk each month, January to December"
+      series={[
+        {
+          values: [1180, 1214, 1236, 1290, 1312, 1298, 1345, 1402, 1455, 1498, 1571, 1640],
+          text: "1,640",
+        },
+      ]}
+      start="Jan"
+      end="Dec"
+    />
+    <Table slot="table" aria-label="What is on the disk, in GB">
+      <thead>
+        <tr>
+          <th scope="col">Month</th>
+          <th scope="col" data-align="end">
+            GB
+          </th>
+        </tr>
+      </thead>
+      <tbody>
+        {[
+          ["Jan", "1,180"],
+          ["Feb", "1,214"],
+          ["Mar", "1,236"],
+          ["Apr", "1,290"],
+          ["May", "1,312"],
+          ["Jun", "1,298"],
+          ["Jul", "1,345"],
+          ["Aug", "1,402"],
+          ["Sep", "1,455"],
+          ["Oct", "1,498"],
+          ["Nov", "1,571"],
+          ["Dec", "1,640"],
+        ].map(([month, size]) => (
+          <tr>
+            <th scope="row">{month}</th>
+            <td data-align="end">{size}</td>
+          </tr>
+        ))}
+      </tbody>
+    </Table>
+  </Chart>
+</fp-example>

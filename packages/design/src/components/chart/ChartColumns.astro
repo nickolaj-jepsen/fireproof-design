@@ -1,0 +1,68 @@
+---
+/** Amounts over time, as needles that can be pointed at. */
+import type { HTMLAttributes } from "astro/types";
+import { classes, styles } from "../../astro.ts";
+import { type ChartColumn, most } from "../../chart.ts";
+import "./chart.module.css";
+
+export interface Props extends Omit<HTMLAttributes<"div">, "aria-label" | "children"> {
+  /** What is drawn, and from when to when: "Runs a day, Nov 30 to Dec 27, and how many failed". */
+  "aria-label": string;
+  /** The oldest first. */
+  columns: readonly ChartColumn[];
+  /** A line across the columns, and its words: `{ value: 20, text: "Limit 20" }`. */
+  limit?: { value: number; text: string } | undefined;
+  /** What the full height stands for. The largest value unless set. Give the same to all that are compared. */
+  max?: number | undefined;
+  /** How tall it is, in lines of text. 7 unless set. */
+  height?: number | undefined;
+}
+
+const {
+  columns,
+  limit,
+  max,
+  height,
+  role = "img",
+  slot: _,
+  class: more,
+  style,
+  ...rest
+} = Astro.props;
+const top = max && max > 0 ? max : most([...columns.map(({ value }) => value), limit?.value]);
+const own = { "--fp-chart-max": `${top}`, "--fp-chart-height": height ? `${height}` : undefined };
+const amount = (value: number | null, part?: number) =>
+  value === null ? undefined : `--fp-chart-value:${value}${part ? `;--fp-chart-part:${part}` : ""}`;
+---
+
+<div {...rest} role={role} class={classes("fp-chart-columns", more)} style={styles(own, style)}>
+  {limit && (
+    <span class="fp-chart-limit" style={amount(limit.value)}>
+      {limit.text}
+    </span>
+  )}
+  {columns.map(({ value, part, read, text, date, note, failed, open, apart }) => (
+    <div
+      data-none={value === null ? "" : undefined}
+      data-open={open ? "" : undefined}
+      data-apart={apart ? "" : undefined}
+      style={amount(value, part)}
+    >
+      {read && (
+        <p>
+          {read.map((words, k) =>
+            part && k === read.length - 1 ? <em>{words}</em> : <span>{words}</span>,
+          )}
+        </p>
+      )}
+      {text !== undefined && <b>{text}</b>}
+      {date && (
+        <span>
+          {date}
+          {note && <small>{note}</small>}
+          {failed && <em>{failed}</em>}
+        </span>
+      )}
+    </div>
+  ))}
+</div>

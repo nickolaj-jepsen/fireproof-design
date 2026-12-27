@@ -1,0 +1,525 @@
+.root {
+  container-type: inline-size;
+  position: relative;
+  /* A container has no width of its own, so in a row it would shrink to nothing. */
+  width: 100%;
+  font-size: var(--fp-size-ui);
+  line-height: var(--fp-line-ui);
+
+  & > figcaption > :is(h2, h3, h4) {
+    color: var(--fp-text-strong);
+    font-weight: var(--fp-weight-strong);
+  }
+  & > figcaption > p {
+    color: var(--fp-text-soft);
+    text-wrap: pretty;
+  }
+}
+
+/* Time goes from left to right on every page. */
+.columns,
+.lines {
+  --_height: calc(var(--fp-chart-height, 7) * var(--fp-line-ui));
+  --_ground: var(--fp-chart-ground, var(--fp-bg));
+
+  position: relative;
+  /* Over the highest mark is room for its number. */
+  padding-block-start: calc(var(--fp-line-tag) + var(--fp-space-3));
+  color: var(--fp-text-strong);
+  font-family: var(--fp-mono);
+  font-size: var(--fp-size-tag);
+  font-variant-ligatures: none;
+  font-variant-numeric: tabular-nums;
+  line-height: var(--fp-line-tag);
+  white-space: nowrap;
+  direction: ltr;
+
+  & b {
+    font-weight: var(--fp-weight-text);
+  }
+  /* A mark that passes behind a number stops short of it. */
+  & > b,
+  & > div > b,
+  & > .limit {
+    -webkit-text-stroke: calc(2 * var(--fp-mark)) var(--_ground);
+    paint-order: stroke fill;
+
+    /* It would get the color of the text, and hide it. */
+    @media (forced-colors: active) {
+      -webkit-text-stroke: 0;
+    }
+  }
+}
+
+.columns {
+  --_dot: calc(3 * var(--fp-mark));
+
+  display: flex;
+  padding-block-end: calc(var(--fp-line-tag) + var(--fp-space-3) - var(--fp-hair));
+
+  /* The words of one column have a line of their own. */
+  &:has(> div > p) {
+    padding-block-start: calc(var(--fp-line-label) + var(--fp-line-tag) + var(--fp-space-3));
+  }
+  &:has(> div > span > *) {
+    padding-block-end: calc(2 * var(--fp-line-tag) + var(--fp-space-2) - var(--fp-hair));
+  }
+
+  /* As tall as the drawing, so that all of it can be pointed at. The line it stands on is its own, and stops with it. */
+  & > div {
+    /* In whole pixels, or a square would not meet its needle. */
+    --_value: round(
+      calc(clamp(0, var(--fp-chart-value, 0) / var(--fp-chart-max, 100), 1) * var(--_height)),
+      var(--fp-hair)
+    );
+    /* The square has its middle at the value. For 0 it stands on the line. */
+    --_top: max(calc(var(--_value) + var(--_dot) / 2), var(--_dot));
+    /* 1 of 1,000 still shows. */
+    --_part: min(
+      max(
+        round(
+          calc(clamp(0, var(--fp-chart-part, 0) / var(--fp-chart-max, 100), 1) * var(--_height)),
+          var(--fp-hair)
+        ),
+        calc(min(var(--fp-chart-part, 0), 1) * var(--fp-mark))
+      ),
+      max(var(--_value), var(--fp-mark))
+    );
+
+    display: grid;
+    flex: 2 1 0;
+    box-sizing: content-box;
+    min-width: 0;
+    grid-template: var(--_height) / minmax(0, 1fr);
+    justify-items: center;
+    border-block-end: var(--fp-hair) solid var(--fp-rule-strong);
+    text-align: center;
+
+    & > :is(b, span),
+    &::before,
+    &::after {
+      grid-area: 1 / 1;
+      align-self: end;
+      pointer-events: none;
+    }
+    /* The needle. */
+    &::before {
+      content: "";
+      height: calc(var(--_top) - var(--_dot));
+      margin-inline: calc((var(--_dot) - var(--fp-mark)) / 2);
+      border-inline-start: var(--fp-mark) solid var(--fp-rule-control);
+    }
+    /* The square on top, and what failed at the foot. */
+    &::after {
+      content: "";
+      width: var(--_dot);
+      height: var(--_top);
+      border-block: solid var(--fp-danger);
+      border-block-start-color: var(--fp-chart-1);
+      border-block-width: min(var(--_dot), var(--_top) - var(--_part)) var(--_part);
+    }
+    & > b {
+      margin-block-end: calc(var(--_top) + var(--fp-space-1));
+    }
+    & > span {
+      align-self: start;
+      margin-block-start: calc(var(--_height) + var(--fp-hair) + var(--fp-space-1));
+      color: var(--fp-text-quiet);
+
+      &:has(> em) {
+        color: var(--fp-text-strong);
+      }
+      & > * {
+        display: block;
+        font-size: inherit;
+      }
+    }
+    & em {
+      color: var(--fp-danger);
+      font-style: normal;
+    }
+    /* All of these stand in the same place, and only one shows. */
+    & > p {
+      position: absolute;
+      inset-block-start: var(--fp-space-1);
+      inset-inline-end: 0;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: end;
+      column-gap: 2ch;
+      visibility: hidden;
+      pointer-events: none;
+
+      /* The numbers keep their places from one column to the next. */
+      & > * {
+        text-align: end;
+      }
+      & > :nth-last-child(2) {
+        min-width: 7ch;
+      }
+      & > :last-child {
+        min-width: 9ch;
+      }
+    }
+  }
+
+  /* The first and the last stand on the edges of the text around, so they are half as wide. */
+  & > div:first-of-type {
+    flex: 1 1 calc(var(--_dot) / 2);
+    justify-items: start;
+    text-align: start;
+  }
+  & > div:last-of-type {
+    flex: 1 1 calc(var(--_dot) / 2);
+    justify-items: end;
+    text-align: end;
+  }
+
+  & > [data-apart]:not(:first-of-type) {
+    padding-inline-start: var(--fp-space-2);
+  }
+  & > [data-none] {
+    padding-block-end: var(--fp-hair);
+    border-block-end-style: none;
+
+    &::before,
+    &::after {
+      content: none;
+    }
+  }
+  /* A hole in the square. */
+  & > [data-open]::after {
+    --_in: var(--fp-hair);
+    --_out: calc(var(--_dot) - var(--fp-hair));
+
+    clip-path: polygon(
+      evenodd,
+      0 0,
+      100% 0,
+      100% 100%,
+      0 100%,
+      0 0,
+      var(--_in) var(--_in),
+      var(--_in) var(--_out),
+      var(--_out) var(--_out),
+      var(--_out) var(--_in),
+      var(--_in) var(--_in)
+    );
+  }
+
+  /* The last one shows until someone points at another. */
+  & > div:hover {
+    background: var(--fp-bg-fill) content-box;
+
+    @media (forced-colors: active) {
+      outline: var(--fp-hair) solid CanvasText;
+    }
+    &::before {
+      border-color: var(--fp-chart-1);
+    }
+    /* The number is partly on the fill and partly not, so no color around it would fit. */
+    & > b {
+      -webkit-text-stroke: 0;
+    }
+  }
+  & > div:is(:hover, :last-of-type) > p {
+    visibility: visible;
+  }
+  &:has(> div:hover) > div:last-of-type:not(:hover) > p {
+    visibility: hidden;
+  }
+}
+
+/* It takes no room among the columns, and lies over them. */
+.limit {
+  z-index: 1;
+  flex: 0 0 100%;
+  align-self: start;
+  height: calc(var(--fp-line-tag) + var(--fp-hair));
+  margin-block-start: calc(
+    var(--_height) - var(--fp-line-tag) -
+      clamp(0, var(--fp-chart-value) / var(--fp-chart-max, 100), 1) * var(--_height)
+  );
+  margin-inline-end: -100%;
+  border-block-end: var(--fp-hair) solid var(--fp-text-soft);
+  color: var(--fp-text-soft);
+  pointer-events: none;
+}
+
+.lines {
+  --_lead: calc(var(--fp-space-5) + var(--fp-space-1));
+
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) fit-content(calc(60% + var(--_lead)));
+
+  & > svg {
+    grid-area: 1 / 1;
+    width: 100%;
+    height: calc(var(--_height) + var(--fp-hair));
+    overflow: visible;
+    border-block-end: var(--fp-hair) solid var(--fp-rule-strong);
+  }
+  & path {
+    fill: none;
+    stroke: var(--_color);
+    stroke-width: var(--fp-mark);
+    vector-effect: non-scaling-stroke;
+
+    /* Under a line lies its shape in the color of the ground, so that the lines below stop short of it. */
+    &:not(:last-child) {
+      stroke: var(--_ground);
+      stroke-width: calc(2 * var(--fp-mark));
+    }
+    /* A point alone has no length, and only its caps show. */
+    &[d*="h0"] {
+      stroke-linecap: square;
+    }
+  }
+  & [data-series] {
+    --_color: var(--fp-chart-1);
+    --_dot: calc(4 * var(--fp-mark));
+    /* Where the thin line after a square starts. */
+    --_from: calc(var(--_dot) / 2 + var(--fp-mark));
+  }
+  & [data-series="2"] {
+    --_color: var(--fp-chart-2);
+  }
+  & [data-series="3"] {
+    --_color: var(--fp-chart-3);
+  }
+  & [data-series="4"] {
+    --_color: var(--fp-chart-4);
+  }
+  & [data-series="rest"] {
+    --_color: var(--fp-rule-control);
+    --_dot: calc(3 * var(--fp-mark));
+  }
+
+  /* How far down its value is. */
+  & > :is(b, i, p) {
+    --_far: calc(
+      (1 - clamp(0, var(--fp-chart-value) / var(--fp-chart-max, 100), 1)) * var(--_height)
+    );
+    --_down: round(var(--_far), var(--fp-hair));
+
+    position: relative;
+    align-self: start;
+  }
+  & > :is(b, i) {
+    grid-area: 1 / 1;
+    justify-self: start;
+  }
+  & > b {
+    inset-inline-start: calc(var(--fp-chart-x) * 1%);
+    inset-block-start: calc(var(--_down) - var(--fp-line-tag) - var(--fp-space-1));
+    translate: clamp(-50%, var(--fp-chart-x) * -12%, 0%);
+  }
+
+  /* From the end of a line that is not there yet to the edge, where its name is. */
+  & > i {
+    inset-inline-start: calc(var(--fp-chart-x) * 1% + var(--_from));
+    inset-block-start: var(--_down);
+    width: calc((100 - var(--fp-chart-x)) * 1% - var(--_from));
+    border-block-start: var(--fp-hair) solid var(--_color);
+  }
+
+  /* A name is level with the end of its line, or as far from it as it was moved. */
+  & > p {
+    --_at: round(calc(var(--_far) + var(--fp-chart-shift, 0) * var(--fp-line-ui)), var(--fp-hair));
+    --_shift: calc(var(--_at) - var(--_down));
+
+    grid-area: 1 / 2;
+    inset-block-start: calc(var(--_at) - var(--fp-line-ui) / 2);
+    display: flex;
+    align-items: baseline;
+    gap: var(--fp-space-2);
+    min-width: 0;
+    height: var(--fp-line-ui);
+    margin-inline-start: var(--_lead);
+    font-family: var(--fp-serif);
+    font-size: var(--fp-size-ui);
+    line-height: var(--fp-line-ui);
+
+    &[data-series="1"] {
+      z-index: 1;
+      font-weight: var(--fp-weight-strong);
+    }
+    &[data-series="rest"] {
+      color: var(--fp-text-soft);
+    }
+    & > b {
+      color: inherit;
+      font-family: var(--fp-mono);
+      font-size: var(--fp-size-label);
+    }
+    & > span {
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+  }
+
+  /* The square where a line ends. */
+  & > :is(p, i)::before {
+    content: "";
+    position: absolute;
+    border: calc(var(--_dot) / 2) solid var(--_color);
+  }
+  & > p::before {
+    inset-inline-start: calc(-1 * var(--_lead) - var(--_dot) / 2);
+    inset-block-start: calc((var(--fp-line-ui) - var(--_dot)) / 2 - var(--_shift));
+  }
+  & > i::before {
+    inset-inline-start: calc(var(--_dot) / -2 - var(--_from));
+    inset-block-start: calc(var(--_dot) / -2 - var(--fp-hair));
+  }
+
+  /* The thin line to a name: a box as tall as the way it goes, cut to a stroke with a slope in the middle. */
+  & > p::after {
+    --_width: calc(var(--_lead) - var(--_from) - var(--fp-space-1));
+    --_end: max(-1 * var(--_shift), 0px);
+    --_name: max(var(--_shift), 0px);
+    --_way: max(var(--_end), var(--_name));
+    --_bend: calc((var(--_width) - min(var(--_way), var(--_width))) / 2);
+    /* So that the slope is as thick as the rest. */
+    --_lean: calc(clamp(-1px, var(--_shift), 1px) * 0.41);
+
+    content: "";
+    position: absolute;
+    inset-inline-start: calc(var(--_from) - var(--_lead));
+    inset-block-start: calc(var(--fp-line-ui) / 2 - var(--_name));
+    width: var(--_width);
+    border-block-start: calc(var(--_way) + var(--fp-hair)) solid var(--_color);
+    clip-path: polygon(
+      0 var(--_end),
+      var(--_bend) var(--_end),
+      calc(100% - var(--_bend)) var(--_name),
+      100% var(--_name),
+      100% calc(var(--_name) + var(--fp-hair)),
+      calc(100% - var(--_bend) - var(--_lean)) calc(var(--_name) + var(--fp-hair)),
+      calc(var(--_bend) - var(--_lean)) calc(var(--_end) + var(--fp-hair)),
+      0 calc(var(--_end) + var(--fp-hair))
+    );
+  }
+  & > [data-early] {
+    --_from: 0px;
+
+    &::before {
+      display: none;
+    }
+  }
+
+  & > span {
+    grid-area: 2 / 1;
+    justify-self: start;
+    margin-block: calc(var(--fp-space-1) - var(--fp-hair))
+      calc(var(--fp-space-3) - var(--fp-space-1));
+    color: var(--fp-text-quiet);
+
+    &:last-of-type {
+      justify-self: end;
+    }
+  }
+
+  @media (forced-colors: active) {
+    & > svg {
+      border-color: CanvasText;
+    }
+    & path {
+      stroke: CanvasText;
+
+      &:not(:last-child) {
+        stroke: Canvas;
+      }
+    }
+    & [data-series="2"] > :last-child {
+      stroke-dasharray: 12 3;
+    }
+    & [data-series="3"] > :last-child {
+      stroke-dasharray: 6 4;
+    }
+    & [data-series="4"] > :last-child {
+      stroke-dasharray: 2 2;
+    }
+    & [data-series="rest"] > :last-child {
+      stroke-width: var(--fp-hair);
+    }
+  }
+}
+
+/* Where there is room, the words of the column someone points at stand at the end of the title. */
+@container (min-width: 40rem) {
+  .root > figcaption + .columns:has(> div > p) {
+    position: static;
+    padding-block-start: calc(var(--fp-line-tag) + var(--fp-space-3));
+
+    & > div > p {
+      inset-block-start: 0;
+      font-size: var(--fp-size-label);
+      line-height: var(--fp-line-ui);
+
+      /* Serif, and nothing else, so that the mono stands on the baseline of the title. */
+      & > :first-child::before {
+        content: "\200b";
+        font-family: var(--fp-serif);
+        font-size: var(--fp-size-ui);
+      }
+    }
+  }
+  .root:dir(rtl) > figcaption + .columns > div > p {
+    inset-inline: 0 auto;
+  }
+  .root:has(> figcaption + .columns > div > p) > figcaption > :first-child {
+    max-width: calc(100% - 22rem);
+  }
+}
+
+/* A very small place, or large text on a phone. It is measured in the size of the text. */
+@container (max-width: 17em) {
+  /* The words take 2 lines, and the dates between the first and the last go under those. */
+  .columns {
+    &:has(> div > p) {
+      padding-block-start: calc(var(--fp-line-label) + 2 * var(--fp-line-tag) + var(--fp-space-3));
+    }
+    &:has(> div:is(:first-of-type, :last-of-type) > span > *) {
+      --_dates: calc(2 * var(--fp-line-tag));
+    }
+    &:has(> div:not(:first-of-type, :last-of-type) > span) {
+      padding-block-end: calc(
+        var(--_dates, var(--fp-line-tag)) + 2 * var(--fp-line-tag) + var(--fp-space-2) -
+          var(--fp-hair)
+      );
+    }
+    & > div:not(:first-of-type, :last-of-type) > span {
+      margin-block-start: calc(
+        var(--_height) + var(--fp-hair) + var(--fp-space-1) + var(--_dates, var(--fp-line-tag))
+      );
+    }
+  }
+  /* The names stand under the drawing, each after its square. */
+  .lines {
+    & > :is(svg, b, i, span) {
+      grid-column-end: -1;
+    }
+    & > i {
+      border: 0;
+    }
+    & > p {
+      grid-area: auto / 1 / auto / -1;
+      inset: auto;
+      height: auto;
+      margin-inline: 0;
+      padding-inline-start: var(--fp-space-4);
+      white-space: normal;
+
+      &[data-series]::before {
+        inset: calc((var(--fp-line-ui) - var(--_dot)) / 2) auto auto 0;
+        display: block;
+      }
+      &::after {
+        content: none;
+      }
+    }
+  }
+}

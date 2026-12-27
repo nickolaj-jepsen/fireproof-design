@@ -1,0 +1,57 @@
+---
+/** A drawing with a title, the sentence it proves, and its numbers. */
+import type { HTMLAttributes } from "astro/types";
+import { type Text, classes, fill, need, needSlot } from "../../astro.ts";
+import "../details/details.module.css";
+import "./chart.module.css";
+
+/**
+ * In the slot `table`: all the numbers, in a `Table`. Pointing at the drawing needs a mouse, and the table works for
+ * everybody.
+ */
+export interface Props extends Omit<HTMLAttributes<"figure">, "title"> {
+  /** What is drawn, and its unit: "Tokens a week, in millions". Or the slot `title`. */
+  title?: Text;
+  /** The level of the title in the page. 3 unless set. */
+  level?: 2 | 3 | 4 | undefined;
+  /** What the drawing shows, in 1 sentence. Or the slot `text`. */
+  text?: Text;
+  /** What opens the table: "All 28 days". Or the slot `tableLabel`. */
+  tableLabel?: Text;
+  /** `ChartColumns` or `ChartLines`. */
+  children: unknown;
+}
+
+const {
+  title,
+  level = 3,
+  text,
+  tableLabel = "All the numbers",
+  slot: _,
+  class: more,
+  ...rest
+} = Astro.props;
+const { slots } = Astro;
+need(slots, "Chart", "title", title);
+need(slots, "Chart", "text", text);
+needSlot(slots, "Chart", "table");
+const Title = `h${level}` as const;
+---
+
+<figure {...rest} class={classes("fp-chart", more)}>
+  <figcaption>
+    {level === 3 ? (
+      <h3 set:html={fill(slots, "title", title)} />
+    ) : (
+      <Title set:html={fill(slots, "title", title)} />
+    )}
+    <p set:html={fill(slots, "text", text)} />
+  </figcaption>
+  <slot />
+  <details class="fp-details">
+    <summary class="fp-details-summary" set:html={fill(slots, "tableLabel", tableLabel)} />
+    <div class="fp-details-body">
+      <slot name="table" />
+    </div>
+  </details>
+</figure>

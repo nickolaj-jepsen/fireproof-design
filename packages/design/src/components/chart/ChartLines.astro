@@ -1,0 +1,68 @@
+---
+/** Up to 4 lines over time, each with its number and its name at its end. */
+import type { HTMLAttributes } from "astro/types";
+import { classes, styles } from "../../astro.ts";
+import { type ChartSeries, lines } from "../../chart.ts";
+import "./chart.module.css";
+
+export interface Props extends Omit<HTMLAttributes<"div">, "aria-label" | "children"> {
+  /** What is drawn, and from when to when: "Tokens a week for 4 projects, Oct 5 to Dec 21". */
+  "aria-label": string;
+  /** Up to 4 lines. The first is the one the chart is about. */
+  series: readonly ChartSeries[];
+  /** The first date, in words. */
+  start: string;
+  /** The last date. */
+  end: string;
+  /** What the full height stands for. The largest value unless set. Give the same to all that are compared. */
+  max?: number | undefined;
+  /** How tall it is, in lines of text. 7 unless set. */
+  height?: number | undefined;
+}
+
+const {
+  series,
+  start,
+  end,
+  max,
+  height,
+  role = "img",
+  slot: _,
+  class: more,
+  style,
+  ...rest
+} = Astro.props;
+const { max: top, drawn } = lines(series, max, height ?? 7);
+const own = { "--fp-chart-max": `${top}`, "--fp-chart-height": height ? `${height}` : undefined };
+const place = (x: number, value: number) => `--fp-chart-x:${x};--fp-chart-value:${value}`;
+---
+
+<div {...rest} role={role} class={classes("fp-chart-lines", more)} style={styles(own, style)}>
+  <svg viewBox="0 0 100 100" preserveAspectRatio="none">
+    {drawn
+      .map(({ color, path }) => (
+        <g data-series={color}>
+          {drawn.length > 1 && <path d={path} />}
+          <path d={path} />
+        </g>
+      ))
+      .toReversed()}
+  </svg>
+  {drawn.map(({ mark }) => mark && <b style={place(mark.x, mark.value)}>{mark.text}</b>)}
+  {drawn.map(
+    ({ color, value, end: x }) =>
+      x !== undefined && x < 100 && <i data-series={color} style={place(x, value)} />,
+  )}
+  {drawn.map(({ name, text, color, value, shift, end: x }) => (
+    <p
+      data-series={color}
+      data-early={x === 100 ? undefined : ""}
+      style={`--fp-chart-value:${value}${shift ? `;--fp-chart-shift:${shift}` : ""}`}
+    >
+      <b>{text}</b>
+      {name && <span>{name}</span>}
+    </p>
+  ))}
+  <span>{start}</span>
+  <span>{end}</span>
+</div>
