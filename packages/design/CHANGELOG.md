@@ -26,6 +26,9 @@ version, and the entry says what to change.
 - `meta` of `Item`, `GridTile` and `Intro` takes a list of texts, and gives each its own element: `meta={["3 g", "15 min"]}`.
 - **`PageRail` is a `<div>`** unless told otherwise, so `as="div"` can go. For a rail with facts beside the `<main>`, write
   `as="aside"` next to its `aria-label`. It used to be an `<aside>`.
+- **`PagerLink` is gone.** `Pager` takes the 2 pages, and draws nothing when there is neither:
+  `prev={{ href: "/clip", title: "Clip" }}` and `next`. The words for the direction are in `prevLabel` and `nextLabel`,
+  where they were in `label`. For titles in `<code>`, set `code`. The HTML is the same.
 - `FieldGroup` takes `layout="row"` for all that is in it, and so does `fp-field-group` with `data-layout="row"`. On each
   field and switch it still works.
 

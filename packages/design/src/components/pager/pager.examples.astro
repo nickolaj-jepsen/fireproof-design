@@ -1,34 +1,25 @@
 ---
 import Pager from "./Pager.astro";
-import PagerLink from "./PagerLink.astro";
 ---
 
 <fp-example name="Previous and next">
-  <Pager aria-label="Printed parts">
-    <PagerLink rel="prev" href="#bag-comb">
-      Bag comb
-    </PagerLink>
-    <PagerLink rel="next" href="#drawer-divider">
-      Drawer divider
-    </PagerLink>
-  </Pager>
+  <Pager
+    aria-label="Printed parts"
+    prev={{ href: "#bag-comb", title: "Bag comb" }}
+    next={{ href: "#drawer-divider", title: "Drawer divider" }}
+  />
 </fp-example>
 
 <fp-example name="Long titles">
-  <Pager aria-label="Posts">
-    <PagerLink rel="prev" href="#gears" label="Older">
-      Printing gears that mesh on the first try
-    </PagerLink>
-    <PagerLink rel="next" href="#agents" label="Newer">
-      What 6 agents did while I slept, and what I had to undo
-    </PagerLink>
-  </Pager>
+  <Pager
+    aria-label="Posts"
+    prevLabel="Older"
+    prev={{ href: "#gears", title: "Printing gears that mesh on the first try" }}
+    nextLabel="Newer"
+    next={{ href: "#agents", title: "What 6 agents did while I slept, and what I had to undo" }}
+  />
 </fp-example>
 
 <fp-example name="The first page of a series">
-  <Pager aria-label="Wallpapers">
-    <PagerLink rel="next" href="#fog">
-      Fog on the fjord
-    </PagerLink>
-  </Pager>
+  <Pager aria-label="Wallpapers" next={{ href: "#fog", title: "Fog on the fjord" }} />
 </fp-example>

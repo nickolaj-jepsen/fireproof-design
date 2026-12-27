@@ -96,7 +96,6 @@ describe.skipIf(only)("what the parity with React does not show", () => {
     ["list/ListRow", "text"],
     ["list/ListRow", "end"],
     ["footnotes/Footnotes", "title"],
-    ["pager/PagerLink", "label"],
     ["copy/CopyButton", "done"],
   ])("%s has the slot %s, or else the prop", async (path, name) => {
     const props = { ...given[path.split("/")[1] ?? ""], [name]: "from the prop" };

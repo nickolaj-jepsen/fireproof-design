@@ -11,11 +11,10 @@ import {
   PageMain,
   PageRail,
   Pager,
-  PagerLink,
 } from "@fireproofed/design/react";
 import Tokens from "../components/Tokens.astro";
 import Site from "../layouts/Site.astro";
-import { docs, docText } from "../lib/content.ts";
+import { type Doc, docs, docText } from "../lib/content.ts";
 import { markdown, url } from "../lib/markdown.ts";
 
 export function getStaticPaths() {
@@ -26,6 +25,7 @@ export function getStaticPaths() {
   }));
 }
 const { page, prev, next } = Astro.props;
+const to = (doc?: Doc) => doc && { href: url(`/${doc.slug}/`), title: doc.title };
 
 // The first paragraph is the lead, unless the document opens with a heading.
 const text = docText(page.slug);
@@ -58,18 +58,7 @@ const parts = headings.filter((h) => h.depth === 2);
       {parts.length > 5 && <Contents headings={parts} />}
       <MarkdownProse set:html={html} />
       <Tokens page={page.slug} />
-      <Pager aria-label="Previous and next">
-        {prev && (
-          <PagerLink rel="prev" href={url(`/${prev.slug}/`)}>
-            {prev.title}
-          </PagerLink>
-        )}
-        {next && (
-          <PagerLink rel="next" href={url(`/${next.slug}/`)}>
-            {next.title}
-          </PagerLink>
-        )}
-      </Pager>
+      <Pager aria-label="Previous and next" prev={to(prev)} next={to(next)} />
     </PageMain>
   </Page>
 </Site>

@@ -13,5 +13,5 @@ export default contract({
     title: "The title of the page it goes to.",
   },
   uses: ["icon"],
-  react: ["Pager", "PagerLink"],
+  react: ["Pager"],
 });

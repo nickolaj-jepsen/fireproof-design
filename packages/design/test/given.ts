@@ -55,8 +55,7 @@ export const given: Record<string, Record<string, unknown>> = {
   Nav: { "aria-label": "Parts" },
   NavGroup: { title: "Kitchen" },
   NavLink: { href: "/bag-comb" },
-  Pager: { "aria-label": "Parts" },
-  PagerLink: { rel: "next", href: "/bag-comb" },
+  Pager: { "aria-label": "Parts", next: { href: "/bag-comb", title: "Bag comb" } },
   Panel: { title: "Agents" },
   Plate: { src: "/fog.webp", alt: "Fog", width: 1200, height: 800 },
   Popover: { id: "install", "aria-label": "Install spellfix" },
@@ -83,7 +82,7 @@ export const given: Record<string, Record<string, unknown>> = {
 
 /** These draw no children, or give them another meaning than the words of a page. */
 export const childless = new Set(
-  "Code Contents Command Filter FootnoteRef Icon Input Plate Progress ProgressBar Slider Textarea ThemePicker".split(
+  "Code Contents Command Filter FootnoteRef Icon Input Pager Plate Progress ProgressBar Slider Textarea ThemePicker".split(
     " ",
   ),
 );
@@ -111,6 +110,11 @@ export const others: Record<string, Record<string, unknown>[]> = {
   Page: [{ as: "main" }],
   PageMain: [{ as: "div" }],
   PageRail: [{ as: "aside" }],
+  Pager: [
+    { prev: { href: "/clip", title: "a <b>" }, code: true },
+    { prev: { href: "/clip", title: "Clip" }, prevLabel: "Older", nextLabel: "Newer" },
+    { prev: false, next: null },
+  ],
   Panel: [{ as: "aside" }, { as: "div", flush: true }, { level: 3 }],
   Panels: [{ as: "main" }],
   Plate: [{ href: "/fog", caption: "Fog", credit: "Ida Holm" }, { credit: "Ida Holm" }],

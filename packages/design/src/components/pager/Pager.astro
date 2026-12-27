@@ -1,15 +1,61 @@
 ---
-/** The way to the previous and the next page of a series. */
+/** The way to the previous and the next page of a series. Draws nothing when there is neither. */
 import type { HTMLAttributes } from "astro/types";
 import { type Announced, classes } from "../../astro.ts";
+import "../icon/icon.module.css";
 import "./pager.module.css";
 
+/** One of the two pages. */
+export interface PagerPage {
+  href: string;
+  title: string;
+}
+interface Own extends Omit<HTMLAttributes<"nav">, "children"> {
+  /** The page before this one. Nothing on the first page of the series. */
+  prev?: PagerPage | false | null | undefined;
+  /** The page after this one. Nothing on the last page of the series. */
+  next?: PagerPage | false | null | undefined;
+  /** Set for titles that are typed, such as packages. */
+  code?: boolean | undefined;
+  /** The word for the direction. "Previous" unless set. */
+  prevLabel?: string | undefined;
+  /** The word for the direction. "Next" unless set. */
+  nextLabel?: string | undefined;
+}
 /** Say what the series is of, such as "Printed parts". */
-export type Props = HTMLAttributes<"nav"> & Announced;
+export type Props = Own & Announced;
 
-const { slot: _, class: more, ...rest } = Astro.props;
+const {
+  prev,
+  next,
+  code,
+  prevLabel = "Previous",
+  nextLabel = "Next",
+  slot: _,
+  class: more,
+  ...rest
+} = Astro.props;
 ---
 
-<nav {...rest} class={classes("fp-pager", more)}>
-  <slot />
-</nav>
+{(prev || next) && (
+  <nav {...rest} class={classes("fp-pager", more)}>
+    {prev && (
+      <a class="fp-pager-link" rel="prev" href={prev.href}>
+        <span class="fp-pager-label">
+          <span class="fp-icon" data-icon="arrow-left"></span>
+          {prevLabel}
+        </span>
+        <span class="fp-pager-title">{code ? <code>{prev.title}</code> : prev.title}</span>
+      </a>
+    )}
+    {next && (
+      <a class="fp-pager-link" rel="next" href={next.href}>
+        <span class="fp-pager-label">
+          {nextLabel}
+          <span class="fp-icon" data-icon="arrow-right"></span>
+        </span>
+        <span class="fp-pager-title">{code ? <code>{next.title}</code> : next.title}</span>
+      </a>
+    )}
+  </nav>
+)}

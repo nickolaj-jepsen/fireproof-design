@@ -19,7 +19,6 @@ import {
   PageMain,
   PageRail,
   Pager,
-  PagerLink,
   Prose,
   Section,
   State,
@@ -174,14 +173,11 @@ export default function ItemPage() {
             </Details>
           </Section>
         </PageMain>
-        <Pager aria-label="Parts">
-          <PagerLink rel="prev" href="#lamp-foot">
-            Lamp foot
-          </PagerLink>
-          <PagerLink rel="next" href="#cable-clip">
-            Cable clip
-          </PagerLink>
-        </Pager>
+        <Pager
+          aria-label="Parts"
+          prev={{ href: "#lamp-foot", title: "Lamp foot" }}
+          next={{ href: "#cable-clip", title: "Cable clip" }}
+        />
       </Page>
       <Footer end={<ThemePicker />}>The parts are CC0. Do what you like with them.</Footer>
     </>

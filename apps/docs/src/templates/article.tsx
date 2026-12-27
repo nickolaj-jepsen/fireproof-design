@@ -12,7 +12,6 @@ import {
   PageMain,
   PageRail,
   Pager,
-  PagerLink,
   Plate,
   Prose,
   ThemePicker,
@@ -98,14 +97,11 @@ export default function Article() {
               bed.
             </Footnote>
           </Footnotes>
-          <Pager aria-label="Notes">
-            <PagerLink rel="prev" href="#magnets">
-              Magnets without glue
-            </PagerLink>
-            <PagerLink rel="next" href="#threads">
-              Threads that fit the first time
-            </PagerLink>
-          </Pager>
+          <Pager
+            aria-label="Notes"
+            prev={{ href: "#magnets", title: "Magnets without glue" }}
+            next={{ href: "#threads", title: "Threads that fit the first time" }}
+          />
         </PageMain>
       </Page>
       <Footer links={<a href="#feed">Feed</a>} end={<ThemePicker />}>

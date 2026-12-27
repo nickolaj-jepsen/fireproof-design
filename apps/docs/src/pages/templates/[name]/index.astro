@@ -9,7 +9,6 @@ import {
   PageMain,
   PageRail,
   Pager,
-  PagerLink,
   Plate,
   Prose,
   Section,
@@ -29,6 +28,8 @@ const { template, prev, next } = Astro.props as {
   prev?: Template;
   next?: Template;
 };
+const to = (other?: Template) =>
+  other && { href: url(`/templates/${other.slug}/`), title: other.title };
 const notes = await Promise.all(template.notes.map(inline));
 const page = url(`/templates/${template.slug}/page/`);
 ---
@@ -71,18 +72,7 @@ const page = url(`/templates/${template.slug}/page/`);
           highlight={highlight}
         />
       </Section>
-      <Pager aria-label="Previous and next">
-        {prev && (
-          <PagerLink rel="prev" href={url(`/templates/${prev.slug}/`)}>
-            {prev.title}
-          </PagerLink>
-        )}
-        {next && (
-          <PagerLink rel="next" href={url(`/templates/${next.slug}/`)}>
-            {next.title}
-          </PagerLink>
-        )}
-      </Pager>
+      <Pager aria-label="Previous and next" prev={to(prev)} next={to(next)} />
     </PageMain>
     <PageRail>
       <Nav aria-label="Templates">

@@ -3,35 +3,63 @@ import { type Announced, cx, type LinkElement } from "../../lib.ts";
 import { Icon } from "../icon/icon.tsx";
 import styles from "./pager.module.css";
 
-/** Say what the series is of, such as "Printed parts". */
-export type PagerProps = ComponentProps<"nav"> & Announced;
-
-/** The way to the previous and the next page of a series. */
-export function Pager({ className, ...rest }: PagerProps) {
-  return <nav {...rest} className={cx(styles.root, className)} />;
-}
-
-export interface PagerLinkProps extends ComponentProps<"a"> {
-  rel: "prev" | "next";
+/** One of the two pages. */
+export interface PagerPage {
   href: string;
-  /** The word for the direction. "Previous" or "Next" unless set. */
-  label?: ReactNode;
-  /** The title of the page it goes to. */
-  children: ReactNode;
-  /** Draws the link, such as the one of your router. */
+  title: ReactNode;
+}
+interface Own extends Omit<ComponentProps<"nav">, "children"> {
+  /** The page before this one. Nothing on the first page of the series. */
+  prev?: PagerPage | false | null;
+  /** The page after this one. Nothing on the last page of the series. */
+  next?: PagerPage | false | null;
+  /** Set for titles that are typed, such as packages. */
+  code?: boolean;
+  /** The word for the direction. "Previous" unless set. */
+  prevLabel?: ReactNode;
+  /** The word for the direction. "Next" unless set. */
+  nextLabel?: ReactNode;
+  /** Draws the links, such as the one of your router. */
   link?: LinkElement;
 }
+/** Say what the series is of, such as "Printed parts". */
+export type PagerProps = Own & Announced;
 
-export function PagerLink({ label, link: A = "a", className, children, ...rest }: PagerLinkProps) {
-  const next = rest.rel === "next";
+/** The way to the previous and the next page of a series. Draws nothing when there is neither. */
+export function Pager({
+  prev,
+  next,
+  code,
+  prevLabel = "Previous",
+  nextLabel = "Next",
+  link: A = "a",
+  className,
+  ...rest
+}: PagerProps) {
+  if (!prev && !next) return null;
+  const title = (page: PagerPage) => (
+    <span className={styles.title}>{code ? <code>{page.title}</code> : page.title}</span>
+  );
   return (
-    <A {...rest} className={cx(styles.link, className)}>
-      <span className={styles.label}>
-        {!next && <Icon name="arrow-left" />}
-        {label ?? (next ? "Next" : "Previous")}
-        {next && <Icon name="arrow-right" />}
-      </span>
-      <span className={styles.title}>{children}</span>
-    </A>
+    <nav {...rest} className={cx(styles.root, className)}>
+      {prev && (
+        <A className={styles.link} rel="prev" href={prev.href}>
+          <span className={styles.label}>
+            <Icon name="arrow-left" />
+            {prevLabel}
+          </span>
+          {title(prev)}
+        </A>
+      )}
+      {next && (
+        <A className={styles.link} rel="next" href={next.href}>
+          <span className={styles.label}>
+            {nextLabel}
+            <Icon name="arrow-right" />
+          </span>
+          {title(next)}
+        </A>
+      )}
+    </nav>
   );
 }
