@@ -1,6 +1,6 @@
 {
   "name": "@fireproofed/design",
-  "version": "0.1.0",
+  "version": "0.0.1",
   "description": "The Fireproof design system: tokens, CSS, and Astro and React components in two themes",
   "keywords": [
     "astro",
