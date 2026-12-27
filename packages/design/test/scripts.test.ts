@@ -511,6 +511,53 @@ ${await example("popover", "Something to copy")}<button>Next</button><p style="m
       expect(await space(".fp-popover > .fp-command")).toEqual([above, below]);
     });
 
+    test("stays open for a click on its words, also in a table, a dialog or a page that takes the focus", async () => {
+      const html = `<p>Beside it</p>${await example("popover", "Something to copy")}`;
+      const places = {
+        page: html,
+        main: `<main tabindex="-1">${html}</main>`,
+        table: `<div class="fp-table" role="group" tabindex="0" aria-label="Themes"><table><tr><td>${html}</td></tr></table></div>`,
+        panel: `<div class="fp-panels-body" tabindex="0" role="region" aria-label="Themes">${html}</div>`,
+        dialog: `<dialog class="fp-dialog" aria-label="Themes"><div class="fp-dialog-body">${html}</div></dialog>`,
+        "dialog that scrolls": `<dialog class="fp-dialog" aria-label="Themes"><div class="fp-dialog-body" tabindex="0">${html}</div></dialog>`,
+      };
+      for (const [place, body] of Object.entries(places)) {
+        const page = await open(body);
+        await page.evaluate(() => document.querySelector("dialog")?.showModal());
+        const popover = page.locator(".fp-popover");
+        const opener = page.getByRole("button", { name: "Install" });
+        await opener.click();
+        await popover.locator("p").click();
+        expect(await popover.isVisible(), place).toBe(true);
+        await popover.locator(".fp-command-text").dblclick({ position: { x: 5, y: 8 } });
+        expect(await page.evaluate(() => String(getSelection())), place).toContain("nix");
+        expect(await popover.isVisible(), place).toBe(true);
+        const closes = async () => {
+          expect(await popover.isVisible(), place).toBe(false);
+          await expect
+            .poll(() => opener.evaluate((e) => e === document.activeElement), { message: place })
+            .toBe(true);
+        };
+        await page.keyboard.press("Escape");
+        await closes();
+        await opener.click();
+        await page.getByText("Beside it").click({ position: { x: 5, y: 5 } });
+        await closes();
+      }
+    });
+
+    test("closes when Shift and Tab go back to the table it stands in, and the focus stays there", async () => {
+      const page = await open(
+        `<div class="fp-table" role="group" tabindex="0" aria-label="Themes"><table><tr><td>${await example("popover", "Something to copy")}</td></tr></table></div>`,
+      );
+      await page.getByRole("button", { name: "Install" }).focus();
+      await page.keyboard.press("Enter");
+      await page.keyboard.press("Shift+Tab");
+      expect(await page.locator(".fp-popover").isVisible()).toBe(false);
+      await page.waitForTimeout(100);
+      expect(await page.evaluate(() => document.activeElement?.ariaLabel)).toBe("Themes");
+    });
+
     test("reads the same and works the same in a row, a cell, an item and a tile that is a link", async () => {
       const html = (await example("popover", "Something to copy"))
         .replaceAll("ember-install", "ID")
@@ -522,7 +569,7 @@ ${await example("popover", "Something to copy")}<button>Next</button><p style="m
       const places = [
         html,
         `<ul role="list" class="fp-list"><li class="fp-list-row"><a class="fp-list-name" href="#a">A</a><span class="fp-list-end">${html}</span></li></ul>`,
-        `<div class="fp-table"><table><tbody><tr><td><a href="#a">A</a></td><td data-align="end">${html}</td></tr></tbody></table></div>`,
+        `<div class="fp-table" role="group" tabindex="0" aria-label="Themes"><table><tbody><tr><td><a href="#a">A</a></td><td data-align="end">${html}</td></tr></tbody></table></div>`,
         `<div class="fp-item"><a class="fp-item-name" href="#a">A</a><div class="fp-item-actions">${html}</div></div>`,
         `<ul role="list" class="fp-grid"><li class="fp-grid-tile"><a class="fp-grid-name" href="#a">A</a><div class="fp-grid-meta">${html}</div></li></ul>`,
       ];

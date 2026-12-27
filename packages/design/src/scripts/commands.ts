@@ -25,13 +25,25 @@ function openerOf(popover: Element): HTMLElement | undefined {
   ].find((button) => !popover.contains(button));
 }
 
+/**
+ * What a click gave the focus to. A click on words gives it to the table, the dialog or the page around them, which
+ * nobody chose. With Tab they did, and then the browser shows it.
+ */
+let clicked: Element | undefined;
+
+/** Whether nothing was chosen: the focus is on the page, or a click gave it to something around this. */
+const isNowhere = (focused: Element | null, inner: Element): boolean =>
+  !!focused?.contains(inner) && (focused === document.body || focused === clicked);
+
 /** A menu or a popover closes when the focus leaves it. It would otherwise stay open on top of what has the focus now. */
 function closeBehind(): void {
   document.addEventListener("focusin", (event) => {
     const at = event.target as Element;
+    clicked = at.matches(":focus-visible") ? undefined : at;
     const open = document.querySelectorAll<HTMLElement>(":is(.fp-menu, .fp-popover):popover-open");
     for (const popover of open)
-      if (!popover.contains(at) && !openerOf(popover)?.contains(at)) popover.hidePopover();
+      if (!popover.contains(at) && !openerOf(popover)?.contains(at) && !isNowhere(at, popover))
+        popover.hidePopover();
   });
 }
 
@@ -44,9 +56,9 @@ function returnFocus(): void {
     "toggle",
     ({ target, newState }) => {
       if (newState !== "closed" || !(target as Element).matches(".fp-menu, .fp-popover")) return;
-      if (document.activeElement !== document.body || document.querySelector(":popover-open"))
-        return;
-      openerOf(target as Element)?.focus({ preventScroll: true });
+      const opener = openerOf(target as Element);
+      if (!opener || document.querySelector(":popover-open")) return;
+      if (isNowhere(document.activeElement, opener)) opener.focus({ preventScroll: true });
     },
     true,
   );
