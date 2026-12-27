@@ -12,8 +12,8 @@ at the sides, and has a place for a rail. An app that fills the window uses [pan
 - **One rail.** At the end it is for facts and contents. At the start, with `rail="start"` or `data-rail="start"`, it is
   for links to other pages.
 - **The order in the markup is the order on a phone**, and the order it is read out in. The side is set apart from it.
-  Put facts after the main part, and a [nav](../nav/) before it only when it is short. When facts help to decide, such as
-  the size of a part, put them [between 2 main parts](#a-rail-between-2-main-parts). [Contents](../contents/) go
+  Put facts after the main part, and a [nav](../nav/) before it when it is short or [folds](#a-long-nav). When facts help
+  to decide, such as the size of a part, put them [between 2 main parts](#a-rail-between-2-main-parts). [Contents](../contents/) go
   before the text and after the title, so they need the title above both columns. With facts and contents in one rail, put
   it after the main part. The contents then only show while the rail is beside the text.
 
@@ -22,6 +22,22 @@ at the sides, and has a place for a rail. An app that fills the window uses [pan
 It is beside the main part when the page has room for both, in a window of about 74rem. At the end it starts right after
 the main column and goes on to the edge of the page, so the empty space is outside of both and not between them. It stays
 in view, and scrolls by itself when it is taller than the window. This follows the width of the page, not of the screen.
+
+## A long nav
+
+Put it in a [details](../details/) in the rail, before the main part. Above the text it is then one line that opens, so
+the page doesn't start with a screen of links. Beside the text it is open, and the line is gone.
+
+```tsx
+<PageRail as="div">
+  <Details summary="All guides">
+    <Nav aria-label="Guides">…</Nav>
+  </Details>
+</PageRail>
+```
+
+The nav has to be the only thing in the details. Anything else that folds in a rail, such as "Older releases", stays
+closed until someone opens it. In a browser that can't open it by itself yet, the nav stays folded on a wide screen too.
 
 ## A rail between 2 main parts
 

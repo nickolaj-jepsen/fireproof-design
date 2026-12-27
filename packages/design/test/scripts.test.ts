@@ -972,6 +972,37 @@ ${await example("gallery", "Photos in 2 sets")}`;
     ]);
   });
 
+  test("a nav that folds in a rail is open beside the text, and nothing else that folds is", async () => {
+    const page = await open(await example("page", "A long nav that folds"));
+    const line = page.locator("summary");
+    const first = page.getByRole("link", { name: "Print your first part" });
+    const shown = async (width: number) => {
+      await page.setViewportSize({ width, height: 800 });
+      return [await line.isVisible(), await first.isVisible()];
+    };
+    expect(await shown(390)).toEqual([true, false]);
+    expect(await shown(1000)).toEqual([true, false]);
+    expect(await shown(1400)).toEqual([false, true]);
+    await page.keyboard.press("Tab");
+    expect(await first.evaluate((e) => e === document.activeElement)).toBe(true);
+    // One that the reader opened stays as it is on both sides of the step.
+    await shown(390);
+    await line.click();
+    expect(await shown(390)).toEqual([true, true]);
+    expect(await shown(1400)).toEqual([false, true]);
+
+    const nav = `<nav class="fp-nav" aria-label="Guides"></nav>`;
+    for (const inside of ["<p>0.8</p>", `${nav}<p>0.8</p>`]) {
+      const other =
+        await open(`<div class="fp-page"><aside class="fp-page-rail" aria-label="Releases">
+<details class="fp-details"><summary class="fp-details-summary">Older releases</summary>
+<div class="fp-details-body">${inside}</div></details></aside><main class="fp-page-main" id="main"></main></div>`);
+      await other.setViewportSize({ width: 1400, height: 800 });
+      expect(await other.locator("summary").isVisible()).toBe(true);
+      expect(await other.getByText("0.8").isVisible()).toBe(false);
+    }
+  });
+
   test("a rail between 2 main parts is beside both, or between them on a phone", async () => {
     const part = (name: string, text: string, lines = 9) =>
       `<div class="fp-page-${name}" id="${name}">${text.repeat(lines)}</div>`;

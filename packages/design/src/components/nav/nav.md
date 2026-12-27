@@ -21,8 +21,9 @@ is cut off. Set `--fp-nav-inset` to the padding of a sidebar to let the fill rea
 
 ## On a phone
 
-It is the same list, at full width and with taller rows. Put a long one after the text or in a
-[details](../details/), so that the page doesn't open with a screen of links.
+It is the same list, at full width and with taller rows. Put a long one after the text, or in a [details](../details/),
+so that the page doesn't open with a screen of links. In the rail of a [page](../page/) those details are open by
+themselves where the rail is beside the text.
 
 ## For screen readers
 

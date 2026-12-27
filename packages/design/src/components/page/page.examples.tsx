@@ -1,10 +1,11 @@
 import { examples } from "../../contract.ts";
 import { Action } from "../action/action.tsx";
 import { Breadcrumb, Breadcrumbs } from "../breadcrumbs/breadcrumbs.tsx";
+import { Details } from "../details/details.tsx";
 import { Fact, Facts } from "../facts/facts.tsx";
 import { Intro } from "../intro/intro.tsx";
 import { List, ListEnd, ListRow, ListText } from "../list/list.tsx";
-import { Nav, NavLink } from "../nav/nav.tsx";
+import { Nav, NavGroup, NavLink } from "../nav/nav.tsx";
 import { Section } from "../section/section.tsx";
 import { State } from "../state/state.tsx";
 import { Page, PageMain, PageRail } from "./page.tsx";
@@ -167,6 +168,83 @@ export default examples([
       <p class="fp-intro-lead">PLA is easy to print. PETG is stronger, and bends before it breaks.</p>
     </header>
     <p>Use PETG for anything that holds weight. The hooks of the bag comb are too weak in PLA, and give way after a few weeks.</p>
+  </main>
+</div>`,
+  },
+  {
+    name: "A long nav that folds",
+    about:
+      "One line above the text, so the page doesn't open with a screen of links. Beside the text the nav is open, and the line is gone.",
+    react: (
+      <Page rail="start">
+        <PageRail as="div">
+          <Details summary="All guides">
+            <Nav aria-label="Guides">
+              <NavGroup title="Print">
+                <NavLink href="#first-part">Print your first part</NavLink>
+                <NavLink href="#strength" current>
+                  Make a part stronger
+                </NavLink>
+                <NavLink href="#supports">Print without supports</NavLink>
+                <NavLink href="#colors">Use 2 colors</NavLink>
+              </NavGroup>
+              <NavGroup title="Change">
+                <NavLink href="#bag-size">Fit another bag</NavLink>
+                <NavLink href="#pegboard">Fit another pegboard</NavLink>
+                <NavLink href="#labels">Put words on a part</NavLink>
+                <NavLink href="#share">Share your version</NavLink>
+              </NavGroup>
+            </Nav>
+          </Details>
+        </PageRail>
+        <PageMain id="main-strength">
+          <Intro
+            title="Make a part stronger"
+            lead="A part breaks between its layers, so how it lies on the plate matters most."
+          />
+          <p>
+            Lay the hooks of the bag comb flat. The layers then run along them, and the weight of
+            the bags can't pull them apart.
+          </p>
+        </PageMain>
+      </Page>
+    ),
+    html: `<div class="fp-page" data-rail="start">
+  <div class="fp-page-rail">
+    <details class="fp-details">
+      <summary class="fp-details-summary">All guides</summary>
+      <div class="fp-details-body">
+        <nav class="fp-nav" aria-label="Guides">
+          <ul role="list">
+            <li class="fp-nav-group">
+              <span class="fp-nav-title">Print</span>
+              <ul role="list">
+                <li><a class="fp-nav-link" href="#first-part">Print your first part</a></li>
+                <li><a class="fp-nav-link" href="#strength" aria-current="page">Make a part stronger</a></li>
+                <li><a class="fp-nav-link" href="#supports">Print without supports</a></li>
+                <li><a class="fp-nav-link" href="#colors">Use 2 colors</a></li>
+              </ul>
+            </li>
+            <li class="fp-nav-group">
+              <span class="fp-nav-title">Change</span>
+              <ul role="list">
+                <li><a class="fp-nav-link" href="#bag-size">Fit another bag</a></li>
+                <li><a class="fp-nav-link" href="#pegboard">Fit another pegboard</a></li>
+                <li><a class="fp-nav-link" href="#labels">Put words on a part</a></li>
+                <li><a class="fp-nav-link" href="#share">Share your version</a></li>
+              </ul>
+            </li>
+          </ul>
+        </nav>
+      </div>
+    </details>
+  </div>
+  <main class="fp-page-main" id="main-strength">
+    <header class="fp-intro">
+      <h1 class="fp-intro-title">Make a part stronger</h1>
+      <p class="fp-intro-lead">A part breaks between its layers, so how it lies on the plate matters most.</p>
+    </header>
+    <p>Lay the hooks of the bag comb flat. The layers then run along them, and the weight of the bags can't pull them apart.</p>
   </main>
 </div>`,
   },

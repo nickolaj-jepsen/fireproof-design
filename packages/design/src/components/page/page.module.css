@@ -109,6 +109,23 @@
       grid-column: 1;
     }
   }
+  /* A long nav folds above the text. Here it has the room, so it is open and there is nothing to press. A browser
+     that can't open it from CSS keeps the summary. */
+  @supports selector(::details-content) {
+    .root
+      > .rail
+      > [class~="fp-details"]:has(> [class~="fp-details-body"] > [class~="fp-nav"]:only-child) {
+      &::details-content {
+        content-visibility: visible;
+      }
+      & > [class~="fp-details-summary"] {
+        display: none;
+      }
+      & > [class~="fp-details-body"] {
+        padding-block-end: 0;
+      }
+    }
+  }
   /* On a phone it stands between 2 main parts, and here beside both. */
   .root > .main ~ .rail:has(~ .main) {
     grid-row-end: span 2;

@@ -2,6 +2,7 @@
 import Action from "../action/Action.astro";
 import Breadcrumb from "../breadcrumbs/Breadcrumb.astro";
 import Breadcrumbs from "../breadcrumbs/Breadcrumbs.astro";
+import Details from "../details/Details.astro";
 import Fact from "../facts/Fact.astro";
 import Facts from "../facts/Facts.astro";
 import Intro from "../intro/Intro.astro";
@@ -10,6 +11,7 @@ import ListEnd from "../list/ListEnd.astro";
 import ListRow from "../list/ListRow.astro";
 import ListText from "../list/ListText.astro";
 import Nav from "../nav/Nav.astro";
+import NavGroup from "../nav/NavGroup.astro";
 import NavLink from "../nav/NavLink.astro";
 import Section from "../section/Section.astro";
 import State from "../state/State.astro";
@@ -93,6 +95,41 @@ import PageRail from "./PageRail.astro";
       <p>
         Use PETG for anything that holds weight. The hooks of the bag comb are too weak in PLA, and
         give way after a few weeks.
+      </p>
+    </PageMain>
+  </Page>
+</fp-example>
+
+<fp-example name="A long nav that folds">
+  <Page rail="start">
+    <PageRail as="div">
+      <Details summary="All guides">
+        <Nav aria-label="Guides">
+          <NavGroup title="Print">
+            <NavLink href="#first-part">Print your first part</NavLink>
+            <NavLink href="#strength" current>
+              Make a part stronger
+            </NavLink>
+            <NavLink href="#supports">Print without supports</NavLink>
+            <NavLink href="#colors">Use 2 colors</NavLink>
+          </NavGroup>
+          <NavGroup title="Change">
+            <NavLink href="#bag-size">Fit another bag</NavLink>
+            <NavLink href="#pegboard">Fit another pegboard</NavLink>
+            <NavLink href="#labels">Put words on a part</NavLink>
+            <NavLink href="#share">Share your version</NavLink>
+          </NavGroup>
+        </Nav>
+      </Details>
+    </PageRail>
+    <PageMain id="main-strength">
+      <Intro
+        title="Make a part stronger"
+        lead="A part breaks between its layers, so how it lies on the plate matters most."
+      />
+      <p>
+        Lay the hooks of the bag comb flat. The layers then run along them, and the weight of the
+        bags can't pull them apart.
       </p>
     </PageMain>
   </Page>
