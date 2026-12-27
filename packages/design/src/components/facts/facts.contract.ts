@@ -10,10 +10,10 @@ export default contract({
   attributes: {
     "data-layout": {
       prop: "layout",
-      values: ["row", "stack"],
+      values: ["row", "stack", "columns"],
       default: "row",
       about:
-        "`stack` puts the label over the value, for a rail. `row` does the same by itself where it is narrow.",
+        "`stack` puts the label over the value, for a rail. `row` does the same by itself where it is narrow. `columns` puts a few of those side by side, under a title.",
     },
     "data-mono": {
       prop: "mono",

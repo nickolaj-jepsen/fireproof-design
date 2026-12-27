@@ -3,8 +3,8 @@ import { cx, unless } from "../../lib.ts";
 import styles from "./facts.module.css";
 
 export interface FactsProps extends ComponentProps<"dl"> {
-  /** `stack` puts the label over the value, for a rail. */
-  layout?: "row" | "stack";
+  /** `stack` puts the label over the value, for a rail. `columns` puts a few of those side by side, under a title. */
+  layout?: "row" | "stack" | "columns";
   /** How wide the label is beside the value. 10rem unless set. */
   labelWidth?: string;
 }

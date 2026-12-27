@@ -6,8 +6,8 @@ import { unless } from "../../attributes.ts";
 import "./facts.module.css";
 
 export interface Props extends HTMLAttributes<"dl"> {
-  /** `stack` puts the label over the value, for a rail. */
-  layout?: "row" | "stack" | undefined;
+  /** `stack` puts the label over the value, for a rail. `columns` puts a few of those side by side, under a title. */
+  layout?: "row" | "stack" | "columns" | undefined;
   /** How wide the label is beside the value. 10rem unless set. */
   labelWidth?: string | undefined;
 }

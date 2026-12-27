@@ -37,6 +37,32 @@ export default examples([
 </dl>`,
   },
   {
+    name: "Under a title",
+    about: "A few short facts side by side. The longest value is last, where it has the most room.",
+    react: (
+      <Facts layout="columns">
+        <Fact label="Agent" mono>
+          worker-2
+        </Fact>
+        <Fact label="Started" mono>
+          22:14
+        </Fact>
+        <Fact label="Running for" mono>
+          3 min
+        </Fact>
+        <Fact label="Branch" mono>
+          check-slate-theme
+        </Fact>
+      </Facts>
+    ),
+    html: `<dl class="fp-facts" data-layout="columns">
+  <div><dt>Agent</dt><dd data-mono>worker-2</dd></div>
+  <div><dt>Started</dt><dd data-mono>22:14</dd></div>
+  <div><dt>Running for</dt><dd data-mono>3 min</dd></div>
+  <div><dt>Branch</dt><dd data-mono>check-slate-theme</dd></div>
+</dl>`,
+  },
+  {
     name: "In a rail",
     about: "Stacked at every width, so the values start on one edge with the rest of the rail.",
     frame: { "data-place": "rail" },

@@ -21,6 +21,15 @@ Short ones, such as tags, go on one line with commas between them. Use a list wh
 Use `layout="stack"`, or `data-layout="stack"`, in a rail or a panel. The label is then over the value, and both start
 on the same edge as everything else there. The default does this by itself when its place is under 30rem wide.
 
+## Under a title
+
+Use `layout="columns"`, or `data-layout="columns"`, for 3 to 5 facts that people check each time they open a thing, such
+as who does it and since when. They stand side by side, and 2 on a line in a narrow place. The columns don't
+follow the values, so each fact stays put from one thing to the next.
+
+Put the longest value last. The columns are as wide as each other, but that one is never under 10rem. With more facts, or with one that needs a sentence, use the
+default: a column has room for a word or 2.
+
 ## For screen readers
 
 It is a real `<dl>`, so each value is read with its label. Keep the `<div>` around each pair: it holds them together. A
