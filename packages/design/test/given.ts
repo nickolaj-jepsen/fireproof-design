@@ -3,6 +3,7 @@ import { AllPictures } from "../src/gallery-choice.tsx";
 
 /** Markup that has to be there, in a slot in Astro and in the prop of the same name in React. */
 export const markup: Record<string, Record<string, { astro: string; react: ReactNode }>> = {
+  Chart: { table: { astro: "<table></table>", react: createElement("table") } },
   GridTile: {
     picture: { astro: '<img alt="">', react: createElement("img", { alt: "" }) },
   },
@@ -25,6 +26,51 @@ export const inside: Record<string, (part: ReactElement) => ReactElement> = {
 
 /** The least that each component has to be given, in the names React and Astro share. The rest need nothing. */
 export const given: Record<string, Record<string, unknown>> = {
+  Bar: { value: 967 },
+  Chart: { title: "Runs a day", text: "The most on Dec 8." },
+  ChartColumns: {
+    "aria-label": "Runs a day",
+    columns: [
+      {
+        value: 3,
+        part: 1,
+        read: ["Dec 8", "3 runs", "1 failed"],
+        date: "Dec 8",
+        failed: "1 failed",
+      },
+      { value: null },
+      { value: 0, text: 0, open: true, apart: true },
+    ],
+  },
+  ChartLines: {
+    "aria-label": "Runs a day",
+    series: [{ values: [1, 2], text: 2 }],
+    start: "Mon",
+    end: "Tue",
+  },
+  Meter: { label: "Budget in December", text: "$43.10", value: 43.1, max: 40 },
+  MeterBar: { value: 43.1, max: 40 },
+  Runs: {
+    title: "Nightly backup",
+    text: "1 of the last 3 runs passed.",
+    runs: ["passed", "off", "failed"],
+    start: "Dec 25",
+    end: "Dec 27",
+  },
+  RunsKey: { state: "failed", label: "Failed" },
+  RunsStrip: { runs: ["passed", "off", "failed"], "aria-label": "1 of the last 3 runs passed" },
+  SplitPart: { value: 742, label: "Pictures" },
+  Timeline: {
+    id: "run",
+    caption: "Update the icons",
+    max: 90,
+    scale: [
+      { at: 0, text: "0 min" },
+      { at: 60, text: "1" },
+    ],
+  },
+  TimelineStep: { name: "Read the icons", start: 0, took: 38, startText: "0:00", tookText: "0:38" },
+  Trend: { values: [2, 4, 3], "aria-label": "3 weeks, steady" },
   Action: { icon: "download", href: "/bag-comb.stl" },
   Checkbox: { id: "shut" },
   Code: { code: "const size = 4;" },
@@ -83,15 +129,77 @@ export const given: Record<string, Record<string, unknown>> = {
 
 /** These draw no children, or give them another meaning than the words of a page. */
 export const childless = new Set(
-  "Code Contents Command Filter FootnoteRef Icon Input Pager Plate Progress ProgressBar Slider Textarea ThemePicker".split(
+  "Bar ChartColumns ChartLines Code Contents Command Filter FootnoteRef Icon Input Meter MeterBar Pager Plate Progress ProgressBar RunsStrip Slider SplitPart Textarea ThemePicker Trend".split(
     " ",
   ),
 );
 
 /** Props that draw another element, or the same one in another place. No example has all of them. */
 export const others: Record<string, Record<string, unknown>[]> = {
-  Fact: [{ mono: true }],
-  Facts: [{ layout: "columns" }],
+  Bar: [
+    { max: 1284, before: 1150 },
+    { value: 0, max: 0 },
+    { value: null, before: 0 },
+  ],
+  ChartColumns: [{ limit: { value: 2, text: "Limit 2" }, height: 4 }, { max: 0 }, { columns: [] }],
+  ChartLines: [
+    {
+      series: [
+        { name: "A", values: [1, null, 3], text: 3, mark: { at: 0, text: 1 } },
+        { name: "B", values: [2, 2], text: 2, rest: true },
+      ],
+      height: 5,
+    },
+    { series: [{ values: [null], text: "none" }], max: 10 },
+    { series: [] },
+  ],
+  Fact: [{ mono: true }, { change: "17 fewer than before" }],
+  Facts: [{ size: "large" }, { layout: "columns" }, { layout: "stack", labelWidth: "6rem" }],
+  Meter: [
+    {
+      limit: "of $40",
+      status: "$3.10 over",
+      mark: { at: 34.84, text: "Even pace" },
+      scale: ["0", "$40"],
+      ticks: 40,
+    },
+    { value: 0, max: 0, scale: [] },
+    { value: null, state: "warning" },
+  ],
+  MeterBar: [{ value: null }, { value: 58, max: 60, state: "warning", ticks: 6 }, { value: 40 }],
+  Runs: [{ status: "Running" }, { runs: [], start: undefined, end: undefined }],
+  RunsStrip: [{ "aria-label": undefined, "aria-hidden": true }, { runs: [] }],
+  Split: [{ numberWidth: "5ch" }],
+  SplitPart: [
+    { value: 1284, text: "1,284", main: true },
+    { value: 48, label: "Failed", state: "failed" },
+    { value: 0, label: "Failed", state: "failed" },
+    { value: 0.5, label: "Slow", state: "warning", style: { color: "red" } },
+  ],
+  Timeline: [
+    { max: 0, scale: [] },
+    {
+      caption: undefined,
+      "aria-label": "Steps",
+      scale: [
+        { at: 0, text: "0" },
+        { at: 30, text: "30" },
+        { at: 80, text: "80" },
+      ],
+    },
+    { stepHead: "Trin", startHead: "Start", tookHead: "Tid", minWidth: "30rem" },
+  ],
+  TimelineStep: [
+    { start: null, took: null, startText: "Not yet", tookText: "Not yet" },
+    { href: "/read", state: "failed", current: true },
+    { state: "running", stateText: "I gang", current: "page" },
+  ],
+  Trend: [
+    { values: [] },
+    { values: [null, 9], max: 4 },
+    { values: [0, 3], max: 0 },
+    { "aria-label": undefined, "aria-hidden": true },
+  ],
   Footnote: [{ backLabel: "Back" }],
   Footer: [{ end: "Built today" }],
   Intro: [{ meta: "1.2.0" }, { meta: ["1.2.0", "GPL-3.0"] }],

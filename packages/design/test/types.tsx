@@ -1,6 +1,8 @@
 /** Mistakes that the types have to refuse, and a few uses they have to take. `tsc` reads it, and nothing runs it. */
 import {
   Button,
+  Chart,
+  ChartColumns,
   Checkbox,
   Code,
   CopyButton,
@@ -10,9 +12,13 @@ import {
   Input,
   type Labelled,
   Menu,
+  Meter,
+  MeterBar,
   Nav,
   Popover,
   RadioGroup,
+  Runs,
+  RunsStrip,
   Segmented,
   Select,
   Slider,
@@ -20,6 +26,8 @@ import {
   Steps,
   Table,
   Tabs,
+  Timeline,
+  Trend,
 } from "@fireproofed/design/react";
 import type { ComponentProps } from "react";
 
@@ -62,6 +70,11 @@ export const right = [
     Rename
   </Button>,
   <Steps value={done} max={7} barLabel="Checks done" />,
+  <Trend values={[2, null, 3]} max={4} aria-label="3 weeks, rising" />,
+  <Trend values={[2, 3]} aria-hidden />,
+  <RunsStrip runs={["passed", "off", "failed"]} aria-label="1 of the last 3 runs passed" />,
+  <RunsStrip runs={["passed", "failed"]} aria-hidden />,
+  <Runs title="Nightly backup" text="No runs yet." runs={[]} start={undefined} end={undefined} />,
 ];
 
 export const wrong = [
@@ -125,4 +138,28 @@ export const wrong = [
   <Steps value={4} barLabel="Checks done" />,
   // @ts-expect-error what was done?
   <Step end="Fits" />,
+  // @ts-expect-error it needs a name, or `aria-hidden` when the words around it say the same
+  <Trend values={[2, 4, 3]} />,
+  // @ts-expect-error it is drawn from numbers, not from words
+  <Trend values={["2.1 million", "4 million"]} aria-label="2 weeks, rising" />,
+  // @ts-expect-error it needs a name, or `aria-hidden` when the words beside it say the same
+  <RunsStrip runs={["passed", "failed"]} />,
+  // @ts-expect-error a run is "passed" when it went well
+  <RunsStrip runs={["done", "failed"]} aria-hidden />,
+  // @ts-expect-error nothing would say in words how many passed
+  <Runs title="Nightly backup" runs={["passed"]} start="Dec 26" end="Dec 27" />,
+  // @ts-expect-error a chart needs a name
+  <ChartColumns columns={[]} />,
+  // @ts-expect-error pointing at a day needs a mouse, so the numbers have to be in a table too
+  <Chart title="Runs a day" text="The most on Dec 8.">
+    x
+  </Chart>,
+  // @ts-expect-error a meter needs its limit
+  <MeterBar value={3} />,
+  // @ts-expect-error a meter says what it is
+  <Meter text="$3" value={3} max={40} />,
+  // @ts-expect-error a timeline needs a name, as a table does
+  <Timeline max={90} scale={[]}>
+    steps
+  </Timeline>,
 ];
