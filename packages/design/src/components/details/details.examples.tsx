@@ -1,5 +1,5 @@
 import { examples } from "../../contract.ts";
-import { List, ListEnd, ListRow } from "../list/list.tsx";
+import { List, ListRow } from "../list/list.tsx";
 import { Details } from "./details.tsx";
 
 export default examples([
@@ -7,20 +7,16 @@ export default examples([
     name: "On its own",
     react: (
       <Details summary="Other sizes" open>
-        <List columns="minmax(0, 1fr) auto">
-          <ListRow name="2560 × 1440" href="/fog-1440.png">
-            <ListEnd>3.1 MB</ListEnd>
-          </ListRow>
-          <ListRow name="1920 × 1080" href="/fog-1080.png">
-            <ListEnd>1.8 MB</ListEnd>
-          </ListRow>
+        <List>
+          <ListRow name="2560 × 1440" href="/fog-1440.png" end="3.1 MB" />
+          <ListRow name="1920 × 1080" href="/fog-1080.png" end="1.8 MB" />
         </List>
       </Details>
     ),
     html: `<details class="fp-details" open>
   <summary class="fp-details-summary">Other sizes</summary>
   <div class="fp-details-body">
-    <ul role="list" class="fp-list" style="--fp-list-columns:minmax(0, 1fr) auto">
+    <ul role="list" class="fp-list">
       <li class="fp-list-row">
         <a class="fp-list-name" href="/fog-1440.png">2560 × 1440</a>
         <span class="fp-list-end">3.1 MB</span>

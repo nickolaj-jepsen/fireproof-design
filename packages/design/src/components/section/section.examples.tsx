@@ -1,5 +1,5 @@
 import { examples } from "../../contract.ts";
-import { List, ListEnd, ListRow, ListText } from "../list/list.tsx";
+import { List, ListRow } from "../list/list.tsx";
 import { Prose } from "../prose/prose.tsx";
 import { Section } from "./section.tsx";
 
@@ -11,18 +11,24 @@ export default examples([
       <div>
         <Section id="parts" title="Parts" count={3} end="Newest first">
           <List>
-            <ListRow name="Bag comb" href="#bag-comb">
-              <ListText>Keeps 6 bags apart on a pegboard</ListText>
-              <ListEnd>2026-11-30</ListEnd>
-            </ListRow>
-            <ListRow name="Cable clip" href="#cable-clip">
-              <ListText>Holds one cable to the edge of a desk</ListText>
-              <ListEnd>2026-10-04</ListEnd>
-            </ListRow>
-            <ListRow name="Drawer divider" href="#drawer-divider">
-              <ListText>Snaps together to fit any drawer</ListText>
-              <ListEnd>2026-08-19</ListEnd>
-            </ListRow>
+            <ListRow
+              name="Bag comb"
+              href="#bag-comb"
+              text="Keeps 6 bags apart on a pegboard"
+              end="2026-11-30"
+            />
+            <ListRow
+              name="Cable clip"
+              href="#cable-clip"
+              text="Holds one cable to the edge of a desk"
+              end="2026-10-04"
+            />
+            <ListRow
+              name="Drawer divider"
+              href="#drawer-divider"
+              text="Snaps together to fit any drawer"
+              end="2026-08-19"
+            />
           </List>
         </Section>
         <Section id="printing" title="Before you print">

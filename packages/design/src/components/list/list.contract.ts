@@ -24,8 +24,8 @@ export default contract({
     "--fp-list-columns": {
       prop: "columns",
       about:
-        "Grid tracks, one per cell of a row. `minmax(0, 12rem) minmax(0, 1fr) auto` unless set.",
+        "Grid tracks, one per cell of the fullest row. Unless set, a name beside a text gets 12rem and the text the rest, a name without one gets the rest, and every other cell is as wide as what is in it.",
     },
   },
-  react: ["List", "ListRow", "ListText", "ListEnd"],
+  react: ["List", "ListRow"],
 });

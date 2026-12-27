@@ -1,9 +1,9 @@
 import type { ComponentProps, CSSProperties, ReactNode } from "react";
-import { type Current, currentAs, cx, type LinkElement } from "../../lib.ts";
+import { type Current, currentAs, cx, isThere, type LinkElement } from "../../lib.ts";
 import styles from "./list.module.css";
 
 export interface ListProps extends ComponentProps<"ul"> {
-  /** Grid tracks, one per cell of a row. Name, text and one short cell unless set. */
+  /** Grid tracks, one per cell of the fullest row. They follow from what is in the rows unless set. */
   columns?: string;
 }
 
@@ -29,17 +29,27 @@ export interface ListRowProps extends Omit<ComponentProps<"li">, "children"> {
   code?: boolean;
   /** Set for the one that is open beside the list. */
   current?: Current;
-  /** The other cells: `ListText`, `ListEnd`, a state, buttons. */
+  /** A few words about it. In a narrow list they go under the name. */
+  text?: ReactNode;
+  /** Other cells, between the text and the end: a state, a bar. */
   children?: ReactNode;
+  /** A count, a size or a date, at the end of the row. */
+  end?: ReactNode;
+  /** Buttons for this one thing, after the end. */
+  actions?: ReactNode;
   /** Draws the link, such as the one of your router. */
   link?: LinkElement;
 }
 
+/** One thing. */
 export function ListRow({
   name,
   href,
   code,
   current,
+  text,
+  end,
+  actions,
   className,
   children,
   link: A = "a",
@@ -59,17 +69,10 @@ export function ListRow({
           {label}
         </A>
       )}
+      {isThere(text) && <span className={styles.text}>{text}</span>}
       {children}
+      {isThere(end) && <span className={styles.end}>{end}</span>}
+      {actions}
     </li>
   );
-}
-
-/** A few words about it. In a narrow list they go under the name. */
-export function ListText({ className, ...rest }: ComponentProps<"span">) {
-  return <span {...rest} className={cx(styles.text, className)} />;
-}
-
-/** A count, a size or a date, at the end of the row. */
-export function ListEnd({ className, ...rest }: ComponentProps<"span">) {
-  return <span {...rest} className={cx(styles.end, className)} />;
 }

@@ -5,11 +5,20 @@ eye can run down any of them.
 
 - **The name comes first and is the link.** The whole row is the target, and there is no arrow or "Read more".
 - **At most 4 cells.** With more to compare, use a [table](../table/), which has a head for each column.
-- **Dates and numbers go last**, in `ListEnd` or `fp-list-end`. They are in mono, lined up on the right.
-- **A row may leave out a cell**, such as a state when all is well. A button, a link or a `ListEnd` in the last place still
-  ends the row.
+- **Dates and numbers go last**, in `end` or `fp-list-end`. They are in mono, lined up on the right.
+- **A row may leave out a cell**, such as a state when all is well. A button, a link or an `fp-list-end` in the last place
+  still ends the row.
 - **Leave out what every row has.** A column of "Public" says nothing.
 - **Say the order when it isn't obvious**, in the [section head](../section/): "Newest first".
+
+## Cells and columns
+
+A row has its name, then `text`, then what is between its tags, such as a state or a bar, then `end`, and last its
+`actions`. In HTML, write them in that order.
+
+The list makes the columns from the row with the most cells: 12rem for a name beside a text, and for any other cell what
+is in it. Set `columns`, or `--fp-list-columns`, only for something else, such as a bar that needs a width:
+`minmax(0, 1fr) 8rem 6ch`. Give it one for each cell of that row.
 
 ## Beside what is open
 

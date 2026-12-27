@@ -1,10 +1,14 @@
 ---
-/** One thing. After its name come the other cells: `ListText`, `ListEnd`, a state, buttons. */
+/** One thing. */
 import type { HTMLAttributes } from "astro/types";
-import { type Text, classes, fill, need } from "../../astro.ts";
+import { type Text, classes, fill, need, part } from "../../astro.ts";
 import { type Current, currentAs } from "../../attributes.ts";
 import "./list.module.css";
 
+/**
+ * Between its tags: other cells, which stand between the text and the end, such as a state or a bar. In the slot
+ * `actions`: buttons for this one thing, after the end.
+ */
 export interface Props extends HTMLAttributes<"li"> {
   /** Or the slot `name`. */
   name?: Text;
@@ -14,9 +18,13 @@ export interface Props extends HTMLAttributes<"li"> {
   code?: boolean | undefined;
   /** Set for the one that is open beside the list. */
   current?: Current | undefined;
+  /** A few words about it. In a narrow list they go under the name. Or the slot `text`. */
+  text?: Text;
+  /** A count, a size or a date, at the end of the row. Or the slot `end`. */
+  end?: Text;
 }
 
-const { name, href, code, current, slot: _, class: more, ...rest } = Astro.props;
+const { name, href, code, current, text, end, slot: _, class: more, ...rest } = Astro.props;
 const { slots } = Astro;
 need(slots, "ListRow", "name", name);
 const words = fill(slots, "name", name);
@@ -33,5 +41,12 @@ const mark = currentAs("true", current);
   ) : (
     <span class="fp-list-name" aria-current={mark} set:html={words} />
   )}
+  {part(slots, "text", text, (html) => (
+    <span class="fp-list-text" set:html={html} />
+  ))}
   <slot />
+  {part(slots, "end", end, (html) => (
+    <span class="fp-list-end" set:html={html} />
+  ))}
+  <slot name="actions" />
 </li>

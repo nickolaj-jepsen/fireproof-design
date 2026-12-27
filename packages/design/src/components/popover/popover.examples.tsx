@@ -4,7 +4,7 @@ import { Command } from "../command/command.tsx";
 import { Fact, Facts } from "../facts/facts.tsx";
 import { Grid, GridTile } from "../grid/grid.tsx";
 import { Icon } from "../icon/icon.tsx";
-import { List, ListEnd, ListRow } from "../list/list.tsx";
+import { List, ListRow } from "../list/list.tsx";
 import { fog, roofs } from "../plate/pictures.examples.ts";
 import { Popover } from "./popover.tsx";
 
@@ -91,13 +91,9 @@ export default examples([
                 <span className="fp-visually-hidden"> of Fog on the fjord</span>
               </Button>
               <Popover id="fog-sizes" aria-label="Sizes of Fog on the fjord" width="18rem">
-                <List columns="minmax(0, 1fr) auto">
-                  <ListRow name="3840 × 2160" href="/fog-4k.png">
-                    <ListEnd>8.4 MB</ListEnd>
-                  </ListRow>
-                  <ListRow name="2560 × 1440" href="/fog-1440.png">
-                    <ListEnd>3.1 MB</ListEnd>
-                  </ListRow>
+                <List>
+                  <ListRow name="3840 × 2160" href="/fog-4k.png" end="8.4 MB" />
+                  <ListRow name="2560 × 1440" href="/fog-1440.png" end="3.1 MB" />
                 </List>
               </Popover>
             </>
@@ -114,13 +110,9 @@ export default examples([
                 <span className="fp-visually-hidden"> of Roofs in rain</span>
               </Button>
               <Popover id="roofs-sizes" aria-label="Sizes of Roofs in rain" width="18rem">
-                <List columns="minmax(0, 1fr) auto">
-                  <ListRow name="5120 × 2880" href="/roofs-5k.png">
-                    <ListEnd>14 MB</ListEnd>
-                  </ListRow>
-                  <ListRow name="2560 × 1440" href="/roofs-1440.png">
-                    <ListEnd>3.9 MB</ListEnd>
-                  </ListRow>
+                <List>
+                  <ListRow name="5120 × 2880" href="/roofs-5k.png" end="14 MB" />
+                  <ListRow name="2560 × 1440" href="/roofs-1440.png" end="3.9 MB" />
                 </List>
               </Popover>
             </>
@@ -135,7 +127,7 @@ export default examples([
     <div class="fp-grid-meta">
       <button type="button" class="fp-button" data-variant="underline" popovertarget="fog-sizes">Sizes <span class="fp-icon" data-icon="chevron-down"></span><span class="fp-visually-hidden"> of Fog on the fjord</span></button>
       <div class="fp-popover" id="fog-sizes" popover="auto" role="group" aria-label="Sizes of Fog on the fjord" style="--fp-popover-width:18rem">
-        <ul role="list" class="fp-list" style="--fp-list-columns:minmax(0, 1fr) auto">
+        <ul role="list" class="fp-list">
           <li class="fp-list-row">
             <a class="fp-list-name" href="/fog-4k.png">3840 × 2160</a>
             <span class="fp-list-end">8.4 MB</span>
@@ -154,7 +146,7 @@ export default examples([
     <div class="fp-grid-meta">
       <button type="button" class="fp-button" data-variant="underline" popovertarget="roofs-sizes">Sizes <span class="fp-icon" data-icon="chevron-down"></span><span class="fp-visually-hidden"> of Roofs in rain</span></button>
       <div class="fp-popover" id="roofs-sizes" popover="auto" role="group" aria-label="Sizes of Roofs in rain" style="--fp-popover-width:18rem">
-        <ul role="list" class="fp-list" style="--fp-list-columns:minmax(0, 1fr) auto">
+        <ul role="list" class="fp-list">
           <li class="fp-list-row">
             <a class="fp-list-name" href="/roofs-5k.png">5120 × 2880</a>
             <span class="fp-list-end">14 MB</span>

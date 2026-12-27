@@ -1099,6 +1099,33 @@ ${await example("gallery", "Photos in 2 sets")}`;
     }
   });
 
+  test("a list makes the columns that its fullest row needs", async () => {
+    const text = `<span class="fp-list-text">Sends people back to the page they came from</span>`;
+    const end = `<span class="fp-list-end">4 min</span>`;
+    const page = await open("");
+    const tracks = async (rows: string[], style = "") => {
+      await draw(page, list(rows, style));
+      return page.locator(".fp-list").evaluate((e) => getComputedStyle(e).gridTemplateColumns);
+    };
+    const cases: [string[], string][] = [
+      [[""], "minmax(0, 1fr)"],
+      [[state], "minmax(0, 1fr) auto"],
+      [["", state + end, end], "minmax(0, 1fr) auto auto"],
+      [[state + end + button], "minmax(0, 1fr) auto auto auto"],
+      [["", text], "minmax(0, 12rem) minmax(0, 1fr)"],
+      [[text + end, state], "minmax(0, 12rem) minmax(0, 1fr) auto"],
+      [[text + state + end, text], "minmax(0, 12rem) minmax(0, 1fr) auto auto"],
+    ];
+    for (const [cells, columns] of cases) {
+      const rows = cells.map((cell) => name + cell);
+      const own = await tracks(rows);
+      expect(own, columns).toBe(await tracks(rows, ` style="--fp-list-columns:${columns}"`));
+      expect(own.split(" ").length, columns).toBe(columns.split(/ (?!0|1)/).length);
+      for (const panel of await panels())
+        expect(await tracks(rows.map((row) => row + panel)), panel).toBe(own);
+    }
+  });
+
   test("what ends a row stands there as in a list of its own", async () => {
     const cells = [
       `<span class="fp-list-end">2026-11-30</span>`,

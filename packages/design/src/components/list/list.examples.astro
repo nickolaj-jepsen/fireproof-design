@@ -2,56 +2,55 @@
 import Button from "../button/Button.astro";
 import State from "../state/State.astro";
 import List from "./List.astro";
-import ListEnd from "./ListEnd.astro";
 import ListRow from "./ListRow.astro";
-import ListText from "./ListText.astro";
 ---
 
 <fp-example name="Name, text and a number">
   <List>
-    <ListRow name="Bag comb" href="#bag-comb">
-      <ListText>Keeps 6 bags apart on a pegboard</ListText>
-      <ListEnd>2026-11-30</ListEnd>
-    </ListRow>
-    <ListRow name="Cable clip" href="#cable-clip">
-      <ListText>Holds one cable to the edge of a desk</ListText>
-      <ListEnd>2026-10-04</ListEnd>
-    </ListRow>
-    <ListRow name="Drawer divider" href="#drawer-divider">
-      <ListText>Snaps together to fit any drawer</ListText>
-      <ListEnd>2026-08-19</ListEnd>
-    </ListRow>
+    <ListRow
+      name="Bag comb"
+      href="#bag-comb"
+      text="Keeps 6 bags apart on a pegboard"
+      end="2026-11-30"
+    />
+    <ListRow
+      name="Cable clip"
+      href="#cable-clip"
+      text="Holds one cable to the edge of a desk"
+      end="2026-10-04"
+    />
+    <ListRow
+      name="Drawer divider"
+      href="#drawer-divider"
+      text="Snaps together to fit any drawer"
+      end="2026-08-19"
+    />
   </List>
 </fp-example>
 
 <fp-example name="With a state">
-  <List columns="minmax(0, 1fr) auto auto">
-    <ListRow name="Fix the login redirect" href="#login">
+  <List>
+    <ListRow name="Fix the login redirect" href="#login" end="4 min">
       <State state="waiting">Needs review</State>
-      <ListEnd>4 min</ListEnd>
     </ListRow>
-    <ListRow name="Update the icons" href="#icons">
+    <ListRow name="Update the icons" href="#icons" end="12 min">
       <State state="running">In progress</State>
-      <ListEnd>12 min</ListEnd>
     </ListRow>
-    <ListRow name="Remove the old theme" href="#theme">
+    <ListRow name="Remove the old theme" href="#theme" end="3 h">
       <State state="done">Done</State>
-      <ListEnd>3 h</ListEnd>
     </ListRow>
   </List>
 </fp-example>
 
 <fp-example name="With actions">
-  <List columns="minmax(0, 1fr) auto auto">
-    <ListRow name="bag-comb.stl" code>
-      <ListEnd>1.2 MB</ListEnd>
-      <Button variant="underline" icon="download">
+  <List>
+    <ListRow name="bag-comb.stl" code end="1.2 MB">
+      <Button slot="actions" variant="underline" icon="download">
         Download
       </Button>
     </ListRow>
-    <ListRow name="bag-comb.step" code>
-      <ListEnd>340 kB</ListEnd>
-      <Button variant="underline" icon="download">
+    <ListRow name="bag-comb.step" code end="340 kB">
+      <Button slot="actions" variant="underline" icon="download">
         Download
       </Button>
     </ListRow>
@@ -59,7 +58,7 @@ import ListText from "./ListText.astro";
 </fp-example>
 
 <fp-example name="Beside what is open">
-  <List columns="minmax(0, 1fr) auto">
+  <List>
     <ListRow name="Fix the login redirect" href="#login" current>
       <State state="waiting">Needs review</State>
     </ListRow>

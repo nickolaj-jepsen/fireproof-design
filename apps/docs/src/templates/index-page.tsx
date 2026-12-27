@@ -5,9 +5,7 @@ import {
   GridTile,
   Intro,
   List,
-  ListEnd,
   ListRow,
-  ListText,
   Masthead,
   Page,
   PageMain,
@@ -77,10 +75,7 @@ export default function IndexPage() {
           <Section id="collections" title="Collections" count={collections.length}>
             <List>
               {collections.map(([name, text, count]) => (
-                <ListRow key={name} name={name} href="#collections">
-                  <ListText>{text}</ListText>
-                  <ListEnd>{count}</ListEnd>
-                </ListRow>
+                <ListRow key={name} name={name} href="#collections" text={text} end={count} />
               ))}
             </List>
           </Section>

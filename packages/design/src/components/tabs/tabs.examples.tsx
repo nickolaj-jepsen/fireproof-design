@@ -1,6 +1,6 @@
 import { examples } from "../../contract.ts";
 import { Command } from "../command/command.tsx";
-import { List, ListEnd, ListRow } from "../list/list.tsx";
+import { List, ListRow } from "../list/list.tsx";
 import { Tab, Tabs } from "./tabs.tsx";
 
 export default examples([
@@ -15,13 +15,9 @@ export default examples([
           </p>
         </Tab>
         <Tab id="files" label="Files">
-          <List columns="minmax(0, 1fr) auto">
-            <ListRow name="bag-comb.stl" href="#stl" code>
-              <ListEnd>1.2 MB</ListEnd>
-            </ListRow>
-            <ListRow name="bag-comb.step" href="#step" code>
-              <ListEnd>340 kB</ListEnd>
-            </ListRow>
+          <List>
+            <ListRow name="bag-comb.stl" href="#stl" code end="1.2 MB" />
+            <ListRow name="bag-comb.step" href="#step" code end="340 kB" />
           </List>
         </Tab>
         <Tab id="print-settings" label="Print settings">
@@ -37,7 +33,7 @@ export default examples([
   </section>
   <section class="fp-tabs-panel" id="files">
     <h3 class="fp-tabs-title">Files</h3>
-    <ul role="list" class="fp-list" style="--fp-list-columns:minmax(0, 1fr) auto">
+    <ul role="list" class="fp-list">
       <li class="fp-list-row">
         <a class="fp-list-name" href="#stl"><code>bag-comb.stl</code></a>
         <span class="fp-list-end">1.2 MB</span>

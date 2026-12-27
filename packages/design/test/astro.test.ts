@@ -93,6 +93,8 @@ describe.skipIf(only)("what the parity with React does not show", () => {
     ["changelog/Release", "note"],
     ["section/Section", "title"],
     ["list/ListRow", "name"],
+    ["list/ListRow", "text"],
+    ["list/ListRow", "end"],
     ["footnotes/Footnotes", "title"],
     ["pager/PagerLink", "label"],
     ["copy/CopyButton", "done"],
@@ -122,6 +124,19 @@ describe.skipIf(only)("what the parity with React does not show", () => {
     expect(await of("section/Section", { title: "Files", count: 0 })).toContain(">0</span>");
     const props = { id: "size", label: "Size", error: false, hint: "In mm" };
     expect(await of("field/FieldSet", props)).toContain('aria-describedby="size-hint"');
+  });
+
+  test("the cells of a row stand in the same order, whatever order they are given in", async () => {
+    const slots = {
+      actions: "<button>Go</button>",
+      end: "<b>4</b>",
+      default: "<i>On</i>",
+      text: "A",
+    };
+    const html = await of("list/ListRow", { name: "Bag comb" }, slots);
+    expect(html.replaceAll(/<!--.*?-->|\s+(?=<)/g, "")).toContain(
+      '<span class="fp-list-text">A</span><i>On</i><span class="fp-list-end"><b>4</b></span><button>Go</button></li>',
+    );
   });
 
   test("what is missing or in the wrong place stops the build", async () => {

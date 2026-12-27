@@ -1,25 +1,31 @@
 import { examples } from "../../contract.ts";
 import { Button } from "../button/button.tsx";
 import { State } from "../state/state.tsx";
-import { List, ListEnd, ListRow, ListText } from "./list.tsx";
+import { List, ListRow } from "./list.tsx";
 
 export default examples([
   {
     name: "Name, text and a number",
     react: (
       <List>
-        <ListRow name="Bag comb" href="#bag-comb">
-          <ListText>Keeps 6 bags apart on a pegboard</ListText>
-          <ListEnd>2026-11-30</ListEnd>
-        </ListRow>
-        <ListRow name="Cable clip" href="#cable-clip">
-          <ListText>Holds one cable to the edge of a desk</ListText>
-          <ListEnd>2026-10-04</ListEnd>
-        </ListRow>
-        <ListRow name="Drawer divider" href="#drawer-divider">
-          <ListText>Snaps together to fit any drawer</ListText>
-          <ListEnd>2026-08-19</ListEnd>
-        </ListRow>
+        <ListRow
+          name="Bag comb"
+          href="#bag-comb"
+          text="Keeps 6 bags apart on a pegboard"
+          end="2026-11-30"
+        />
+        <ListRow
+          name="Cable clip"
+          href="#cable-clip"
+          text="Holds one cable to the edge of a desk"
+          end="2026-10-04"
+        />
+        <ListRow
+          name="Drawer divider"
+          href="#drawer-divider"
+          text="Snaps together to fit any drawer"
+          end="2026-08-19"
+        />
       </List>
     ),
     html: `<ul role="list" class="fp-list">
@@ -42,24 +48,21 @@ export default examples([
   },
   {
     name: "With a state",
-    about: "Set the columns when a row has other cells.",
+    about: "Other cells go between the tags. The list makes a column for each.",
     react: (
-      <List columns="minmax(0, 1fr) auto auto">
-        <ListRow name="Fix the login redirect" href="#login">
+      <List>
+        <ListRow name="Fix the login redirect" href="#login" end="4 min">
           <State state="waiting">Needs review</State>
-          <ListEnd>4 min</ListEnd>
         </ListRow>
-        <ListRow name="Update the icons" href="#icons">
+        <ListRow name="Update the icons" href="#icons" end="12 min">
           <State state="running">In progress</State>
-          <ListEnd>12 min</ListEnd>
         </ListRow>
-        <ListRow name="Remove the old theme" href="#theme">
+        <ListRow name="Remove the old theme" href="#theme" end="3 h">
           <State state="done">Done</State>
-          <ListEnd>3 h</ListEnd>
         </ListRow>
       </List>
     ),
-    html: `<ul role="list" class="fp-list" style="--fp-list-columns:minmax(0, 1fr) auto auto">
+    html: `<ul role="list" class="fp-list">
   <li class="fp-list-row">
     <a class="fp-list-name" href="#login">Fix the login redirect</a>
     <span class="fp-state" data-state="waiting">Needs review</span>
@@ -81,22 +84,30 @@ export default examples([
     name: "With actions",
     about: "Names that are typed are set in mono. A button in the row works on its own.",
     react: (
-      <List columns="minmax(0, 1fr) auto auto">
-        <ListRow name="bag-comb.stl" code>
-          <ListEnd>1.2 MB</ListEnd>
-          <Button variant="underline" icon="download">
-            Download
-          </Button>
-        </ListRow>
-        <ListRow name="bag-comb.step" code>
-          <ListEnd>340 kB</ListEnd>
-          <Button variant="underline" icon="download">
-            Download
-          </Button>
-        </ListRow>
+      <List>
+        <ListRow
+          name="bag-comb.stl"
+          code
+          end="1.2 MB"
+          actions={
+            <Button variant="underline" icon="download">
+              Download
+            </Button>
+          }
+        />
+        <ListRow
+          name="bag-comb.step"
+          code
+          end="340 kB"
+          actions={
+            <Button variant="underline" icon="download">
+              Download
+            </Button>
+          }
+        />
       </List>
     ),
-    html: `<ul role="list" class="fp-list" style="--fp-list-columns:minmax(0, 1fr) auto auto">
+    html: `<ul role="list" class="fp-list">
   <li class="fp-list-row">
     <code class="fp-list-name">bag-comb.stl</code>
     <span class="fp-list-end">1.2 MB</span>
@@ -114,7 +125,7 @@ export default examples([
     about: "The row whose page or panel is open is marked.",
     frame: { "data-place": "narrow" },
     react: (
-      <List columns="minmax(0, 1fr) auto">
+      <List>
         <ListRow name="Fix the login redirect" href="#login" current>
           <State state="waiting">Needs review</State>
         </ListRow>
@@ -123,7 +134,7 @@ export default examples([
         </ListRow>
       </List>
     ),
-    html: `<ul role="list" class="fp-list" style="--fp-list-columns:minmax(0, 1fr) auto">
+    html: `<ul role="list" class="fp-list">
   <li class="fp-list-row">
     <a class="fp-list-name" href="#login" aria-current="true">Fix the login redirect</a>
     <span class="fp-state" data-state="waiting">Needs review</span>

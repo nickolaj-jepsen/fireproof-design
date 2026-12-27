@@ -17,6 +17,12 @@ version, and the entry says what to change.
 - **The mark moves to the new current item** in tabs, segmented choices, contents and a nav, where it used to jump. The
   new script `marks` does it. The Astro and React components bring it, and `start()` and `auto.js` run it. In React,
   `Nav`, `Segmented` and `SegmentedNav` now send that small script to the browser.
+- **`ListText` and `ListEnd` are gone.** `ListRow` takes `text` and `end`, and buttons in `actions`. In place of
+  `<ListText>Keeps 6 bags apart</ListText>`, write `text="Keeps 6 bags apart"` on the row. In Astro, markup goes in the
+  slot of that name. What is between the tags of a row stands between its text and its end. The HTML is the same.
+- **A list makes its own columns** from what is in its rows, so `columns` and `--fp-list-columns` can go from most lists.
+  Without them, a list whose rows have no text used to give the name 12rem, and now gives it all the room that is left. A
+  cell in the middle that isn't an `fp-list-text` is as wide as what is in it, where it used to take the rest.
 - `meta` of `Item`, `GridTile` and `Intro` takes a list of texts, and gives each its own element: `meta={["3 g", "15 min"]}`.
 
 ## 0.0.1, 2026-12-27

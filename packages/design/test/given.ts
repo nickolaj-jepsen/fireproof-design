@@ -102,6 +102,11 @@ export const others: Record<string, Record<string, unknown>[]> = {
     { meta: [] },
     { meta: [false, null] },
   ],
+  ListRow: [
+    { text: "Keeps 6 bags apart", end: "4 min" },
+    { text: "a <b>", end: 0 },
+    { text: false, end: "" },
+  ],
   Masthead: [{ end: "1.2.0" }],
   Page: [{ as: "main" }],
   PageMain: [{ as: "div" }],

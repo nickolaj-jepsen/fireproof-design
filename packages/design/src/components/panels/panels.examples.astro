@@ -4,7 +4,6 @@ import FieldActions from "../field/FieldActions.astro";
 import FieldGroup from "../field/FieldGroup.astro";
 import Input from "../input/Input.astro";
 import List from "../list/List.astro";
-import ListEnd from "../list/ListEnd.astro";
 import ListRow from "../list/ListRow.astro";
 import Nav from "../nav/Nav.astro";
 import NavLink from "../nav/NavLink.astro";
@@ -66,37 +65,27 @@ import Panels from "./Panels.astro";
 <fp-example name="A grid">
   <Panels layout="grid" column="16rem">
     <Panel title="To review">
-      <List columns="minmax(0, 1fr) auto">
-        <ListRow name="Fix the login redirect" href="#login">
-          <ListEnd>4 min</ListEnd>
-        </ListRow>
-        <ListRow name="Pick a color for errors" href="#errors">
-          <ListEnd>31 min</ListEnd>
-        </ListRow>
+      <List>
+        <ListRow name="Fix the login redirect" href="#login" end="4 min" />
+        <ListRow name="Pick a color for errors" href="#errors" end="31 min" />
       </List>
     </Panel>
     <Panel title="In progress">
-      <List columns="minmax(0, 1fr) auto">
-        <ListRow name="Update the icons" href="#icons">
-          <ListEnd>12 min</ListEnd>
-        </ListRow>
-        <ListRow name="Remove the old theme" href="#theme">
-          <ListEnd>1 h</ListEnd>
-        </ListRow>
+      <List>
+        <ListRow name="Update the icons" href="#icons" end="12 min" />
+        <ListRow name="Remove the old theme" href="#theme" end="1 h" />
       </List>
     </Panel>
     <Panel title="Today" span="all">
       <Button slot="actions" variant="underline">
         Show all
       </Button>
-      <List columns="minmax(0, 1fr) auto auto">
-        <ListRow name="Print the drawer divider" href="#divider">
+      <List>
+        <ListRow name="Print the drawer divider" href="#divider" end="2 h">
           <State state="failed">Failed</State>
-          <ListEnd>2 h</ListEnd>
         </ListRow>
-        <ListRow name="Export the bag comb" href="#export">
+        <ListRow name="Export the bag comb" href="#export" end="3 h">
           <State state="done">Done</State>
-          <ListEnd>3 h</ListEnd>
         </ListRow>
       </List>
     </Panel>

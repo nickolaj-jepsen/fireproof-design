@@ -4,7 +4,7 @@ import { Breadcrumb, Breadcrumbs } from "../breadcrumbs/breadcrumbs.tsx";
 import { Details } from "../details/details.tsx";
 import { Fact, Facts } from "../facts/facts.tsx";
 import { Intro } from "../intro/intro.tsx";
-import { List, ListEnd, ListRow, ListText } from "../list/list.tsx";
+import { List, ListRow } from "../list/list.tsx";
 import { Nav, NavGroup, NavLink } from "../nav/nav.tsx";
 import { Section } from "../section/section.tsx";
 import { State } from "../state/state.tsx";
@@ -23,14 +23,18 @@ export default examples([
           />
           <Section title="Parts" count={2}>
             <List>
-              <ListRow name="Bag comb" href="#bag-comb">
-                <ListText>Keeps 6 bags apart on a pegboard</ListText>
-                <ListEnd>2026-11-30</ListEnd>
-              </ListRow>
-              <ListRow name="Cable clip" href="#cable-clip">
-                <ListText>Holds one cable to the edge of a desk</ListText>
-                <ListEnd>2026-10-04</ListEnd>
-              </ListRow>
+              <ListRow
+                name="Bag comb"
+                href="#bag-comb"
+                text="Keeps 6 bags apart on a pegboard"
+                end="2026-11-30"
+              />
+              <ListRow
+                name="Cable clip"
+                href="#cable-clip"
+                text="Holds one cable to the edge of a desk"
+                end="2026-10-04"
+              />
             </List>
           </Section>
         </PageMain>

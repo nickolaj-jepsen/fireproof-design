@@ -1,6 +1,5 @@
 ---
 import List from "../list/List.astro";
-import ListEnd from "../list/ListEnd.astro";
 import ListRow from "../list/ListRow.astro";
 import Progress from "./Progress.astro";
 import ProgressBar from "./ProgressBar.astro";
@@ -20,13 +19,11 @@ import ProgressBar from "./ProgressBar.astro";
 
 <fp-example name="In a row">
   <List columns="minmax(0, 1fr) 8rem 6ch">
-    <ListRow name="Fog on the fjord">
+    <ListRow name="Fog on the fjord" end="90%">
       <ProgressBar value={90} max={100} aria-label="Fog on the fjord" />
-      <ListEnd>90%</ListEnd>
     </ListRow>
-    <ListRow name="Roofs in rain">
+    <ListRow name="Roofs in rain" end="15%">
       <ProgressBar value={15} max={100} aria-label="Roofs in rain" />
-      <ListEnd>15%</ListEnd>
     </ListRow>
   </List>
 </fp-example>

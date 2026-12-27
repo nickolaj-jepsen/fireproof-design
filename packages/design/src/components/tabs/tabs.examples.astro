@@ -1,7 +1,6 @@
 ---
 import Command from "../command/Command.astro";
 import List from "../list/List.astro";
-import ListEnd from "../list/ListEnd.astro";
 import ListRow from "../list/ListRow.astro";
 import Tab from "./Tab.astro";
 import Tabs from "./Tabs.astro";
@@ -16,13 +15,9 @@ import Tabs from "./Tabs.astro";
       </p>
     </Tab>
     <Tab id="files" label="Files">
-      <List columns="minmax(0, 1fr) auto">
-        <ListRow name="bag-comb.stl" href="#stl" code>
-          <ListEnd>1.2 MB</ListEnd>
-        </ListRow>
-        <ListRow name="bag-comb.step" href="#step" code>
-          <ListEnd>340 kB</ListEnd>
-        </ListRow>
+      <List>
+        <ListRow name="bag-comb.stl" href="#stl" code end="1.2 MB" />
+        <ListRow name="bag-comb.step" href="#step" code end="340 kB" />
       </List>
     </Tab>
     <Tab id="print-settings" label="Print settings">

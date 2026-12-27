@@ -1,5 +1,5 @@
 import { examples } from "../../contract.ts";
-import { List, ListEnd, ListRow } from "../list/list.tsx";
+import { List, ListRow } from "../list/list.tsx";
 import { Progress, ProgressBar } from "./progress.tsx";
 
 export default examples([
@@ -39,13 +39,11 @@ export default examples([
     about: "The bar alone, named with `aria-label`.",
     react: (
       <List columns="minmax(0, 1fr) 8rem 6ch">
-        <ListRow name="Fog on the fjord">
+        <ListRow name="Fog on the fjord" end="90%">
           <ProgressBar value={90} max={100} aria-label="Fog on the fjord" />
-          <ListEnd>90%</ListEnd>
         </ListRow>
-        <ListRow name="Roofs in rain">
+        <ListRow name="Roofs in rain" end="15%">
           <ProgressBar value={15} max={100} aria-label="Roofs in rain" />
-          <ListEnd>15%</ListEnd>
         </ListRow>
       </List>
     ),

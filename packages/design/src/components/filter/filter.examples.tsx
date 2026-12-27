@@ -1,6 +1,6 @@
 import { examples } from "../../contract.ts";
 import { Details } from "../details/details.tsx";
-import { List, ListEnd, ListRow, ListText } from "../list/list.tsx";
+import { List, ListRow } from "../list/list.tsx";
 import { Section } from "../section/section.tsx";
 import { Filter } from "./filter.tsx";
 
@@ -12,22 +12,31 @@ export default examples([
       <>
         <Filter list="parts" things="parts" />
         <List id="parts">
-          <ListRow name="Bag comb" href="#bag-comb" data-fp-filter-words="holder kitchen">
-            <ListText>Keeps 6 bags apart on a pegboard</ListText>
-            <ListEnd>2026-11-30</ListEnd>
-          </ListRow>
-          <ListRow name="Cable clip" href="#cable-clip">
-            <ListText>Holds one cable to the edge of a desk</ListText>
-            <ListEnd>2026-10-04</ListEnd>
-          </ListRow>
-          <ListRow name="Drawer divider" href="#drawer-divider">
-            <ListText>Snaps together to fit any drawer</ListText>
-            <ListEnd>2026-08-19</ListEnd>
-          </ListRow>
-          <ListRow name="Magnet puck" href="#magnet-puck">
-            <ListText>Holds tools on a steel panel</ListText>
-            <ListEnd>2026-06-02</ListEnd>
-          </ListRow>
+          <ListRow
+            name="Bag comb"
+            href="#bag-comb"
+            data-fp-filter-words="holder kitchen"
+            text="Keeps 6 bags apart on a pegboard"
+            end="2026-11-30"
+          />
+          <ListRow
+            name="Cable clip"
+            href="#cable-clip"
+            text="Holds one cable to the edge of a desk"
+            end="2026-10-04"
+          />
+          <ListRow
+            name="Drawer divider"
+            href="#drawer-divider"
+            text="Snaps together to fit any drawer"
+            end="2026-08-19"
+          />
+          <ListRow
+            name="Magnet puck"
+            href="#magnet-puck"
+            text="Holds tools on a steel panel"
+            end="2026-06-02"
+          />
         </List>
       </>
     ),
@@ -69,13 +78,9 @@ export default examples([
     react: (
       <>
         <Filter list="wallpapers" things="wallpapers" defaultValue="fjrod" />
-        <List id="wallpapers" columns="minmax(0, 1fr) auto">
-          <ListRow name="Fog on the fjord" href="#fog">
-            <ListEnd>2026-11-02</ListEnd>
-          </ListRow>
-          <ListRow name="Roofs in rain" href="#roofs">
-            <ListEnd>2026-10-21</ListEnd>
-          </ListRow>
+        <List id="wallpapers">
+          <ListRow name="Fog on the fjord" href="#fog" end="2026-11-02" />
+          <ListRow name="Roofs in rain" href="#roofs" end="2026-10-21" />
         </List>
       </>
     ),
@@ -87,7 +92,7 @@ export default examples([
   </div>
   <span class="fp-filter-count" data-fp-filter-count></span>
 </div>
-<ul role="list" class="fp-list" id="wallpapers" style="--fp-list-columns:minmax(0, 1fr) auto">
+<ul role="list" class="fp-list" id="wallpapers">
   <li class="fp-list-row">
     <a class="fp-list-name" href="#fog">Fog on the fjord</a>
     <span class="fp-list-end">2026-11-02</span>
@@ -107,13 +112,13 @@ export default examples([
         <Filter list="plugins" things="plugins" slash url="q" />
         <div id="plugins">
           <Details summary="Writing" open>
-            <List columns="minmax(0, 1fr)">
+            <List>
               <ListRow name="spellfix" code data-fp-filter-item="" />
               <ListRow name="docfix" code data-fp-filter-item="" />
             </List>
           </Details>
           <Details summary="Reading">
-            <List columns="minmax(0, 1fr)">
+            <List>
               <ListRow name="image-preview" code data-fp-filter-item="" />
               <ListRow name="footer" code data-fp-filter-item="" />
             </List>
@@ -134,7 +139,7 @@ export default examples([
   <details class="fp-details" open>
     <summary class="fp-details-summary">Writing</summary>
     <div class="fp-details-body">
-      <ul role="list" class="fp-list" style="--fp-list-columns:minmax(0, 1fr)">
+      <ul role="list" class="fp-list">
         <li class="fp-list-row" data-fp-filter-item><code class="fp-list-name">spellfix</code></li>
         <li class="fp-list-row" data-fp-filter-item><code class="fp-list-name">docfix</code></li>
       </ul>
@@ -143,7 +148,7 @@ export default examples([
   <details class="fp-details">
     <summary class="fp-details-summary">Reading</summary>
     <div class="fp-details-body">
-      <ul role="list" class="fp-list" style="--fp-list-columns:minmax(0, 1fr)">
+      <ul role="list" class="fp-list">
         <li class="fp-list-row" data-fp-filter-item><code class="fp-list-name">image-preview</code></li>
         <li class="fp-list-row" data-fp-filter-item><code class="fp-list-name">footer</code></li>
       </ul>
@@ -161,16 +166,10 @@ export default examples([
         count={3}
         end={<Filter list="gallery-list" things="wallpapers" defaultValue="harbor" />}
       >
-        <List id="gallery-list" columns="minmax(0, 1fr) auto">
-          <ListRow name="Fog on the fjord" href="#fog-2">
-            <ListEnd>2026-11-02</ListEnd>
-          </ListRow>
-          <ListRow name="Roofs in rain" href="#roofs-2">
-            <ListEnd>2026-10-21</ListEnd>
-          </ListRow>
-          <ListRow name="First snow" href="#snow">
-            <ListEnd>2026-10-02</ListEnd>
-          </ListRow>
+        <List id="gallery-list">
+          <ListRow name="Fog on the fjord" href="#fog-2" end="2026-11-02" />
+          <ListRow name="Roofs in rain" href="#roofs-2" end="2026-10-21" />
+          <ListRow name="First snow" href="#snow" end="2026-10-02" />
         </List>
       </Section>
     ),
@@ -189,7 +188,7 @@ export default examples([
       </div>
     </div>
   </div>
-  <ul role="list" class="fp-list" id="gallery-list" style="--fp-list-columns:minmax(0, 1fr) auto">
+  <ul role="list" class="fp-list" id="gallery-list">
     <li class="fp-list-row">
       <a class="fp-list-name" href="#fog-2">Fog on the fjord</a>
       <span class="fp-list-end">2026-11-02</span>

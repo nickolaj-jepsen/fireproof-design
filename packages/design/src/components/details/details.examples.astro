@@ -1,19 +1,14 @@
 ---
 import List from "../list/List.astro";
-import ListEnd from "../list/ListEnd.astro";
 import ListRow from "../list/ListRow.astro";
 import Details from "./Details.astro";
 ---
 
 <fp-example name="On its own">
   <Details summary="Other sizes" open>
-    <List columns="minmax(0, 1fr) auto">
-      <ListRow name="2560 × 1440" href="/fog-1440.png">
-        <ListEnd>3.1 MB</ListEnd>
-      </ListRow>
-      <ListRow name="1920 × 1080" href="/fog-1080.png">
-        <ListEnd>1.8 MB</ListEnd>
-      </ListRow>
+    <List>
+      <ListRow name="2560 × 1440" href="/fog-1440.png" end="3.1 MB" />
+      <ListRow name="1920 × 1080" href="/fog-1080.png" end="1.8 MB" />
     </List>
   </Details>
 </fp-example>

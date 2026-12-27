@@ -7,9 +7,7 @@ import Fact from "../facts/Fact.astro";
 import Facts from "../facts/Facts.astro";
 import Intro from "../intro/Intro.astro";
 import List from "../list/List.astro";
-import ListEnd from "../list/ListEnd.astro";
 import ListRow from "../list/ListRow.astro";
-import ListText from "../list/ListText.astro";
 import Nav from "../nav/Nav.astro";
 import NavGroup from "../nav/NavGroup.astro";
 import NavLink from "../nav/NavLink.astro";
@@ -29,14 +27,18 @@ import PageRail from "./PageRail.astro";
       />
       <Section title="Parts" count={2}>
         <List>
-          <ListRow name="Bag comb" href="#bag-comb">
-            <ListText>Keeps 6 bags apart on a pegboard</ListText>
-            <ListEnd>2026-11-30</ListEnd>
-          </ListRow>
-          <ListRow name="Cable clip" href="#cable-clip">
-            <ListText>Holds one cable to the edge of a desk</ListText>
-            <ListEnd>2026-10-04</ListEnd>
-          </ListRow>
+          <ListRow
+            name="Bag comb"
+            href="#bag-comb"
+            text="Keeps 6 bags apart on a pegboard"
+            end="2026-11-30"
+          />
+          <ListRow
+            name="Cable clip"
+            href="#cable-clip"
+            text="Holds one cable to the edge of a desk"
+            end="2026-10-04"
+          />
         </List>
       </Section>
     </PageMain>

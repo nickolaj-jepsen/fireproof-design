@@ -1,9 +1,7 @@
 ---
 import Button from "../button/Button.astro";
 import List from "../list/List.astro";
-import ListEnd from "../list/ListEnd.astro";
 import ListRow from "../list/ListRow.astro";
-import ListText from "../list/ListText.astro";
 import Notice from "../notice/Notice.astro";
 import Prose from "./Prose.astro";
 ---
@@ -116,14 +114,18 @@ import Prose from "./Prose.astro";
       <p>Sizes may change.</p>
     </Notice>
     <List>
-      <ListRow name="Bag comb" href="#comb">
-        <ListText>Keeps 6 bags apart on a pegboard</ListText>
-        <ListEnd>2026-11-30</ListEnd>
-      </ListRow>
-      <ListRow name="Cable clip" href="#clip">
-        <ListText>Holds one cable to the edge of a desk</ListText>
-        <ListEnd>2026-10-04</ListEnd>
-      </ListRow>
+      <ListRow
+        name="Bag comb"
+        href="#comb"
+        text="Keeps 6 bags apart on a pegboard"
+        end="2026-11-30"
+      />
+      <ListRow
+        name="Cable clip"
+        href="#clip"
+        text="Holds one cable to the edge of a desk"
+        end="2026-10-04"
+      />
     </List>
     <p>
       <Button href="#all">See all the parts</Button>

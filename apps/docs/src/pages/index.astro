@@ -6,7 +6,6 @@ import {
   Link,
   List,
   ListRow,
-  ListText,
   Page,
   PageMain,
   Section,
@@ -42,22 +41,28 @@ const principles = [...docText("principles").matchAll(/^## (.+), (even over .+)$
       />
 
       <Section id="what" title="What’s in it">
-        <List columns="12rem minmax(0, 1fr)">
-          <ListRow name="Tokens" href={url("/color/")}>
-            <ListText>Color, type and space, for a light and a dark theme that are equals</ListText>
-          </ListRow>
-          <ListRow name="Stylesheets" href={url("/frameworks/")}>
-            <ListText>Plain CSS, one file for each component, for a page without a build step</ListText>
-          </ListRow>
-          <ListRow name="Components" href={url("/components/")}>
-            <ListText>Astro and React components that write the same HTML</ListText>
-          </ListRow>
-          <ListRow name="Templates" href={url("/templates/")}>
-            <ListText>Whole pages to start from</ListText>
-          </ListRow>
-          <ListRow name="Voice" href={url("/voice/")}>
-            <ListText>How the words should sound, with examples</ListText>
-          </ListRow>
+        <List>
+          <ListRow
+            name="Tokens"
+            href={url("/color/")}
+            text="Color, type and space, for a light and a dark theme that are equals"
+          />
+          <ListRow
+            name="Stylesheets"
+            href={url("/frameworks/")}
+            text="Plain CSS, one file for each component, for a page without a build step"
+          />
+          <ListRow
+            name="Components"
+            href={url("/components/")}
+            text="Astro and React components that write the same HTML"
+          />
+          <ListRow name="Templates" href={url("/templates/")} text="Whole pages to start from" />
+          <ListRow
+            name="Voice"
+            href={url("/voice/")}
+            text="How the words should sound, with examples"
+          />
         </List>
       </Section>
 
@@ -65,9 +70,7 @@ const principles = [...docText("principles").matchAll(/^## (.+), (even over .+)$
         <Link slot="end" href={url("/principles/")}>Why, and what each costs</Link>
         <List columns="minmax(0, 22rem) minmax(0, 1fr)">
           {principles.map((p) => (
-            <ListRow name={p.name}>
-              <ListText>{p.over}</ListText>
-            </ListRow>
+            <ListRow name={p.name} text={p.over} />
           ))}
         </List>
       </Section>

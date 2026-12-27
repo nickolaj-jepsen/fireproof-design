@@ -11,7 +11,7 @@ Use a link to go to another page, or to another place on this one. To do somethi
   row are noise.
 - **Mark a link to another site with `external`** in text, in a table and in facts. The reader then knows they are leaving.
   In a [masthead](../masthead/) or a [footer](../footer/) the name of the site says it. In a [list](../list/), put the
-  name of the site in a cell with `ListText`.
+  name of the site in its `text`.
 - **Open it in the same tab.** Readers who want a new tab know how to get one, and a new tab breaks the back button.
 - **Don't link the same page twice in 1 paragraph.** The first is enough.
 

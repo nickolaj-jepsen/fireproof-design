@@ -5,7 +5,6 @@ import {
   Facts,
   Input,
   List,
-  ListEnd,
   ListRow,
   Masthead,
   Nav,
@@ -88,13 +87,12 @@ export default function Workspace() {
             <Notice tone="warning" title="1 run needs a second look">
               <p>The OpenSCAD preview is 2 mm wider than the print bed.</p>
             </Notice>
-            <List columns="minmax(0, 1fr) auto auto">
+            <List>
               {runs.map(([name, state, label, when], i) => (
-                <ListRow key={name} name={name} href={`#run-${i}`} current={i === 1}>
+                <ListRow key={name} name={name} href={`#run-${i}`} current={i === 1} end={when}>
                   <State state={state} variant="tint">
                     {label}
                   </State>
-                  <ListEnd>{when}</ListEnd>
                 </ListRow>
               ))}
             </List>

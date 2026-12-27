@@ -2,7 +2,7 @@ import { examples } from "../../contract.ts";
 import { Button } from "../button/button.tsx";
 import { FieldActions, FieldGroup } from "../field/field.tsx";
 import { Input } from "../input/input.tsx";
-import { List, ListEnd, ListRow } from "../list/list.tsx";
+import { List, ListRow } from "../list/list.tsx";
 import { Nav, NavLink } from "../nav/nav.tsx";
 import { State } from "../state/state.tsx";
 import { Panel, Panels } from "./panels.tsx";
@@ -107,34 +107,24 @@ export default examples([
     react: (
       <Panels layout="grid" column="16rem">
         <Panel title="To review">
-          <List columns="minmax(0, 1fr) auto">
-            <ListRow name="Fix the login redirect" href="#login">
-              <ListEnd>4 min</ListEnd>
-            </ListRow>
-            <ListRow name="Pick a color for errors" href="#errors">
-              <ListEnd>31 min</ListEnd>
-            </ListRow>
+          <List>
+            <ListRow name="Fix the login redirect" href="#login" end="4 min" />
+            <ListRow name="Pick a color for errors" href="#errors" end="31 min" />
           </List>
         </Panel>
         <Panel title="In progress">
-          <List columns="minmax(0, 1fr) auto">
-            <ListRow name="Update the icons" href="#icons">
-              <ListEnd>12 min</ListEnd>
-            </ListRow>
-            <ListRow name="Remove the old theme" href="#theme">
-              <ListEnd>1 h</ListEnd>
-            </ListRow>
+          <List>
+            <ListRow name="Update the icons" href="#icons" end="12 min" />
+            <ListRow name="Remove the old theme" href="#theme" end="1 h" />
           </List>
         </Panel>
         <Panel title="Today" span="all" actions={<Button variant="underline">Show all</Button>}>
-          <List columns="minmax(0, 1fr) auto auto">
-            <ListRow name="Print the drawer divider" href="#divider">
+          <List>
+            <ListRow name="Print the drawer divider" href="#divider" end="2 h">
               <State state="failed">Failed</State>
-              <ListEnd>2 h</ListEnd>
             </ListRow>
-            <ListRow name="Export the bag comb" href="#export">
+            <ListRow name="Export the bag comb" href="#export" end="3 h">
               <State state="done">Done</State>
-              <ListEnd>3 h</ListEnd>
             </ListRow>
           </List>
         </Panel>
@@ -146,7 +136,7 @@ export default examples([
       <h2 class="fp-panels-title">To review</h2>
     </header>
     <div class="fp-panels-body">
-      <ul role="list" class="fp-list" style="--fp-list-columns:minmax(0, 1fr) auto">
+      <ul role="list" class="fp-list">
         <li class="fp-list-row">
           <a class="fp-list-name" href="#login">Fix the login redirect</a>
           <span class="fp-list-end">4 min</span>
@@ -163,7 +153,7 @@ export default examples([
       <h2 class="fp-panels-title">In progress</h2>
     </header>
     <div class="fp-panels-body">
-      <ul role="list" class="fp-list" style="--fp-list-columns:minmax(0, 1fr) auto">
+      <ul role="list" class="fp-list">
         <li class="fp-list-row">
           <a class="fp-list-name" href="#icons">Update the icons</a>
           <span class="fp-list-end">12 min</span>
@@ -181,7 +171,7 @@ export default examples([
       <button type="button" class="fp-button" data-variant="underline">Show all</button>
     </header>
     <div class="fp-panels-body">
-      <ul role="list" class="fp-list" style="--fp-list-columns:minmax(0, 1fr) auto auto">
+      <ul role="list" class="fp-list">
         <li class="fp-list-row">
           <a class="fp-list-name" href="#divider">Print the drawer divider</a>
           <span class="fp-state" data-state="failed">Failed</span>

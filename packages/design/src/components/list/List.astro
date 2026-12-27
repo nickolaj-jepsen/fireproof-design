@@ -5,7 +5,7 @@ import { classes, styles } from "../../astro.ts";
 import "./list.module.css";
 
 export interface Props extends HTMLAttributes<"ul"> {
-  /** Grid tracks, one per cell of a row. Name, text and one short cell unless set. */
+  /** Grid tracks, one per cell of the fullest row. They follow from what is in the rows unless set. */
   columns?: string | undefined;
 }
 

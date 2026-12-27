@@ -7,7 +7,6 @@ import Grid from "../grid/Grid.astro";
 import GridTile from "../grid/GridTile.astro";
 import Icon from "../icon/Icon.astro";
 import List from "../list/List.astro";
-import ListEnd from "../list/ListEnd.astro";
 import ListRow from "../list/ListRow.astro";
 import { fog, roofs } from "../plate/pictures.examples.ts";
 import Popover from "./Popover.astro";
@@ -49,13 +48,9 @@ import Popover from "./Popover.astro";
           <span class="fp-visually-hidden">of Fog on the fjord</span>
         </Button>
         <Popover id="fog-sizes" aria-label="Sizes of Fog on the fjord" width="18rem">
-          <List columns="minmax(0, 1fr) auto">
-            <ListRow name="3840 × 2160" href="/fog-4k.png">
-              <ListEnd>8.4 MB</ListEnd>
-            </ListRow>
-            <ListRow name="2560 × 1440" href="/fog-1440.png">
-              <ListEnd>3.1 MB</ListEnd>
-            </ListRow>
+          <List>
+            <ListRow name="3840 × 2160" href="/fog-4k.png" end="8.4 MB" />
+            <ListRow name="2560 × 1440" href="/fog-1440.png" end="3.1 MB" />
           </List>
         </Popover>
       </Fragment>
@@ -68,13 +63,9 @@ import Popover from "./Popover.astro";
           <span class="fp-visually-hidden">of Roofs in rain</span>
         </Button>
         <Popover id="roofs-sizes" aria-label="Sizes of Roofs in rain" width="18rem">
-          <List columns="minmax(0, 1fr) auto">
-            <ListRow name="5120 × 2880" href="/roofs-5k.png">
-              <ListEnd>14 MB</ListEnd>
-            </ListRow>
-            <ListRow name="2560 × 1440" href="/roofs-1440.png">
-              <ListEnd>3.9 MB</ListEnd>
-            </ListRow>
+          <List>
+            <ListRow name="5120 × 2880" href="/roofs-5k.png" end="14 MB" />
+            <ListRow name="2560 × 1440" href="/roofs-1440.png" end="3.9 MB" />
           </List>
         </Popover>
       </Fragment>

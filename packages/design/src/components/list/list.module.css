@@ -1,11 +1,28 @@
 .root {
+  /* The name takes what is left, or stands beside a text that does. Then comes a column for each other cell of the
+     fullest row, as wide as what is in it. A menu or a panel is not counted as a cell. */
+  --_words: minmax(0, 1fr);
+  --_rest: initial;
   container-type: inline-size;
   display: grid;
-  grid-template-columns: var(--fp-list-columns, minmax(0, 12rem) minmax(0, 1fr) auto);
+  grid-template-columns: var(--fp-list-columns, var(--_words) var(--_rest,));
   column-gap: var(--fp-space-5);
   font-size: var(--fp-size-ui);
   line-height: var(--fp-line-ui);
   color: var(--fp-text-soft);
+
+  &:has(> .row > .text) {
+    --_words: minmax(0, 12rem) minmax(0, 1fr);
+  }
+  &:has(> .row > :nth-child(2 of :not(.text, [popover], dialog))) {
+    --_rest: auto;
+  }
+  &:has(> .row > :nth-child(3 of :not(.text, [popover], dialog))) {
+    --_rest: auto auto;
+  }
+  &:has(> .row > :nth-child(4 of :not(.text, [popover], dialog))) {
+    --_rest: auto auto auto;
+  }
 }
 
 /* Every row takes its columns from the list, so they line up however long the words are. */

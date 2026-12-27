@@ -1,14 +1,5 @@
 ---
-import {
-  Filter,
-  Intro,
-  List,
-  ListRow,
-  ListText,
-  Page,
-  PageMain,
-  Section,
-} from "@fireproofed/design/react";
+import { Filter, Intro, List, ListRow, Page, PageMain, Section } from "@fireproofed/design/react";
 import Site from "../../layouts/Site.astro";
 import { components, groups } from "../../lib/content.ts";
 import { url } from "../../lib/markdown.ts";
@@ -34,9 +25,8 @@ const lead = "Each one is HTML with a class, and a React component that writes t
                     name={c.title}
                     href={url(`/components/${c.name}/`)}
                     data-fp-filter-item=""
-                  >
-                    <ListText>{c.summary}</ListText>
-                  </ListRow>
+                    text={c.summary}
+                  />
                 ))}
               </List>
             </Section>
