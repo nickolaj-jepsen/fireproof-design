@@ -586,7 +586,8 @@ ${await example("popover", "Something to copy")}<button>Next</button><p style="m
         .replace(
           "</p>",
           `</p><ul role="list" class="fp-list"><li class="fp-list-row"><a class="fp-list-name" href="#big">4K</a>
-<span class="fp-list-text">8 MB</span></li></ul>`,
+<span class="fp-list-end">8 MB</span></li></ul>
+<div class="fp-item"><a class="fp-item-name" href="#small">HD</a><p class="fp-item-text">For a phone.</p></div>`,
         );
       const places = [
         html,
@@ -605,19 +606,22 @@ ${await example("popover", "Something to copy")}<button>Next</button><p style="m
         looks.push(
           await popover.evaluate((e) => {
             const p = getComputedStyle(e.querySelector("p")!);
-            const row = e.querySelector(".fp-list-row")!.getBoundingClientRect();
+            const targets = [".fp-list-row", ".fp-item"].map((name) => {
+              const box = e.querySelector(name)!.getBoundingClientRect();
+              return document.elementFromPoint(box.right - 2, box.top + 9)?.textContent;
+            });
             return {
               font: p.font,
               align: p.textAlign,
               color: p.color,
               width: e.clientWidth,
-              target: document.elementFromPoint(row.right - 2, row.top + 9)?.textContent,
+              targets,
             };
           }),
         );
         await page.keyboard.press("Escape");
       }
-      expect(looks[0]).toMatchObject({ width: 542, target: "4K" });
+      expect(looks[0]).toMatchObject({ width: 542, targets: ["4K", "HD"] });
       for (const look of looks) expect(look).toEqual(looks[0]);
     });
   });
