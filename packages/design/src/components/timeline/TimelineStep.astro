@@ -1,0 +1,86 @@
+---
+/** One step, in `Timeline`. */
+import type { HTMLAttributes } from "astro/types";
+import { type OnlySlots, type Text, fill, need, styles } from "../../astro.ts";
+import { type Current, currentAs } from "../../attributes.ts";
+import type { Amount } from "../../chart.ts";
+import { WORDS } from "./scale.ts";
+import "../state/state.module.css";
+
+export interface Props extends HTMLAttributes<"tr"> {
+  children?: OnlySlots;
+  /** What it did, in a few words. Each step has another name. Or the slot `name`. */
+  name?: Text;
+  /** When it started, counted from the start of the run. `null` when it hasn't yet. */
+  start: Amount;
+  /** How long it took, or how long it has been going. `null` when it hasn't started. */
+  took: Amount;
+  /** When it started, in words: "3:36". Or the slot `startText`. */
+  startText?: Text;
+  /** How long it took, in words: "1:28". Or the slot `tookText`. */
+  tookText?: Text;
+  /** For a step that didn't simply end. `waiting` is for one that waits for a person. */
+  state?: "failed" | "running" | "waiting" | undefined;
+  /** The word for the state. "Failed", "Running" or "Needs review" unless set. */
+  stateText?: string | undefined;
+  /** Where the step is shown. The whole row is the target. */
+  href?: string | undefined;
+  /** Set for the one that is open beside the table. */
+  current?: Current | undefined;
+}
+
+const {
+  name,
+  start,
+  took,
+  startText,
+  tookText,
+  state,
+  stateText,
+  href,
+  current,
+  slot: _,
+  style,
+  ...rest
+} = Astro.props;
+const { slots } = Astro;
+need(slots, "TimelineStep", "name", name);
+need(slots, "TimelineStep", "startText", startText);
+need(slots, "TimelineStep", "tookText", tookText);
+const own = {
+  "--fp-timeline-start": start?.toString(),
+  "--fp-timeline-took": took?.toString(),
+};
+const word = state && (stateText ?? WORDS[state]);
+---
+
+<tr
+  {...rest}
+  style={styles(own, style)}
+  data-state={state}
+  aria-current={currentAs("true", current)}
+>
+  <th scope="row">
+    {href === undefined ? (
+      <>
+        <span class="fp-timeline-name" set:html={fill(slots, "name", name)} />{" "}
+        {state && (
+          <span class="fp-state" data-state={state}>
+            {word}
+          </span>
+        )}
+      </>
+    ) : (
+      <a href={href}>
+        <span class="fp-timeline-name" set:html={fill(slots, "name", name)} />{" "}
+        {state && (
+          <span class="fp-state" data-state={state}>
+            {word}
+          </span>
+        )}
+      </a>
+    )}
+  </th>
+  <td data-align="end" set:html={fill(slots, "startText", startText)} />
+  <td data-align="end" set:html={fill(slots, "tookText", tookText)} />
+</tr>

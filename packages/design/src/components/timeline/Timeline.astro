@@ -1,0 +1,64 @@
+---
+/** Where the time of one run went, and what ran at the same time. */
+import type { ComponentProps } from "astro/types";
+import { classes, styles } from "../../astro.ts";
+import Table from "../table/Table.astro";
+import { type TimelineTime, every } from "./scale.ts";
+import "./timeline.module.css";
+
+/** Between its tags: a `TimelineStep` for each, in the order they started. */
+export type Props = ComponentProps<typeof Table> & {
+  /** How long the run took, or has been going. In seconds, or any other unit that the rest is in as well. */
+  max: number;
+  /** The times under the steps: `{ at: 0, text: "0 min" }, { at: 60, text: "1" }`. 3 to 7 of them, evenly apart. */
+  scale: readonly TimelineTime[];
+  /** The word over the names. "Step" unless set. */
+  stepHead?: string | undefined;
+  /** The word over when they started. "Start" unless set. */
+  startHead?: string | undefined;
+  /** The word over how long they took. "Took" unless set. */
+  tookHead?: string | undefined;
+};
+
+const {
+  max,
+  scale,
+  stepHead = "Step",
+  startHead = "Start",
+  tookHead = "Took",
+  slot: _,
+  class: more,
+  style,
+  ...rest
+} = Astro.props;
+const own = { "--fp-timeline-max": `${max}`, "--fp-timeline-every": every(scale)?.toString() };
+---
+
+<Table {...rest} class={classes("fp-timeline", more)} style={styles(own, style)}>
+  <slot name="caption" slot="caption" />
+  <thead>
+    <tr>
+      <th scope="col">{stepHead}</th>
+      <th scope="col" data-align="end">
+        {startHead}
+      </th>
+      <th scope="col" data-align="end">
+        {tookHead}
+      </th>
+    </tr>
+  </thead>
+  <tbody>
+    <slot />
+  </tbody>
+  {scale.length > 0 && (
+    <tfoot aria-hidden="true">
+      <tr>
+        <td class="fp-timeline-scale" colspan="3">
+          {scale.map(({ at, text }) => (
+            <span style={`--fp-timeline-at:${at}`}>{text}</span>
+          ))}
+        </td>
+      </tr>
+    </tfoot>
+  )}
+</Table>

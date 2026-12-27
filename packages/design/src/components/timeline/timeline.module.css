@@ -1,0 +1,223 @@
+/* A table of steps, where the line under each row is a ruler: it is thick for as long as the step ran, and has a mark at
+   each time that stands under the last one. */
+.root {
+  /* What 1 is on the line. Of a max of 0 there is no part. */
+  --_one: calc(100cqi / max(var(--fp-timeline-max, 1), 0.000001));
+  --_thick: calc(var(--fp-mark) + 1.5 * var(--fp-space-1));
+  /* How far the end of a step that failed goes under the line. */
+  --_stop: calc(var(--fp-mark) + var(--fp-space-1));
+
+  /* The words go up a little, so that the bar has room between them and its line. */
+  & tbody :is(th, td) {
+    padding-block: calc((var(--fp-row) - var(--fp-line-ui)) / 2 - var(--fp-mark))
+      calc((var(--fp-row) - var(--fp-line-ui)) / 2 + var(--fp-hair));
+  }
+  /* On a phone the numbers are closer, so that a state has room beside its name. */
+  @container (max-width: 30rem) {
+    & :is(th, td):not(:last-child) {
+      padding-inline-end: 0.75rem;
+    }
+  }
+  /* The scale has the room for a stop in the last row. */
+  &:not(:has(tfoot)) {
+    padding-block-end: var(--_stop);
+  }
+
+  & tbody tr {
+    --_ink: var(--fp-rule-control);
+    /* A step of a second is still to be seen. */
+    --_least: calc(var(--fp-mark) + var(--fp-hair));
+    /* In whole pixels, so that a step starts right where the one before it ended. */
+    --_from: clamp(
+      0px,
+      round(var(--fp-timeline-start, 0) * var(--_one), 1px),
+      100cqi - var(--_least)
+    );
+    --_to: max(
+      var(--_from) + var(--_least),
+      min(round((var(--fp-timeline-start, 0) + var(--fp-timeline-took)) * var(--_one), 1px), 100cqi)
+    );
+    /* Time goes from left to right, also where words don't. */
+    --_place: var(--_from);
+    /* 0, and nothing at all for a step that hasn't started. The borders of its bar then have no value, so it has none. */
+    --_on: calc(0px * var(--fp-timeline-took));
+
+    &:dir(rtl) {
+      --_place: calc(100cqi - var(--_to));
+    }
+    &[aria-current]:not([aria-current="false"], [data-state]) {
+      --_ink: var(--fp-chart-1);
+    }
+    &[data-state="failed"] {
+      --_ink: var(--fp-danger);
+    }
+    &[data-state="running"] {
+      --_ink: var(--fp-info);
+    }
+    &[data-state="waiting"] {
+      --_ink: var(--fp-warning);
+    }
+    /* Room for the gaps, or for the hole. */
+    &:is([data-state="running"], [data-state="waiting"]) {
+      --_least: calc(12 * var(--fp-hair));
+    }
+  }
+
+  /* Only the name is underlined, and not the state after it. */
+  & tbody tr > th:first-child > a:first-child {
+    text-decoration-line: none;
+
+    & > .name {
+      text-decoration-line: underline;
+      text-decoration-color: transparent;
+      text-decoration-thickness: var(--fp-hair);
+      text-underline-offset: 0.25em;
+      transition: text-decoration-color var(--fp-fade);
+    }
+  }
+  & tbody tr:hover > th:first-child > a:first-child > .name {
+    text-decoration-color: var(--fp-text-soft);
+  }
+}
+
+.name {
+  --_rule: var(--fp-rule-strong);
+
+  /* The words of a link have their own color there, and its bar would get it too. */
+  @media (forced-colors: active) {
+    --_rule: CanvasText;
+    --_ink: CanvasText;
+  }
+
+  /* With the space it is as wide as between 2 facts, and it stays behind when the state goes to the next line. */
+  &:not(:last-child) {
+    margin-inline-end: 0.5em;
+  }
+
+  /* Both are measured from the cell, like the link of the row. */
+  &::before,
+  &::after {
+    content: "";
+    position: absolute;
+    inset-block-end: calc(-1 * var(--fp-hair));
+    /* On paper a mask is left out like a background, and the line would be thick from end to end. */
+    print-color-adjust: exact;
+  }
+
+  /* The marks of the ruler: a thick line, of which a hair is left at each time. */
+  &::before {
+    inset-inline-start: 0;
+    width: 100cqi;
+    border-block-end: calc(2 * var(--fp-mark) + 0px * var(--fp-timeline-every)) solid var(--_rule);
+    mask: repeating-linear-gradient(
+      to right,
+      transparent 0 calc(var(--fp-timeline-every) * var(--_one) - var(--fp-hair)),
+      black 0 calc(var(--fp-timeline-every) * var(--_one))
+    );
+    /* All but where the bar is, or they would show through its gaps. */
+    clip-path: polygon(
+      0 -1px,
+      var(--_from) -1px,
+      var(--_from) calc(100% + 1px),
+      var(--_to) calc(100% + 1px),
+      var(--_to) -1px,
+      100% -1px,
+      100% calc(100% + 1px),
+      0 calc(100% + 1px)
+    );
+  }
+  /* The last row has those of the scale. */
+  tr:last-child &::before {
+    content: none;
+  }
+
+  /* The bar. */
+  &::after {
+    inset-inline-start: var(--_place);
+    width: calc(var(--_to) - var(--_from));
+    border-block-start: calc(var(--_thick) + var(--_on)) solid var(--_ink);
+  }
+  /* It came to a stop. */
+  tr[data-state="failed"] &::after {
+    inset-block-end: calc(-1 * var(--fp-hair) - var(--_stop));
+    height: calc(var(--_thick) + var(--_stop));
+    border-right: calc(var(--fp-mark) + var(--fp-hair) + var(--_on)) solid var(--_ink);
+  }
+  /* It has no end yet. */
+  tr[data-state="running"] &::after {
+    mask: linear-gradient(
+      to left,
+      black calc(2 * var(--fp-hair)),
+      transparent 0 calc(5 * var(--fp-hair)),
+      black 0 calc(9 * var(--fp-hair)),
+      transparent 0 calc(12 * var(--fp-hair)),
+      black 0
+    );
+  }
+  /* It is hollow, because nobody works on it. */
+  tr[data-state="waiting"] &::after {
+    height: var(--_thick);
+    border: calc(max(var(--fp-hair), round(down, var(--_thick) / 4, 1px)) + var(--_on)) solid
+      var(--_ink);
+  }
+}
+
+/* The times, under the line of the last row. */
+.root .scale {
+  position: relative;
+  height: calc(var(--fp-line-tag) + 2 * var(--fp-mark));
+  padding: 0;
+  border: 0;
+  color: var(--fp-text-quiet);
+  font-family: var(--fp-mono);
+  font-size: var(--fp-size-tag);
+  font-variant-ligatures: none;
+
+  /* From its time to the end of the line. Where that is too short for the words, they start sooner. */
+  & > span {
+    --_at: clamp(0px, var(--fp-timeline-at, 0) * var(--_one), 100cqi);
+
+    position: absolute;
+    inset-block-start: 0;
+    right: calc(100% - 100cqi);
+    width: calc(100cqi - var(--_at));
+    min-width: max-content;
+    /* Lower than the middle of the line, away from the marks and from a stop. */
+    padding-block-start: calc(3 * var(--fp-mark));
+    line-height: calc(var(--fp-line-tag) - 3 * var(--fp-hair));
+    text-align: left;
+    unicode-bidi: plaintext;
+    white-space: nowrap;
+
+    /* Its mark is cut out of a line as wide as the row, like those above it, so they stand under each other to the pixel. */
+    &::before {
+      content: "";
+      position: absolute;
+      inset-block-start: 0;
+      right: 0;
+      width: 100cqi;
+      border-block-start: calc(2 * var(--fp-mark) + var(--fp-hair)) solid var(--fp-rule-strong);
+      mask: linear-gradient(
+        to right,
+        transparent calc(max(var(--_at), var(--fp-hair)) - var(--fp-hair)),
+        black 0 max(var(--_at), var(--fp-hair)),
+        transparent 0
+      );
+      print-color-adjust: exact;
+    }
+  }
+  &:dir(rtl) > span {
+    right: 0;
+  }
+
+  /* Too narrow for all of them, such as with large text on a phone. */
+  @container (max-width: 17rem) {
+    & > span:nth-child(even) {
+      visibility: hidden;
+
+      &::before {
+        visibility: visible;
+      }
+    }
+  }
+}

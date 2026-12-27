@@ -1,0 +1,232 @@
+---
+import Timeline from "./Timeline.astro";
+import TimelineStep from "./TimelineStep.astro";
+---
+
+<fp-example name="A run that is done">
+  <Timeline
+    id="export"
+    caption="Export the bag comb, 4:02 in all"
+    max={242}
+    scale={[
+      { at: 0, text: "0 min" },
+      { at: 60, text: "1" },
+      { at: 120, text: "2" },
+      { at: 180, text: "3" },
+      { at: 240, text: "4" },
+    ]}
+  >
+    <TimelineStep name="Read the model" start={0} took={3} startText="0:00" tookText="0:03" />
+    <TimelineStep name="Cut it into layers" start={3} took={64} startText="0:03" tookText="1:04" />
+    <TimelineStep name="Draw the pictures" start={67} took={171} startText="1:07" tookText="2:51" />
+    <TimelineStep
+      name="Make the print preview"
+      start={67}
+      took={48}
+      startText="1:07"
+      tookText="0:48"
+    />
+    <TimelineStep name="Write the files" start={238} took={4} startText="3:58" tookText="0:04" />
+  </Timeline>
+</fp-example>
+
+<fp-example name="A run that failed">
+  <Timeline
+    id="update"
+    caption="Update the icons, failed after 5:04"
+    max={304}
+    scale={[
+      { at: 0, text: "0 min" },
+      { at: 60, text: "1" },
+      { at: 120, text: "2" },
+      { at: 180, text: "3" },
+      { at: 240, text: "4" },
+      { at: 300, text: "5" },
+    ]}
+  >
+    <TimelineStep
+      name="Read the icons"
+      href="#read"
+      start={0}
+      took={38}
+      startText="0:00"
+      tookText="0:38"
+    />
+    <TimelineStep
+      name="Draw 4 new ones"
+      href="#draw"
+      current
+      start={38}
+      took={121}
+      startText="0:38"
+      tookText="2:01"
+    />
+    <TimelineStep
+      name="Check at 16 px"
+      href="#check"
+      start={96}
+      took={74}
+      startText="1:36"
+      tookText="1:14"
+    />
+    <TimelineStep
+      name="Build the package"
+      href="#build"
+      start={170}
+      took={46}
+      startText="2:50"
+      tookText="0:46"
+    />
+    <TimelineStep
+      name="Take the pictures"
+      href="#pictures"
+      state="failed"
+      start={216}
+      took={88}
+      startText="3:36"
+      tookText="1:28"
+    />
+  </Timeline>
+</fp-example>
+
+<fp-example name="A run that is still going">
+  <Timeline
+    id="posters"
+    caption="Make the autumn posters, 6:12 so far"
+    max={372}
+    scale={[
+      { at: 0, text: "0 min" },
+      { at: 60, text: "1" },
+      { at: 120, text: "2" },
+      { at: 180, text: "3" },
+      { at: 240, text: "4" },
+      { at: 300, text: "5" },
+      { at: 360, text: "6" },
+    ]}
+  >
+    <TimelineStep
+      name="Read the brief"
+      href="#brief"
+      start={0}
+      took={38}
+      startText="0:00"
+      tookText="0:38"
+    />
+    <TimelineStep
+      name="Draw 3 versions"
+      href="#versions"
+      start={38}
+      took={121}
+      startText="0:38"
+      tookText="2:01"
+    />
+    <TimelineStep
+      name="Choose one"
+      href="#choose"
+      state="waiting"
+      start={159}
+      took={213}
+      startText="2:39"
+      tookText="3:33"
+    />
+    <TimelineStep
+      name="Write the texts"
+      href="#texts"
+      start={159}
+      took={96}
+      startText="2:39"
+      tookText="1:36"
+    />
+    <TimelineStep
+      name="Check the spelling"
+      href="#spelling"
+      state="running"
+      start={255}
+      took={117}
+      startText="4:15"
+      tookText="1:57"
+    />
+    <TimelineStep
+      name="Export for print"
+      href="#print"
+      start={null}
+      took={null}
+      startText="Not yet"
+      tookText="Not yet"
+    />
+  </Timeline>
+</fp-example>
+
+<fp-example name="In a narrow place">
+  <Timeline
+    aria-label="Steps of Check the icons"
+    max={316}
+    scale={[
+      { at: 0, text: "0 min" },
+      { at: 60, text: "1" },
+      { at: 120, text: "2" },
+      { at: 180, text: "3" },
+      { at: 240, text: "4" },
+      { at: 300, text: "5" },
+    ]}
+  >
+    <TimelineStep
+      name="Read the icons"
+      href="#step-1"
+      start={0}
+      took={3}
+      startText="0:00"
+      tookText="0:03"
+    />
+    <TimelineStep
+      name="Check at 16 px"
+      href="#step-2"
+      start={3}
+      took={2}
+      startText="0:03"
+      tookText="0:02"
+    />
+    <TimelineStep
+      name="Check at 24 px"
+      href="#step-3"
+      start={3}
+      took={4}
+      startText="0:03"
+      tookText="0:04"
+    />
+    <TimelineStep
+      name="Build the package"
+      href="#step-4"
+      start={7}
+      took={4}
+      startText="0:07"
+      tookText="0:04"
+    />
+    <TimelineStep
+      name="Take the pictures"
+      href="#step-5"
+      start={11}
+      took={300}
+      startText="0:11"
+      tookText="5:00"
+    />
+    <TimelineStep
+      name="Check the pictures"
+      href="#step-6"
+      current
+      state="failed"
+      start={311}
+      took={3}
+      startText="5:11"
+      tookText="0:03"
+    />
+    <TimelineStep
+      name="Check the pictures again"
+      href="#step-7"
+      start={314}
+      took={2}
+      startText="5:14"
+      tookText="0:02"
+    />
+  </Timeline>
+</fp-example>
