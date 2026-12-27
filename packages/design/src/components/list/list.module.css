@@ -90,6 +90,7 @@
   &:has(> .text) {
     @container (max-width: 34rem) {
       grid-template-columns: minmax(0, 1fr) auto;
+      column-gap: var(--fp-space-3);
       /* It no longer follows the columns of the list, and large text makes those wider than the place. */
       width: 100cqi;
 
@@ -112,6 +113,7 @@
     ) {
     @container (max-width: 24rem) {
       grid-template-columns: minmax(0, 1fr) auto;
+      column-gap: var(--fp-space-3);
       width: 100cqi;
 
       & > :not(.name) {

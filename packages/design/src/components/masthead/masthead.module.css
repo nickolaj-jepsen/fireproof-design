@@ -56,6 +56,14 @@
     }
   }
 
+  /* While it stays, it is in view, but inside the scroll-padding that keeps headings clear of it: the browser would scroll
+     the page up for a focus in it. One that scrolls away still has to come back for that. */
+  @media not (max-height: 30rem) {
+    &:not([data-position="static"]) :is(a, button, input, select, summary) {
+      scroll-margin-block-start: -100vh;
+    }
+  }
+
   &[data-position="static"] {
     position: relative;
   }
