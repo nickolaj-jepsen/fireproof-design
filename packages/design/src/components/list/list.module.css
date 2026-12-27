@@ -4,7 +4,7 @@
   --_past: min(0px, var(--_inset) - var(--fp-reach));
 
   /* The name takes what is left, or stands beside a text that does. Then comes a column for each other cell of the
-     fullest row, as wide as what is in it. A menu or a panel is not counted as a cell. */
+     fullest row, as wide as what is in it. A menu, a panel or a bar is not counted as a cell. */
   --_words: minmax(0, 1fr);
   --_rest: initial;
   container-type: inline-size;
@@ -18,13 +18,13 @@
   &:has(> .row > .text) {
     --_words: minmax(0, 12rem) minmax(0, 1fr);
   }
-  &:has(> .row > :nth-child(2 of :not(.text, [popover], dialog))) {
+  &:has(> .row > :nth-child(2 of :not(.text, [popover], dialog, [class~="fp-bar"]))) {
     --_rest: auto;
   }
-  &:has(> .row > :nth-child(3 of :not(.text, [popover], dialog))) {
+  &:has(> .row > :nth-child(3 of :not(.text, [popover], dialog, [class~="fp-bar"]))) {
     --_rest: auto auto;
   }
-  &:has(> .row > :nth-child(4 of :not(.text, [popover], dialog))) {
+  &:has(> .row > :nth-child(4 of :not(.text, [popover], dialog, [class~="fp-bar"]))) {
     --_rest: auto auto auto;
   }
 }
@@ -69,6 +69,12 @@
       color: var(--fp-text-soft);
     }
   }
+  /* The fill would take the lower edge of a bar in the row above. So that row is in front, and its line has the color
+     of the fill, as in a table. */
+  &:has(> [class~="fp-bar"]):has(+ .row > .name[aria-current]:not([aria-current="false"])) {
+    z-index: 1;
+    border-block-end-color: var(--fp-bg-fill);
+  }
 
   /* Serif and mono on one baseline take a pixel more than a line. The mono gives it, so that every row is a
      whole number of lines. */
@@ -77,15 +83,24 @@
   }
 
   /* With nothing beside it, a name has the whole row. */
-  & > .name:nth-child(1 of :not([popover], dialog)):nth-last-child(1 of :not([popover], dialog)) {
+  &
+    > .name:nth-child(1 of :not([popover], dialog, [class~="fp-bar"])):nth-last-child(
+      1 of :not([popover], dialog, [class~="fp-bar"])
+    ) {
     grid-column: 1 / -1;
   }
   /* What stands at the end does so too in a row that leaves out a cell. States keep one edge to start from. */
-  & > :is(a, button, .end):not(.name):nth-last-child(1 of :not([popover], dialog)) {
+  &
+    > :is(a, button, .end):not(.name):nth-last-child(
+      1 of :not([popover], dialog, [class~="fp-bar"])
+    ) {
     grid-column-end: -1;
   }
   /* A button is no wider than its words, also where another row has more there. The rules for a narrow place win. */
-  & > :is(a, button):not(.name):where(:nth-last-child(1 of :not([popover], dialog))) {
+  &
+    > :is(a, button):not(.name):where(
+      :nth-last-child(1 of :not([popover], dialog, [class~="fp-bar"]))
+    ) {
     justify-self: end;
   }
 
@@ -114,12 +129,13 @@
       /* It no longer follows the columns of the list, and large text makes those wider than the place. */
       width: calc(100cqi + 2 * var(--_inset));
 
-      & > :not(.name) {
+      & > :not(.name, [class~="fp-bar"]) {
         grid-column: 1 / -1;
         justify-self: start;
       }
       & > .end,
-      &:not(:has(> .end)) > :nth-last-child(1 of :not([popover], dialog)):not(.name, .text) {
+      &:not(:has(> .end))
+        > :nth-last-child(1 of :not([popover], dialog, [class~="fp-bar"])):not(.name, .text) {
         grid-column: 2;
         grid-row: 1;
         justify-self: end;
@@ -129,19 +145,24 @@
   /* A name and a state fit side by side, and the states then keep one edge to start from. A button stands in the column
      after them, so its row folds too, or the names would leave room for both columns. */
   &:not(:has(> .text)):has(
-      > :is(.end, .name ~ :is(a, button), :nth-child(3 of :not([popover], dialog)))
+      > :is(
+        .end,
+        .name ~ :is(a, button),
+        :nth-child(3 of :not([popover], dialog, [class~="fp-bar"]))
+      )
     ) {
     @container (max-width: 24rem) {
       grid-template-columns: minmax(0, 1fr) auto;
       column-gap: var(--fp-space-3);
       width: calc(100cqi + 2 * var(--_inset));
 
-      & > :not(.name) {
+      & > :not(.name, [class~="fp-bar"]) {
         grid-column: 1 / -1;
         justify-self: start;
       }
       & > .end,
-      &:not(:has(> .end)) > :nth-last-child(1 of :not([popover], dialog)):not(.name) {
+      &:not(:has(> .end))
+        > :nth-last-child(1 of :not([popover], dialog, [class~="fp-bar"])):not(.name) {
         grid-column: 2;
         grid-row: 1;
         justify-self: end;
@@ -161,14 +182,18 @@
   & > .row {
     padding-block: var(--fp-space-4) calc(var(--fp-space-4) - var(--fp-hair));
 
-    & > :not(.name) {
+    & > :not(.name, [class~="fp-bar"]) {
       grid-column: 1 / -1;
       justify-self: start;
     }
     /* The last cell, as in a narrow list. Words and a state go under the name. */
     & > .end,
     &:not(:has(> .end))
-      > :nth-last-child(1 of :not([popover], dialog)):not(.name, .text, [class~="fp-state"]) {
+      > :nth-last-child(1 of :not([popover], dialog, [class~="fp-bar"])):not(
+        .name,
+        .text,
+        [class~="fp-state"]
+      ) {
       grid-column: 2;
       grid-row: 1;
       justify-self: end;

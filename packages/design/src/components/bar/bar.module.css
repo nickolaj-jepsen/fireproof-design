@@ -1,0 +1,59 @@
+/* It lies on the line under its row and grows up from there, so it belongs to the words above it. It takes no place of
+   its own. */
+.root {
+  --_bar: var(--fp-rule-control);
+  --_line: var(--fp-hair);
+  /* A little thinner in compact, where the words are closer. */
+  --_thick: calc(var(--fp-mark) + var(--fp-space-1) / 2);
+  /* What 1 is on the row. Of a max of 0 there is no part. */
+  --_one: calc(100% / max(var(--fp-bar-max, 100), 0.000001));
+  /* More than 0 is never drawn as nothing. */
+  --_least: clamp(0px, var(--fp-bar-value, 0) * 999px, var(--fp-mark));
+  --_now: clamp(var(--_least), var(--fp-bar-value, 0) * var(--_one), 100%);
+  /* The end of the mark, which stands on the row also when the value was 0. */
+  --_then: clamp(var(--fp-mark), var(--fp-bar-before) * var(--_one), 100%);
+
+  position: absolute;
+  inset-block-end: calc(-1 * var(--fp-hair));
+  inset-inline-start: 0;
+  /* As wide as the list or the table. In a table its own cell is narrower than the row. */
+  width: 100cqi;
+
+  /* In a pane the lines of a list go past its words, and so does this. */
+  [class~="fp-list-row"] > & {
+    width: 100%;
+  }
+  [aria-current]:not([aria-current="false"]) ~ &,
+  tr[aria-current]:not([aria-current="false"]) & {
+    --_bar: var(--fp-chart-1);
+  }
+  /* All lines have one color there, so the one to the mark is thicker than that of the row. */
+  @media (forced-colors: active) {
+    --_line: var(--fp-mark);
+  }
+
+  &::before,
+  &::after {
+    content: "";
+    position: absolute;
+    inset-block-end: 0;
+  }
+  &::before {
+    inset-inline-start: 0;
+    width: var(--_now);
+    border-block-end: var(--_thick) solid var(--_bar);
+  }
+
+  /* The mark at the value before, and the line to it from the end of the bar. When the value went up, the bar has passed
+     the mark. When nobody counted, there is only the mark. Without a before the borders have no value, so they are not
+     drawn. */
+  &::after {
+    --_from: clamp(0%, var(--fp-bar-value, var(--fp-bar-before)) * var(--_one), 100%);
+
+    inset-inline: min(var(--_from), var(--_then) - var(--fp-mark)) calc(100% - var(--_then));
+    /* Higher than the bar, and lower than the tail of a "g". */
+    height: calc(2 * var(--fp-space-1));
+    border-block-end: calc(var(--_line) + 0px * var(--fp-bar-before)) solid var(--fp-chart-1);
+    border-inline-end: calc(var(--fp-mark) + 0px * var(--fp-bar-before)) solid var(--fp-chart-1);
+  }
+}
