@@ -110,7 +110,7 @@
     min-width: var(--fp-item-meta, auto);
   }
   /* Three of them don't fit side by side with that width in a narrow place, and one line is worth more. */
-  &:has(> :nth-child(3)) > * {
+  &:has(> :nth-child(3 of :not([popover], dialog))) > * {
     @container (max-width: 28rem) {
       min-width: 0;
     }
@@ -129,8 +129,9 @@
   & > [data-variant="icon"] {
     align-self: center;
   }
-  /* Two or more would leave no room for the name, so in a narrow place they go under it. */
-  &:has(> :nth-child(2)) {
+  /* Two or more would leave no room for the name, so in a narrow place they go under it. A menu or a panel beside
+     the button that opens it is not one of them. */
+  &:has(> :nth-child(2 of :not([popover], dialog))) {
     @container (max-width: 34rem) {
       flex-wrap: wrap;
       grid-column: 1 / -1;

@@ -1009,6 +1009,76 @@ ${await example("gallery", "Photos in 2 sets")}`;
     expect(end!.top - only!.bottom).toBeLessThan(80);
   });
 
+  /** What a button opens over the page, and what stands beside that button in the markup. */
+  const panels = async () => [
+    (await example("menu", "Actions for one thing")).replace(/^<button.*/, ""),
+    "<div popover>A few words</div>",
+    "<dialog>A question</dialog>",
+  ];
+  const button = `<button type="button" class="fp-button" data-variant="underline">Actions</button>`;
+  const draw = (page: Page, html: string) =>
+    page.locator("body").evaluate((body, inside) => {
+      body.innerHTML = inside;
+    }, html);
+  const boxes = (page: Page, selector: string) =>
+    page.locator(selector).evaluateAll((all) =>
+      all.map((e) => {
+        const { left, right, top, bottom } = e.getBoundingClientRect();
+        return { left, right, top, bottom };
+      }),
+    );
+
+  test("the last cell ends the row, also when a cell is left out or a panel follows", async () => {
+    const name = `<a class="fp-list-name" href="#login">Fix the login redirect</a>`;
+    const state = `<span class="fp-state" data-state="waiting">Needs review</span>`;
+    const text = `<span class="fp-list-text">Sends people back to the page they came from</span>`;
+    const end = `<span class="fp-list-end">4 min</span>`;
+    const list = (rows: string[], columns = "") =>
+      `<ul role="list" class="fp-list"${columns}>${rows.map((r) => `<li class="fp-list-row">${r}</li>`).join("")}</ul>`;
+    const all = (panel: string) =>
+      list(
+        [state + button, button, state + end, end].map((cells) => name + cells + panel),
+        ' style="--fp-list-columns:minmax(0, 1fr) auto auto"',
+      ) +
+      list([text + button, button, text + end + button, ""].map((cells) => name + cells + panel));
+    const page = await open(all(""));
+    for (const width of [1200, 390]) {
+      await page.setViewportSize({ width, height: 800 });
+      await draw(page, all(""));
+      const plain = await boxes(page, ".fp-list-row, .fp-list-row > *");
+      const [{ right: edge } = { right: 0 }] = plain;
+      // Of a date and a button after it, a narrow row keeps the date beside the name.
+      const last = ".fp-list-row > :last-child:not(.fp-list-name, .fp-list-end + *)";
+      const ends = (await boxes(page, last)).map((b) => b.right);
+      expect(ends, `at ${width}`).toEqual(Array(6).fill(edge));
+      for (const panel of await panels()) {
+        await draw(page, all(panel));
+        const cells = ".fp-list-row, .fp-list-row > :not([popover], dialog)";
+        expect(await boxes(page, cells), panel).toEqual(plain);
+      }
+    }
+  });
+
+  test("a panel in an item takes no place among its facts and its actions", async () => {
+    const all = (
+      panel: string,
+    ) => `<ul role="list" class="fp-item-list" style="--fp-item-meta:9rem">
+<li class="fp-item"><span class="fp-item-name">Nightly backup</span>
+<div class="fp-item-meta"><span>agents</span><span>12 min</span>${panel}</div>
+<div class="fp-item-actions">${button}${panel}</div></li></ul>`;
+    const page = await open(all(""));
+    for (const width of [1200, 390]) {
+      await page.setViewportSize({ width, height: 800 });
+      await draw(page, all(""));
+      const cells = ".fp-item, .fp-item > *, .fp-item > div > :not([popover], dialog)";
+      const plain = await boxes(page, cells);
+      for (const panel of await panels()) {
+        await draw(page, all(panel));
+        expect(await boxes(page, cells), panel).toEqual(plain);
+      }
+    }
+  });
+
   test("the text in a field is large enough for a phone, and the field no taller for it", async () => {
     const html = `<input class="fp-input" aria-label="A"><textarea class="fp-input" aria-label="B"></textarea>
 <span class="fp-select"><select aria-label="C"><option>40</option></select></span>`;

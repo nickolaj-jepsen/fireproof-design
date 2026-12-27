@@ -54,9 +54,15 @@
     line-height: calc(var(--fp-line-ui) - 2 * var(--fp-hair));
   }
 
+  /* Below, a menu or a panel beside the button that opens it is not counted as a cell. */
+
   /* With nothing beside it, a name has the whole row. */
-  & > .name:only-child {
+  & > .name:nth-child(1 of :not([popover], dialog)):nth-last-child(1 of :not([popover], dialog)) {
     grid-column: 1 / -1;
+  }
+  /* What stands at the end does so too in a row that leaves out a cell. States keep one edge to start from. */
+  & > :is(a, button, .end):not(.name):nth-last-child(1 of :not([popover], dialog)) {
+    grid-column-end: -1;
   }
 
   /* What can be clicked on its own stays above the link that covers the row. A popover is above it all already. */
@@ -88,7 +94,7 @@
         justify-self: start;
       }
       & > .end,
-      &:not(:has(> .end)) > :last-child:not(.name, .text) {
+      &:not(:has(> .end)) > :nth-last-child(1 of :not([popover], dialog)):not(.name, .text) {
         grid-column: 2;
         grid-row: 1;
         justify-self: end;
@@ -96,7 +102,7 @@
     }
   }
   /* A name and a state fit side by side, and the states then keep one edge to start from. */
-  &:not(:has(> .text)):has(> :is(.end, :nth-child(3))) {
+  &:not(:has(> .text)):has(> :is(.end, :nth-child(3 of :not([popover], dialog)))) {
     @container (max-width: 24rem) {
       grid-template-columns: minmax(0, 1fr) auto;
       width: 100cqi;
@@ -106,7 +112,7 @@
         justify-self: start;
       }
       & > .end,
-      &:not(:has(> .end)) > :last-child:not(.name) {
+      &:not(:has(> .end)) > :nth-last-child(1 of :not([popover], dialog)):not(.name) {
         grid-column: 2;
         grid-row: 1;
         justify-self: end;

@@ -6,6 +6,8 @@ eye can run down any of them.
 - **The name comes first and is the link.** The whole row is the target, and there is no arrow or "Read more".
 - **At most 4 cells.** With more to compare, use a [table](../table/), which has a head for each column.
 - **Dates and numbers go last**, in `ListEnd` or `fp-list-end`. They are in mono, lined up on the right.
+- **A row may leave out a cell**, such as a state when all is well. A button, a link or a `ListEnd` in the last place still
+  ends the row.
 - **Leave out what every row has.** A column of "Public" says nothing.
 - **Say the order when it isn't obvious**, in the [section head](../section/): "Newest first".
 
