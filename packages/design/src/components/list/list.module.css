@@ -105,8 +105,11 @@
       }
     }
   }
-  /* A name and a state fit side by side, and the states then keep one edge to start from. */
-  &:not(:has(> .text)):has(> :is(.end, :nth-child(3 of :not([popover], dialog)))) {
+  /* A name and a state fit side by side, and the states then keep one edge to start from. A button stands in the column
+     after them, so its row folds too, or the names would leave room for both columns. */
+  &:not(:has(> .text)):has(
+      > :is(.end, .name ~ :is(a, button), :nth-child(3 of :not([popover], dialog)))
+    ) {
     @container (max-width: 24rem) {
       grid-template-columns: minmax(0, 1fr) auto;
       width: 100cqi;

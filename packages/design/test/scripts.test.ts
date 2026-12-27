@@ -1084,6 +1084,24 @@ ${await example("gallery", "Photos in 2 sets")}`;
     }
   });
 
+  test("on a phone, a row takes no room from the names in other rows", async () => {
+    const menu = await example("menu", "Actions for one thing");
+    const rows = [state + button, button, state, menu, `<a href="#log">Log</a>`].map(
+      (cells) => name + cells,
+    );
+    const alone = rows.map((row) => list([row], columns)).join("");
+    const page = await open("");
+    await page.setViewportSize({ width: 320, height: 800 });
+    const names = async (html: string) => {
+      await draw(page, html);
+      return (await boxes(page, ".fp-list-name")).map((b) => b.right - b.left);
+    };
+    const own = await names(alone);
+    expect(await names(list(rows, columns))).toEqual(own);
+    // With only a button beside it, it has all that the button leaves.
+    expect(own[1]).toBeGreaterThan(200);
+  });
+
   test("a panel in an item takes no place among its facts and its actions", async () => {
     const all = (
       panel: string,
