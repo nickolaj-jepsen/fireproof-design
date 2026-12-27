@@ -32,8 +32,8 @@ still hit it.
 **It costs** some feedback: a button can't grow, and a late font isn't used until the next page. **It settles:** "Copy"
 and "Copied" share one place that is wide enough for both.
 
-**It doesn't cover** what you open yourself. A dialog or a menu may cover the page, and a section you unfold may push
-the rest down.
+**It doesn't cover** what you open yourself. A dialog, a menu or a popover may cover the page, and a section you unfold
+may push the rest down.
 
 ## Say it once, plainly, even over sounding good
 
@@ -49,7 +49,7 @@ the keyboard and the screen reader come with it.
 
 **It costs** control: a date picker looks like the browser's own. **It settles:** a dialog is `<dialog>`, a menu is a
 popover, and script is only for copying, filtering, tabs, the theme, the contents marker, the value of a slider, the large
-view of a gallery, the focus around a menu, and dialogs in older browsers.
+view of a gallery, the focus around a menu or a popover, and dialogs in older browsers.
 
 ## The look
 

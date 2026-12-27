@@ -8,7 +8,7 @@ show it. If it has to be answered before going on, use a [dialog](../dialog/).
 - **Let more than one stay open.** Set the same `name` on each only when a reader needs one and never both, such as 2
   ways to install. Closing the others makes it impossible to compare, and it moves the page.
 - **Don't nest them**, and don't use them for tabs or a [menu](../menu/). They push the page down, which is right for
-  reading and wrong for choosing.
+  reading and wrong for choosing. In a row or a tile, where nothing may move, use a [popover](../popover/).
 
 ## Finding what is closed
 

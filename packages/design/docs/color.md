@@ -7,19 +7,19 @@ A role is named after its job, so it's right in both themes: `--fp-text-soft`, `
 palette, which is [Flexoki](https://stephango.com/flexoki) with an accent of its own, is in `palette.css`. It's for
 pictures and charts.
 
-| Job                           | Role                                                           |
-| ----------------------------- | -------------------------------------------------------------- |
-| Names and headings            | `text-strong`                                                  |
-| Reading                       | `text`                                                         |
-| What supports it              | `text-soft`                                                    |
-| Counts and dates              | `text-quiet`                                                   |
-| Under everything              | `bg`                                                           |
-| Cards, code blocks and fields | `bg-raised`                                                    |
-| Dialogs, menus and pickers    | `bg-overlay`                                                   |
-| Hover, the current row        | `bg-fill`                                                      |
-| Between rows                  | `rule`                                                         |
-| Under a head, around a dialog | `rule-strong`                                                  |
-| The frame of a control        | `rule-control`, which has 3:1 so that the control can be found |
+| Job                                  | Role                                                           |
+| ------------------------------------ | -------------------------------------------------------------- |
+| Names and headings                   | `text-strong`                                                  |
+| Reading                              | `text`                                                         |
+| What supports it                     | `text-soft`                                                    |
+| Counts and dates                     | `text-quiet`                                                   |
+| Under everything                     | `bg`                                                           |
+| Cards, code blocks and fields        | `bg-raised`                                                    |
+| Dialogs, menus, popovers and pickers | `bg-overlay`                                                   |
+| Hover, the current row               | `bg-fill`                                                      |
+| Between rows                         | `rule`                                                         |
+| Under a head, around a dialog        | `rule-strong`                                                  |
+| The frame of a control               | `rule-control`, which has 3:1 so that the control can be found |
 
 ## The accent
 

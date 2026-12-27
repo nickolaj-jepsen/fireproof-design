@@ -1,5 +1,6 @@
 Use a menu for the actions people need now and then, so that the 1 or 2 they need often can stand in the open. To pick a
-value use a [select](../select/), and to move around a site use a [nav](../nav/).
+value use a [select](../select/), and to move around a site use a [nav](../nav/). Something to read or copy goes in a
+[popover](../popover/).
 
 ## Rules
 
@@ -23,7 +24,7 @@ and people hear how many there are.
 
 The browser does most of it: the button says whether the menu is open, Escape or a click outside closes it, and only one
 is open at a time. `popovertarget` on the button holds the id of the menu. The shared script closes it when an item is
-chosen, and when Tab leaves it. The focus is then back on the button.
+chosen, and when Tab leaves it. The focus is then back on the button, and after Tab on what comes next.
 
 `Menu` draws the button as well, with `label`, and `variant` and `icon` for how it looks. It makes up an `id` for you
 unless you pass one. Leave out `label` to bring your own button, and then pass the `id` it names in `popovertarget`.

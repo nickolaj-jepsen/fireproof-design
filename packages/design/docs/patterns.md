@@ -17,6 +17,9 @@ What to use for the things that come up on every site. Each answer is the defaul
 
 **Sort by what people came for**, and say it when it isn't obvious: "Newest first".
 
+**What is only for the one they picked** goes in a [popover](../src/components/popover/popover.md) in its row or its tile,
+such as the command that installs it.
+
 ## The one main action
 
 Every page is for something, and one action says what.

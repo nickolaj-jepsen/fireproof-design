@@ -1,6 +1,6 @@
 Use a dialog when something has to be answered before anything else can go on: a question about something that can't be
-undone, or a form with 1 to 3 fields. For a list of actions use a [menu](../menu/), and for more to read use
-[details](../details/) or a page.
+undone, or a form with 1 to 3 fields. For a list of actions use a [menu](../menu/), for a few lines to read or copy a
+[popover](../popover/), and for more to read [details](../details/) or a page.
 
 ## Rules
 

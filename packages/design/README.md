@@ -82,7 +82,7 @@ bundlers, see `dist/docs/type.md`.
 | `components.json`, `tokens.json`  | Every component and token as data: markup, attributes, contrast |
 | `AGENTS.md`, `GUIDE.md`, `docs/*` | The guides, and a short index for agents                        |
 
-Browsers from 2026 get everything. In those from late 2025, a menu can open in the middle of the window. Older ones, back
-to the middle of 2024, can read every page.
+Browsers from 2026 get everything. In those from late 2025, a menu or a popover can open in the middle of the window.
+Older ones, back to the middle of 2024, can read every page.
 
 GPL-3.0-or-later. Source Serif 4 and OpenMono come with their own licenses, in `dist/fonts/`.
