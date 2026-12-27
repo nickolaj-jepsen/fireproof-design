@@ -4,8 +4,8 @@ name, a line of facts, and a sentence if it needs one.
 ## Rules
 
 - **Give every item the same facts in the same order**, so people learn where to look.
-- **At most 3 facts**, in `meta` or `fp-item-meta`, each in an element of its own. The rest belong on the page the item
-  goes to.
+- **At most 3 facts**, in `meta` or `fp-item-meta`. Give texts as a list, `meta={["3 g", "15 min"]}`, and anything else, such
+  as a state, an element of its own. The rest belong on the page the item goes to.
 - **Set `metaWidth`, or `--fp-item-meta`, on the list** when the facts have different lengths. They then line up as
   columns.
 - **No dots or slashes between facts.** The space does it.

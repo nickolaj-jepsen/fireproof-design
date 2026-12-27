@@ -186,8 +186,8 @@ The components are written for Astro 7, and need no React. They have the same na
 - **One import for each component,** from a path of its own. There is no index, because Astro puts the CSS of everything a
   page can reach on that page, also of what it never draws.
 - **Markup goes in a slot** with the name of the prop, as `meta` does above. For more than one element, use a
-  `<Fragment slot="meta">`. A slot wins over the prop, unless it turns out to be empty. For HTML that you have as text, put a
-  `<Fragment set:html={html} />` in it.
+  `<Fragment slot="meta">`. Facts that are only text need no slot: `meta={["3 g", "15 min"]}`. A slot wins over the prop,
+  unless it turns out to be empty. For HTML that you have as text, put a `<Fragment set:html={html} />` in it.
 - **Attributes have the names of HTML:** `class`, `for`, and `value` and `checked` in place of `defaultValue` and
   `defaultChecked`.
 - **Ids aren't made up.** A control with a `label` takes its `name` for one, unless it gets an `id`. A `Table` with a

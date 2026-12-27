@@ -6,10 +6,12 @@ import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { renderToStaticMarkup } from "react-dom/server";
-import { describe, expect, test } from "vitest";
+import { describe, expect, test, vi } from "vitest";
 import { sheet } from "../scripts/css.ts";
 import { tokensCss } from "../scripts/tokens.ts";
 import { Gallery, GalleryItem, GallerySet } from "../src/components/gallery/gallery.tsx";
+import { Item } from "../src/components/item/item.tsx";
+import { State } from "../src/components/state/state.tsx";
 import { themeInit, themeInitHash } from "../src/scripts/theme.ts";
 import type { Contract, Example } from "../src/contract.ts";
 import { named, outline } from "./html.ts";
@@ -151,6 +153,21 @@ test("the guide to the theme picker has the script the package exports, and its 
   expect(bare(guide)).toContain(bare(themeInit));
   const expected = `sha256-${createHash("sha256").update(themeInit).digest("base64")}`;
   expect(themeInitHash).toBe(expected);
+});
+
+test("facts in a list get an element each, and markup keeps its own", () => {
+  const warned = vi.spyOn(console, "error").mockImplementation(() => {});
+  const late = false;
+  const html = renderToStaticMarkup(
+    <Item name="A" meta={[<State state="done">Done</State>, "agents", late && "Too late", 0]} />,
+  );
+  expect(html).toContain(
+    '<div class="fp-item-meta"><span class="fp-state" data-state="done">Done</span><span>agents</span><span>0</span></div>',
+  );
+  expect(renderToStaticMarkup(<Item name="A" meta={[late]} />)).not.toContain("fp-item-meta");
+  // React asks for a key in a list, and nobody should have to give one here.
+  expect(warned).not.toHaveBeenCalled();
+  warned.mockRestore();
 });
 
 describe("the gallery finds the address of a picture", () => {

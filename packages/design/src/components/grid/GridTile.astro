@@ -1,7 +1,7 @@
 ---
 /** One thing, with its picture and its name. */
 import type { HTMLAttributes } from "astro/types";
-import { type Text, classes, fill, need, needSlot, part } from "../../astro.ts";
+import { type Meta, type Text, classes, fill, metaOf, need, needSlot, part } from "../../astro.ts";
 import "./grid.module.css";
 
 /** In the slot `picture`: an `img`, an `Image`, a `video` or an `svg`. It has to be there. */
@@ -12,8 +12,8 @@ export interface Props extends Omit<HTMLAttributes<"li">, "children"> {
   href?: string | undefined;
   /** One sentence, when the picture and the name don't say enough. Or the slot `text`. */
   text?: Text;
-  /** Short facts under the name: a size, a date. Or the slot `meta`, with an element for each when there are 2. */
-  meta?: Text;
+  /** Short facts under the name: a size, a date, in a list when there are 2. Or the slot `meta`, with an element for each. */
+  meta?: Meta;
   children: unknown[];
 }
 
@@ -35,7 +35,7 @@ needSlot(slots, "GridTile", "picture");
   {part(slots, "text", text, (html) => (
     <p class="fp-grid-text" set:html={html} />
   ))}
-  {part(slots, "meta", meta, (html) => (
+  {part(slots, "meta", metaOf(meta), (html) => (
     <div class="fp-grid-meta" set:html={html} />
   ))}
 </li>

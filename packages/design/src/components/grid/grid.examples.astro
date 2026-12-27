@@ -23,21 +23,23 @@ import GridTile from "./GridTile.astro";
 
 <fp-example name="Parts">
   <Grid min="10rem" ratio="4 / 3" fit="contain">
-    <GridTile name="Bag comb" href="#bag-comb" text="Keeps 6 bags apart on a pegboard.">
+    <GridTile
+      name="Bag comb"
+      href="#bag-comb"
+      text="Keeps 6 bags apart on a pegboard."
+      meta={["41 g", "2 h 10 min"]}
+    >
       <img slot="picture" src={combDrawing} alt="" loading="lazy" />
-      <Fragment slot="meta">
-        <span>41 g</span>
-        <span>2 h 10 min</span>
-      </Fragment>
     </GridTile>
-    <GridTile name="Cable clip" href="#cable-clip" text="Holds one cable to the edge of a desk.">
+    <GridTile
+      name="Cable clip"
+      href="#cable-clip"
+      text="Holds one cable to the edge of a desk."
+      meta={["3 g", "15 min"]}
+    >
       <svg slot="picture" viewBox="0 0 120 80" fill="none" stroke="currentColor" aria-hidden="true">
         <path d="M30.5 24.5h42a16 16 0 0 1 0 32h-42v-8h40a8 8 0 0 0 0-16h-40z"></path>
       </svg>
-      <Fragment slot="meta">
-        <span>3 g</span>
-        <span>15 min</span>
-      </Fragment>
     </GridTile>
   </Grid>
 </fp-example>

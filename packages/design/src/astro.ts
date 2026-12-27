@@ -11,6 +11,9 @@ interface Slots {
 /** What a part takes as a prop when it can also be a slot. A condition can leave nothing, as in `late && "Too late"`. */
 export type Text = string | number | false | null | undefined;
 
+/** Short facts: one, or a list with a text for each. */
+export type Meta = Text | readonly Text[];
+
 /** What is inside a component with only named slots. 2 of them are a list, and text without a slot is refused. */
 export type OnlySlots = unknown[] | undefined;
 
@@ -101,6 +104,14 @@ export function written(name: string, text: unknown): string {
   if (typeof text === "object")
     throw new Error(`Markup goes in the slot "${name}", not in a prop.`);
   return escape(String(text));
+}
+
+/** Short facts as one part. In a list, each gets the element of its own that it needs. */
+export function metaOf(meta: Meta): Text {
+  if (typeof meta !== "object" || meta === null) return meta;
+  const facts = meta.map((fact) => written("meta", fact)).filter(Boolean);
+  // It stands for a text, as in `read`.
+  return new Html(facts.map((fact) => `<span>${fact}</span>`).join("")) as unknown as string;
 }
 
 /**

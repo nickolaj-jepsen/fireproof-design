@@ -17,6 +17,7 @@ version, and the entry says what to change.
 - **The mark moves to the new current item** in tabs, segmented choices, contents and a nav, where it used to jump. The
   new script `marks` does it. The Astro and React components bring it, and `start()` and `auto.js` run it. In React,
   `Nav`, `Segmented` and `SegmentedNav` now send that small script to the browser.
+- `meta` of `Item`, `GridTile` and `Intro` takes a list of texts, and gives each its own element: `meta={["3 g", "15 min"]}`.
 
 ## 0.0.1, 2026-12-27
 

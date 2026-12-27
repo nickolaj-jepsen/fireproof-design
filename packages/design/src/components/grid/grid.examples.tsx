@@ -66,12 +66,7 @@ export default examples([
           href="#bag-comb"
           picture={<img src={combDrawing} alt="" loading="lazy" />}
           text="Keeps 6 bags apart on a pegboard."
-          meta={
-            <>
-              <span>41 g</span>
-              <span>2 h 10 min</span>
-            </>
-          }
+          meta={["41 g", "2 h 10 min"]}
         />
         <GridTile
           name="Cable clip"
@@ -82,12 +77,7 @@ export default examples([
             </svg>
           }
           text="Holds one cable to the edge of a desk."
-          meta={
-            <>
-              <span>3 g</span>
-              <span>15 min</span>
-            </>
-          }
+          meta={["3 g", "15 min"]}
         />
       </Grid>
     ),

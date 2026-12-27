@@ -87,12 +87,7 @@ export default examples([
         code
         title="fireproof-theme-editor"
         lead="Change the colors of every app at once, and see them before you save."
-        meta={
-          <>
-            <span>1.4.0</span>
-            <span>GPL-3.0</span>
-          </>
-        }
+        meta={["1.4.0", "GPL-3.0"]}
       />
     ),
     html: `<header class="fp-intro">

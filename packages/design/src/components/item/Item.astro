@@ -1,7 +1,16 @@
 ---
 /** One thing with a name and a line of facts under it. */
 import type { HTMLAttributes } from "astro/types";
-import { type OnlySlots, type Text, classes, fill, need, part } from "../../astro.ts";
+import {
+  type Meta,
+  type OnlySlots,
+  type Text,
+  classes,
+  fill,
+  metaOf,
+  need,
+  part,
+} from "../../astro.ts";
 import { type Current, currentAs, unless } from "../../attributes.ts";
 import "./item.module.css";
 
@@ -14,8 +23,8 @@ export interface Props extends HTMLAttributes<"li"> {
   href?: string | undefined;
   /** A sentence about it. Or the slot `text`. */
   text?: Text;
-  /** Short facts under the name, such as a size. Or the slot `meta`, with an element for each when there are 2. */
-  meta?: Text;
+  /** Short facts under the name, such as a size, in a list when there are 2. Or the slot `meta`, with an element for each. */
+  meta?: Meta;
   /** Set for the one that is open beside the list. */
   current?: Current | undefined;
   /** `card` when each one stands alone, on a page without panels. */
@@ -37,7 +46,7 @@ const mark = currentAs("true", current);
   {part(slots, "text", text, (html) => (
     <p class="fp-item-text" set:html={html} />
   ))}
-  {part(slots, "meta", meta, (html) => (
+  {part(slots, "meta", metaOf(meta), (html) => (
     <div class="fp-item-meta" set:html={html} />
   ))}
   {part(slots, "actions", undefined, (html) => (

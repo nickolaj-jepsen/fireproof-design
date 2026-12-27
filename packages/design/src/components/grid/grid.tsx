@@ -1,5 +1,5 @@
 import type { ComponentProps, CSSProperties, ReactNode } from "react";
-import { cx, type LinkElement, unless } from "../../lib.ts";
+import { cx, type LinkElement, metaOf, unless } from "../../lib.ts";
 import styles from "./grid.module.css";
 
 export interface GridProps extends ComponentProps<"ul"> {
@@ -37,7 +37,7 @@ export interface GridTileProps extends Omit<ComponentProps<"li">, "children"> {
   href?: string;
   /** One sentence, when the picture and the name don't say enough. */
   text?: ReactNode;
-  /** Short facts under the name: a size, a date. Give each its own element when there are 2. */
+  /** Short facts under the name: a size, a date. When there are 2, a list of texts, or an element for each. */
   meta?: ReactNode;
   /** Draws the link, such as the one of your router. */
   link?: LinkElement;
@@ -53,6 +53,7 @@ export function GridTile({
   link: A = "a",
   ...rest
 }: GridTileProps) {
+  const facts = metaOf(meta);
   return (
     <li suppressHydrationWarning {...rest} className={cx(styles.tile, className)}>
       <div className={styles.picture}>{picture}</div>
@@ -64,7 +65,7 @@ export function GridTile({
         </A>
       )}
       {text && <p className={styles.text}>{text}</p>}
-      {meta && <div className={styles.meta}>{meta}</div>}
+      {facts && <div className={styles.meta}>{facts}</div>}
     </li>
   );
 }

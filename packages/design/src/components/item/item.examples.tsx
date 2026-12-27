@@ -62,24 +62,14 @@ export default examples([
           name="Fog on the fjord"
           href="#fog"
           text="Taken before the first ferry, from the end of the pier."
-          meta={
-            <>
-              <span>3840 × 2160</span>
-              <span>2026-11-02</span>
-            </>
-          }
+          meta={["3840 × 2160", "2026-11-02"]}
         />
         <Item
           variant="card"
           name="Roofs in rain"
           href="#roofs"
           text="The same street as last year, one floor up."
-          meta={
-            <>
-              <span>5120 × 2880</span>
-              <span>2026-10-21</span>
-            </>
-          }
+          meta={["5120 × 2880", "2026-10-21"]}
         />
       </ItemList>
     ),

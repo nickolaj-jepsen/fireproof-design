@@ -31,35 +31,23 @@ import ItemList from "./ItemList.astro";
       name="Fog on the fjord"
       href="#fog"
       text="Taken before the first ferry, from the end of the pier."
-    >
-      <Fragment slot="meta">
-        <span>3840 × 2160</span>
-        <span>2026-11-02</span>
-      </Fragment>
-    </Item>
+      meta={["3840 × 2160", "2026-11-02"]}
+    />
     <Item
       variant="card"
       name="Roofs in rain"
       href="#roofs"
       text="The same street as last year, one floor up."
-    >
-      <Fragment slot="meta">
-        <span>5120 × 2880</span>
-        <span>2026-10-21</span>
-      </Fragment>
-    </Item>
+      meta={["5120 × 2880", "2026-10-21"]}
+    />
   </ItemList>
 </fp-example>
 
 <fp-example name="With an action">
   <ItemList>
     <Item name="Nightly backup">
-      <Fragment slot="meta">
-        <State state="on">On</State>
-      </Fragment>
-      <Fragment slot="actions">
-        <Button variant="underline">Run now</Button>
-      </Fragment>
+      <State slot="meta" state="on">On</State>
+      <Button slot="actions" variant="underline">Run now</Button>
     </Item>
   </ItemList>
 </fp-example>
@@ -67,14 +55,10 @@ import ItemList from "./ItemList.astro";
 <fp-example name="Beside what is open">
   <ItemList>
     <Item name="Fix the login redirect" href="#login" current>
-      <Fragment slot="meta">
-        <State state="waiting">Needs review</State>
-      </Fragment>
+      <State slot="meta" state="waiting">Needs review</State>
     </Item>
     <Item name="Update the icons" href="#icons">
-      <Fragment slot="meta">
-        <State state="running">In progress</State>
-      </Fragment>
+      <State slot="meta" state="running">In progress</State>
     </Item>
   </ItemList>
 </fp-example>

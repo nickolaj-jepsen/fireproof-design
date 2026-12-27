@@ -1,4 +1,12 @@
-import type { ComponentProps, ComponentType, ReactNode, RefCallback } from "react";
+import {
+  type ComponentProps,
+  type ComponentType,
+  createElement,
+  Fragment,
+  isValidElement,
+  type ReactNode,
+  type RefCallback,
+} from "react";
 
 export { type Current, currentAs, unless } from "./attributes.ts";
 
@@ -34,6 +42,20 @@ export type Named = Announced | { children: ReactNode };
 /** Joins class names and leaves out what is not set. */
 export const cx = (...names: (string | false | null | undefined)[]): string =>
   names.filter(Boolean).join(" ");
+
+/** Whether a part holds something. A count of 0 does, and what a condition leaves behind doesn't. */
+export const isThere = (part: ReactNode): boolean =>
+  part !== undefined && part !== null && part !== "" && typeof part !== "boolean";
+
+/** Short facts. In a list, each text gets the element of its own that it needs, and markup has one already. */
+export function metaOf(meta: ReactNode): ReactNode {
+  if (!Array.isArray(meta)) return meta;
+  const facts = meta
+    .filter(isThere)
+    .map((fact) => (isValidElement(fact) ? fact : createElement("span", null, fact)));
+  // Handed on one by one, because React wants a key for each in a list.
+  return facts.length > 0 && createElement(Fragment, null, ...facts);
+}
 
 /** One answer. A string is both its value and its words. */
 export type Option =

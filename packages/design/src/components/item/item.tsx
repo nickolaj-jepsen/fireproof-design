@@ -1,5 +1,5 @@
 import type { ComponentProps, CSSProperties, ReactNode } from "react";
-import { type Current, currentAs, cx, type LinkElement, unless } from "../../lib.ts";
+import { type Current, currentAs, cx, type LinkElement, metaOf, unless } from "../../lib.ts";
 import styles from "./item.module.css";
 
 export interface ItemProps extends Omit<ComponentProps<"li">, "children"> {
@@ -8,7 +8,7 @@ export interface ItemProps extends Omit<ComponentProps<"li">, "children"> {
   href?: string;
   /** A sentence about it. */
   text?: ReactNode;
-  /** Short facts under the name: a state, a project, a date. Give each its own element. */
+  /** Short facts under the name: a state, a project, a date. A list of texts, or an element for each. */
   meta?: ReactNode;
   /** Set for the one that is open beside the list. */
   current?: Current;
@@ -34,6 +34,7 @@ export function Item({
   ...rest
 }: ItemProps) {
   const mark = currentAs("true", current);
+  const facts = metaOf(meta);
   return (
     <li
       suppressHydrationWarning
@@ -51,7 +52,7 @@ export function Item({
         </A>
       )}
       {text && <p className={styles.text}>{text}</p>}
-      {meta && <div className={styles.meta}>{meta}</div>}
+      {facts && <div className={styles.meta}>{facts}</div>}
       {actions && <div className={styles.actions}>{actions}</div>}
     </li>
   );

@@ -128,6 +128,7 @@ describe.skipIf(only)("what the parity with React does not show", () => {
     const stops = async (drawn: Promise<string>, why: string) => expect(drawn).rejects.toThrow(why);
     await stops(of("item/Item"), 'Item needs a name, as the prop or in the slot "name"');
     await stops(of("item/Item", { name: "A", text: {} }), 'Markup goes in the slot "text"');
+    await stops(of("item/Item", { name: "A", meta: [{}] }), 'Markup goes in the slot "meta"');
     await stops(
       of("grid/GridTile", { name: "A" }),
       'GridTile needs something in the slot "picture"',
