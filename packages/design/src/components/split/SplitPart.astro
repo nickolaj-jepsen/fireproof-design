@@ -1,0 +1,41 @@
+---
+/** One part of a whole, in `Split`. */
+import type { HTMLAttributes } from "astro/types";
+import { type OnlySlots, type Text, fill, need, styles } from "../../astro.ts";
+import "../state/state.module.css";
+
+export interface Props extends HTMLAttributes<"div"> {
+  children?: OnlySlots;
+  /** How much it is, in the same unit as the other parts. */
+  value: number;
+  /** What it is, in 1 to 3 words. Or the slot `label`. */
+  label?: Text;
+  /** The number as it is read: "1,284", "$8.40". The bare number unless set. */
+  text?: string | undefined;
+  /** Gives the part and its name the color and the mark. A part of 0 has none: nothing failed. */
+  state?: "failed" | "warning" | undefined;
+  /** The one that the sentence above is about. It is in ink. */
+  main?: boolean | undefined;
+}
+
+const { value, label, text, state, main, slot: _, style, ...rest } = Astro.props;
+need(Astro.slots, "SplitPart", "label", label);
+const shown = value > 0 ? state : undefined;
+const name = fill(Astro.slots, "label", label);
+---
+
+<div
+  {...rest}
+  style={styles({ "--fp-split-value": `${value}` }, style)}
+  data-state={shown}
+  data-main={main ? "" : undefined}
+>
+  <dt>
+    {shown ? (
+      <span class="fp-state" data-state={shown} set:html={name} />
+    ) : (
+      <Fragment set:html={name} />
+    )}
+  </dt>
+  <dd>{text ?? value}</dd>
+</div>

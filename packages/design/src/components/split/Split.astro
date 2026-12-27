@@ -1,0 +1,21 @@
+---
+/** How one whole divides into 2 to 5 parts. The largest comes first. */
+import type { HTMLAttributes } from "astro/types";
+import { classes, styles } from "../../astro.ts";
+import "./split.module.css";
+
+export interface Props extends HTMLAttributes<"dl"> {
+  /** How wide the numbers are, such as `5ch` for "1,284". `3ch` unless set, which is room for 3 characters. */
+  numberWidth?: string | undefined;
+}
+
+const { numberWidth, slot: _, class: more, style, ...rest } = Astro.props;
+---
+
+<dl
+  {...rest}
+  class={classes("fp-split", more)}
+  style={styles({ "--fp-split-number": numberWidth }, style)}
+>
+  <slot />
+</dl>

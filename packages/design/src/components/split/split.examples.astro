@@ -1,0 +1,45 @@
+---
+import Prose from "../prose/Prose.astro";
+import Section from "../section/Section.astro";
+import Split from "./Split.astro";
+import SplitPart from "./SplitPart.astro";
+---
+
+<fp-example name="What fills the disk">
+  <Section id="disk" title="What fills the disk, in GB">
+    <Prose size="small">
+      <p>1,640 of 2,000 used. Pictures take almost half of it.</p>
+    </Prose>
+    <Split>
+      <SplitPart value={742} label="Pictures" main />
+      <SplitPart value={431} label="Print previews" />
+      <SplitPart value={268} label="Builds" />
+      <SplitPart value={199} label="Everything else" />
+    </Split>
+  </Section>
+</fp-example>
+
+<fp-example name="Runs that passed and failed">
+  <Split>
+    <SplitPart value={671} label="Passed" />
+    <SplitPart value={48} label="Failed" state="failed" />
+  </Split>
+</fp-example>
+
+<fp-example name="5 parts, and longer numbers">
+  <Split numberWidth="5ch">
+    <SplitPart value={1284} text="1,284" label="Fog on the fjord" main />
+    <SplitPart value={967} label="Night ferry" />
+    <SplitPart value={803} label="First snow" />
+    <SplitPart value={655} label="Pines at blue hour" />
+    <SplitPart value={1111} text="1,111" label="The other 4" />
+  </Split>
+</fp-example>
+
+<fp-example name="In a rail">
+  <Split numberWidth="2ch">
+    <SplitPart value={24} label="Passed" />
+    <SplitPart value={4} label="Failed" state="failed" />
+    <SplitPart value={2} label="Too slow" state="warning" />
+  </Split>
+</fp-example>
