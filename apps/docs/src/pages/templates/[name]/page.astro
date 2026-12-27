@@ -13,12 +13,7 @@ const { template } = Astro.props as { template: Template };
 ---
 
 <!doctype html>
-<html
-  lang="en"
-  data-surface={template.surface}
-  data-density={template.density}
-  data-accent={template.accent}
->
+<html lang="en" data-accent={template.accent}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />

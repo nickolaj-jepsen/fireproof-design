@@ -24,8 +24,6 @@ export interface Template {
   summary: string;
   /** What to keep when it becomes a page of your own. */
   notes: string[];
-  surface?: "panels";
-  density?: "compact";
   accent?: "teal" | "slate" | "plum" | "moss";
   Page: ComponentType;
   source: string;
@@ -83,14 +81,15 @@ export const templates: Template[] = [
   {
     slug: "workspace",
     title: "Workspace",
-    summary: "Packs a sidebar, a live list and a detail pane into one window.",
+    summary:
+      "Shows what is going on in a tool people have open all day, and the one thing they look at.",
     notes: [
-      'Set `data-surface="panels"` and `data-density="compact"` on `html`, and optionally a `data-accent` preset for the tool\'s own color.',
-      "With `fill`, each panel scrolls on its own and `height` leaves room for the masthead above.",
-      "Use tinted states when status is what people scan for first, and keep one primary action in the detail pane.",
+      "Each part has one job: where to go, what there is, and the one that is open. Every pane scrolls on its own, and the bars at the top make one line.",
+      "A state has a color only when someone has to do something. What runs or is done says so in gray.",
+      "The step that runs, or that went wrong, is open. The others say how they went, and open when someone asks.",
+      "In a narrow window the sidebar goes into a menu. On a phone there is the list or the task, so give each an address.",
+      'The tool has a color of its own from `data-accent="teal"` on `html`. Leave it out, or take another preset.',
     ],
-    surface: "panels",
-    density: "compact",
     accent: "teal",
     Page: WorkspacePage,
     source: workspaceSource,
@@ -118,14 +117,7 @@ export async function html(t: Template): Promise<string> {
   const body = markup(t);
   // The theme has to be set before the page is drawn.
   const theme = body.includes("data-fp-theme") ? `<script>${themeInit}</script>\n` : "";
-  const attrs = [
-    'lang="en"',
-    t.surface && `data-surface="${t.surface}"`,
-    t.density && `data-density="${t.density}"`,
-    t.accent && `data-accent="${t.accent}"`,
-  ]
-    .filter(Boolean)
-    .join(" ");
+  const attrs = ['lang="en"', t.accent && `data-accent="${t.accent}"`].filter(Boolean).join(" ");
   const page = `<!doctype html>
 <html ${attrs}>
 <head>

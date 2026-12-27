@@ -1,135 +1,144 @@
 import {
   Button,
-  Code,
+  Details,
   Fact,
   Facts,
-  Input,
+  Intro,
   List,
   ListRow,
-  Masthead,
   Nav,
-  NavGroup,
   NavLink,
-  Notice,
   Panel,
   Panels,
-  Progress,
-  Row,
+  Section,
   State,
+  Step,
+  StepLine,
+  Steps,
 } from "@fireproofed/design/react";
-
-const runs = [
-  ["Export bag-comb.3mf", "done", "Done", "2 min"],
-  ["Check contrast on slate preset", "running", "Running", "now"],
-  ["Rebuild OpenSCAD previews", "warning", "Needs review", "14 min"],
-  ["Upload release archive", "failed", "Failed", "1 h"],
-] as const;
 
 export default function Workspace() {
   return (
-    <>
-      <Masthead
-        name="Errands"
-        href="#"
-        end={
-          <form action="#search">
-            <Input aria-label="Search tasks" name="q" type="search" placeholder="Search tasks" />
-          </form>
+    <Panels variant="panes" layout="sidebar" side="15rem" fill>
+      <Panel
+        as="div"
+        title="Errands"
+        actions={
+          <Button variant="underline" href="#tasks" className="fp-visually-hidden">
+            Go to tasks
+          </Button>
         }
       >
-        <a href="#tasks" aria-current="page">
-          Tasks
-        </a>
-        <a href="#agents">Agents</a>
-        <a href="#settings">Settings</a>
-      </Masthead>
-      <Panels
-        as="main"
-        id="main"
-        layout="sidebar"
-        side="15rem"
-        fill
-        height="calc(100dvh - var(--fp-mast))"
-      >
-        <Panel as="div" title="Projects">
+        <Details summary="Menu">
           <Nav aria-label="Projects">
-            <NavGroup title="Active">
-              <NavLink href="#fireproof" count="4" current>
-                fireproof-design
-              </NavLink>
-              <NavLink href="#parts" count="2">
-                small-parts
-              </NavLink>
-              <NavLink href="#weather" count="1">
-                slow-weather
-              </NavLink>
-            </NavGroup>
-            <NavGroup title="Queues">
-              <NavLink href="#review" count="1">
-                Needs review
-              </NavLink>
-              <NavLink href="#failed" count="1">
-                Failed
-              </NavLink>
-            </NavGroup>
+            <NavLink href="#fireproof" icon="folder" count="4" current>
+              fireproof-design
+            </NavLink>
+            <NavLink href="#parts" icon="folder" count="2">
+              small-parts
+            </NavLink>
+            <NavLink href="#weather" icon="folder" count="1">
+              slow-weather
+            </NavLink>
           </Nav>
+          <Nav aria-label="Errands">
+            <NavLink href="#search" icon="search">
+              Search
+            </NavLink>
+            <NavLink href="#agents" icon="terminal">
+              Agents
+            </NavLink>
+            <NavLink href="#settings" icon="settings">
+              Settings
+            </NavLink>
+          </Nav>
+        </Details>
+      </Panel>
+      <Panels as="main" variant="panes" layout="sidebar" side="clamp(21rem, 30vw, 27rem)">
+        <Panel
+          id="tasks"
+          title="fireproof-design"
+          level={1}
+          front
+          actions={<Button icon="plus">New task</Button>}
+        >
+          <List layout="stack">
+            <ListRow name="Rebuild OpenSCAD previews" href="#previews" end="14 min">
+              <State state="warning">Needs review</State>
+            </ListRow>
+            <ListRow name="Upload release archive" href="#upload" end="1 h">
+              <State state="failed">Failed</State>
+            </ListRow>
+            <ListRow
+              id="contrast-row"
+              name="Check contrast on slate preset"
+              href="#contrast"
+              current
+              end="now"
+            >
+              <State>Running</State>
+            </ListRow>
+            <ListRow name="Export bag-comb.3mf" href="#export" end="2 min">
+              <State>Done</State>
+            </ListRow>
+          </List>
         </Panel>
-        <Panels layout="grid" column="24rem">
-          <Panel
-            title="fireproof-design"
-            level={1}
-            actions={
-              <Button variant="underline" icon="plus">
-                New task
-              </Button>
-            }
-          >
-            <Notice tone="warning" title="1 run needs a second look">
-              <p>The OpenSCAD preview is 2 mm wider than the print bed.</p>
-            </Notice>
-            <List>
-              {runs.map(([name, state, label, when], i) => (
-                <ListRow key={name} name={name} href={`#run-${i}`} current={i === 1} end={when}>
-                  <State state={state} variant="tint">
-                    {label}
-                  </State>
-                </ListRow>
-              ))}
-            </List>
-          </Panel>
-          <Panel
-            title="Check contrast on slate preset"
-            actions={<Button variant="underline">Stop</Button>}
-          >
-            <Progress id="build-step" label="Running token checks" value={7} max={10} />
-            <Facts>
-              <Fact label="Branch" mono>
-                design-expression
-              </Fact>
-              <Fact label="Agent" mono>
-                worker-2
-              </Fact>
-              <Fact label="Started" mono>
-                2026-12-26 22:14
-              </Fact>
-              <Fact label="State">
-                <State state="running">Running</State>
-              </Fact>
-            </Facts>
-            <Code
-              name="output.log"
-              aria-label="Build output"
-              code={`tokens.ts   checked 36 roles and 4 accent presets
-components  556 passed
-astro       1404 passed`}
-            />
-            <Row>
+        <Panel
+          id="contrast"
+          reading
+          back={
+            <Button variant="underline" icon="arrow-left" href="#contrast-row">
+              Tasks
+            </Button>
+          }
+          actions={
+            <>
+              <State>Running</State>
+              <Button>Stop</Button>
               <Button variant="primary">Open diff</Button>
-              <Button>Copy log</Button>
-            </Row>
-          </Panel>
-        </Panels>
+            </>
+          }
+        >
+          <Intro
+            title="Check contrast on slate preset"
+            lead="Reads every text color on every background it stands on."
+          />
+          <Facts layout="columns">
+            <Fact label="Agent" mono>
+              worker-2
+            </Fact>
+            <Fact label="Started" mono>
+              22:14
+            </Fact>
+            <Fact label="Running for" mono>
+              3 min
+            </Fact>
+            <Fact label="Branch" mono>
+              design-expression
+            </Fact>
+          </Facts>
+          <Section title="Log" end="7 of 10 checks">
+            <Steps value={7} max={10} barLabel="Checks done">
+              <Step name="tokens.ts" end="4 of 4">
+                <StepLine end="36 passed">Roles in light</StepLine>
+                <StepLine end="36 passed">Roles in dark</StepLine>
+                <StepLine end="4 passed">Accent presets</StepLine>
+                <StepLine end="10 passed">Code colors</StepLine>
+              </Step>
+              <Step name="components" end="3 of 3">
+                <StepLine end="556 passed">Light</StepLine>
+                <StepLine end="556 passed">Dark</StepLine>
+                <StepLine end="556 passed">Forced colors</StepLine>
+              </Step>
+              <Step name="astro" end="0 of 3" open>
+                <StepLine end="612 of 1404">Light</StepLine>
+                <StepLine end="Waiting">Dark</StepLine>
+                <StepLine end="Waiting">Forced colors</StepLine>
+              </Step>
+            </Steps>
+          </Section>
+        </Panel>
       </Panels>
-    </>
+    </Panels>
   );
 }
