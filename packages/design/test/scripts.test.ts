@@ -391,6 +391,26 @@ ${await example("gallery", "Pictures of one part")}</dialog><p id="away">Here</p
     expect(await page.evaluate(() => document.activeElement?.textContent)).toBe("Next");
   });
 
+  test("a click on nothing closes a menu or a popover, and the focus goes back to its button", async () => {
+    const page = await open(`${await example("menu", "Actions for one thing")}
+${await example("popover", "Something to copy")}<button>Next</button><p style="margin-top:30rem">Words</p>`);
+    const focus = () => page.evaluate(() => document.activeElement?.textContent?.trim());
+    for (const name of ["Actions", "Install"]) {
+      const opener = page.getByRole("button", { name, exact: true });
+      await opener.click();
+      await page.keyboard.press("Tab");
+      expect(await focus()).not.toBe(name);
+      await page.getByText("Words").click();
+      expect(await page.locator(":popover-open").count()).toBe(0);
+      await expect.poll(focus).toBe(name);
+      // What was clicked keeps the focus.
+      await opener.click();
+      await page.getByRole("button", { name: "Next" }).click();
+      expect(await page.locator(":popover-open").count()).toBe(0);
+      expect(await focus()).toBe("Next");
+    }
+  });
+
   describe("popover", () => {
     test("opens without script, is not there while it is closed, and closes with Escape", async () => {
       const page = await open(await example("popover", "Something to copy"), {

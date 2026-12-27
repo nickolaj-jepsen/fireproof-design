@@ -35,6 +35,23 @@ function closeBehind(): void {
   });
 }
 
+/**
+ * A click beside a menu or a popover closes it. When the click gave the focus to nothing, the reader goes on from the
+ * button, and not from the start of the page.
+ */
+function returnFocus(): void {
+  document.addEventListener(
+    "toggle",
+    ({ target, newState }) => {
+      if (newState !== "closed" || !(target as Element).matches(".fp-menu, .fp-popover")) return;
+      if (document.activeElement !== document.body || document.querySelector(":popover-open"))
+        return;
+      openerOf(target as Element)?.focus({ preventScroll: true });
+    },
+    true,
+  );
+}
+
 /** Whether a click on a link leaves this window as it is: it opens another one or an app, or saves a file. */
 const stays = (link: HTMLAnchorElement, event: MouseEvent): boolean =>
   event.ctrlKey ||
@@ -120,6 +137,7 @@ export function commands(): void {
   closeChosen();
   forget();
   closeBehind();
+  returnFocus();
   closeStray();
   // `close` and `request-close` without `commandfor` close the nearest enclosing dialog.
   document.addEventListener("click", (event) => {
