@@ -1199,6 +1199,38 @@ ${await example("gallery", "Photos in 2 sets")}`;
     expect(sizes).toEqual([32, 32]);
   });
 
+  test("a state, a word and a button in the facts of a tile stand on one line", async () => {
+    const state = `<span class="fp-state" data-state="waiting"><span><i>In progress</i></span></span>`;
+    const button = `<button type="button" class="fp-button" data-variant="underline"><span><i>Install</i></span></button>`;
+    const page = await open(
+      `<ul role="list" class="fp-grid"><li class="fp-grid-tile"><a class="fp-grid-name" href="#a">A</a><div class="fp-grid-meta"><span><i>pi</i></span>${state}${button}</div></li></ul>`,
+    );
+    const bottoms = (await boxes(page, ".fp-grid-meta i")).map((b) => b.bottom);
+    expect(bottoms).toHaveLength(3);
+    expect(new Set(bottoms).size).toBe(1);
+  });
+
+  test("the copy button ends a command, also when it goes under the text", async () => {
+    const page = await open(
+      `<div style="width:14rem">${await example("command", "One command")}</div>`,
+    );
+    const [frame] = await boxes(page, ".fp-command");
+    const [text] = await boxes(page, ".fp-command > :first-child");
+    const [button] = await boxes(page, ".fp-command > .fp-copy");
+    const [label] = await boxes(page, ".fp-copy > :first-child");
+    expect(button!.top).toBeGreaterThanOrEqual(text!.bottom - 1);
+    expect(frame!.right - label!.right).toBe(16);
+  });
+
+  test("facts take a line of their own in a row, and don't shrink to nothing", async () => {
+    const facts = await example("facts", "A few values, and short labels");
+    const page = await open(
+      `<div class="fp-row" style="width:30rem"><span>uniflag</span>${facts}</div>`,
+    );
+    const [box] = await boxes(page, ".fp-facts");
+    expect(box!.right - box!.left).toBe(480);
+  });
+
   test("the text in a field is large enough for a phone, and the field no taller for it", async () => {
     const html = `<input class="fp-input" aria-label="A"><textarea class="fp-input" aria-label="B"></textarea>
 <span class="fp-select"><select aria-label="C"><option>40</option></select></span>`;

@@ -87,6 +87,8 @@
   align-self: end;
   display: flex;
   flex-wrap: wrap;
+  /* A button in it is taller than the words. */
+  align-items: baseline;
   gap: 0 var(--fp-space-4);
   font-family: var(--fp-mono);
   font-size: var(--fp-size-label);

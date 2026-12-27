@@ -1,5 +1,7 @@
 .root {
   container-type: inline-size;
+  /* A container has no width of its own, so in a row it would shrink to nothing. */
+  width: 100%;
   font-size: var(--fp-size-ui);
   line-height: var(--fp-line-ui);
 

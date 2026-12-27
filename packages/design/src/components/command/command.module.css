@@ -13,8 +13,10 @@
   font-size: var(--fp-size-code);
   line-height: var(--fp-line-code);
 
-  /* The button is taller than a line. It stays beside the first one and doesn't make the frame taller. */
+  /* The button is taller than a line. It stays beside the first one and doesn't make the frame taller. Under the text it
+     stands at the end too. */
   & > :not(.text) {
+    margin-inline-start: auto;
     margin-block: calc((var(--fp-line-code) + 2 * var(--_edge) - var(--fp-control)) / 2);
   }
 }
