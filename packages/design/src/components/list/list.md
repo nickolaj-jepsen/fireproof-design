@@ -25,9 +25,23 @@ is in it. Set `columns`, or `--fp-list-columns`, only for something else, such a
 In an app the list often stands beside the thing it opens. Set `current` on that row, or `aria-current="true"` on its
 name. The accent then says which one it is.
 
+When the names there are long, set `layout="stack"`, or `data-layout="stack"`. The name and the `end` are then on one
+line, and each other cell is on a line under it. With only a state that makes 2 lines. A state no longer takes room from
+the name, and all of them start on one edge. `columns` does nothing here.
+
+Keep the default where the list has the page to itself. Columns that line up are quicker to run down, and twice as many
+rows fit.
+
+## The edges
+
+The lines of the rows end where the words do, and the fill of the current one reaches `var(--fp-reach)` past them. In a
+pane of [panels](../panels/) both go from side to side, unless it is for `reading`: the pane sets `--fp-list-inset`. Set
+it to the padding of another place to get the same there, as with `--fp-nav-inset` in a [nav](../nav/).
+
 ## List or item
 
-A list row holds one line. When names are long or the facts matter as much as the name, use an [item](../item/).
+A list row holds one line, or 2 beside what it opens. On a page of its own, when names are long or the facts matter as
+much as the name, use an [item](../item/).
 
 ## In a narrow place
 

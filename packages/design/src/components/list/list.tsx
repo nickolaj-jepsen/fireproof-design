@@ -1,14 +1,16 @@
 import type { ComponentProps, CSSProperties, ReactNode } from "react";
-import { type Current, currentAs, cx, isThere, type LinkElement } from "../../lib.ts";
+import { type Current, currentAs, cx, isThere, type LinkElement, unless } from "../../lib.ts";
 import styles from "./list.module.css";
 
 export interface ListProps extends ComponentProps<"ul"> {
+  /** `stack` puts a state and a text under the name, for a list beside what it opens. */
+  layout?: "row" | "stack";
   /** Grid tracks, one per cell of the fullest row. They follow from what is in the rows unless set. */
   columns?: string;
 }
 
 /** Things of one kind, a line each. */
-export function List({ columns, className, style, ...rest }: ListProps) {
+export function List({ layout, columns, className, style, ...rest }: ListProps) {
   const tracks = columns ? ({ "--fp-list-columns": columns } as CSSProperties) : undefined;
   return (
     <ul
@@ -16,6 +18,7 @@ export function List({ columns, className, style, ...rest }: ListProps) {
       role="list"
       {...rest}
       className={cx(styles.root, className)}
+      data-layout={unless("row", layout)}
       style={tracks ? { ...tracks, ...style } : style}
     />
   );

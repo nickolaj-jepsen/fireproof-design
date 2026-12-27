@@ -1,4 +1,8 @@
 .root {
+  --_inset: var(--fp-list-inset, 0px);
+  /* The fill of a row and its focus ring go this far past the words, or to where its lines end. */
+  --_past: min(0px, var(--_inset) - var(--fp-reach));
+
   /* The name takes what is left, or stands beside a text that does. Then comes a column for each other cell of the
      fullest row, as wide as what is in it. A menu or a panel is not counted as a cell. */
   --_words: minmax(0, 1fr);
@@ -35,7 +39,8 @@
   align-content: center;
   grid-auto-rows: minmax(var(--fp-line-ui), auto);
   min-height: var(--fp-row);
-  padding-block: calc((var(--fp-row) - var(--fp-line-ui)) / 2)
+  margin-inline: calc(-1 * var(--_inset));
+  padding: calc((var(--fp-row) - var(--fp-line-ui)) / 2) var(--_inset)
     calc((var(--fp-row) - var(--fp-line-ui)) / 2 - var(--fp-hair));
   border-block-end: var(--fp-hair) solid var(--fp-rule);
   isolation: isolate;
@@ -47,10 +52,10 @@
       position: absolute;
       z-index: -1;
       /* Over the hairlines above and below, which are not as wide. */
-      inset: calc(-1 * var(--fp-hair)) calc(-1 * var(--fp-reach));
+      inset: calc(-1 * var(--fp-hair)) var(--_past);
       border-inline-start: calc(var(--fp-mark) + var(--fp-hair)) solid var(--fp-accent-ink);
       border-radius: var(--fp-radius-control);
-      background: var(--fp-bg-fill);
+      background: var(--_fill, var(--fp-bg-fill));
 
       @media (forced-colors: active) {
         border-color: Highlight;
@@ -109,7 +114,7 @@
       grid-template-columns: minmax(0, 1fr) auto;
       column-gap: var(--fp-space-3);
       /* It no longer follows the columns of the list, and large text makes those wider than the place. */
-      width: 100cqi;
+      width: calc(100cqi + 2 * var(--_inset));
 
       & > :not(.name) {
         grid-column: 1 / -1;
@@ -131,7 +136,7 @@
     @container (max-width: 24rem) {
       grid-template-columns: minmax(0, 1fr) auto;
       column-gap: var(--fp-space-3);
-      width: 100cqi;
+      width: calc(100cqi + 2 * var(--_inset));
 
       & > :not(.name) {
         grid-column: 1 / -1;
@@ -143,6 +148,36 @@
         grid-row: 1;
         justify-self: end;
       }
+    }
+  }
+}
+
+/* 2 lines a row: the name and the last cell, and under them the rest. */
+.root[data-layout="stack"] {
+  /* A state is a color on this ground, and yellow can't be read on the stronger one. */
+  --_fill: var(--fp-bg-raised);
+
+  grid-template-columns: minmax(0, 1fr) auto;
+  column-gap: var(--fp-space-4);
+
+  & > .row {
+    padding-block: var(--fp-space-4) calc(var(--fp-space-4) - var(--fp-hair));
+
+    & > :not(.name) {
+      grid-column: 1 / -1;
+      justify-self: start;
+    }
+    /* The last cell, as in a narrow list. Words and a state go under the name. */
+    & > .end,
+    &:not(:has(> .end))
+      > :nth-last-child(1 of :not([popover], dialog)):not(.name, .text, [class~="fp-state"]) {
+      grid-column: 2;
+      grid-row: 1;
+      justify-self: end;
+    }
+    /* The browser scrolls to the name, and the row is taller. */
+    & > .name {
+      scroll-margin-block: var(--fp-space-4) var(--fp-space-8);
     }
   }
 }
@@ -178,7 +213,7 @@
 
     /* On the edge of the fill. On the words it would cut through the first letter. */
     &::after {
-      inset-inline: calc(-1 * var(--fp-reach));
+      inset-inline: var(--_past);
       outline: var(--fp-mark) solid var(--fp-focus);
       outline-offset: calc(-1 * var(--fp-mark));
     }

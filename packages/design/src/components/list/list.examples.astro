@@ -67,3 +67,17 @@ import ListRow from "./ListRow.astro";
     </ListRow>
   </List>
 </fp-example>
+
+<fp-example name="With 2 lines a row">
+  <List layout="stack">
+    <ListRow name="Rebuild the previews" href="#previews" end="14 min">
+      <State state="waiting">Needs review</State>
+    </ListRow>
+    <ListRow name="Check the contrast of the slate theme" href="#contrast" current end="3 min">
+      <State>Running</State>
+    </ListRow>
+    <ListRow name="Export the bag comb" href="#export" end="1 h">
+      <State>Done</State>
+    </ListRow>
+  </List>
+</fp-example>

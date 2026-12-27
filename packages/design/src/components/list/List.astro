@@ -2,14 +2,17 @@
 /** Things of one kind, a line each. */
 import type { HTMLAttributes } from "astro/types";
 import { classes, styles } from "../../astro.ts";
+import { unless } from "../../attributes.ts";
 import "./list.module.css";
 
 export interface Props extends HTMLAttributes<"ul"> {
+  /** `stack` puts a state and a text under the name, for a list beside what it opens. */
+  layout?: "row" | "stack" | undefined;
   /** Grid tracks, one per cell of the fullest row. They follow from what is in the rows unless set. */
   columns?: string | undefined;
 }
 
-const { columns, role = "list", slot: _, class: more, style, ...rest } = Astro.props;
+const { layout, columns, role = "list", slot: _, class: more, style, ...rest } = Astro.props;
 ---
 
 <ul
@@ -17,6 +20,7 @@ const { columns, role = "list", slot: _, class: more, style, ...rest } = Astro.p
   role={role}
   class={classes("fp-list", more)}
   style={styles({ "--fp-list-columns": columns }, style)}
+  data-layout={unless("row", layout)}
 >
   <slot />
 </ul>

@@ -145,4 +145,40 @@ export default examples([
   </li>
 </ul>`,
   },
+  {
+    name: "With 2 lines a row",
+    about:
+      "For tasks with long names, in a pane beside the one that is open. Color is only for what needs someone.",
+    frame: { "data-place": "narrow" },
+    react: (
+      <List layout="stack">
+        <ListRow name="Rebuild the previews" href="#previews" end="14 min">
+          <State state="waiting">Needs review</State>
+        </ListRow>
+        <ListRow name="Check the contrast of the slate theme" href="#contrast" current end="3 min">
+          <State>Running</State>
+        </ListRow>
+        <ListRow name="Export the bag comb" href="#export" end="1 h">
+          <State>Done</State>
+        </ListRow>
+      </List>
+    ),
+    html: `<ul role="list" class="fp-list" data-layout="stack">
+  <li class="fp-list-row">
+    <a class="fp-list-name" href="#previews">Rebuild the previews</a>
+    <span class="fp-state" data-state="waiting">Needs review</span>
+    <span class="fp-list-end">14 min</span>
+  </li>
+  <li class="fp-list-row">
+    <a class="fp-list-name" href="#contrast" aria-current="true">Check the contrast of the slate theme</a>
+    <span class="fp-state">Running</span>
+    <span class="fp-list-end">3 min</span>
+  </li>
+  <li class="fp-list-row">
+    <a class="fp-list-name" href="#export">Export the bag comb</a>
+    <span class="fp-state">Done</span>
+    <span class="fp-list-end">1 h</span>
+  </li>
+</ul>`,
+  },
 ]);
