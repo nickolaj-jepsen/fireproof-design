@@ -65,7 +65,7 @@ export default examples([
     html: `<button type="button" class="fp-button" data-variant="underline" popovertarget="ember-install">Install <span class="fp-icon" data-icon="chevron-down"></span></button>
 <div class="fp-popover" id="ember-install" popover="auto" role="group" aria-label="Install Ember" style="--fp-popover-width:34rem">
   <div class="fp-command">
-    <code class="fp-command-text" data-fp-copy-source>nix profile add nixpkgs#ember</code>
+    <code class="fp-command-text" data-fp-copy-source>nix profile add <span class="fp-command-word">nixpkgs#<wbr>ember</span></code>
     <button type="button" class="fp-copy" aria-label="Copy the command that installs Ember" data-fp-copy="" data-fp-script>
       <span class="fp-copy-label">Copy</span>
       <span class="fp-copy-done" aria-hidden="true">Copied</span>
@@ -184,7 +184,7 @@ export default examples([
     ),
     html: `<div class="fp-popover" id="spellfix-install" popover="auto" role="group" aria-label="Install spellfix" style="--fp-popover-width:34rem">
   <div class="fp-command">
-    <code class="fp-command-text" data-fp-copy-source>nix profile add nixpkgs#spellfix</code>
+    <code class="fp-command-text" data-fp-copy-source>nix profile add <span class="fp-command-word">nixpkgs#<wbr>spellfix</span></code>
     <button type="button" class="fp-copy" aria-label="Copy the command that installs spellfix" data-fp-copy="" data-fp-script>
       <span class="fp-copy-label">Copy</span>
       <span class="fp-copy-done" aria-hidden="true">Copied</span>

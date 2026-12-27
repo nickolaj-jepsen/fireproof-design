@@ -8,8 +8,10 @@ that isn't a command, use [code](../code/).
 - **Leave out the `$`.** It's drawn before the command, so nobody copies it.
 - **It works as it stands.** If something has to be filled in, say so in the text above, and write a name that says
   what: `YOUR_TOKEN`.
-- **A long command wraps.** People should see all of it before they run it. `Command` keeps a word with a hyphen in one
-  piece. In HTML, put each of them in a `fp-command-word`, or the line can break after the `--` of an option.
+- **A long command wraps.** People should see all of it before they run it. `Command` keeps an option or a path in one
+  piece. One that is too long for a line breaks after a sign, such as `/` or `@`, and not in a name. In HTML, put each
+  of them in a `fp-command-word`, with a `<wbr>` after each `/`, `@` and `#` inside it. Without it the line can break
+  after the `--` of an option.
 - **When people need only one of a few, use [tabs](../tabs/):** npm, pnpm and Nix are one tab each, with one command in
   it.
 

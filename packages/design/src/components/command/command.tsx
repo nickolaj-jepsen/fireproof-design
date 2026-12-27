@@ -2,6 +2,7 @@ import { type ComponentProps, Fragment, type ReactNode } from "react";
 import { cx } from "../../lib.ts";
 import { CopyButton } from "../copy/copy.tsx";
 import styles from "./command.module.css";
+import { words } from "./words.ts";
 
 export interface CommandProps extends Omit<ComponentProps<"div">, "children"> {
   /** What to run, without a `$`. */
@@ -17,21 +18,22 @@ export function Command({ command, copyLabel, copy, className, ...rest }: Comman
   return (
     <div {...rest} className={cx(styles.root, className)}>
       <code className={styles.text} data-fp-copy-source="">
-        {words(command)}
+        {words(command).map((word, i) =>
+          typeof word === "string" ? (
+            <Fragment key={i}>{word}</Fragment>
+          ) : (
+            <span key={i} className={styles.word}>
+              {word.map((piece, n) => (
+                <Fragment key={n}>
+                  {n > 0 && <wbr />}
+                  {piece}
+                </Fragment>
+              ))}
+            </span>
+          ),
+        )}
       </code>
       {copy ?? <CopyButton value="" aria-label={copyLabel} />}
     </div>
   );
 }
-
-/** Keeps a word with a hyphen in one piece where the line breaks. */
-const words = (command: string): ReactNode[] =>
-  command.split(/(\S*-\S*)/).map((part, i) =>
-    i % 2 ? (
-      <span key={i} className={styles.word}>
-        {part}
-      </span>
-    ) : (
-      <Fragment key={i}>{part}</Fragment>
-    ),
-  );

@@ -1,4 +1,5 @@
 /** Marks up the tables, the code and the links of a Markdown text as the components do, for Astro and other tools that build on rehype. */
+import { words as wordsOf } from "./components/command/words.ts";
 import { fence, leaves, type MarkdownWords, WORDS } from "./fence.ts";
 import type { CodeToken, Highlight } from "./highlight.ts";
 
@@ -88,15 +89,17 @@ export function rehypeFireproof({ highlight, level = 2, urlTransform, words }: R
       inner.data?.meta ?? (inner.properties?.metastring as string | undefined),
     );
     if (found.command !== undefined) {
-      // A word with a hyphen stays in one piece where the line breaks.
-      const parts = found.command.split(/(\S*-\S*)/).filter(Boolean);
-      const words = parts.map((part) =>
-        /\S-|-\S/.test(part)
-          ? el("span", { className: ["fp-command-word"] }, [text(part)])
-          : text(part),
+      const parts = wordsOf(found.command).map((word) =>
+        typeof word === "string"
+          ? text(word)
+          : el(
+              "span",
+              { className: ["fp-command-word"] },
+              word.flatMap((piece, i) => (i ? [el("wbr", {}, []), text(piece)] : [text(piece)])),
+            ),
       );
       return el("div", { className: ["fp-command"] }, [
-        el("code", { className: ["fp-command-text"], dataFpCopySource: "" }, words),
+        el("code", { className: ["fp-command-text"], dataFpCopySource: "" }, parts),
         copy(found.command),
       ]);
     }

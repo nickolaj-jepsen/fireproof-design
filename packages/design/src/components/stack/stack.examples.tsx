@@ -66,7 +66,7 @@ export default examples([
     ),
     html: `<div class="fp-stack">
   <div class="fp-command">
-    <code class="fp-command-text" data-fp-copy-source>nix run nixpkgs#ember</code>
+    <code class="fp-command-text" data-fp-copy-source>nix run <span class="fp-command-word">nixpkgs#<wbr>ember</span></code>
     <button type="button" class="fp-copy" data-fp-copy="" data-fp-script>
       <span class="fp-copy-label">Copy</span>
       <span class="fp-copy-done" aria-hidden="true">Copied</span>

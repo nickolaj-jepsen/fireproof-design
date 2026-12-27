@@ -8,7 +8,7 @@ export default contract({
   element: "div",
   parts: {
     text: "The command. A `code`. The `$` before it is drawn, so it is never copied.",
-    word: "Around a word with a hyphen, such as `--output`, so that a long command doesn't break inside it. The components add it.",
+    word: "Around an option or a path, such as `--output` or `build/comb.3mf`, so that a long command doesn't break inside it. The components add it.",
   },
   attributes: {
     "data-fp-copy-source": {

@@ -100,7 +100,7 @@ export default examples([
     <h3 class="fp-tabs-title">Nix</h3>
     <p>Try it first. Nothing is installed until you add it to your flake.</p>
     <div class="fp-command">
-      <code class="fp-command-text" data-fp-copy-source>nix run nixpkgs#ember</code>
+      <code class="fp-command-text" data-fp-copy-source>nix run <span class="fp-command-word">nixpkgs#<wbr>ember</span></code>
       <button type="button" class="fp-copy" data-fp-copy="" data-fp-script>
         <span class="fp-copy-label">Copy</span>
         <span class="fp-copy-done" aria-hidden="true">Copied</span>
