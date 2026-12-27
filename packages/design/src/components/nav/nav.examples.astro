@@ -15,6 +15,20 @@ import NavLink from "./NavLink.astro";
   </Nav>
 </fp-example>
 
+<fp-example name="With icons">
+  <Nav aria-label="Tasks">
+    <NavLink href="#search" icon="search">
+      Search
+    </NavLink>
+    <NavLink href="#agents" icon="terminal" count={3} current>
+      Agents
+    </NavLink>
+    <NavLink href="#settings" icon="settings">
+      Settings
+    </NavLink>
+  </Nav>
+</fp-example>
+
 <fp-example name="In groups, with counts">
   <Nav aria-label="Library">
     <NavLink href="#new">New this week</NavLink>

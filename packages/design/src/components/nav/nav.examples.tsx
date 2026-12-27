@@ -27,6 +27,32 @@ export default examples([
 </nav>`,
   },
   {
+    name: "With icons",
+    about:
+      "For the tools of an app. The icon is quiet, and the rows are as tall as those of a list.",
+    frame: { "data-place": "rail" },
+    react: (
+      <Nav aria-label="Tasks">
+        <NavLink href="#search" icon="search">
+          Search
+        </NavLink>
+        <NavLink href="#agents" icon="terminal" count={3} current>
+          Agents
+        </NavLink>
+        <NavLink href="#settings" icon="settings">
+          Settings
+        </NavLink>
+      </Nav>
+    ),
+    html: `<nav class="fp-nav" aria-label="Tasks">
+  <ul role="list">
+    <li><a class="fp-nav-link" href="#search"><span class="fp-icon" data-icon="search"></span>Search</a></li>
+    <li><a class="fp-nav-link" href="#agents" aria-current="page"><span class="fp-icon" data-icon="terminal"></span>Agents <span class="fp-nav-count">3</span></a></li>
+    <li><a class="fp-nav-link" href="#settings"><span class="fp-icon" data-icon="settings"></span>Settings</a></li>
+  </ul>
+</nav>`,
+  },
+  {
     name: "In groups, with counts",
     about:
       "In a sidebar. The page being read is a part and isn't in the list, so the link it is under is marked: `aria-current` is `true`.",

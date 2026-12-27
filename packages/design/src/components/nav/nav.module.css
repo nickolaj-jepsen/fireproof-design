@@ -30,6 +30,26 @@
     background: var(--fp-bg-raised);
     color: var(--fp-text-strong);
   }
+  /* The icon is the quiet part, so the words don't have to be. As tall as a row of a list. */
+  &:has(> [data-icon]:first-child) {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    padding-block: calc((var(--fp-row) - var(--fp-line-label)) / 2);
+    color: var(--fp-text);
+
+    /* Beside the first line of a long name. */
+    & > [data-icon] {
+      align-self: start;
+      margin-block-start: calc((var(--fp-line-label) - var(--fp-icon)) / 2);
+      margin-inline-end: calc(var(--fp-space-2) - var(--fp-space-3));
+      color: var(--fp-text-soft);
+    }
+    &:is(:hover, [aria-current]:not([aria-current="false"])) {
+      &,
+      & > [data-icon] {
+        color: var(--fp-text-strong);
+      }
+    }
+  }
   /* The links touch, so a ring outside one would lie on the next. */
   &:focus-visible {
     outline-offset: calc(-1 * var(--fp-mark));

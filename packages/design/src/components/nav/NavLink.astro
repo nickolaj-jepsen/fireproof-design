@@ -3,10 +3,14 @@
 import type { HTMLAttributes } from "astro/types";
 import { type Text, classes, part } from "../../astro.ts";
 import { type Current, currentAs } from "../../attributes.ts";
+import type { IconName } from "../../icons.ts";
+import "../icon/icon.module.css";
 import "./nav.module.css";
 
 export interface Props extends HTMLAttributes<"a"> {
   href: string;
+  /** Before the word. Give one to every link in the list, or to none. */
+  icon?: IconName | undefined;
   /** How many there are, or a version. It stands at the end. Or the slot `count`. */
   count?: Text;
   /** This is the page being read. "true" when that page isn't in the list and is under this one. */
@@ -14,6 +18,7 @@ export interface Props extends HTMLAttributes<"a"> {
 }
 
 const {
+  icon,
   count,
   current,
   "aria-current": mark = currentAs("page", current),
@@ -25,6 +30,7 @@ const {
 
 <li>
   <a {...rest} aria-current={mark} class={classes("fp-nav-link", more)}>
+    {icon && <span class="fp-icon" data-icon={icon}></span>}
     <slot />
     {part(Astro.slots, "count", count, (html) => [
       " ",
