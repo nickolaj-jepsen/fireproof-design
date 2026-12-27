@@ -24,7 +24,7 @@
     color: var(--fp-text-strong);
     text-wrap: pretty;
   }
-  & dd:is([data-mono], :has(> [class~="fp-state"]:only-child)) {
+  &:not([data-size="large"]) dd:is([data-mono], :has(> [class~="fp-state"]:only-child)) {
     font-family: var(--fp-mono);
     font-size: var(--fp-size-label);
     font-variant-ligatures: none;
@@ -32,7 +32,7 @@
     /* Serif and mono on one baseline take a pixel more than a line. The mono gives it. */
     line-height: calc(var(--fp-line-ui) - 2 * var(--fp-hair));
   }
-  & dd > [class~="fp-state"]:only-child {
+  &:not([data-size="large"]) dd > [class~="fp-state"]:only-child {
     line-height: inherit;
 
     /* A tag is smaller, and its middle is not where that of the words is. */
@@ -43,7 +43,7 @@
   }
 
   /* The label beside the value, where there is room for both. */
-  &:not([data-layout="stack"], [data-layout="columns"]) > div {
+  &:not([data-layout="stack"], [data-layout="columns"], [data-size="large"]) > div {
     @container (min-width: 30rem) {
       grid-template-columns: var(--fp-facts-label, 10rem) minmax(0, 1fr);
 
@@ -54,7 +54,7 @@
   }
 
   /* Side by side under one line. The values don't set how wide they are, so they stay put from one thing to the next. */
-  &[data-layout="columns"] {
+  &[data-layout="columns"]:not([data-size="large"]) {
     display: flex;
     flex-wrap: wrap;
     gap: var(--fp-space-3) var(--fp-space-4);
@@ -83,6 +83,92 @@
       @container (max-width: 34rem) {
         flex-basis: calc((100% - var(--fp-space-4)) / 2);
         min-width: 0;
+      }
+    }
+  }
+
+  /* The numbers a page is about. The top of a number is level with the capitals of its label, and it stands on the
+     baseline of the line under that: 1 line and the height of a capital. */
+  &[data-size="large"] {
+    --_cap: 0.67;
+    --_size: calc(var(--fp-line-ui) / var(--_cap) + var(--fp-size-ui));
+
+    display: grid;
+    grid-template-columns: fit-content(60%) minmax(0, 1fr);
+
+    & > div {
+      position: relative;
+      grid-column: 1 / -1;
+      grid-template-columns: subgrid;
+      column-gap: var(--fp-space-6);
+      /* 2 lines, also when nothing says how it changed. */
+      grid-template-rows: repeat(2, minmax(var(--fp-line-ui), auto));
+      padding-block: 0;
+      border: 0;
+
+      &:not(:last-child) {
+        padding-block-end: var(--fp-space-5);
+      }
+      /* One line from the first to the last, between the numbers and the words. */
+      &::after {
+        content: "";
+        position: absolute;
+        grid-area: 1 / 2;
+        inset-block: 0;
+        margin-inline-start: calc(-0.5 * var(--fp-space-6));
+        border-inline-start: var(--fp-hair) solid var(--fp-rule-strong);
+      }
+    }
+    & dt {
+      grid-area: 1 / 2;
+      color: var(--fp-text-strong);
+      text-wrap: balance;
+    }
+    & dd {
+      grid-area: 2 / 2;
+      color: var(--fp-text-soft);
+      text-wrap: balance;
+
+      /* Serif and mono on one baseline take a pixel more than a line. The mono gives it. */
+      & > [class~="fp-state"] {
+        line-height: calc(var(--fp-line-ui) - 2 * var(--fp-hair));
+      }
+    }
+    /* On the baseline of the label, and from there 1 line down. Its box takes no height, so the words set the lines. */
+    & dt + dd {
+      position: relative;
+      inset-block-start: var(--fp-line-ui);
+      grid-area: 1 / 1;
+      margin-block-start: -1em;
+      color: var(--fp-text-strong);
+      font-family: var(--fp-serif);
+      font-size: var(--_size);
+      font-variant-numeric: lining-nums proportional-nums;
+      font-weight: var(--fp-weight-display);
+      letter-spacing: var(--fp-track-h1);
+      line-height: 0;
+      overflow-wrap: normal;
+      white-space: nowrap;
+    }
+
+    /* Too narrow for both, such as with large text on a phone: the words go under the number. */
+    @container (max-width: 15.5rem) {
+      & > div {
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-rows: none;
+
+        &::after {
+          content: none;
+        }
+      }
+      & :is(dt, dd) {
+        grid-area: auto / 1;
+      }
+      & dt + dd {
+        position: static;
+        grid-row: 1;
+        margin-block-start: 0;
+        line-height: calc(2 * var(--fp-line-ui));
       }
     }
   }

@@ -15,6 +15,13 @@ export default contract({
       about:
         "`stack` puts the label over the value, for a rail. `row` does the same by itself where it is narrow. `columns` puts a few of those side by side, under a title.",
     },
+    "data-size": {
+      prop: "size",
+      values: ["regular", "large"],
+      default: "regular",
+      about:
+        "`large` is for the 2 to 4 numbers a page is about. The value is then a number as tall as 2 lines, and a second dd says how it changed. `data-layout` does nothing then.",
+    },
     "data-mono": {
       prop: "mono",
       values: "boolean",

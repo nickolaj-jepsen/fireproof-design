@@ -8,11 +8,13 @@ import "./facts.module.css";
 export interface Props extends HTMLAttributes<"dl"> {
   /** `stack` puts the label over the value, for a rail. `columns` puts a few of those side by side, under a title. */
   layout?: "row" | "stack" | "columns" | undefined;
+  /** `large` is for the 2 to 4 numbers a page is about. `layout` does nothing then. */
+  size?: "regular" | "large" | undefined;
   /** How wide the label is beside the value. 10rem unless set. */
   labelWidth?: string | undefined;
 }
 
-const { layout, labelWidth, slot: _, class: more, style, ...rest } = Astro.props;
+const { layout, size, labelWidth, slot: _, class: more, style, ...rest } = Astro.props;
 ---
 
 <dl
@@ -20,6 +22,7 @@ const { layout, labelWidth, slot: _, class: more, style, ...rest } = Astro.props
   class={classes("fp-facts", more)}
   style={styles({ "--fp-facts-label": labelWidth }, style)}
   data-layout={unless("row", layout)}
+  data-size={unless("regular", size)}
 >
   <slot />
 </dl>

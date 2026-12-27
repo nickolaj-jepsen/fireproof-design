@@ -1,18 +1,20 @@
 ---
 /** One label and its value, in `Facts`. */
 import type { HTMLAttributes } from "astro/types";
-import { type Text, fill, need } from "../../astro.ts";
+import { type Text, fill, need, part } from "../../astro.ts";
 
 export interface Props extends Omit<HTMLAttributes<"div">, "children"> {
   /** 1 or 2 words. Or the slot `label`. */
   label?: Text;
   /** Set for a value that is typed, counted or copied, such as a version or a date. */
   mono?: boolean | undefined;
+  /** How it changed, or what it is measured against, in `Facts` that are `large`. Or the slot `change`. */
+  change?: Text;
   /** The value. */
   children: unknown;
 }
 
-const { label, mono, slot: _, ...rest } = Astro.props;
+const { label, mono, change, slot: _, ...rest } = Astro.props;
 need(Astro.slots, "Fact", "label", label);
 ---
 
@@ -21,4 +23,7 @@ need(Astro.slots, "Fact", "label", label);
   <dd data-mono={mono ? "" : undefined}>
     <slot />
   </dd>
+  {part(Astro.slots, "change", change, (html) => (
+    <dd set:html={html} />
+  ))}
 </div>

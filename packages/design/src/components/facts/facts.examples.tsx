@@ -106,4 +106,51 @@ export default examples([
   <div><dt>Needs</dt><dd data-mono>node 24</dd></div>
 </dl>`,
   },
+  {
+    name: "The numbers a page is about",
+    about:
+      "The label goes on from the number, so the 2 read as one: “719 runs in 28 days”. The last value says what the number is measured against.",
+    react: (
+      <Facts size="large">
+        <Fact label="runs in 28 days" change="90 more than the 28 days before">
+          719
+        </Fact>
+        <Fact label="failed" change="17 fewer than before">
+          48
+        </Fact>
+        <Fact
+          label="spent in December"
+          change={
+            <>
+              <State state="failed">$3.10 over</State> the $40 limit
+            </>
+          }
+        >
+          $43.10
+        </Fact>
+      </Facts>
+    ),
+    html: `<dl class="fp-facts" data-size="large">
+  <div><dt>runs in 28 days</dt><dd>719</dd><dd>90 more than the 28 days before</dd></div>
+  <div><dt>failed</dt><dd>48</dd><dd>17 fewer than before</dd></div>
+  <div><dt>spent in December</dt><dd>$43.10</dd><dd><span class="fp-state" data-state="failed">$3.10 over</span> the $40 limit</dd></div>
+</dl>`,
+  },
+  {
+    name: "Large, in a rail",
+    about: "The words take more lines, and the numbers stay on the first 2.",
+    frame: { "data-place": "rail" },
+    react: (
+      <Facts size="large">
+        <Fact label="million tokens this week" change="1.7 million more than last week">
+          14.2
+        </Fact>
+        <Fact label="tasks waiting for you">3</Fact>
+      </Facts>
+    ),
+    html: `<dl class="fp-facts" data-size="large">
+  <div><dt>million tokens this week</dt><dd>14.2</dd><dd>1.7 million more than last week</dd></div>
+  <div><dt>tasks waiting for you</dt><dd>3</dd></div>
+</dl>`,
+  },
 ]);

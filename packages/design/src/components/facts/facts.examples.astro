@@ -54,3 +54,21 @@ import Facts from "./Facts.astro";
     <Fact label="Needs" mono>node 24</Fact>
   </Facts>
 </fp-example>
+
+<fp-example name="The numbers a page is about">
+  <Facts size="large">
+    <Fact label="runs in 28 days" change="90 more than the 28 days before">719</Fact>
+    <Fact label="failed" change="17 fewer than before">48</Fact>
+    <Fact label="spent in December">
+      $43.10
+      <Fragment slot="change"><State state="failed">$3.10 over</State> the $40 limit</Fragment>
+    </Fact>
+  </Facts>
+</fp-example>
+
+<fp-example name="Large, in a rail">
+  <Facts size="large">
+    <Fact label="million tokens this week" change="1.7 million more than last week">14.2</Fact>
+    <Fact label="tasks waiting for you">3</Fact>
+  </Facts>
+</fp-example>
