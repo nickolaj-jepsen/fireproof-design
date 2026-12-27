@@ -1079,6 +1079,52 @@ ${await example("gallery", "Photos in 2 sets")}`;
     }
   });
 
+  test("the facts end a tile, and the rest of it stays together at the top", async () => {
+    const picture = `<div class="fp-grid-picture"></div>`;
+    const name = (words: string) => `<a class="fp-grid-name" href="#comb">${words}</a>`;
+    const text = (words: string) => `<p class="fp-grid-text">${words}</p>`;
+    const meta = `<div class="fp-grid-meta"><span>41 g</span><span>15 min</span></div>`;
+    const [short, long] = ["Bag comb", "Bag comb for a pegboard with 6 hooks of any size"];
+    const grids = [
+      [text(short), text(long)].map((words) => picture + name(short) + words + meta),
+      [short, long].map((words) => picture + name(words) + meta),
+      [text(short), text(long)].map((words) => name(short) + words + meta),
+      [short, long].map((words) => picture + name(short) + text(words)),
+      [name(short) + text(long) + meta, name(short) + meta].map((words) => picture + words),
+    ];
+    const page = await open(
+      grids
+        .map((all) => all.map((tile) => `<li class="fp-grid-tile">${tile}</li>`).join(""))
+        .map((all) => `<ul role="list" class="fp-grid" style="--fp-grid-min:10rem">${all}</ul>`)
+        .join(""),
+    );
+    await page.setViewportSize({ width: 390, height: 800 });
+    const tiles = await page.locator(".fp-grid-tile").evaluateAll((all) =>
+      all.map((tile) => {
+        const { top, bottom } = tile.getBoundingClientRect();
+        const parts = [...tile.children].map((e) => e.getBoundingClientRect());
+        const facts = tile.querySelector(".fp-grid-meta")?.getBoundingClientRect();
+        const spaces = parts.slice(1).map((b, i) => b.top - parts[i]!.bottom);
+        // Between the picture and the name is the space of the picture. Before the facts is what is left.
+        const own = tile.querySelector(".fp-grid-picture") ? spaces.shift() : 0;
+        if (facts) spaces.pop();
+        return { top, own, spaces, end: facts && bottom - facts.bottom };
+      }),
+    );
+    // 2 side by side, or the test says nothing.
+    for (let i = 0; i < tiles.length; i += 2) expect(tiles[i]!.top).toBe(tiles[i + 1]!.top);
+    expect(tiles.map((t) => t.end)).toEqual([0, 0, 0, 0, 0, 0, undefined, undefined, 0, 0]);
+    expect(tiles.flatMap((t) => t.spaces).filter((space) => space !== 0)).toEqual([]);
+    expect(new Set(tiles.map((t) => t.own))).toEqual(new Set([8, 0]));
+    // What a site puts there itself keeps its size.
+    await draw(
+      page,
+      `<ul role="list" class="fp-grid" style="--fp-grid-min:10rem">${[short, long].map((words) => `<li class="fp-grid-tile">${picture}${name(words)}${button}</li>`).join("")}</ul>`,
+    );
+    const sizes = (await boxes(page, ".fp-grid-tile > button")).map((b) => b.bottom - b.top);
+    expect(sizes).toEqual([32, 32]);
+  });
+
   test("the text in a field is large enough for a phone, and the field no taller for it", async () => {
     const html = `<input class="fp-input" aria-label="A"><textarea class="fp-input" aria-label="B"></textarea>
 <span class="fp-select"><select aria-label="C"><option>40</option></select></span>`;

@@ -12,7 +12,10 @@
   position: relative;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  align-content: start;
+  /* Under the picture and the name, the sentence takes what is left, or else the facts do. Tiles side by side are of
+     one height, so their facts then stand on one line. */
+  grid-template-rows: auto auto 1fr;
+  align-items: start;
 
   /* What can be clicked on its own stays above the link that covers the tile. A popover is above it all already. */
   & :is(a, button, input, label, select, summary):not(.name, label *, [popover] *) {
@@ -81,6 +84,7 @@
 }
 
 .meta {
+  align-self: end;
   display: flex;
   flex-wrap: wrap;
   gap: 0 var(--fp-space-4);
