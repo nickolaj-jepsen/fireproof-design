@@ -14,7 +14,13 @@
   }
   /* A row that is a target or the current one looks better with it, and a wide window has the room. */
   @media (min-width: 40rem) {
-    &:not([style*="--fp-table-min"]):has(tr[aria-current], tbody tr > :first-child > a:only-child) {
+    &:not([style*="--fp-table-min"]):has(
+        tr[aria-current],
+        tbody
+          tr
+          > :first-child
+          > a:first-child:where(:only-child, :has(+ [class~="fp-bar"]:last-child))
+      ) {
       --_end: var(--fp-reach);
     }
   }
@@ -112,9 +118,13 @@
     vertical-align: middle;
   }
 
-  /* A link in the first cell makes the whole row the target. It is measured from the cell and not from the row:
+  /* A link in the first cell makes the whole row the target, also with a bar after it. It is measured from the cell and not from the row:
      where a row can't hold it, one link would cover the whole table. It is in front of the drawing of a state. */
-  & tbody tr > :first-child > a:only-child {
+  &
+    tbody
+    tr
+    > :first-child
+    > a:first-child:where(:only-child, :has(+ [class~="fp-bar"]:last-child)) {
     text-decoration-line: underline;
     text-decoration-color: transparent;
     text-decoration-thickness: var(--fp-hair);
@@ -141,7 +151,10 @@
       }
     }
   }
-  & tr:hover > :first-child > a:only-child {
+  &
+    tr:hover
+    > :first-child
+    > a:first-child:where(:only-child, :has(+ [class~="fp-bar"]:last-child)) {
     text-decoration-color: var(--fp-text-soft);
   }
   /* What can be clicked on its own stays above that link. A popover is above it all already. */
