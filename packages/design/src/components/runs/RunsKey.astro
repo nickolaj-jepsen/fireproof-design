@@ -1,0 +1,24 @@
+---
+/** Says what one kind of tick means, and which runs those are. For `Runs`. */
+import type { HTMLAttributes } from "astro/types";
+import { type Text, fill, need } from "../../astro.ts";
+
+export interface Props extends Omit<HTMLAttributes<"div">, "children"> {
+  /** Which of the ticks it is about. */
+  state: "failed" | "waiting" | "running" | "off";
+  /** The word for it, such as "Failed". Or the slot `label`. */
+  label?: Text;
+  /** A link to each of those runs, with commas between them. A date or a number each, which stays on one line. */
+  children: unknown;
+}
+
+const { state, label, slot: _, ...rest } = Astro.props;
+need(Astro.slots, "RunsKey", "label", label);
+---
+
+<div {...rest} data-state={state}>
+  <dt set:html={fill(Astro.slots, "label", label)} />
+  <dd>
+    <slot />
+  </dd>
+</div>

@@ -1,0 +1,300 @@
+---
+import Link from "../link/Link.astro";
+import Row from "../row/Row.astro";
+import State from "../state/State.astro";
+import Table from "../table/Table.astro";
+import Runs from "./Runs.astro";
+import RunsKey from "./RunsKey.astro";
+import RunsStrip from "./RunsStrip.astro";
+---
+
+<fp-example name="One job">
+  <Runs
+    title="Check the contrast"
+    text="24 of the last 30 runs passed."
+    runs={[
+      "passed",
+      "passed",
+      "failed",
+      "passed",
+      "passed",
+      "passed",
+      "passed",
+      "waiting",
+      "passed",
+      "passed",
+      "passed",
+      "passed",
+      "failed",
+      "passed",
+      "passed",
+      "passed",
+      "passed",
+      "passed",
+      "passed",
+      "passed",
+      "waiting",
+      "passed",
+      "passed",
+      "passed",
+      "passed",
+      "passed",
+      "failed",
+      "passed",
+      "passed",
+      "running",
+    ]}
+    start="Nov 28"
+    end="Dec 27"
+  >
+    <State slot="status" state="running">Running</State>
+    <RunsKey state="failed" label="Failed">
+      <Link href="#run-1203">Nov 30</Link>, <Link href="#run-1213">Dec 10</Link>,{" "}
+      <Link href="#run-1227">Dec 24</Link>
+    </RunsKey>
+    <RunsKey state="waiting" label="Needs review">
+      <Link href="#run-1208">Dec 5</Link>, <Link href="#run-1221">Dec 18</Link>
+    </RunsKey>
+  </Runs>
+</fp-example>
+
+<fp-example name="In a table of jobs">
+  <Table
+    id="jobs"
+    caption="The last 30 runs of each job, oldest first. A failed one goes through the line."
+  >
+    <thead>
+      <tr>
+        <th scope="col">Job</th>
+        <th scope="col">Runs</th>
+        <th scope="col" data-align="end">
+          Took
+        </th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <th scope="row">
+          <a href="#comb">Export the bag comb</a>
+        </th>
+        <td>
+          <RunsStrip
+            runs={[
+              "passed",
+              "passed",
+              "passed",
+              "passed",
+              "passed",
+              "passed",
+              "passed",
+              "passed",
+              "passed",
+              "passed",
+              "passed",
+              "passed",
+              "passed",
+              "passed",
+              "passed",
+              "passed",
+              "passed",
+              "passed",
+              "passed",
+              "passed",
+              "passed",
+              "passed",
+              "passed",
+              "passed",
+              "passed",
+              "passed",
+              "passed",
+              "passed",
+              "passed",
+              "passed",
+            ]}
+            aria-label="All of the last 30 runs passed."
+          />
+        </td>
+        <td data-align="end">2 min</td>
+      </tr>
+      <tr>
+        <th scope="row">
+          <a href="#backup">Nightly backup</a>
+        </th>
+        <td>
+          <RunsStrip
+            runs={[
+              "passed",
+              "passed",
+              "passed",
+              "passed",
+              "passed",
+              "passed",
+              "passed",
+              "off",
+              "passed",
+              "passed",
+              "passed",
+              "passed",
+              "passed",
+              "passed",
+              "passed",
+              "passed",
+              "passed",
+              "passed",
+              "failed",
+              "failed",
+              "failed",
+              "passed",
+              "passed",
+              "passed",
+              "passed",
+              "passed",
+              "passed",
+              "passed",
+              "passed",
+              "passed",
+            ]}
+            aria-label="26 of the last 30 runs passed. Failed: Dec 16, Dec 17, Dec 18. Skipped: Dec 5."
+          />
+        </td>
+        <td data-align="end">11 min</td>
+      </tr>
+      <tr>
+        <th scope="row">
+          <a href="#contrast">Check the contrast</a>
+        </th>
+        <td>
+          <Row>
+            <RunsStrip
+              runs={[
+                "passed",
+                "passed",
+                "failed",
+                "passed",
+                "passed",
+                "passed",
+                "passed",
+                "waiting",
+                "passed",
+                "passed",
+                "passed",
+                "passed",
+                "failed",
+                "passed",
+                "passed",
+                "passed",
+                "passed",
+                "passed",
+                "passed",
+                "passed",
+                "waiting",
+                "passed",
+                "passed",
+                "passed",
+                "passed",
+                "passed",
+                "failed",
+                "passed",
+                "passed",
+                "running",
+              ]}
+              aria-label="24 of the last 30 runs passed. Failed: Nov 30, Dec 10, Dec 24. Needs review: Dec 5, Dec 18. 1 is running."
+            />{" "}
+            <State state="running">Running</State>
+          </Row>
+        </td>
+        <td data-align="end">48 s</td>
+      </tr>
+    </tbody>
+  </Table>
+</fp-example>
+
+<fp-example name="All went well">
+  <Runs
+    title="Export the bag comb"
+    text="All of the last 30 runs passed."
+    runs={[
+      "passed",
+      "passed",
+      "passed",
+      "passed",
+      "passed",
+      "passed",
+      "passed",
+      "passed",
+      "passed",
+      "passed",
+      "passed",
+      "passed",
+      "passed",
+      "passed",
+      "passed",
+      "passed",
+      "passed",
+      "passed",
+      "passed",
+      "passed",
+      "passed",
+      "passed",
+      "passed",
+      "passed",
+      "passed",
+      "passed",
+      "passed",
+      "passed",
+      "passed",
+      "passed",
+    ]}
+    start="Nov 28"
+    end="Dec 27"
+  />
+</fp-example>
+
+<fp-example name="In a rail">
+  <Runs
+    title="Nightly backup"
+    text="26 of the last 30 runs passed."
+    runs={[
+      "passed",
+      "passed",
+      "passed",
+      "passed",
+      "passed",
+      "passed",
+      "passed",
+      "off",
+      "passed",
+      "passed",
+      "passed",
+      "passed",
+      "passed",
+      "passed",
+      "passed",
+      "passed",
+      "passed",
+      "passed",
+      "failed",
+      "failed",
+      "failed",
+      "passed",
+      "passed",
+      "passed",
+      "passed",
+      "passed",
+      "passed",
+      "passed",
+      "passed",
+      "passed",
+    ]}
+    start="Nov 28"
+    end="Dec 27"
+  >
+    <RunsKey state="failed" label="Failed">
+      <Link href="#run-219">Dec 16</Link>, <Link href="#run-220">Dec 17</Link>,{" "}
+      <Link href="#run-221">Dec 18</Link>
+    </RunsKey>
+    <RunsKey state="off" label="Skipped">
+      <Link href="#run-208">Dec 5</Link>
+    </RunsKey>
+  </Runs>
+</fp-example>

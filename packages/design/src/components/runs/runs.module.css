@@ -1,0 +1,237 @@
+/* The ticks are borders, so they are there on paper and in forced colors too. */
+.root {
+  container-type: inline-size;
+  /* A container has no width of its own, so in a row it would shrink to nothing. */
+  width: 100%;
+  font-size: var(--fp-size-ui);
+  line-height: var(--fp-line-ui);
+
+  /* As wide as its place, and taller than in a line of text. */
+  & > .strip {
+    --_unit: round(down, calc(var(--fp-line-ui) / 2), 0.25rem);
+    --_share: 1 1 0;
+
+    display: flex;
+    width: auto;
+    height: calc(3 * var(--_unit));
+    margin-block-start: var(--fp-space-3);
+
+    /* In a rail. */
+    @container (max-width: 18rem) {
+      --_unit: 0.5rem;
+
+      margin-block-start: var(--fp-space-4);
+    }
+  }
+}
+
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  /* Between the lines, it gives back what the state gives below. */
+  gap: calc(2 * var(--fp-hair)) var(--fp-space-4);
+
+  /* Serif and mono on one baseline take a pixel more than a line. The mono gives it. */
+  & > [class~="fp-state"] {
+    line-height: calc(var(--fp-line-ui) - 2 * var(--fp-hair));
+  }
+}
+
+/* It pushes the state to the end, so when that wraps it starts at the edge like everything else. */
+.title {
+  margin-inline-end: auto;
+  color: var(--fp-text-strong);
+  font-weight: var(--fp-weight-strong);
+  text-wrap: balance;
+}
+
+.text {
+  color: var(--fp-text-soft);
+  text-wrap: pretty;
+}
+
+/* A tick is 1 unit tall, or 2 above the line and 1 below it. In a line of text, that is as tall as the line. */
+.strip {
+  --_unit: round(down, calc(var(--fp-line-ui) / 3), var(--fp-mark));
+  /* From one tick to the next. The page gives as many as fit, and they don't move closer together. */
+  --_step: calc(7 * var(--fp-hair));
+
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  /* No wider than its ticks, also in a cell of a list. */
+  width: max-content;
+  font-size: var(--fp-size-ui);
+  line-height: var(--fp-line-ui);
+  /* Time goes from left to right, also where words don't. */
+  direction: ltr;
+
+  @container (max-width: 30rem) {
+    --_step: calc(5 * var(--fp-hair));
+  }
+
+  /* The line, under the ticks. */
+  &::before {
+    content: "";
+    position: absolute;
+    inset-block-start: calc(50% + var(--_unit) / 2);
+    inset-inline: 0;
+    border-block-start: var(--fp-hair) solid var(--fp-rule-strong);
+  }
+  /* Nothing to see, but it has a baseline, so the strip stands level with the words beside it. */
+  &::after {
+    content: "\200b";
+    order: -1;
+    width: 0;
+  }
+
+  & > i {
+    position: relative;
+    flex: var(--_share, none);
+    width: var(--_step);
+    min-width: 0;
+    height: calc(3 * var(--_unit));
+
+    /* Only as wide as its tick, so that the first and the last one stand on the edges. */
+    &:last-child {
+      flex: none;
+      width: var(--fp-hair);
+    }
+    &::before {
+      content: "";
+      position: absolute;
+      inset-block-end: var(--_unit);
+      inset-inline-start: 0;
+      height: var(--_unit);
+      border-inline-start: var(--fp-hair) solid var(--fp-rule-control);
+    }
+
+    /* Wider to both sides, but not past the edges. */
+    &:is([data-state="failed"], [data-state="waiting"], [data-state="running"]) {
+      &::before {
+        inset-inline-start: calc(-1 * var(--fp-hair));
+        border-inline-start-width: calc(var(--fp-mark) + var(--fp-hair));
+      }
+      &:last-child::before {
+        inset-inline-start: calc(-1 * var(--fp-mark));
+      }
+      &:first-child::before {
+        inset-inline-start: 0;
+      }
+    }
+    &[data-state="failed"]::before {
+      inset-block-end: 0;
+      height: 100%;
+      border-color: var(--fp-danger);
+    }
+    &[data-state="waiting"]::before {
+      height: calc(2 * var(--_unit));
+      border-color: var(--fp-warning);
+    }
+    /* No taller than one that passed: how it ends isn't known yet. */
+    &[data-state="running"]::before {
+      border-color: var(--fp-info);
+    }
+    &[data-state="off"]::before {
+      content: none;
+    }
+  }
+}
+
+/* When the first and the last run were. Each stands at its end of the strip, and its words keep their own direction. */
+.dates {
+  display: flex;
+  justify-content: space-between;
+  column-gap: var(--fp-space-4);
+  color: var(--fp-text-quiet);
+  font-family: var(--fp-mono);
+  font-size: var(--fp-size-tag);
+  font-variant-ligatures: none;
+  direction: ltr;
+
+  & > span {
+    text-align: left;
+    unicode-bidi: plaintext;
+  }
+  & > :last-child {
+    text-align: right;
+  }
+}
+
+.key {
+  --_unit: round(down, calc(var(--fp-line-ui) / 4), var(--fp-hair));
+  --_top: calc((var(--fp-line-ui) - 3 * var(--_unit)) / 2);
+
+  display: grid;
+  grid-template-columns: fit-content(50%) auto minmax(0, 1fr);
+  column-gap: var(--fp-space-3);
+  margin-block-start: var(--fp-space-2);
+
+  & > div {
+    display: grid;
+    grid-column: 1 / -1;
+    grid-template-columns: subgrid;
+    align-items: baseline;
+  }
+  & dt {
+    grid-column: 1;
+    color: var(--fp-text-soft);
+  }
+  & dd {
+    grid-column: 3;
+    text-wrap: pretty;
+
+    /* A date stays on one line. */
+    & > a {
+      white-space: nowrap;
+    }
+  }
+
+  /* The mark of the strip beside its word, on a bit of the line. */
+  & > [data-state]::before,
+  & > [data-state]::after {
+    content: "";
+    grid-area: 1 / 2;
+    align-self: start;
+    justify-self: center;
+  }
+  & > [data-state]::before {
+    width: calc(11 * var(--fp-hair));
+    margin-block-start: calc(var(--_top) + 2 * var(--_unit));
+    border-block-start: var(--fp-hair) solid var(--fp-rule-control);
+  }
+  & > [data-state]::after {
+    height: var(--_unit);
+    margin-block-start: calc(var(--_top) + var(--_unit));
+    border-inline-start: calc(var(--fp-mark) + var(--fp-hair)) solid;
+  }
+  & > [data-state="failed"]::after {
+    height: calc(3 * var(--_unit));
+    margin-block-start: var(--_top);
+    border-color: var(--fp-danger);
+  }
+  & > [data-state="waiting"]::after {
+    height: calc(2 * var(--_unit));
+    margin-block-start: var(--_top);
+    border-color: var(--fp-warning);
+  }
+  & > [data-state="running"]::after {
+    border-color: var(--fp-info);
+  }
+  /* The gap, with a tick on each side of it. */
+  & > [data-state="off"]::after {
+    width: calc(11 * var(--fp-hair));
+    border: solid var(--fp-rule-control);
+    border-width: 0 var(--fp-hair);
+  }
+
+  /* Too narrow for both, such as with large text on a phone: the runs go under their word. */
+  @container (max-width: 14rem) {
+    grid-template-columns: fit-content(80%) auto minmax(0, 1fr);
+
+    & dd {
+      grid-column: 1 / -1;
+    }
+  }
+}

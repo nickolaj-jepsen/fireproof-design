@@ -1,0 +1,28 @@
+---
+/** Only the ticks, for a table. It needs a name of its own, such as "28 of the last 30 runs passed. Failed: Dec 16, Dec 17". */
+import type { HTMLAttributes } from "astro/types";
+import { type Announced, classes } from "../../astro.ts";
+import { unless } from "../../attributes.ts";
+import "./runs.module.css";
+
+/** `waiting` is for a run that waits for a person, and `off` for one that was skipped. */
+type State = "passed" | "failed" | "waiting" | "running" | "off";
+export type Props = Omit<HTMLAttributes<"span">, "children"> & {
+  /** The oldest first, and no more than fit. */
+  runs: readonly State[];
+} & (Announced | { /** Where the words beside it say the same. */ "aria-hidden": true | "true" });
+
+const {
+  runs,
+  role = Astro.props["aria-hidden"] ? undefined : "img",
+  slot: _,
+  class: more,
+  ...rest
+} = Astro.props;
+---
+
+<span {...rest} role={role} class={classes("fp-runs-strip", more)}>
+  {runs.map((run) => (
+    <i data-state={unless("passed", run)} />
+  ))}
+</span>

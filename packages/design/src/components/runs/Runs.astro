@@ -1,0 +1,72 @@
+---
+/** How the last runs of a job ended. */
+import type { HTMLAttributes } from "astro/types";
+import { type Text, classes, fill, need, part } from "../../astro.ts";
+import RunsStrip from "./RunsStrip.astro";
+import "./runs.module.css";
+
+/** Between its tags: a `RunsKey` for each kind of run that didn't pass. */
+export interface Props extends Omit<HTMLAttributes<"div">, "title"> {
+  /** The name of the job. Or the slot `title`. */
+  title?: Text;
+  /** The level of the title in the page. 3 unless set. */
+  level?: 2 | 3 | 4 | 5 | undefined;
+  /** How it is right now, at the end of the line. Or the slot `status`, for a `State`. */
+  status?: Text;
+  /** How many of them passed, in a sentence. The strip is only for the eye. Or the slot `text`. */
+  text?: Text;
+  /** The oldest first, and no more than fit. Without any, there is no strip. */
+  runs: readonly ("passed" | "failed" | "waiting" | "running" | "off")[];
+  /** When the first of them was. Or the slot `start`. */
+  start?: Text;
+  /** When the last of them was. Or the slot `end`. */
+  end?: Text;
+}
+
+const {
+  title,
+  level = 3,
+  status,
+  text,
+  runs,
+  start,
+  end,
+  slot: _,
+  class: more,
+  ...rest
+} = Astro.props;
+const { slots } = Astro;
+need(slots, "Runs", "title", title);
+need(slots, "Runs", "text", text);
+if (runs.length) {
+  need(slots, "Runs", "start", start);
+  need(slots, "Runs", "end", end);
+}
+const Title = `h${level}` as const;
+---
+
+<div {...rest} class={classes("fp-runs", more)}>
+  <div class="fp-runs-head">
+    {level === 3 ? (
+      <h3 class="fp-runs-title" set:html={fill(slots, "title", title)} />
+    ) : (
+      <Title class="fp-runs-title" set:html={fill(slots, "title", title)} />
+    )}
+    {part(slots, "status", status, (html) => (
+      <Fragment set:html={html} />
+    ))}
+  </div>
+  <p class="fp-runs-text" set:html={fill(slots, "text", text)} />
+  {runs.length > 0 && (
+    <>
+      <RunsStrip runs={runs} aria-hidden="true" />
+      <div class="fp-runs-dates">
+        <span set:html={fill(slots, "start", start)} />
+        <span set:html={fill(slots, "end", end)} />
+      </div>
+    </>
+  )}
+  {part(slots, "default", undefined, (html) => (
+    <dl class="fp-runs-key" set:html={html} />
+  ))}
+</div>
