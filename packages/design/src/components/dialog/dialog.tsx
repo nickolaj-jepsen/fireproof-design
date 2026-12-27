@@ -7,7 +7,7 @@ import {
   useId,
 } from "react";
 import { cx } from "../../lib.ts";
-import { WhileOpen } from "../../while-open.tsx";
+import { AsItWas, WhileOpen } from "../../while-open.tsx";
 import { Button } from "../button/button.tsx";
 import { CommandsScript } from "../../scripts/react/commands.tsx";
 import styles from "./dialog.module.css";
@@ -117,13 +117,19 @@ export function Dialog({
     >
       <div {...(open !== undefined && { ref: controlled(open) })} className={styles.head}>
         <h2 className={styles.title} id={`${id}-title`}>
-          {title}
+          {open === undefined ? title : <AsItWas open={open}>{title}</AsItWas>}
         </h2>
         <Button variant="icon" icon="close" title={closeLabel} command="close" commandfor={id}>
           {closeLabel}
         </Button>
       </div>
-      {open === undefined ? inside : <WhileOpen open={open}>{inside}</WhileOpen>}
+      {open === undefined ? (
+        inside
+      ) : (
+        <WhileOpen open={open} dialog={id}>
+          {inside}
+        </WhileOpen>
+      )}
       <CommandsScript />
     </dialog>
   );

@@ -1,6 +1,9 @@
 import { listen, say } from "./say.ts";
+import { MOVE, time } from "./time.ts";
 
 const ITEM = ".fp-gallery-item";
+/** What the picture is called while it goes to the large view. The stylesheet has the name too. */
+const PICTURE = "fp-gallery-picture";
 /** How far a finger has to go to the side, in pixels. */
 const SWIPE = 40;
 /** How far an arrow key scrolls a picture in full size, in pixels. */
@@ -193,6 +196,67 @@ function draw(gallery: Element): HTMLDialogElement {
   return view;
 }
 
+/** Where a picture is drawn, inside the place it has: its middle, and how large it is to the file. */
+function drawn(picture: HTMLImageElement): { x: number; y: number; scale: number } {
+  const { left, top, width, height } = picture.getBoundingClientRect();
+  const across = width / picture.naturalWidth;
+  const down = height / picture.naturalHeight;
+  const fit = getComputedStyle(picture).objectFit;
+  const scale = fit === "cover" ? Math.max(across, down) : Math.min(across, down);
+  return {
+    x: left + width / 2,
+    y: top + height / 2,
+    // As the stylesheet has it: a photo is no larger than its file.
+    scale: fit === "scale-down" ? Math.min(scale, 1) : scale,
+  };
+}
+
+/**
+ * Opens the large view, with the picture going there from its place on the page. Only when the file is there already:
+ * the page stands still until the browser has seen both.
+ */
+function grow(small: HTMLImageElement | null, view: HTMLDialogElement, show: () => void): void {
+  const large = view.querySelector<HTMLImageElement>("[data-fp-gallery-large] > img");
+  const duration = small?.naturalWidth ? time(small) : 0;
+  if (!small || !large?.naturalWidth || !duration || !document.startViewTransition) {
+    show();
+    return;
+  }
+  const from = drawn(small);
+  // Not in its `style`: React compares that when it takes over a part of the page.
+  const hold = (style: PropertyIndexedKeyframes) => small.animate(style, { duration: 60_000 });
+  const named = hold({ viewTransitionName: [PICTURE, PICTURE] });
+  let hidden: Animation | undefined;
+  const change = document.startViewTransition(() => {
+    named.cancel();
+    // The one on the page is out of sight while the large one is on its way from there.
+    hidden = hold({ visibility: ["hidden", "hidden"] });
+    large.style.viewTransitionName = PICTURE;
+    view.style.viewTransitionName = "fp-gallery-view";
+    show();
+  });
+  const go = (): void => {
+    const place = large.getBoundingClientRect();
+    const to = drawn(large);
+    // As wide on its way as on the page, also when one of the 2 files is smaller.
+    const by = (from.scale * small.naturalWidth) / (to.scale * large.naturalWidth);
+    if (!by || !Number.isFinite(by)) return;
+    const at = (x: number, y: number, scale: number): string =>
+      `translate(${x - (scale * place.width) / 2}px, ${y - (scale * place.height) / 2}px) scale(${scale})`;
+    document.documentElement.animate(
+      { transform: [at(from.x, from.y, by), at(to.x, to.y, 1)] },
+      { duration, easing: MOVE, pseudoElement: `::view-transition-group(${PICTURE})` },
+    );
+  };
+  // It can be skipped, such as in a window out of sight. The view is open all the same.
+  change.ready.then(go, () => {});
+  void change.finished.finally(() => {
+    hidden?.cancel();
+    large.style.viewTransitionName = "";
+    view.style.viewTransitionName = "";
+  });
+}
+
 function open(gallery: Element): void {
   if (shown?.view.isConnected) return;
   const view = draw(gallery);
@@ -201,10 +265,19 @@ function open(gallery: Element): void {
   shown = { gallery, view, look };
   look.observe(document, { childList: true, subtree: true, attributeFilter: ["style"] });
   fill(gallery, view);
-  view.showModal();
-  focusStep(view, 1);
-  const picture = view.querySelector<HTMLImageElement>("[data-fp-gallery-large] > img");
-  if (picture?.complete) measure(picture);
+  const small = current(gallery)?.querySelector<HTMLImageElement>(".fp-gallery-picture img");
+  grow(small ?? null, view, () => {
+    // The gallery can have gone away in the moment before this.
+    if (!gallery.checkVisibility()) {
+      look.disconnect();
+      view.remove();
+      return;
+    }
+    view.showModal();
+    focusStep(view, 1);
+    const picture = view.querySelector<HTMLImageElement>("[data-fp-gallery-large] > img");
+    if (picture?.complete) measure(picture);
+  });
 }
 
 /**
@@ -267,7 +340,8 @@ export function gallery(): void {
       const root = galleryOf(event.target);
       // One without sound can be a drawing that moves, and would stand still when the reader comes back.
       for (const video of root?.querySelectorAll("video") ?? [])
-        if (!video.muted && !video.checkVisibility()) video.pause();
+        // Not by what can be seen: the last one is still fading out.
+        if (!video.muted && root && video.closest(ITEM) !== current(root)) video.pause();
       const view = root && viewOf(root);
       if (!view) return;
       fill(root, view);
@@ -315,7 +389,9 @@ export function gallery(): void {
       const { gallery: root, view, look } = shown;
       shown = undefined;
       look.disconnect();
-      view.remove();
+      const fades = view.getAnimations().map(({ finished }) => finished);
+      if (fades.length) void Promise.allSettled(fades).then(() => view.remove());
+      else view.remove();
       const item = current(root);
       if (item) linkOf(item)?.focus({ preventScroll: true });
     },

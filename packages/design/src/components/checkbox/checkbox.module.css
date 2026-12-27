@@ -52,14 +52,17 @@
       height: 0.75rem;
       background: var(--fp-text-on-accent);
       mask: icon("mark-done") center / contain no-repeat;
+      clip-path: inset(0 100% 0 0);
+    }
+    /* Drawn from left to right, as with a pen, and gone at once. */
+    &:is(:checked, :indeterminate)::before {
+      clip-path: inset(0);
+      transition: clip-path calc(2 * var(--fp-fade));
     }
     &:indeterminate::before {
       width: 0.5rem;
       height: var(--fp-mark);
       mask: none;
-    }
-    &:not(:checked, :indeterminate)::before {
-      content: none;
     }
     &:is(:checked, :indeterminate) {
       border-color: var(--fp-accent);

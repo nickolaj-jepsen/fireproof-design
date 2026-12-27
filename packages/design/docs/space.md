@@ -56,7 +56,7 @@ the page. [Page](../src/components/page/page.md) puts them together.
 
 ## Motion
 
-Colors fade in 120ms, and press states change at once with no delay. Nothing grows, lifts or bounces. A
+Colors fade in 120ms, and press states change at once with no delay. Nothing grows under the pointer, lifts or bounces. A
 [switch](../src/components/switch/switch.md) slides its knob inside its own track, and a
 [progress](../src/components/progress/progress.md) bar or busy [button](../src/components/button/button.md) moves its
 dashes.
@@ -65,5 +65,18 @@ What marks the current item moves when another one becomes current, in 240ms: th
 in a [segmented](../src/components/segmented/segmented.md) choice and in the [contents](../src/components/contents/contents.md),
 and the fill in a [nav](../src/components/nav/nav.md). In the [masthead](../src/components/masthead/masthead.md) it does so
 from page to page, and the hairline goes under the words as the page scrolls. The words stay where they are.
+
+What you open fades in, and what it covers stays where it is:
+
+- A [menu](../src/components/menu/menu.md) and a [popover](../src/components/popover/popover.md) come 4px out of their
+  button, and a [dialog](../src/components/dialog/dialog.md) comes down 8px as the page behind it goes dark.
+- [Details](../src/components/details/details.md) unfold to their height, and push down what is under them.
+- The next picture of a [gallery](../src/components/gallery/gallery.md) fades in over the last one, and the large view
+  opens with the picture growing out of its place.
+- A check mark is drawn as with a pen, in a [checkbox](../src/components/checkbox/checkbox.md) and after
+  [copying](../src/components/copy/copy.md), and the dot of a [radio](../src/components/radio/radio.md) grows from its middle.
+
+Closing is quicker than opening: it only fades, in 120ms. In Firefox and Safari it is gone at once, and details open in one
+step.
 
 All of them stand still for people who ask for less motion.

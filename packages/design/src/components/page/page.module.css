@@ -116,7 +116,11 @@
       > .rail
       > [class~="fp-details"]:has(> [class~="fp-details-body"] > [class~="fp-nav"]:only-child) {
       &::details-content {
+        block-size: auto;
+        overflow-y: visible;
+        opacity: 1;
         content-visibility: visible;
+        transition: none;
       }
       & > [class~="fp-details-summary"] {
         display: none;

@@ -1,6 +1,29 @@
 .root {
+  interpolate-size: allow-keywords;
   font-size: var(--fp-size-ui);
   line-height: var(--fp-line-ui);
+
+  /* It unfolds, and what is under it goes along. A browser that can't get to the height of a text only fades it in. */
+  &::details-content {
+    block-size: 0;
+    overflow-y: clip;
+    opacity: 0;
+    transition:
+      block-size calc(2 * var(--fp-fade)),
+      opacity calc(2 * var(--fp-fade)),
+      content-visibility calc(2 * var(--fp-fade)) allow-discrete;
+  }
+  /* Cut off until it is all there, and not after that: a ring or a fill goes past the text. */
+  &[open]::details-content {
+    block-size: auto;
+    overflow-y: visible;
+    opacity: 1;
+    transition:
+      block-size calc(2 * var(--fp-fade)),
+      opacity calc(2 * var(--fp-fade)),
+      content-visibility calc(2 * var(--fp-fade)) allow-discrete,
+      overflow-y calc(2 * var(--fp-fade)) step-end allow-discrete;
+  }
 
   /* Between them, not around them. */
   & + & {
@@ -47,6 +70,7 @@
     height: var(--fp-line-ui);
     background: var(--fp-text-soft);
     mask: icon("chevron-down") center / var(--fp-icon) no-repeat;
+    transition: scale calc(2 * var(--fp-fade));
 
     @media (forced-colors: active) {
       forced-color-adjust: none;
@@ -66,7 +90,6 @@
       inset-inline-end: 0;
     }
   }
-  /* Turned over at once: it says how things stand, and has nothing to act out. */
   .root[open] > &::after {
     scale: 1 -1;
   }

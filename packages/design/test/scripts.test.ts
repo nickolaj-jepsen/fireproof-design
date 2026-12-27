@@ -11,7 +11,7 @@ import { build } from "vite";
 import { afterAll, beforeAll, describe, expect, test } from "vitest";
 import { CHROMIUM } from "../scripts/chromium.ts";
 import type { Example } from "../src/contract.ts";
-import { launch, openPage, SITE } from "./browser.ts";
+import { enlarged, launch, openPage, settle, SITE } from "./browser.ts";
 
 const lists = import.meta.glob<{ default: Example[] }>("../src/components/*/*.examples.tsx");
 
@@ -327,12 +327,12 @@ describe.skipIf(!CHROMIUM)("in a browser", () => {
     await page.keyboard.press("Enter");
     expect(await page.getByRole("dialog").isVisible()).toBe(true);
     await page.keyboard.press("Escape");
-    expect(await page.getByRole("dialog").isVisible()).toBe(false);
     expect(await opener.evaluate((e) => e === document.activeElement)).toBe(true);
+    await page.getByRole("dialog").waitFor({ state: "hidden" });
     // A button with `command="close"` and no `commandfor` closes the nearest dialog.
     await opener.click();
     await page.getByRole("button", { name: "Keep them" }).click();
-    expect(await page.getByRole("dialog").isVisible()).toBe(false);
+    await page.getByRole("dialog").waitFor({ state: "hidden" });
   });
 
   test("a dialog stays open for a tab and for a picture in it, and closes for a link", async () => {
@@ -415,7 +415,7 @@ ${await example("gallery", "Pictures of one part")}</dialog><p id="away">Here</p
     await page.keyboard.press("Tab");
     expect(await menu.isVisible()).toBe(true);
     await page.keyboard.press("Tab");
-    expect(await menu.isVisible()).toBe(false);
+    await menu.waitFor({ state: "hidden" });
     expect(await page.evaluate(() => document.activeElement?.textContent)).toBe("Next");
   });
 
@@ -450,14 +450,14 @@ ${await example("popover", "Something to copy")}<button>Next</button><p style="m
       });
       const popover = page.locator(".fp-popover");
       const opener = page.getByRole("button", { name: "Install" });
-      expect(await popover.isVisible()).toBe(false);
+      await popover.waitFor({ state: "hidden" });
       await opener.focus();
       await page.keyboard.press("Enter");
       expect(await popover.isVisible()).toBe(true);
       expect(await page.getByRole("group", { name: "Install Ember" }).count()).toBe(1);
       await page.keyboard.press("Tab");
       await page.keyboard.press("Escape");
-      expect(await popover.isVisible()).toBe(false);
+      await popover.waitFor({ state: "hidden" });
       expect(await opener.evaluate((e) => e === document.activeElement)).toBe(true);
     });
 
@@ -476,7 +476,7 @@ ${await example("popover", "Something to copy")}<button>Next</button><p style="m
       );
       expect(await popover.isVisible()).toBe(true);
       await page.keyboard.press("Tab");
-      expect(await popover.isVisible()).toBe(false);
+      await popover.waitFor({ state: "hidden" });
       expect(await page.evaluate(() => document.activeElement?.textContent)).toBe("Next");
     });
 
@@ -544,18 +544,19 @@ ${await example("popover", "Something to copy")}<button>Next</button><p style="m
       expect(await space(".fp-popover > .fp-command")).toEqual([above, below]);
     });
 
-    test("stays open for a click on its words, also in a table, a dialog or a page that takes the focus", async () => {
-      const html = `<p>Beside it</p>${await example("popover", "Something to copy")}`;
-      const places = {
-        page: html,
-        main: `<main tabindex="-1">${html}</main>`,
-        table: `<div class="fp-table" role="group" tabindex="0" aria-label="Themes"><table><tr><td>${html}</td></tr></table></div>`,
-        panel: `<div class="fp-panels-body" tabindex="0" role="region" aria-label="Themes">${html}</div>`,
-        dialog: `<dialog class="fp-dialog" aria-label="Themes"><div class="fp-dialog-body">${html}</div></dialog>`,
-        "dialog that scrolls": `<dialog class="fp-dialog" aria-label="Themes"><div class="fp-dialog-body" tabindex="0">${html}</div></dialog>`,
-      };
-      for (const [place, body] of Object.entries(places)) {
-        const page = await open(body);
+    test.for(["page", "main", "table", "panel", "dialog", "dialog that scrolls"] as const)(
+      "stays open for a click on its words, in a %s that takes the focus",
+      async (place) => {
+        const html = `<p>Beside it</p>${await example("popover", "Something to copy")}`;
+        const places = {
+          page: html,
+          main: `<main tabindex="-1">${html}</main>`,
+          table: `<div class="fp-table" role="group" tabindex="0" aria-label="Themes"><table><tr><td>${html}</td></tr></table></div>`,
+          panel: `<div class="fp-panels-body" tabindex="0" role="region" aria-label="Themes">${html}</div>`,
+          dialog: `<dialog class="fp-dialog" aria-label="Themes"><div class="fp-dialog-body">${html}</div></dialog>`,
+          "dialog that scrolls": `<dialog class="fp-dialog" aria-label="Themes"><div class="fp-dialog-body" tabindex="0">${html}</div></dialog>`,
+        };
+        const page = await open(places[place]);
         await page.evaluate(() => document.querySelector("dialog")?.showModal());
         const popover = page.locator(".fp-popover");
         const opener = page.getByRole("button", { name: "Install" });
@@ -566,7 +567,7 @@ ${await example("popover", "Something to copy")}<button>Next</button><p style="m
         expect(await page.evaluate(() => String(getSelection())), place).toContain("nix");
         expect(await popover.isVisible(), place).toBe(true);
         const closes = async () => {
-          expect(await popover.isVisible(), place).toBe(false);
+          await expect.poll(() => popover.isVisible(), { message: place }).toBe(false);
           await expect
             .poll(() => opener.evaluate((e) => e === document.activeElement), { message: place })
             .toBe(true);
@@ -576,8 +577,8 @@ ${await example("popover", "Something to copy")}<button>Next</button><p style="m
         await opener.click();
         await page.getByText("Beside it").click({ position: { x: 5, y: 5 } });
         await closes();
-      }
-    });
+      },
+    );
 
     test("closes when Shift and Tab go back to the table it stands in, and the focus stays there", async () => {
       const page = await open(
@@ -586,7 +587,7 @@ ${await example("popover", "Something to copy")}<button>Next</button><p style="m
       await page.getByRole("button", { name: "Install" }).focus();
       await page.keyboard.press("Enter");
       await page.keyboard.press("Shift+Tab");
-      expect(await page.locator(".fp-popover").isVisible()).toBe(false);
+      await page.locator(".fp-popover").waitFor({ state: "hidden" });
       await page.waitForTimeout(100);
       expect(await page.evaluate(() => document.activeElement?.ariaLabel)).toBe("Themes");
     });
@@ -678,10 +679,12 @@ ${await example("theme", "System, light or dark")}`);
   });
 
   describe("gallery", () => {
-    const shown = (page: Page) =>
-      page
+    const shown = async (page: Page) => {
+      await settle(page);
+      return page
         .locator(".fp-gallery-picture > img:visible")
         .evaluateAll((all: HTMLImageElement[]) => all.map((img) => img.alt));
+    };
     const head = (page: Page) => page.locator("[data-fp-gallery-head] > p").allInnerTexts();
 
     test("a small picture shows the large one, and nothing moves", async () => {
@@ -830,6 +833,7 @@ ${await example("gallery", "Photos in 2 sets")}`;
       );
       await page.getByRole("button", { name: "Open" }).click();
       await page.getByRole("link", { name: "Expand" }).click();
+      await enlarged(page);
       const view = page.locator("dialog[open]");
       expect(await view.evaluate((e) => getComputedStyle(e).backgroundColor)).toBe("rgb(1, 2, 3)");
       await page.keyboard.press("Escape");
@@ -843,6 +847,7 @@ ${await example("gallery", "Photos in 2 sets")}`;
       let n = 0;
       const page = await open(html.replaceAll(links, (link) => (n++ === 1 ? "" : link)));
       await page.getByRole("link", { name: "Expand" }).click();
+      await enlarged(page);
       expect((await head(page))[1]).toBe("1 of 2");
       await page.keyboard.press("ArrowRight");
       expect(await head(page)).toEqual([
@@ -891,6 +896,7 @@ ${await example("gallery", "Photos in 2 sets")}`;
     test("the large view goes through the set, and leaves the last one chosen", async () => {
       const page = await open(await example("gallery", "Pictures of one part"));
       await page.getByRole("link", { name: "Expand" }).click();
+      await enlarged(page);
       expect(await head(page)).toEqual([
         "The front. Each of the 3 slots has a round end.",
         "1 of 3",
@@ -919,6 +925,7 @@ ${await example("gallery", "Photos in 2 sets")}`;
     test("a click on a picture opens it, and one beside it closes it", async () => {
       const page = await open(await example("gallery", "Pictures of one part"));
       await page.locator(".fp-gallery-picture > img:visible").click();
+      await enlarged(page);
       expect(await page.locator("dialog[open]").count()).toBe(1);
       await page.mouse.click(5, 400);
       expect(await page.locator("dialog[open]").count()).toBe(0);
@@ -927,6 +934,7 @@ ${await example("gallery", "Photos in 2 sets")}`;
     test("a click on a drawing that has no size of its own keeps the large view open", async () => {
       const page = await open(await example("gallery", "Pictures of one part"));
       await page.getByRole("link", { name: "Expand" }).click();
+      await enlarged(page);
       const large = page.locator("[data-fp-gallery-large] > img");
       await expect.poll(() => large.evaluate((e: HTMLImageElement) => e.naturalWidth)).not.toBe(0);
       const box = await large.boundingBox();
@@ -941,6 +949,7 @@ ${await example("gallery", "Photos in 2 sets")}`;
       const page = await open(html.replaceAll(/(<a [^>]*href=")[^"]+/g, `$1${large}`));
       await page.getByRole("link", { name: "Expand" }).focus();
       await page.keyboard.press("Enter");
+      await enlarged(page);
       const zoom = page.getByRole("button", { name: "Full size" });
       await zoom.focus();
       await page.keyboard.press("Enter");
@@ -983,10 +992,18 @@ ${await example("gallery", "Photos in 2 sets")}`;
   test("a nav that folds in a rail is open beside the text, and nothing else that folds is", async () => {
     const page = await open(await example("page", "A long nav that folds"));
     const line = page.locator("summary");
-    const first = page.getByRole("link", { name: "Print your first part" });
+    const first = page.locator("a", { hasText: "Print your first part" });
+    // A closed one gives what is in it a place, but no reader sees it.
+    const seen = () =>
+      first.evaluate((e) => {
+        const { left, top } = e.getBoundingClientRect();
+        const details = getComputedStyle(e.closest("details")!, "::details-content");
+        return details.opacity === "1" && document.elementFromPoint(left + 2, top + 2) === e;
+      });
     const shown = async (width: number) => {
       await page.setViewportSize({ width, height: 800 });
-      return [await line.isVisible(), await first.isVisible()];
+      await settle(page);
+      return [await line.isVisible(), await seen()];
     };
     expect(await shown(390)).toEqual([true, false]);
     expect(await shown(1000)).toEqual([true, false]);
@@ -996,7 +1013,7 @@ ${await example("gallery", "Photos in 2 sets")}`;
     // One that the reader opened stays as it is on both sides of the step.
     await shown(390);
     await line.click();
-    expect(await shown(390)).toEqual([true, true]);
+    await expect.poll(() => shown(390)).toEqual([true, true]);
     expect(await shown(1400)).toEqual([false, true]);
 
     const nav = `<nav class="fp-nav" aria-label="Guides"></nav>`;
@@ -1532,6 +1549,233 @@ ${ids.map((id) => `<li><a class="fp-contents-link" href="#${id}">${id}</a></li>`
     await expect.poll(at).toBeGreaterThan(100);
     await page.evaluate(() => scrollTo(0, 0));
     await expect.poll(at).toBe(0);
+  });
+
+  describe("what opens and closes", () => {
+    /** A page past its first colors, where each fade stops at its start until it is let go. */
+    const ready = async (html: string) => {
+      const page = await open(html);
+      await page.waitForTimeout(350);
+      return page;
+    };
+    const shown = (page: Page) =>
+      page
+        .locator(".fp-gallery-picture > img:visible")
+        .evaluateAll((all: HTMLImageElement[]) => all.map((img) => img.alt));
+    /** What is under way on this element and its parts, by the part and the property. */
+    const under = (page: Page, selector: string) =>
+      page.evaluate((selector) => {
+        const root = document.querySelector(selector)!;
+        return document
+          .getAnimations()
+          .flatMap((a) => {
+            if (!(a.effect instanceof KeyframeEffect) || !root.contains(a.effect.target)) return [];
+            const what = a instanceof CSSTransition ? a.transitionProperty : "keyframes";
+            return [`${a.effect.pseudoElement ?? ""} ${what}`.trim()];
+          })
+          .toSorted();
+      }, selector);
+
+    test("fades in, and stays on top and out of reach until it has faded out", async () => {
+      const page = await ready(
+        `${await example("menu", "Actions for one thing")}${await example("popover", "Something to copy")}`,
+      );
+      for (const [name, root] of [
+        ["Actions", ".fp-menu"],
+        ["Install Ember", ".fp-popover"],
+      ] as const) {
+        await page.getByRole("button", { name, exact: true }).click();
+        expect(await under(page, root)).toContain("opacity");
+        await settle(page);
+        const now = () =>
+          page.locator(root).evaluate((e) => {
+            const { left, top, width } = e.getBoundingClientRect();
+            const { display, overlay, opacity } = getComputedStyle(e) as CSSStyleDeclaration & {
+              overlay: string;
+            };
+            const hit = e.contains(document.elementFromPoint(left + width / 2, top + 20));
+            return { left, top, shown: display !== "none", overlay, opacity: +opacity, hit };
+          });
+        const opened = await now();
+        expect(opened).toMatchObject({ shown: true, overlay: "auto", opacity: 1, hit: true });
+        // At the moment of closing, before the browser has drawn anything.
+        const closing = await page
+          .locator(root)
+          .evaluate((e) => {
+            (e as HTMLElement).hidePopover();
+            for (const a of e.getAnimations()) {
+              a.pause();
+              a.currentTime = 60;
+            }
+          })
+          .then(now);
+        expect(closing).toMatchObject({ left: opened.left, top: opened.top });
+        expect(closing).toMatchObject({ shown: true, overlay: "auto", hit: false });
+        expect(closing.opacity).toBeLessThan(1);
+        await page.evaluate(() => {
+          for (const a of document.getAnimations()) a.finish();
+        });
+        expect((await now()).shown).toBe(false);
+      }
+    });
+
+    test("a menu comes out of its button, also when it stands over it", async () => {
+      const page = await ready(
+        `<div id="place" style="position:fixed;top:2rem">${await example("menu", "Actions for one thing")}</div>`,
+      );
+      for (const over of [false, true]) {
+        await page.locator("#place").evaluate((e, over) => {
+          e.style.top = over ? "calc(100vh - 4rem)" : "2rem";
+        }, over);
+        const gap = await page.getByRole("button", { name: "Actions" }).evaluate((button, over) => {
+          (button as HTMLElement).click();
+          const menu = document.querySelector(".fp-menu")!;
+          const from = button.getBoundingClientRect();
+          const gapNow = () => {
+            const at = menu.getBoundingClientRect();
+            return Math.round(over ? from.top - at.bottom : at.top - from.bottom);
+          };
+          const start = gapNow();
+          for (const a of menu.getAnimations()) a.finish();
+          return [start, gapNow()];
+        }, over);
+        expect(gap, over ? "over" : "under").toEqual([0, 4]);
+        await page.keyboard.press("Escape");
+        await settle(page);
+      }
+    });
+
+    test("a dialog fades out where it stood, also on a scrolled page", async () => {
+      const page = await ready(
+        `<div style="height:200vh"></div>${await example("dialog", "A question")}<div style="height:200vh"></div>`,
+      );
+      await page.getByRole("button", { name: "Delete 3 recordings" }).click();
+      expect(await under(page, "dialog")).toEqual(
+        expect.arrayContaining(["::backdrop opacity", "opacity", "translate"]),
+      );
+      await settle(page);
+      const tops = await page.locator("dialog").evaluate((dialog) => {
+        const top = () => dialog.getBoundingClientRect().top;
+        const before = top();
+        (dialog as HTMLDialogElement).close();
+        return [before, top(), getComputedStyle(dialog).display];
+      });
+      expect(tops[1]).toBe(tops[0]);
+      expect(tops[2]).toBe("flex");
+      await page.locator("dialog").waitFor({ state: "hidden" });
+    });
+
+    test("details unfold to their height, and cut nothing off after that", async () => {
+      const page = await ready(await example("details", "Questions and answers"));
+      // Chromium doesn't list these among the animations, so this looks at each frame.
+      const seen = await page
+        .locator("details:not([open])")
+        .first()
+        .evaluate(async (details) => {
+          const heights = [details.getBoundingClientRect().height];
+          const clips: string[] = [];
+          details.querySelector("summary")!.click();
+          const start = performance.now();
+          while (performance.now() - start < 400) {
+            await new Promise(requestAnimationFrame);
+            heights.push(details.getBoundingClientRect().height);
+            clips.push(getComputedStyle(details, "::details-content").overflowY);
+          }
+          return { heights, clips };
+        });
+      const [closed, end] = [seen.heights[0]!, seen.heights.at(-1)!];
+      expect(end).toBeGreaterThan(closed);
+      expect(seen.heights).toEqual(seen.heights.toSorted((a, b) => a - b));
+      expect(seen.heights.some((h) => h > closed && h < end)).toBe(true);
+      expect(seen.heights.map((h, i) => h < end && seen.clips[i - 1] === "visible")).not.toContain(
+        true,
+      );
+      expect(seen.clips.at(-1)).toBe("visible");
+    });
+
+    test("a check mark is drawn, and is gone at once", async () => {
+      const page = await ready(
+        `<label class="fp-checkbox"><input type="checkbox">One</label><label class="fp-radio"><input type="radio">Two</label>`,
+      );
+      await page.getByRole("checkbox").check();
+      expect(await under(page, ".fp-checkbox")).toContain("::before clip-path");
+      await settle(page);
+      await page.getByRole("checkbox").uncheck();
+      expect(await under(page, ".fp-checkbox")).not.toContain("::before clip-path");
+      await page.getByRole("radio").check();
+      expect(await under(page, ".fp-radio")).toContain("::before scale");
+    });
+
+    test("nothing moves for people who ask for less motion", async () => {
+      const page = await ready(
+        `${await example("menu", "Actions for one thing")}${await example("details", "On its own")}
+${await example("dialog", "A question")}${await example("gallery", "Pictures of one part")}`,
+      );
+      await page.emulateMedia({ reducedMotion: "reduce" });
+      await page.evaluate(() => {
+        Object.assign(window, { ran: [] });
+        for (const type of ["transitionrun", "animationstart"])
+          document.addEventListener(type, (e) =>
+            (window as unknown as { ran: string[] }).ran.push(e.type),
+          );
+        const start = document.startViewTransition.bind(document);
+        document.startViewTransition = (...how) => {
+          (window as unknown as { ran: string[] }).ran.push("view");
+          return start(...how);
+        };
+      });
+      await page.getByRole("button", { name: "Actions" }).click();
+      await page.keyboard.press("Escape");
+      expect(await page.locator(".fp-menu").isVisible()).toBe(false);
+      await page.locator("summary").first().click();
+      await page.getByRole("radio", { name: "Side" }).click();
+      await page.getByRole("link", { name: "Expand" }).click();
+      await page.keyboard.press("Escape");
+      await expect.poll(() => page.locator("[data-fp-gallery-view]").count()).toBe(0);
+      expect(await page.evaluate(() => (window as unknown as { ran: string[] }).ran)).toEqual([]);
+    });
+
+    test("the picture of a gallery goes to the large view, and leaves no name behind", async () => {
+      const page = await ready(await example("gallery", "Pictures of one part"));
+      await page.evaluate(() => {
+        const start = document.startViewTransition.bind(document);
+        document.startViewTransition = (...how) => {
+          const change = start(...how);
+          // After the script has set it off, which also waits for this.
+          void change.ready.then(() =>
+            setTimeout(() => {
+              const groups = document
+                .getAnimations()
+                .flatMap(({ effect }) =>
+                  effect instanceof KeyframeEffect ? [effect.pseudoElement] : [],
+                );
+              Object.assign(window, { groups });
+            }),
+          );
+          return change;
+        };
+      });
+      await page.getByRole("link", { name: "Expand" }).click();
+      await expect
+        .poll(() => page.evaluate(() => (window as unknown as { groups: string[] }).groups))
+        .toContain("::view-transition-group(fp-gallery-picture)");
+      await page.locator("[data-fp-gallery-view]:modal").waitFor();
+      // Out of sight on the page only while the large one is on its way.
+      await expect.poll(() => shown(page)).toEqual(["A yellow bar with 3 slots."]);
+      const named = () => page.locator('[style*="view-transition-name"]').count();
+      await expect.poll(named).toBe(0);
+      // Nothing is left on the picture of the page, or React would find it when it takes over.
+      expect(
+        await page
+          .locator(".fp-gallery-picture img")
+          .evaluateAll((all) => all.filter((img) => img.hasAttribute("style")).length),
+      ).toBe(0);
+      expect(
+        await page.evaluate(() => document.activeElement?.getAttribute("data-fp-gallery-step")),
+      ).toBe("1");
+      await page.keyboard.press("Escape");
+      await expect.poll(() => page.locator("[data-fp-gallery-view]").count()).toBe(0);
+    });
   });
 
   describe("the mark of the current item", () => {

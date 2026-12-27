@@ -274,6 +274,24 @@ const loaded = new Promise<string>((resolve) => (load = () => resolve("It has co
 const Slow = () => <p>{use(loaded)}</p>;
 
 /** Dialogs that React moves, hides, or draws for another thing. */
+/** What it asks about is gone from the state the moment it closes. */
+function Gone() {
+  const [file, setFile] = useState<{ name: string }>();
+  return (
+    <>
+      <Button onClick={() => setFile({ name: "ember.toml" })}>Ask</Button>
+      <Dialog
+        title={`Delete ${file?.name}?`}
+        open={!!file}
+        onClose={() => setFile(undefined)}
+        actions={<Button onClick={() => setFile(undefined)}>Keep {file?.name}</Button>}
+      >
+        <Input name="why" label="Why" />
+      </Dialog>
+    </>
+  );
+}
+
 function Moved() {
   const [names, setNames] = useState(["Ann", "Bo"]);
   const [asked, setAsked] = useState<string>();
@@ -574,6 +592,7 @@ export const cases: Record<string, ComponentType> = {
   "/held": Held,
   "/free": Free,
   "/reset": Reset,
+  "/gone": Gone,
   "/moved": Moved,
   "/saved": Saved,
   "/search": Search,

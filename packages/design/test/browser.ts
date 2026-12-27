@@ -59,3 +59,22 @@ export async function openPage(
   await page.goto(SITE + path);
   return page;
 }
+
+/** Waits until what fades or moves is where it goes. What has closed is only then out of sight. */
+export const settle = (page: Page): Promise<unknown> =>
+  page.evaluate(() =>
+    Promise.allSettled(
+      document
+        .getAnimations()
+        .filter((a) => a instanceof CSSTransition)
+        .map(({ finished }) => finished),
+    ),
+  );
+
+/** Waits until the large view of a gallery is open, and its picture has got there. Before that, no key or click reaches it. */
+export const enlarged = (page: Page): Promise<unknown> =>
+  page.waitForFunction(
+    () =>
+      document.querySelector("[data-fp-gallery-view]:modal") &&
+      !document.documentElement.matches(":active-view-transition"),
+  );

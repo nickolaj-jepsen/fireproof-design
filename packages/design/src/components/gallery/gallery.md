@@ -47,7 +47,8 @@ frame above its name:
 </GalleryItem>
 ```
 
-- **Load it when it's chosen.** Listen for `change` on the gallery, and ask the element with `checkVisibility()`.
+- **Load it when it's chosen.** Listen for `change` on the gallery, and ask the element with `checkVisibility()`. The one
+  before it fades out, so for a moment it still says that it's visible.
 - **Keep its tools inside the frame**, so that the caption stays where it is. A finger in the frame is then for the view,
   and doesn't go to the next picture.
 - **Say in the frame when it fails**, in an element with `role="status"`, and link to the file. Put it inside the element of

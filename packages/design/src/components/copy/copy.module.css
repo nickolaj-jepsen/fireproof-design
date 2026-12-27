@@ -36,6 +36,7 @@
   text-decoration-color: var(--fp-rule-control);
   text-decoration-thickness: var(--fp-hair);
   text-underline-offset: 0.3em;
+  transition: opacity var(--fp-fade);
 
   .root:hover & {
     text-decoration-color: currentColor;
@@ -46,6 +47,7 @@
   align-items: baseline;
   gap: var(--fp-space-2);
   color: var(--fp-success);
+  opacity: 0;
   visibility: hidden;
 }
 
@@ -67,12 +69,28 @@
 }
 
 .root[data-fp-copied] {
-  /* Out of sight and not gone: it is the name of the button. */
+  /* Out of sight and not gone: it is the name of the button. At once, because the words lie on top of each other. */
   & > .label {
     opacity: 0;
+    transition: none;
   }
   & > .done {
+    opacity: 1;
     visibility: visible;
+    transition: opacity var(--fp-fade);
+  }
+  /* Drawn from left to right, as in a checkbox. */
+  & > .done::before,
+  &[data-variant="icon"]::before {
+    animation: global(fp-copy-mark) calc(2 * var(--fp-fade));
+  }
+}
+@keyframes :global(fp-copy-mark) {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0);
   }
 }
 

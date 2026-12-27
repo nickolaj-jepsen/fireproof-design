@@ -1,4 +1,5 @@
 import { observe, touches } from "./observe.ts";
+import { MOVE, time } from "./time.ts";
 
 /** Sets with one marked item, whose mark is its `::after`, and the direction that the mark can go in. */
 const SETS = [
@@ -15,12 +16,6 @@ interface Marked {
   item: Element;
   /** The way here: from which ends to which, and where the item was then. */
   move?: { animation: Animation; from: Ends; to: Ends; at: number };
-}
-
-/** Twice the time a color takes, in ms. It is 0 for people who ask for less motion, and while a page is first drawn. */
-function time(item: Element): number {
-  const fade = getComputedStyle(item).getPropertyValue("--fp-fade").trim();
-  return 2 * Number.parseFloat(fade) * (fade.endsWith("ms") ? 1 : 1000) || 0;
 }
 
 /** Moves the mark of an item from where the last one was. */
@@ -50,7 +45,7 @@ function move(last: Marked, item: Element, along: "x" | "y"): Marked {
     from = [a[0] + (b[0] - a[0]) * done + scrolled, a[1] + (b[1] - a[1]) * done + scrolled];
   }
 
-  const timing = { duration, easing: "cubic-bezier(0.3, 0, 0.1, 1)" };
+  const timing = { duration, easing: MOVE };
   const animation = item.animate(
     {
       [start]: [`${from[0] - is[start]}px`, `${inset[0]}px`],

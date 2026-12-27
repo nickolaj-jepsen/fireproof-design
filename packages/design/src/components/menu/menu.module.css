@@ -12,9 +12,9 @@
   color: var(--fp-text);
 
   /* Under the button that opened it, and on the side where there is room. A browser that can't do this shows it in
-     the middle of the window, which is where a popover is by itself. */
+     the middle of the window, which is where a popover is by itself. Also when it is closed, or it would fade out there. */
   @supports (position-area: block-end) {
-    &:popover-open {
+    &[popover] {
       inset: auto;
       margin: var(--fp-space-1) 0;
       position-area: block-end span-inline-end;
@@ -22,6 +22,33 @@
         flip-block,
         flip-inline,
         flip-block flip-inline;
+    }
+  }
+
+  /* It fades in and comes out of its button, over it as well as under it: a side that is turned over takes its margin
+     along. */
+  transition:
+    opacity var(--fp-fade),
+    margin-block calc(2 * var(--fp-fade));
+
+  @starting-style {
+    &:popover-open {
+      margin-block: 0;
+      opacity: 0;
+    }
+  }
+  /* Only where it can stay on top of the page while it fades out. Elsewhere it is gone at once. */
+  @supports (overlay: auto) {
+    transition:
+      opacity var(--fp-fade),
+      margin-block calc(2 * var(--fp-fade)),
+      display var(--fp-fade) allow-discrete,
+      overlay var(--fp-fade) allow-discrete;
+
+    /* A second click is for what is under it. */
+    &[popover]:not(:popover-open) {
+      opacity: 0;
+      interactivity: inert;
     }
   }
 

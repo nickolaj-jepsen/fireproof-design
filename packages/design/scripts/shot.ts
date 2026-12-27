@@ -86,7 +86,7 @@ const script = chunk.replaceAll("</script", "<\\/script");
 const PLACES = `[data-place="narrow"]{max-width:calc(22rem + var(--around, 0px))}
 [data-place="rail"]{max-width:calc(var(--fp-rail) + var(--around, 0px))}
 [data-place]:has(> [data-box]){--around:32px}
-[data-place="open"] :is(dialog,[popover]){position:static;margin:0}
+[data-place="open"] :is(dialog,[popover]){position:static;margin:0;opacity:1;interactivity:auto}
 [data-place="open"] dialog{display:flex;flex-direction:column}
 [data-place="open"] [popover]{display:grid;width:min(100%,var(--fp-popover-width,24rem))}`;
 

@@ -5,7 +5,7 @@ import { renderToString } from "react-dom/server";
 import { build, type Rolldown } from "vite";
 import { afterAll, beforeAll, describe, expect, test } from "vitest";
 import { CHROMIUM } from "../scripts/chromium.ts";
-import { launch, openPage } from "./browser.ts";
+import { enlarged, launch, openPage, settle } from "./browser.ts";
 
 let browser: Browser;
 let files: Record<string, string>;
@@ -120,7 +120,53 @@ describe.skipIf(!CHROMIUM)("React in a browser", () => {
       await page.keyboard.press("Escape");
       await expect.poll(() => said(page)).toEqual(["closed Ann"]);
       await page.getByRole("button", { name: "Rename Bo" }).click();
-      expect(await page.getByRole("textbox", { name: "Name" }).inputValue()).toBe("Bo");
+      // The last one may still be on its way out.
+      const field = page.locator("dialog:modal").getByRole("textbox", { name: "Name" });
+      expect(await field.inputValue()).toBe("Bo");
+    });
+
+    test("fades out with what it said, and is empty after that", async () => {
+      const page = await open("/gone");
+      // Past the first colors of the page, which are drawn without a fade.
+      await page.waitForTimeout(350);
+      await page.getByRole("button", { name: "Ask" }).click();
+      await page.getByRole("textbox").fill("old");
+      const dialog = page.locator("dialog");
+      const says = () =>
+        dialog.evaluate((e) => [
+          e.querySelector("h2")!.textContent,
+          e.querySelector(".fp-dialog-actions")?.textContent,
+        ]);
+      const pause = () =>
+        dialog.evaluate((e) => {
+          for (const a of e.getAnimations()) a.pause();
+        });
+      const asked = ["Delete ember.toml?", "Keep ember.toml"];
+      expect(await says()).toEqual(asked);
+      await page.evaluate(() => {
+        // Held still in the moment it closes, so that a slow test sees it too.
+        const dialog = document.querySelector("dialog")!;
+        dialog.addEventListener("transitionrun", () => {
+          if (!dialog.open) for (const a of dialog.getAnimations()) a.pause();
+        });
+      });
+      await page.keyboard.press("Escape");
+      await expect.poll(() => dialog.evaluate((e) => (e as HTMLDialogElement).open)).toBe(false);
+      await pause();
+      await page.waitForTimeout(200);
+      expect(await says()).toEqual(asked);
+      // One that opens again on the way out starts afresh.
+      await page.getByRole("button", { name: "Ask" }).click();
+      expect(await page.getByRole("textbox").inputValue()).toBe("");
+      await dialog.evaluate((e) => {
+        for (const a of e.getAnimations()) a.finish();
+      });
+      await page.keyboard.press("Escape");
+      await pause();
+      await dialog.evaluate((e) => {
+        for (const a of e.getAnimations()) a.finish();
+      });
+      await expect.poll(() => dialog.locator(".fp-dialog-body").count()).toBe(0);
     });
 
     test("stays open over the page when it is moved", async () => {
@@ -324,16 +370,19 @@ describe.skipIf(!CHROMIUM)("React in a browser", () => {
     expect(await said(page)).toEqual(['search "foot"', 'search ""']);
     expect((await shown()).length).toBe(3);
     await page.getByRole("link", { name: "Expand" }).click();
+    await enlarged(page);
     await page.keyboard.press("ArrowRight");
     expect(await said(page)).toEqual(["picture Side"]);
   });
 
   test("galleries keep their own choice when React draws them again", async () => {
     const page = await open("/pictures");
-    const shown = () =>
-      page
+    const shown = async () => {
+      await settle(page);
+      return page
         .locator(".fp-gallery-picture > img:visible")
         .evaluateAll((all: HTMLImageElement[]) => all.map((img) => img.alt));
+    };
     // Their first picture is in a component of the page.
     expect(await shown()).toEqual(["Front", "Front", "Day front", "Front"]);
     expect(await page.locator("#mixed input:checked").getAttribute("value")).toBe("Front");
@@ -351,10 +400,12 @@ describe.skipIf(!CHROMIUM)("React in a browser", () => {
 
   test("a gallery keeps a picture on show when its list changes", async () => {
     const page = await open("/changing");
-    const shown = (id: string) =>
-      page
+    const shown = async (id: string) => {
+      await settle(page);
+      return page
         .locator(`#${id} .fp-gallery-picture > img:visible`)
         .evaluateAll((all: HTMLImageElement[]) => all.map((img) => img.alt));
+    };
     const checked = (id: string) =>
       page
         .locator(`#${id} input:checked`)

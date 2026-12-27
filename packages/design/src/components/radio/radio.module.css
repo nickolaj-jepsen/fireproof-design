@@ -45,9 +45,11 @@
       height: 0.5rem;
       border-radius: 50%;
       background: var(--fp-accent-ink);
+      scale: 0;
+      transition: scale calc(2 * var(--fp-fade));
     }
-    &:not(:checked)::before {
-      content: none;
+    &:checked::before {
+      scale: 1;
     }
     &:checked {
       border-color: var(--fp-accent-ink);

@@ -461,7 +461,7 @@
         "value": 120,
         "unit": "ms"
       },
-      "$description": "Color and opacity only. Nothing changes place."
+      "$description": "Colors and opacity. What moves takes twice as long."
     }
   },
   "layer": {
