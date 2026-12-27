@@ -10,6 +10,7 @@
  * BROWSER selects chromium (default), firefox, or webkit. CHROMIUM names the Chromium binary.
  */
 import { existsSync, globSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { availableParallelism } from "node:os";
 import { basename, join, resolve } from "node:path";
 import { parseArgs } from "node:util";
 import { build, createServer } from "vite";
@@ -40,7 +41,7 @@ const { values, positionals } = parseArgs({
     /** Compare rendered screenshots against a baseline directory. */
     compare: { type: "string" },
     /** How many pages to look at together. */
-    jobs: { type: "string", default: "3" },
+    jobs: { type: "string", default: String(availableParallelism()) },
     /** Leave the pictures out and only check. */
     check: { type: "boolean", default: false },
   },
@@ -265,27 +266,61 @@ async function look(name: string, width: number, file: string): Promise<void> {
     for (const n of v.nodes.slice(0, 4))
       report(name, width, `${v.id}: ${n.html.slice(0, 160)} (${n.any[0]?.message ?? v.help})`);
 
-  // Nothing moves under the pointer. The page does this itself for each element, so it is one round trip.
-  const rects = (): Promise<string[]> =>
-    tab.evaluate(() =>
-      [...document.querySelectorAll("[class*=fp-]")].map((e) => {
+  // Nothing moves under the pointer. The page itself finds the next element and says what the last one did. Playwright's
+  // hover() asks the page many times for each element and waits for frames, which took most of this script's time.
+  await tab.evaluate(() => {
+    const all = [...document.querySelectorAll("[class*=fp-]")];
+    const rects = (): string[] => {
+      // What moves slowly counts by where it ends.
+      for (const a of document.getAnimations()) if (a instanceof CSSTransition) a.finish();
+      return all.map((e) => {
         if (e.getClientRects().length === 0) return "";
         const r = e.getBoundingClientRect();
         return [r.x, r.y, r.width, r.height].map(Math.round).join();
-      }),
-    );
-  for (const el of (await tab.$$("a[href], button, label, summary, li")).slice(0, 60)) {
-    if (!(await el.isVisible())) continue;
-    // Whatever has to scroll does so before the first look.
-    await el.scrollIntoViewIfNeeded().catch(() => {});
-    const still = await rects();
-    await el.hover({ force: true, timeout: 2000 }).catch(() => {});
-    const now = await rects();
-    if (still.some((r, i) => r !== now[i])) {
-      const what = (await el.evaluate((e) => e.outerHTML)).slice(0, 120);
-      report(name, width, `something moves when the pointer is on ${what}`);
+      });
+    };
+    const list = [...document.querySelectorAll("a[href], button, label, summary, li")].slice(0, 60);
+    let last: { element: Element; still: string[] } | undefined;
+    const next = async (): Promise<{ moves: string } | { x: number; y: number } | undefined> => {
+      if (last) {
+        const { element, still } = last;
+        const now = rects();
+        if (still.some((r, i) => r !== now[i])) return { moves: element.outerHTML.slice(0, 120) };
+      }
+      const element = list.shift();
+      if (!element) return undefined;
+      last = undefined;
+      const { x, y, width, height } = element.getBoundingClientRect();
+      if (!element.checkVisibility({ visibilityProperty: true }) || !width || !height)
+        return next();
+      // Whatever has to scroll does so before the first look.
+      element.scrollIntoView({ block: "nearest", inline: "nearest", behavior: "instant" });
+      const box = element.getBoundingClientRect();
+      if (box.x !== x || box.y !== y) {
+        element.scrollIntoView({ block: "center", inline: "center", behavior: "instant" });
+        await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
+      }
+      // The middle of its first line, or of as much of it as the window shows.
+      const line = [...element.getClientRects()].find((r) => r.width * r.height > 1) ?? box;
+      const middle = (from: number, to: number, size: number): number =>
+        (Math.max(0, Math.min(from, size)) + Math.max(0, Math.min(to, size))) / 2;
+      last = { element, still: rects() };
+      return {
+        x: middle(line.left, line.right, innerWidth),
+        y: middle(line.top, line.bottom, innerHeight),
+      };
+    };
+    Object.assign(window, { nextToHover: next });
+  });
+  for (;;) {
+    // @ts-expect-error it comes from the script above
+    const at = await tab.evaluate(() => window.nextToHover());
+    if (!at) break;
+    if ("moves" in at) {
+      report(name, width, `something moves when the pointer is on ${at.moves}`);
       break;
     }
+    await tab.mouse.move(at.x, at.y);
   }
   await tab.close();
 }
