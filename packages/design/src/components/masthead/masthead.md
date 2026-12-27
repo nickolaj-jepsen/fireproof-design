@@ -12,7 +12,9 @@ on the page. An app that fills the window puts a [nav](../nav/) in a [panel](../
   belongs on that page, and the [theme picker](../theme/) in the [footer](../footer/).
 - **Bar or logo, not both.** The bar is for a site that has no logo.
 - **Let it scroll away only when the page has a bar of its own** that has to stay in view, with `position="static"` or
-  `data-position="static"`. 2 bars leave little room for what the reader came for.
+  `data-position="static"`. 2 bars leave little room for what the reader came for. A [rail](../page/) still leaves room
+  for the masthead, so set `--fp-mast` on the `Page`, or on `fp-page`, to the height of that bar, or to `0px` when it
+  doesn't stand above the rail.
 
 ## Without script
 

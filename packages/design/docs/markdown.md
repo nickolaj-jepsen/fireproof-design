@@ -53,7 +53,7 @@ To draw something in your own way, add it after them: `components={{ ...componen
 `@astrojs/markdown-remark`:
 
 ```js
-import { unified } from "@astrojs/markdown-remark";
+import { rehypeHeadingIds, unified } from "@astrojs/markdown-remark";
 import { rehypeFireproof } from "@fireproofed/design/rehype";
 import { defineConfig } from "astro/config";
 import { highlight } from "./src/highlight.ts";
@@ -61,7 +61,7 @@ import { highlight } from "./src/highlight.ts";
 export default defineConfig({
   markdown: {
     syntaxHighlight: false,
-    processor: unified({ rehypePlugins: [[rehypeFireproof, { highlight }]] }),
+    processor: unified({ rehypePlugins: [rehypeHeadingIds, [rehypeFireproof, { highlight }]] }),
   },
 });
 ```
@@ -137,4 +137,6 @@ is for something in `public/` or on another site. Links and pictures written as 
   plugin only adds what is in the table above. Clean the HTML before it.
 - **The top heading.** The page has one already. Leave a `#` at the start of the text out before you draw it.
 - **Ids on headings.** Add [rehype-slug](https://github.com/rehypejs/rehype-slug) for links and for
-  [contents](../src/components/contents/contents.md). Astro does it by itself.
+  [contents](../src/components/contents/contents.md), before `rehypeFireproof`. Astro makes ids by itself, but only after
+  the plugins, and a heading with a link to another site then gets "external-site" in its id. `rehypeHeadingIds` before
+  `rehypeFireproof`, as above, makes them first.
