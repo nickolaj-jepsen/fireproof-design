@@ -26,7 +26,7 @@ compared. A gauge is a meter that takes more room. For 2 things with different u
 - **Print the 2 numbers that matter,** mostly the highest and the last. With a number on every mark, none of them stands
   out. The rest is in the table.
 - **Always give the numbers in a table too.** Pointing at a day needs a mouse. The table works for everybody.
-- **Start amounts at 0.** A bar that starts at 90 makes 95 look like twice as much as 92.
+- **Start amounts at 0.** A bar that starts at 90 makes 94 look like twice as much as 92.
 - **Leave a gap where nobody counted.** A 0 says that nothing happened, and that is something else.
 - **Compare with something people know:** the time before, a limit, what is usual.
 - **Keep one scale for things that are compared.** 2 trends in a table with a scale each look equal when they aren't. Set the
@@ -46,7 +46,8 @@ Most charts have one color, and it is the ink of the text. What stands around th
 | `--fp-rule-strong`  | The line that the marks stand on                          |
 
 - **A hue only tells series apart.** It never says how much, and never that something is good.
-- **A series keeps its color** when another one is taken away, and on every page where it comes back.
+- **A series keeps its color** when another one is taken away, and on every page where it comes back. In `ChartLines` that
+  is `color`, and `data-series` in HTML.
 - **Red, yellow and blue belong to the states,** and the accent to what is chosen. A series never gets them.
 - **Every line is named where it ends.** The 4 colors differ enough for people who are color-blind, but a name needs no
   comparing.

@@ -184,34 +184,34 @@ export default examples([
             <th scope="row">Fog on the fjord</th>
             <td data-align="end">
               <Trend
-                values={[310, 420, 380, 560, 610, null, 720, 690, 880, 940, 1120, 1284]}
-                max={1284}
+                values={[120, 150, 140, 190, 260, null, 290, 310, 305, 312, 330, 371]}
+                max={371}
                 aria-label="Rising, 1 week not counted"
               />
             </td>
-            <td data-align="end">1,284</td>
+            <td data-align="end">371</td>
           </tr>
           <tr>
-            <th scope="row">Night ferry</th>
+            <th scope="row">Roofs in rain</th>
             <td data-align="end">
               <Trend
-                values={[640, 610, 700, 590, 660, null, 620, 680, 640, 710, 650, 667]}
-                max={1284}
+                values={[184, 176, 202, 170, 190, null, 179, 196, 184, 205, 187, 192]}
+                max={371}
                 aria-label="Steady, 1 week not counted"
               />
             </td>
-            <td data-align="end">667</td>
+            <td data-align="end">192</td>
           </tr>
           <tr>
             <th scope="row">Last light on the dunes</th>
             <td data-align="end">
               <Trend
-                values={[410, 360, 330, 300, 240, null, 190, 170, 120, 140, 90, 97]}
-                max={1284}
+                values={[190, 175, 160, 140, 125, null, 120, 115, 30, 28, 24, 19]}
+                max={371}
                 aria-label="Falling, 1 week not counted"
               />
             </td>
-            <td data-align="end">97</td>
+            <td data-align="end">19</td>
           </tr>
         </tbody>
       </Table>
@@ -225,18 +225,18 @@ export default examples([
     <tbody>
       <tr>
         <th scope="row">Fog on the fjord</th>
-        <td data-align="end"><svg class="fp-trend" style="--fp-trend-count:12" viewBox="0 0 100 100" preserveAspectRatio="none" role="img" aria-label="Rising, 1 week not counted"><path d="M4.17 100V75.86M12.5 100V67.29M20.83 100V70.4M29.17 100V56.39M37.5 100V52.49M54.17 100V43.93M62.5 100V46.26M70.83 100V31.46M79.17 100V26.79M87.5 100V12.77"/><path class="fp-trend-last" d="M95.83 100V0"/></svg></td>
-        <td data-align="end">1,284</td>
+        <td data-align="end"><svg class="fp-trend" style="--fp-trend-count:12" viewBox="0 0 100 100" preserveAspectRatio="none" role="img" aria-label="Rising, 1 week not counted"><path d="M4.17 100V67.65M12.5 100V59.57M20.83 100V62.26M29.17 100V48.79M37.5 100V29.92M54.17 100V21.83M62.5 100V16.44M70.83 100V17.79M79.17 100V15.9M87.5 100V11.05"/><path class="fp-trend-last" d="M95.83 100V0"/></svg></td>
+        <td data-align="end">371</td>
       </tr>
       <tr>
-        <th scope="row">Night ferry</th>
-        <td data-align="end"><svg class="fp-trend" style="--fp-trend-count:12" viewBox="0 0 100 100" preserveAspectRatio="none" role="img" aria-label="Steady, 1 week not counted"><path d="M4.17 100V50.16M12.5 100V52.49M20.83 100V45.48M29.17 100V54.05M37.5 100V48.6M54.17 100V51.71M62.5 100V47.04M70.83 100V50.16M79.17 100V44.7M87.5 100V49.38"/><path class="fp-trend-last" d="M95.83 100V48.05"/></svg></td>
-        <td data-align="end">667</td>
+        <th scope="row">Roofs in rain</th>
+        <td data-align="end"><svg class="fp-trend" style="--fp-trend-count:12" viewBox="0 0 100 100" preserveAspectRatio="none" role="img" aria-label="Steady, 1 week not counted"><path d="M4.17 100V50.4M12.5 100V52.56M20.83 100V45.55M29.17 100V54.18M37.5 100V48.79M54.17 100V51.75M62.5 100V47.17M70.83 100V50.4M79.17 100V44.74M87.5 100V49.6"/><path class="fp-trend-last" d="M95.83 100V48.25"/></svg></td>
+        <td data-align="end">192</td>
       </tr>
       <tr>
         <th scope="row">Last light on the dunes</th>
-        <td data-align="end"><svg class="fp-trend" style="--fp-trend-count:12" viewBox="0 0 100 100" preserveAspectRatio="none" role="img" aria-label="Falling, 1 week not counted"><path d="M4.17 100V68.07M12.5 100V71.96M20.83 100V74.3M29.17 100V76.64M37.5 100V81.31M54.17 100V85.2M62.5 100V86.76M70.83 100V90.65M79.17 100V89.1M87.5 100V92.99"/><path class="fp-trend-last" d="M95.83 100V92.45"/></svg></td>
-        <td data-align="end">97</td>
+        <td data-align="end"><svg class="fp-trend" style="--fp-trend-count:12" viewBox="0 0 100 100" preserveAspectRatio="none" role="img" aria-label="Falling, 1 week not counted"><path d="M4.17 100V48.79M12.5 100V52.83M20.83 100V56.87M29.17 100V62.26M37.5 100V66.31M54.17 100V67.65M62.5 100V69M70.83 100V91.91M79.17 100V92.45M87.5 100V93"/><path class="fp-trend-last" d="M95.83 100V93"/></svg></td>
+        <td data-align="end">19</td>
       </tr>
     </tbody>
   </table>

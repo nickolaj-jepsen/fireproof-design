@@ -29,16 +29,16 @@ export default examples([
         status={<State state="failed">$3.10 over</State>}
         value={43.1}
         max={40}
-        mark={{ at: 34.84, text: "Even pace $34.84" }}
+        mark={{ at: 33.55, text: "Even pace $33.55" }}
         scale={["0", "10", "20", "30", "$40"]}
         ticks={40}
       />
     ),
-    html: `<div class="fp-meter" style="--fp-meter-value:43.1;--fp-meter-max:40;--fp-meter-ticks:40;--fp-meter-scale:4;--fp-meter-mark:34.84">
+    html: `<div class="fp-meter" style="--fp-meter-value:43.1;--fp-meter-max:40;--fp-meter-ticks:40;--fp-meter-scale:4;--fp-meter-mark:33.55">
   <p class="fp-meter-label">Budget in December</p>
   <p class="fp-meter-value"><b>$43.10</b> of $40</p>
   <p class="fp-meter-status"><span class="fp-state" data-state="failed">$3.10 over</span></p>
-  <p class="fp-meter-mark">Even pace $34.84</p>
+  <p class="fp-meter-mark">Even pace $33.55</p>
   <span class="fp-meter-bar" aria-hidden="true" data-state="failed"></span>
   <p class="fp-meter-scale" aria-hidden="true"><span>0</span><span>10</span><span>20</span><span>30</span><span>$40</span></p>
 </div>`,
@@ -72,7 +72,7 @@ export default examples([
   {
     name: "In facts, in a rail",
     about:
-      "The rule alone, under the words that say the numbers. Close to the limit it turns yellow.",
+      "The rule alone, under the words that say the numbers. With the state `warning`, the end of the line is yellow.",
     frame: { "data-place": "rail" },
     react: (
       <Facts layout="stack">

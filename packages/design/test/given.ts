@@ -159,7 +159,7 @@ export const others: Record<string, Record<string, unknown>[]> = {
     {
       limit: "of $40",
       status: "$3.10 over",
-      mark: { at: 34.84, text: "Even pace" },
+      mark: { at: 33.55, text: "Even pace" },
       scale: ["0", "$40"],
       ticks: 40,
     },

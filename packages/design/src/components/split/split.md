@@ -13,7 +13,7 @@ failed, about 1 in 15."
   it isn't the smallest.
 - **Put a sixth part, and what comes after it, into "Other".** The lines are made for 5, and more can't be told apart. When each
   of them matters, use a [table](../table/).
-- **Keep a name to 1 to 3 words.** It stays on one line. When it is longer than its part it covers the lines behind it, and when
+- **Keep a name to 1 to 4 words.** It stays on one line. When it is longer than its part it covers the lines behind it, and when
   it is longer than the whole bar it is cut off.
 - **Set `main`, or `data-main`, on the one part the sentence is about.** It is in ink and the rest is gray, so people see it
   first. With 2 of them nothing is first.

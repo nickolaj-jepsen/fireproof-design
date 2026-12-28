@@ -23,7 +23,7 @@ export function Split({ numberWidth, className, style, ...rest }: SplitProps) {
 export interface SplitPartProps extends Omit<ComponentProps<"div">, "children"> {
   /** How much it is, in the same unit as the other parts. */
   value: number;
-  /** What it is, in 1 to 3 words. */
+  /** What it is, in 1 to 4 words. */
   label: ReactNode;
   /** The number as it is read: "1,284", "$8.40". The bare number unless set. */
   text?: string;

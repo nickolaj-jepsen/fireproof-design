@@ -10,7 +10,7 @@ nothing to draw, so use [facts](../facts/).
 - **Always say the limit in words,** with `limit` or in the text beside the bar: "$43.10 of $40". The drawing shows about
   how full it is, and the words say it.
 - **Say how it stands when it needs attention,** with a [state](../state/) in `status`: "$3.10 over" or "2 left". While all is
-  well, leave `status` out.
+  well, leave `status` out, or say how it compares with the mark.
 - **Set `state="warning"` where people can still do something,** such as from 90% of the limit. The meter can't know where that
   is. Over the limit it is `failed` by itself in React and Astro. In HTML you set `data-state`.
 - **Give `value` and `max` the same unit,** and write the numbers in `text` yourself. The meter never formats a number.
@@ -33,13 +33,14 @@ With a limit of 0, or when the value is over 20 times the limit, a short piece o
 Use `MeterBar`, or `fp-meter-bar`, where the words already stand: in a fact after its value, or in a table. In a
 [list](../list/) it is a cell of the row, before `ListEnd`. It is as wide as its place and as tall as a line of text.
 
-In a table give it the last column. Where the table is narrower than 34rem, the bar goes under the words of its row. A table
-with a `minWidth` scrolls instead, and its bars stay in their column.
+In a table give it the last column. Where the table is narrower than 34rem, the bar goes under the words of its row. Under 17rem,
+such as with very large text on a phone, there is no room for that: the bar keeps its column, and the table scrolls. So does
+a table with a `minWidth`.
 
 ## For screen readers
 
 - The bar and the scale have `aria-hidden="true"`, because the words say the same. The words of a mark are read, so put its
-  number in them: "Even pace $34.84".
+  number in them: "Even pace $33.55".
 - In a table, put `aria-hidden="true"` on the head and on every cell of the column with the bars. Otherwise people come to
   empty cells.
 - A change isn't announced. When a limit is reached while someone works, say so with a [notice](../notice/).

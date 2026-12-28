@@ -318,7 +318,8 @@ export default examples([
     frame: { "data-place": "narrow", "data-density": "compact" },
     react: (
       <Timeline
-        aria-label="Steps of Check the icons"
+        id="check"
+        caption="Check the icons, 5:16 in all"
         max={316}
         scale={[
           { at: 0, text: "0 min" },
@@ -389,8 +390,9 @@ export default examples([
         />
       </Timeline>
     ),
-    html: `<div class="fp-table fp-timeline" role="group" tabindex="0" aria-label="Steps of Check the icons" style="--fp-timeline-max:316;--fp-timeline-every:60">
+    html: `<div class="fp-table fp-timeline" id="check" role="group" tabindex="0" aria-labelledby="check-caption" style="--fp-timeline-max:316;--fp-timeline-every:60">
   <table>
+    <caption id="check-caption">Check the icons, 5:16 in all</caption>
     <thead>
       <tr><th scope="col">Step</th><th scope="col" data-align="end">Start</th><th scope="col" data-align="end">Took</th></tr>
     </thead>

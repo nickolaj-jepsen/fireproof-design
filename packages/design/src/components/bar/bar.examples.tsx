@@ -60,7 +60,10 @@ export default examples([
     about:
       "The bar is this month, and the mark is the month before. In the first row it went up, so the bar has passed the mark. “First snow” is new, and has no mark.",
     react: (
-      <Table id="months" caption="Downloads of each wallpaper">
+      <Table
+        id="months"
+        caption="Downloads of each wallpaper. The bar is December, and the mark is November."
+      >
         <thead>
           <tr>
             <th scope="col">Wallpaper</th>
@@ -118,7 +121,7 @@ export default examples([
     ),
     html: `<div class="fp-table" id="months" role="group" tabindex="0" aria-labelledby="months-caption">
   <table>
-    <caption id="months-caption">Downloads of each wallpaper</caption>
+    <caption id="months-caption">Downloads of each wallpaper. The bar is December, and the mark is November.</caption>
     <thead>
       <tr><th scope="col">Wallpaper</th><th scope="col" data-align="end">November</th><th scope="col" data-align="end">December</th></tr>
     </thead>
@@ -174,7 +177,7 @@ export default examples([
               <a href="#fireproof-design">fireproof-design</a>
               <Bar value={9.4} max={9.4} />
             </th>
-            <td data-align="end">214</td>
+            <td data-align="end">104</td>
             <td data-align="end">9.4</td>
           </tr>
           <tr aria-current="true">
@@ -182,7 +185,7 @@ export default examples([
               <a href="#small-parts">small-parts</a>
               <Bar value={2.6} max={9.4} />
             </th>
-            <td data-align="end">71</td>
+            <td data-align="end">35</td>
             <td data-align="end">2.6</td>
           </tr>
           <tr>
@@ -190,7 +193,7 @@ export default examples([
               <a href="#errands">errands</a>
               <Bar value={1.5} max={9.4} />
             </th>
-            <td data-align="end">58</td>
+            <td data-align="end">28</td>
             <td data-align="end">1.5</td>
           </tr>
           <tr>
@@ -198,7 +201,7 @@ export default examples([
               <a href="#slow-weather">slow-weather</a>
               <Bar value={0.7} max={9.4} />
             </th>
-            <td data-align="end">23</td>
+            <td data-align="end">11</td>
             <td data-align="end">0.7</td>
           </tr>
         </tbody>
@@ -213,22 +216,22 @@ export default examples([
     <tbody>
       <tr>
         <th scope="row"><a href="#fireproof-design">fireproof-design</a><span class="fp-bar" aria-hidden="true" style="--fp-bar-value:9.4;--fp-bar-max:9.4"></span></th>
-        <td data-align="end">214</td>
+        <td data-align="end">104</td>
         <td data-align="end">9.4</td>
       </tr>
       <tr aria-current="true">
         <th scope="row"><a href="#small-parts">small-parts</a><span class="fp-bar" aria-hidden="true" style="--fp-bar-value:2.6;--fp-bar-max:9.4"></span></th>
-        <td data-align="end">71</td>
+        <td data-align="end">35</td>
         <td data-align="end">2.6</td>
       </tr>
       <tr>
         <th scope="row"><a href="#errands">errands</a><span class="fp-bar" aria-hidden="true" style="--fp-bar-value:1.5;--fp-bar-max:9.4"></span></th>
-        <td data-align="end">58</td>
+        <td data-align="end">28</td>
         <td data-align="end">1.5</td>
       </tr>
       <tr>
         <th scope="row"><a href="#slow-weather">slow-weather</a><span class="fp-bar" aria-hidden="true" style="--fp-bar-value:0.7;--fp-bar-max:9.4"></span></th>
-        <td data-align="end">23</td>
+        <td data-align="end">11</td>
         <td data-align="end">0.7</td>
       </tr>
     </tbody>

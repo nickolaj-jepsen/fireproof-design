@@ -16,7 +16,7 @@ than a drawing of it.
   of a second is drawn wider than it is, or nobody would see it.
 - **Count everything from the start of the run,** in one unit: `max`, `start`, `took` and the times under it. Seconds are a good
   one. How the words are written is up to you.
-- **Give 3 to 7 times in `scale`, evenly apart,** and the unit only with the first: "0 min", "1", "2". There is then a mark
+- **Give 3 to 7 times in `scale`, from 0 and evenly apart,** and the unit only with the first: "0 min", "1", "2". There is then a mark
   at each of them on every line. In HTML, set `--fp-timeline-every` for that.
 - **While a run is going, let it end now.** `max` is how long it has been, and so is the end of the step that is running.
 

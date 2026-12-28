@@ -26,7 +26,10 @@ import Bar from "./Bar.astro";
 </fp-example>
 
 <fp-example name="This month and the month before">
-  <Table id="months" caption="Downloads of each wallpaper">
+  <Table
+    id="months"
+    caption="Downloads of each wallpaper. The bar is December, and the mark is November."
+  >
     <thead>
       <tr>
         <th scope="col">Wallpaper</th>
@@ -102,7 +105,7 @@ import Bar from "./Bar.astro";
           <a href="#fireproof-design">fireproof-design</a>
           <Bar value={9.4} max={9.4} />
         </th>
-        <td data-align="end">214</td>
+        <td data-align="end">104</td>
         <td data-align="end">9.4</td>
       </tr>
       <tr aria-current="true">
@@ -110,7 +113,7 @@ import Bar from "./Bar.astro";
           <a href="#small-parts">small-parts</a>
           <Bar value={2.6} max={9.4} />
         </th>
-        <td data-align="end">71</td>
+        <td data-align="end">35</td>
         <td data-align="end">2.6</td>
       </tr>
       <tr>
@@ -118,7 +121,7 @@ import Bar from "./Bar.astro";
           <a href="#errands">errands</a>
           <Bar value={1.5} max={9.4} />
         </th>
-        <td data-align="end">58</td>
+        <td data-align="end">28</td>
         <td data-align="end">1.5</td>
       </tr>
       <tr>
@@ -126,7 +129,7 @@ import Bar from "./Bar.astro";
           <a href="#slow-weather">slow-weather</a>
           <Bar value={0.7} max={9.4} />
         </th>
-        <td data-align="end">23</td>
+        <td data-align="end">11</td>
         <td data-align="end">0.7</td>
       </tr>
     </tbody>

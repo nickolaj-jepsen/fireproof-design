@@ -123,7 +123,7 @@ const summerRuns = [
   ["Aug 2", 8, 0],
   ["Aug 3", 21, 1],
   ["Aug 4", 10, 0],
-  ["Aug 5", "no count", ""],
+  ["Aug 5", "no count", "no count"],
   ["Aug 6", 22, 2],
   ["Aug 7", 22, 1],
   ["Aug 8", 7, 1],
@@ -155,7 +155,7 @@ export default examples([
   {
     name: "Runs a day",
     about:
-      "Point at a day, and its words stand at the end of the title. The highest and the last day have their number on them, and today is hollow because it isn’t over.",
+      "Point at a day, and its words stand at the end of the title. The highest and the last day have their number on them, and today is hollow because it isn't over.",
     react: (
       <Chart
         title="Runs a day"
@@ -368,7 +368,7 @@ export default examples([
           <tr><th scope="row">Aug 2</th><td data-align="end">8</td><td data-align="end">0</td></tr>
           <tr><th scope="row">Aug 3</th><td data-align="end">21</td><td data-align="end">1</td></tr>
           <tr><th scope="row">Aug 4</th><td data-align="end">10</td><td data-align="end">0</td></tr>
-          <tr><th scope="row">Aug 5</th><td data-align="end">no count</td><td data-align="end"></td></tr>
+          <tr><th scope="row">Aug 5</th><td data-align="end">no count</td><td data-align="end">no count</td></tr>
           <tr><th scope="row">Aug 6</th><td data-align="end">22</td><td data-align="end">2</td></tr>
           <tr><th scope="row">Aug 7</th><td data-align="end">22</td><td data-align="end">1</td></tr>
           <tr><th scope="row">Aug 8</th><td data-align="end">7</td><td data-align="end">1</td></tr>
@@ -389,7 +389,7 @@ export default examples([
   {
     name: "4 lines",
     about:
-      "Each line is named where it ends. Names that would touch are moved apart, and a thin line leads to them. The first is ink and lies on top: it’s the one the sentence is about.",
+      "Each line is named where it ends. Names that would touch are moved apart, and a thin line leads to them. The first is ink and lies on top: it's the one the sentence is about.",
     react: (
       <Chart
         title="Tokens a week, in millions"
@@ -530,9 +530,9 @@ export default examples([
                 ["Tue", 20, 41],
                 ["Wed", 41, 39],
                 ["Thu", 34, 23],
-                ["Fri", "", 27],
-                ["Sat", "", 14],
-                ["Sun", "", 20],
+                ["Fri", "Not yet", 27],
+                ["Sat", "Not yet", 14],
+                ["Sun", "Not yet", 20],
               ].map(([day, now, before]) => (
                 <tr key={day}>
                   <th scope="row">{day}</th>
@@ -581,9 +581,9 @@ export default examples([
           <tr><th scope="row">Tue</th><td data-align="end">20</td><td data-align="end">41</td></tr>
           <tr><th scope="row">Wed</th><td data-align="end">41</td><td data-align="end">39</td></tr>
           <tr><th scope="row">Thu</th><td data-align="end">34</td><td data-align="end">23</td></tr>
-          <tr><th scope="row">Fri</th><td data-align="end"></td><td data-align="end">27</td></tr>
-          <tr><th scope="row">Sat</th><td data-align="end"></td><td data-align="end">14</td></tr>
-          <tr><th scope="row">Sun</th><td data-align="end"></td><td data-align="end">20</td></tr>
+          <tr><th scope="row">Fri</th><td data-align="end">Not yet</td><td data-align="end">27</td></tr>
+          <tr><th scope="row">Sat</th><td data-align="end">Not yet</td><td data-align="end">14</td></tr>
+          <tr><th scope="row">Sun</th><td data-align="end">Not yet</td><td data-align="end">20</td></tr>
         </tbody>
       </table></div>
     </div>
@@ -592,8 +592,7 @@ export default examples([
   },
   {
     name: "1 line",
-    about:
-      "The title says what it is, so it needs no name.",
+    about: "The title says what it is, so it needs no name.",
     react: (
       <Chart
         title="What is on the disk, in GB"
