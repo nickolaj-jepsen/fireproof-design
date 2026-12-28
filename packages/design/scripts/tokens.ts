@@ -1,11 +1,12 @@
 /**
  * Reads tokens/ and writes what is made from it: tokens.css and palette.css for the browser, theme.json
- * for Nix and other apps, tokens.json for the docs. `node scripts/tokens.ts` writes theme.json, the one
- * generated file that is committed, so ~/nixos can read it without a build.
+ * for Nix and other apps, tokens.json for the docs. `node scripts/tokens.ts` writes the 2 generated files that are
+ * committed: theme.json, so ~/nixos can read it without a build, and src/roles.ts, which the source imports.
  */
 import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
+import { contrast } from "../src/contrast.ts";
 
 const ROOT = join(import.meta.dirname, "..");
 const DIR = join(ROOT, "tokens");
@@ -98,19 +99,6 @@ export function hex(token: Token): string {
     throw new Error(`${token.path}: hex ${v.hex} but components say ${from}`);
   return v.hex;
 }
-
-const luminance = (color: string): number => {
-  const [r, g, b] = [1, 3, 5].map((i) => {
-    const c = Number.parseInt(color.slice(i, i + 2), 16) / 255;
-    return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
-  }) as [number, number, number];
-  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
-};
-/** WCAG 2 contrast ratio of two `#RRGGBB` colors. */
-export const contrast = (a: string, b: string): number => {
-  const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x) as [number, number];
-  return (hi + 0.05) / (lo + 0.05);
-};
 
 /** APCA (0.0.98G-4g) perceptual contrast `Lc` of `text` on `bg`. Positive is dark on light. */
 export function apca(text: string, bg: string): number {
@@ -333,6 +321,43 @@ const block = (selector: string, lines: string[], indent = "  "): string =>
   `${indent}${selector} {\n${lines.map((l) => `${indent}  ${l}`).join("\n")}\n${indent}}`;
 const declare = (tokens: Token[]): string[] => tokens.map((t) => `${property(t.path)}: ${css(t)};`);
 
+/** Under `prefers-contrast: more`, each softer text and rule role steps up toward the stronger one. */
+const MORE = [
+  ["text", "text-strong"],
+  ["text-soft", "text"],
+  ["text-quiet", "text-soft"],
+  ["rule", "rule-control"],
+  ["rule-strong", "text-soft"],
+  ["rule-control", "text"],
+] as const;
+
+/** `src/roles.ts`: what `themeFrom` makes other themes from. */
+export function rolesTs(): string {
+  const all = roles();
+  const values = (t: Theme): string =>
+    all.map((r) => `    ${JSON.stringify(r.name)}: "${r.value[t]}",\n`).join("");
+  const readable = all.flatMap(({ name, contrast: pairs }) =>
+    pairs.length ? [[name, pairs[0]?.min, pairs.map((p) => p.on)]] : [],
+  );
+  const list = (rows: readonly unknown[]): string =>
+    rows.map((row) => `  ${JSON.stringify(row)},\n`).join("");
+  return `// Generated from tokens/ by scripts/tokens.ts.
+export const ROLES = {
+  light: {
+${values("light")}  },
+  dark: {
+${values("dark")}  },
+};
+export type Role = keyof typeof ROLES.light;
+/** A role, the contrast it needs, and what it needs it on. */
+export const READABLE: readonly (readonly [Role, number, readonly Role[]])[] = [
+${list(readable)}];
+/** What a role becomes for a reader who asks for more contrast. */
+export const MORE: readonly (readonly [Role, Role])[] = [
+${list(MORE)}];
+`;
+}
+
 /** `tokens.css`: every role in both themes, the scale, and the switches that change them. */
 export function tokensCss(): string {
   const allRoles = roles();
@@ -340,17 +365,7 @@ export function tokensCss(): string {
   const colorDecl = (name: string, { light, dark }: Record<Theme, string>): string =>
     light === dark ? `--fp-${name}: ${light};` : `--fp-${name}: light-dark(${light}, ${dark});`;
   const colors = allRoles.map(({ name, value }) => colorDecl(name, value));
-  /** Under `prefers-contrast: more`, each softer text and rule role steps up toward the stronger one. */
-  const moreContrast = (
-    [
-      ["text", "text-strong"],
-      ["text-soft", "text"],
-      ["text-quiet", "text-soft"],
-      ["rule", "rule-control"],
-      ["rule-strong", "text-soft"],
-      ["rule-control", "text"],
-    ] as const
-  ).map(([target, from]) => {
+  const moreContrast = MORE.map(([target, from]) => {
     const found = byName.get(from);
     if (!found) throw new Error(`No role ${from} for prefers-contrast: more`);
     return colorDecl(target, found.value);
@@ -574,4 +589,5 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) {
   const failed = failures();
   if (failed.length) throw new Error(failed.join("\n"));
   writeFileSync(join(ROOT, "theme.json"), themeJson());
+  writeFileSync(join(ROOT, "src/roles.ts"), rolesTs());
 }

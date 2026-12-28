@@ -43,6 +43,29 @@ Set `data-accent` on `html` or any subtree to switch to one of the 4 built-in pr
 For a custom accent, override `--fp-accent`, `--fp-accent-hover`, `--fp-accent-active` and `--fp-accent-ink` (on `:root`
 and `[data-theme]`) and keep `--fp-text-on-accent` readable on all 3 fills.
 
+### Colors the reader brings
+
+For a site where people choose the colors, `themeFrom` makes every color role from a ground, a text color and an accent.
+Each role stands where it stands in Fireproof's own theme, and one that can't be read there moves until it has the
+contrast that [every pair has](#contrast), whatever the 3 colors are:
+
+```ts
+import { themeFrom } from "@fireproofed/design/theme-from";
+
+const { theme, vars } = themeFrom({ bg: "#002B36", text: "#93A1A1", accent: "#CB4B16" });
+document.documentElement.dataset.theme = theme;
+for (const [name, value] of Object.entries(vars))
+  document.documentElement.style.setProperty(name, value);
+```
+
+- Colors are `#RGB` or `#RRGGBB`, and anything else is an error. A [color input](../src/components/color/color.md) takes
+  them from the reader.
+- Run it in a script in the `<head>`, or the page is drawn in Fireproof's colors first. It needs no DOM, so it can also
+  run on a server.
+- For readers who ask for more contrast, pass `{ contrast: "more" }` when `matchMedia("(prefers-contrast: more)")` matches.
+  Inline properties win over the rule that does it otherwise.
+- The states, the colors in code and those of a chart keep their hues. The first series of a chart is ink, so it follows the text.
+
 ## States
 
 Success, warning, danger and info each have a foreground token and a tinted fill (`*-fill`, `*-on-fill`). Always pair

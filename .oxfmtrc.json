@@ -1,3 +1,9 @@
 {
-  "ignorePatterns": ["pnpm-lock.yaml", "packages/design/theme.json", "**/dist/**", "**/.types/**"]
+  "ignorePatterns": [
+    "pnpm-lock.yaml",
+    "packages/design/theme.json",
+    "packages/design/src/roles.ts",
+    "**/dist/**",
+    "**/.types/**"
+  ]
 }
