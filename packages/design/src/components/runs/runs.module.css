@@ -137,7 +137,7 @@
   }
 }
 
-/* When the first and the last run were. Each stands at its end of the strip, and its words keep their own direction. */
+/* Each stands at its end of the strip, and its words keep their own direction. */
 .dates {
   display: flex;
   justify-content: space-between;

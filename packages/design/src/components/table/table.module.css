@@ -115,8 +115,9 @@
     vertical-align: middle;
   }
 
-  /* A link in the first cell makes the whole row the target, also with a bar after it. It is measured from the cell and not from the row:
-     where a row can't hold it, one link would cover the whole table. It is in front of the drawing of a state. */
+  /* A link in the first cell makes the whole row the target, also with a bar after it. It is measured from the cell and
+     not from the row: where a row can't hold it, one link would cover the whole table. It is in front of the drawing of a
+     state. */
   &
     tbody
     tr

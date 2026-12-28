@@ -88,12 +88,12 @@
     --_ink: CanvasText;
   }
 
-  /* With the space it is as wide as between 2 facts, and it stays behind when the state goes to the next line. */
+  /* It stays behind when the state goes to the next line. */
   &:not(:last-child) {
     margin-inline-end: 0.5em;
   }
 
-  /* Both are measured from the cell, like the link of the row. */
+  /* Both are measured from the cell, because a row can't hold them in every browser. */
   &::before,
   &::after {
     content: "";
@@ -161,7 +161,6 @@
   }
 }
 
-/* The times, under the line of the last row. */
 .root .scale {
   position: relative;
   /* In compact density the words are a pixel taller than this, and the table would scroll by it. */

@@ -1,5 +1,5 @@
-/* A steel rule, and on it a line that ends in an upright at the value, as on the drawing of a part. It stands alone in a
-   row, or in the root with its words. Lengths are parts of the limit, or of what is past it when something is. */
+/* A steel rule, and on it a line that ends in an upright at the value. It stands alone in a row, or in the root with its
+   words. Lengths are parts of the limit, or of what is past it when something is. */
 .root,
 .bar {
   --_value: max(var(--fp-meter-value, 0), 0);
@@ -43,7 +43,6 @@
 }
 
 .value {
-  /* The number. */
   & > b {
     margin-inline-end: var(--fp-space-1);
     font-size: var(--fp-size-h1);
@@ -206,7 +205,6 @@ dd:has(> .bar) > [class~="fp-state"] {
   }
 }
 
-/* The numbers under the rule, the same distance apart. */
 .scale {
   container-type: inline-size;
   display: flex;

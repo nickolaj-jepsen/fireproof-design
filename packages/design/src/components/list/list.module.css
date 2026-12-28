@@ -70,7 +70,7 @@
     }
   }
   /* The fill would take the lower edge of a bar in the row above. So that row is in front, and its line has the color
-     of the fill, as in a table. */
+     of the fill. */
   &:has(> [class~="fp-bar"]):has(+ .row > .name[aria-current]:not([aria-current="false"])) {
     z-index: 1;
     border-block-end-color: var(--_fill, var(--fp-bg-fill));

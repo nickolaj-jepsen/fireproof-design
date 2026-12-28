@@ -1,7 +1,6 @@
 /** What the timeline works out in the same way in React and in Astro. */
 import { short } from "../../chart.ts";
 
-/** One of the times under the steps. */
 export interface TimelineTime {
   /** Counted from the start of the run, in the unit of `max`. */
   at: number;

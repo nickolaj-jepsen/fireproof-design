@@ -69,7 +69,7 @@ export interface ChartColumn {
   date?: string | undefined;
   /** A line under the date, such as "so far". */
   note?: string | undefined;
-  /** The same for what failed, in red, such as "11 failed". */
+  /** A line under the date for what failed, in red, such as "11 failed". */
   failed?: string | undefined;
   /** It is still being counted, such as today. */
   open?: boolean | undefined;
