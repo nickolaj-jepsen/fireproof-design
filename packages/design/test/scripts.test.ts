@@ -1068,6 +1068,16 @@ ${row("Export", ">Done", "export")}${row("Upload", ' data-state="failed">Failed'
       return page;
     };
 
+    /** Waits until the nav has folded or unfolded. No list of animations has this one, so settle() can't. */
+    const folded = (page: Page, opacity: "0" | "1") =>
+      expect
+        .poll(() =>
+          page
+            .locator("#side details")
+            .evaluate((e) => getComputedStyle(e, "::details-content").opacity),
+        )
+        .toBe(opacity);
+
     test("the hairlines beside each other are one line", async () => {
       const page = await on(1440);
       const heads = await at(page, ".fp-panels-head");
@@ -1133,6 +1143,7 @@ ${row("Export", ">Done", "export")}${row("Upload", ' data-state="failed">Failed'
         app.replace("</ul></nav>", `${link("x").repeat(20)}</ul></nav>`),
       );
       await page.locator("summary", { hasText: "Menu" }).click();
+      await folded(page, "1");
       expect((await at(page, "#tasks"))[0]!.top).toBeLessThanOrEqual(201);
       const last = page.getByRole("link", { name: "settings" });
       await last.focus();
@@ -1166,11 +1177,13 @@ ${row("Export", ">Done", "export")}${row("Upload", ' data-state="failed">Failed'
       expect((await app.boundingBox())!.y).toBeGreaterThan(800);
 
       await page.setViewportSize({ width: 1000, height: 900 });
+      await folded(page, "0");
       expect(await projects.isVisible()).toBe(false);
       expect((await at(page, "#tasks"))[0]?.top).toBe(64);
       const button = (await menu.boundingBox())!;
       expect([button.y, button.x + button.width]).toEqual([16, 976]);
       await menu.click();
+      await folded(page, "1");
       expect(await app.isVisible()).toBe(true);
       expect((await at(page, "#tasks"))[0]?.top).toBeGreaterThan(200);
       expect(await menu.boundingBox()).toEqual(button);
@@ -2221,6 +2234,7 @@ ${ids.map((id) => `<li><a class="fp-contents-link" href="#${id}">${id}</a></li>`
       expect(openTree).toContain('button "Close"');
       expect(openTree).toContain('button "Keep them"');
       await page.keyboard.press("Escape");
+      await settle(page);
       expect(await page.locator("body").ariaSnapshot()).not.toContain("dialog ");
     });
 
