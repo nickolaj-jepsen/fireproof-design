@@ -1,10 +1,12 @@
 import type { ComponentProps, ReactNode } from "react";
-import { cx, keep, keepChecked, type Named } from "../../lib.ts";
+import { cx, isThere, keep, keepChecked, type Named } from "../../lib.ts";
 import styles from "./checkbox.module.css";
 
 interface Own extends Omit<ComponentProps<"input">, "type"> {
   /** What checking it means. */
   children?: ReactNode;
+  /** How many things it stands for, such as in a list of filters. It stands at the end of the row. */
+  count?: ReactNode;
   /** What to know before checking it, under the text. */
   hint?: ReactNode;
   /** What is wrong and how to fix it. It marks the box as wrong as well. */
@@ -19,6 +21,7 @@ export type CheckboxProps = Own & Named;
  * the input.
  */
 export function Checkbox({
+  count,
   hint,
   error,
   className,
@@ -35,6 +38,12 @@ export function Checkbox({
     >
       <input aria-invalid={error ? true : undefined} {...rest} type="checkbox" />
       {children}
+      {isThere(count) && (
+        <>
+          {" "}
+          <span className={styles.count}>{count}</span>
+        </>
+      )}
       {error && <span className={styles.error}>{error}</span>}
       {hint && <span className={styles.hint}>{hint}</span>}
     </label>

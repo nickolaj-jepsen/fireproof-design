@@ -40,6 +40,34 @@ export default examples([
 </fieldset>`,
   },
   {
+    name: "A list of filters with counts",
+    about: "The whole row can be pressed. A filter that would leave nothing is disabled.",
+    frame: { "data-place": "rail" },
+    react: (
+      <FieldSet label="Subject">
+        <Checkbox name="subject" value="fjords" count={26} defaultChecked>
+          Fjords
+        </Checkbox>
+        <Checkbox name="subject" value="forests" count={128}>
+          Forests after rain
+        </Checkbox>
+        <Checkbox name="subject" value="lighthouses" count={0} disabled>
+          Lighthouses
+        </Checkbox>
+        <Checkbox name="subject" value="harbors" count={9}>
+          Harbors and small boats early in the morning
+        </Checkbox>
+      </FieldSet>
+    ),
+    html: `<fieldset class="fp-field">
+  <legend class="fp-field-label">Subject</legend>
+  <label class="fp-checkbox"><input type="checkbox" name="subject" value="fjords" checked>Fjords <span class="fp-checkbox-count">26</span></label>
+  <label class="fp-checkbox"><input type="checkbox" name="subject" value="forests">Forests after rain <span class="fp-checkbox-count">128</span></label>
+  <label class="fp-checkbox"><input type="checkbox" name="subject" value="lighthouses" disabled>Lighthouses <span class="fp-checkbox-count">0</span></label>
+  <label class="fp-checkbox"><input type="checkbox" name="subject" value="harbors">Harbors and small boats early in the morning <span class="fp-checkbox-count">9</span></label>
+</fieldset>`,
+  },
+  {
     name: "With a hint",
     react: (
       <FieldSet label="Print options">

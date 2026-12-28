@@ -18,12 +18,31 @@
   }
 
   /* A box without words, such as in a row of a table. The empty character gives it a baseline to line up on. */
-  &:has(> input:is([aria-label], [aria-labelledby])) {
+  &:has(> input:is([aria-label], [aria-labelledby])):not(:has(> .count)) {
     @media not (pointer: coarse) {
       --_target: 1.5rem;
     }
     &::after {
       content: "\200b";
+    }
+  }
+
+  /* One of a list of filters. The row is as wide as the list, so the counts share an edge, and the count has all the
+     room after the words. */
+  &:has(> .count) {
+    display: grid;
+    grid-template-columns: auto minmax(0, auto) minmax(max-content, 1fr);
+    align-items: baseline;
+    width: auto;
+    overflow-wrap: anywhere;
+
+    & > input {
+      align-self: start;
+    }
+    /* A long hint doesn't take room from the words. */
+    & > :is(.error, .hint) {
+      contain: inline-size;
+      grid-column: 2 / -1;
     }
   }
 
@@ -123,6 +142,21 @@
   }
 }
 
+.count {
+  /* Room for 3 digits, so the words don't wrap anew when a filter leaves fewer. */
+  min-width: calc(3ch + var(--fp-space-3));
+  padding-inline-start: var(--fp-space-3);
+  color: var(--fp-text-soft);
+  font-family: var(--fp-mono);
+  font-size: var(--fp-size-label);
+  font-variant-ligatures: none;
+  font-variant-numeric: tabular-nums;
+  /* On the baseline of the words, a full line of mono would make the row 1px taller. */
+  line-height: 1;
+  text-align: end;
+  white-space: nowrap;
+}
+
 .error,
 .hint {
   display: block;
@@ -133,6 +167,7 @@
 .error {
   color: var(--fp-danger);
 }
+.count,
 .hint {
   .root:has(> input:disabled) > & {
     color: inherit;

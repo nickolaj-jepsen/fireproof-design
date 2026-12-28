@@ -8,6 +8,8 @@ import { type Named, type Text, classes, part, scope } from "../../astro.ts";
 import "./checkbox.module.css";
 
 interface Own extends Omit<HTMLAttributes<"input">, "type" | "children"> {
+  /** How many things it stands for, such as in a list of filters. It stands at the end of the row. Or the slot `count`. */
+  count?: Text;
   /** What to know before checking it, under the text. Or the slot `hint`. */
   hint?: Text;
   /** What is wrong and how to fix it. It marks the box as wrong as well. Or the slot `error`. */
@@ -19,6 +21,7 @@ export type Props = Own & Named;
 
 const {
   "aria-invalid": invalid,
+  count,
   hint,
   error,
   type: _type,
@@ -36,6 +39,10 @@ const {
     aria-invalid={invalid ?? (error || Astro.slots.has("error") ? "true" : undefined)}
   />
   <slot />
+  {part(Astro.slots, "count", count, (html) => [
+    " ",
+    <span class="fp-checkbox-count" set:html={html} />,
+  ])}
   {part(Astro.slots, "error", error, (html) => (
     <span class="fp-checkbox-error" set:html={html} />
   ))}

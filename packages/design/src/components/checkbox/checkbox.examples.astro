@@ -23,6 +23,23 @@ import Checkbox from "./Checkbox.astro";
   </FieldSet>
 </fp-example>
 
+<fp-example name="A list of filters with counts">
+  <FieldSet label="Subject">
+    <Checkbox name="subject" value="fjords" count={26} checked>
+      Fjords
+    </Checkbox>
+    <Checkbox name="subject" value="forests" count={128}>
+      Forests after rain
+    </Checkbox>
+    <Checkbox name="subject" value="lighthouses" count={0} disabled>
+      Lighthouses
+    </Checkbox>
+    <Checkbox name="subject" value="harbors" count={9}>
+      Harbors and small boats early in the morning
+    </Checkbox>
+  </FieldSet>
+</fp-example>
+
 <fp-example name="With a hint">
   <FieldSet label="Print options">
     <Checkbox name="supports" hint="Needed for the hooks. They break off by hand.">
