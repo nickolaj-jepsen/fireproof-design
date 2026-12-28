@@ -2,6 +2,7 @@
 import {
   Button,
   Checkbox,
+  ColorInput,
   Dialog,
   Field,
   Filter,
@@ -131,6 +132,7 @@ function Held() {
   const [segment, setSegment] = useState<Size>("s");
   const [radio, setRadio] = useState<Size>("s");
   const [slider, setSlider] = useState(10);
+  const [color, setColor] = useState("#CF6A4C");
   const [check, setCheck] = useState(false);
   const [flip, setFlip] = useState(false);
   const [, action] = useActionState((_: null, form: FormData) => {
@@ -161,6 +163,7 @@ function Held() {
         onValueChange={setRadio}
       />
       <Slider name="slider" label="Slider" unit="%" value={slider} onValueChange={setSlider} />
+      <ColorInput name="color" label="Accent" value={color} onValueChange={setColor} />
       <Checkbox name="check" checked={check} onChange={(e) => setCheck(e.currentTarget.checked)}>
         Check
       </Checkbox>
@@ -459,6 +462,7 @@ function Heard() {
           <ListRow key={part} name={part} hidden={part === "Lamp foot"} />
         ))}
       </List>
+      <ColorInput aria-label="Accent" onValueChange={(code) => say(`color ${code}`)} />
       <Gallery aria-label="Pictures" onValueChange={(name) => say(`picture ${name}`)}>
         {["Front", "Side", "Back"].map((name) => (
           <GalleryItem key={name} name={name}>

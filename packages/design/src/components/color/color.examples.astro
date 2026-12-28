@@ -1,0 +1,33 @@
+---
+import FieldGroup from "../field/FieldGroup.astro";
+import ColorInput from "./ColorInput.astro";
+---
+
+<fp-example name="Typed or picked">
+  <ColorInput label="Paper" name="paper" value="#FFFCF0" />
+</fp-example>
+
+<fp-example name="The colors of a theme">
+  <FieldGroup layout="row">
+    <ColorInput label="Background" name="background" value="#1C1B1A" />
+    <ColorInput label="Foreground" name="foreground" value="#DAD8CE" />
+    <ColorInput label="Accent" name="accent" value="#CF6A4C" />
+  </FieldGroup>
+</fp-example>
+
+<fp-example name="With an error">
+  <ColorInput
+    label="Links"
+    name="links"
+    value="#343331"
+    error="Too close to the background. Pick a lighter one."
+  />
+</fp-example>
+
+<fp-example name="Empty, on a reading page">
+  <ColorInput label="Marker (optional)" name="marker" variant="underline" />
+</fp-example>
+
+<fp-example name="Not available">
+  <ColorInput label="Cursor" name="cursor" value="#CF6A4C" disabled />
+</fp-example>

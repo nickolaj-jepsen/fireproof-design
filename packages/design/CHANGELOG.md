@@ -53,6 +53,17 @@ version, and the entry says what to change.
   - `front` picks the pane to show where there is room for only 1. A link to the id of another one shows that instead,
     and `back` is the way back.
   - A `Nav` in `Details` is the sidebar. Where there is no room for it, it goes into a menu in a bar across the top.
+- **`themeFrom` is new**, for a site where the reader brings the colors: it makes every color role from a ground, a text
+  color and an accent, and keeps the contrast that Fireproof has. It is in `@fireproofed/design/theme-from`, and
+  `docs/color.md` says how to use it.
+- **`ColorInput` is new**: a hex code, typed or picked. The square at its start opens the color picker of the browser. A
+  form sends one value, and a page listens to the text input only. The new script `color` keeps the two in step. The Astro
+  and React components bring it, and `start()` and `auto.js` run it.
+- `Swatches` is new: the few colors that a theme is made of, as small squares beside its name, in a button or in a list.
+  Without an `aria-label` a screen reader skips it.
+- `Checkbox` has `count`, for a list of filters: how many things each one stands for, at the end of the row. The row is
+  then as wide as its place, all of it can be pressed, and the counts line up. In HTML, put
+  `<span class="fp-checkbox-count">26</span>` after the text. Without a count nothing changes.
 - `Steps` is new: what a task did, one step at a time, with a line that fills up while it runs.
 - `List` has `layout="stack"`, with 2 lines a row, for a list beside what it opens.
 - `Facts` has `layout="columns"`, for 3 to 5 short facts side by side under a title.

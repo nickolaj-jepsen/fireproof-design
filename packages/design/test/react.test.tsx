@@ -299,15 +299,24 @@ describe.skipIf(!CHROMIUM)("React in a browser", () => {
     await page.getByRole("radio", { name: "l" }).first().click();
     await page.getByRole("radio", { name: "m" }).last().click();
     await page.getByLabel("Slider").fill("60");
+    const code = page.getByRole("textbox", { name: "Accent", exact: true });
+    const swatch = page.getByLabel("Pick Accent");
+    await code.fill("#abc");
+    expect(await swatch.inputValue()).toBe("#aabbcc");
+    await code.blur();
+    expect(await code.inputValue()).toBe("#AABBCC");
+    await swatch.fill("#3aa99f");
     await page.getByLabel("Check").click();
     await page.getByLabel("Flip").click();
-    const all = { select: "m", segment: "l", radio: "m", slider: "60", check: "on", flip: "on" };
+    const kept = { select: "m", segment: "l", radio: "m", slider: "60" };
+    const all = { ...kept, color: "#3AA99F", check: "on", flip: "on" };
     expect(await form()).toEqual(all);
     expect(await page.locator("output").innerText()).toBe("60%");
     for (const name of ["Send", "Send", "Reset"]) {
       await page.getByRole("button", { name }).click();
       if (name === "Send") await expect.poll(() => said(page)).toEqual([JSON.stringify(all)]);
       await expect.poll(form).toEqual(all);
+      expect(await swatch.inputValue()).toBe("#3aa99f");
     }
   });
 
@@ -375,6 +384,13 @@ describe.skipIf(!CHROMIUM)("React in a browser", () => {
     await enlarged(page);
     await page.keyboard.press("ArrowRight");
     expect(await said(page)).toEqual(["picture Side"]);
+    await page.keyboard.press("Escape");
+    await page.getByLabel("Pick Accent").fill("#3aa99f");
+    expect(await said(page)).toEqual(["color #3AA99F"]);
+    await page.getByRole("textbox", { name: "Accent", exact: true }).fill("abc");
+    await page.keyboard.press("Tab");
+    // Once as it was typed, and once as it will be sent.
+    expect(await said(page)).toEqual(["color abc", "color #AABBCC"]);
   });
 
   test("galleries keep their own choice when React draws them again", async () => {

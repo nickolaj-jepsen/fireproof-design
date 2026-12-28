@@ -315,6 +315,88 @@ describe.skipIf(!CHROMIUM)("in a browser", () => {
     await expect.poll(() => page.locator("output[for=height]").innerText()).toBe("0.20 mm");
   });
 
+  describe("a color input", () => {
+    /** The first example in a form, with every event that reaches the page from its text field. */
+    const drawn = async () => {
+      const page = await open(
+        `<form>${await example("color", "Typed or picked")}<button type="reset">Undo</button></form>`,
+      );
+      await page.evaluate(() => {
+        const heard: string[] = ((window as unknown as { heard: string[] }).heard = []);
+        const field = document.querySelector<HTMLInputElement>("#paper")!;
+        for (const type of ["input", "change"])
+          field.addEventListener(type, () => heard.push(`${type} ${field.value}`));
+      });
+      return {
+        page,
+        code: page.getByRole("textbox", { name: "Paper", exact: true }),
+        swatch: page.getByLabel("Pick Paper"),
+        heard: () =>
+          page.evaluate(() => (window as unknown as { heard: string[] }).heard.splice(0)),
+      };
+    };
+
+    test("writes what is picked as a code, and the page hears it from the text field", async () => {
+      const { page, code, swatch, heard } = await drawn();
+      await swatch.evaluate((e: HTMLInputElement) => {
+        for (const value of ["#cf6a4b", "#cf6a4c"]) {
+          e.value = value;
+          e.dispatchEvent(new Event("input", { bubbles: true }));
+        }
+        e.dispatchEvent(new Event("change", { bubbles: true }));
+      });
+      expect(await code.inputValue()).toBe("#CF6A4C");
+      expect(await heard()).toEqual(["input #CF6A4B", "input #CF6A4C", "change #CF6A4C"]);
+      const sent = await page
+        .locator("form")
+        .evaluate((form: HTMLFormElement) => [...new FormData(form)]);
+      expect(sent).toEqual([["paper", "#CF6A4C"]]);
+    });
+
+    test.each([
+      ["#3aa99f", "#3AA99F"],
+      ["3AA99F", "#3AA99F"],
+      [" #abc ", "#AABBCC"],
+      ["abc", "#AABBCC"],
+    ])("takes %j, and writes it as %s when the field is left", async (typed, hex) => {
+      const { code, swatch, heard } = await drawn();
+      await code.fill(typed);
+      expect(await swatch.inputValue()).toBe(hex.toLowerCase());
+      expect(await code.inputValue()).toBe(typed);
+      expect(await code.evaluate((e: HTMLInputElement) => e.validity.valid)).toBe(true);
+      await code.blur();
+      expect(await code.inputValue()).toBe(hex);
+      expect(await heard()).toEqual([`input ${typed}`, `change ${hex}`]);
+    });
+
+    test.each(["#3aa9", "red", "##abc", "#ab c"])("leaves %j as it is typed", async (typed) => {
+      const { code, swatch } = await drawn();
+      await code.fill(typed);
+      await code.blur();
+      expect(await code.inputValue()).toBe(typed);
+      expect(await code.evaluate((e: HTMLInputElement) => e.validity.patternMismatch)).toBe(true);
+      expect(await swatch.inputValue()).toBe("#fffcf0");
+    });
+
+    test("follows a reset, a script of the page, and one that is drawn later", async () => {
+      const { page, code, swatch } = await drawn();
+      await code.fill("#abc");
+      await page.getByRole("button").click();
+      await expect.poll(() => swatch.inputValue()).toBe("#fffcf0");
+      await code.evaluate((e: HTMLInputElement) => {
+        e.value = "#000";
+        e.dispatchEvent(new Event("input", { bubbles: true }));
+      });
+      expect(await swatch.inputValue()).toBe("#000000");
+      await page.evaluate(() => {
+        const later = document.createElement("div");
+        later.innerHTML = `<span class="fp-color" data-fp-color><input type="color" id="later"><input value="#abc"></span>`;
+        document.body.append(later);
+      });
+      await expect.poll(() => page.locator("#later").inputValue()).toBe("#aabbcc");
+    });
+  });
+
   test("a dialog opens, closes with Escape, and gives the focus back", async () => {
     const page = await open(await example("dialog", "A question"));
     const opener = page.getByRole("button", { name: "Delete 3 recordings" });
@@ -690,7 +772,7 @@ ${await example("theme", "System, light or dark")}`);
       ];
       return hub?.entries.length ?? 0;
     });
-    expect(entries).toBe(6);
+    expect(entries).toBe(7);
     expect(await page.locator('[role="tab"] code').allInnerTexts()).toEqual(["nix", "npm"]);
     await page.evaluate(() => {
       document.getElementById("other")!.textContent = "Updated";

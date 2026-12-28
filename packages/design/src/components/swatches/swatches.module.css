@@ -1,0 +1,26 @@
+.root {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--fp-mark);
+
+  /* The empty character gives it the line and the baseline of the words beside it, so it never makes their line taller. */
+  &::before {
+    content: "\200b";
+    margin-inline-end: calc(-1 * var(--fp-mark));
+  }
+}
+
+.color {
+  flex: none;
+  width: var(--fp-icon);
+  height: var(--fp-icon);
+  border: var(--fp-hair) solid var(--fp-rule-control);
+  border-radius: var(--fp-radius-control);
+  background: var(--fp-swatches-color);
+  print-color-adjust: exact;
+
+  @media (forced-colors: active) {
+    forced-color-adjust: none;
+    border-color: CanvasText;
+  }
+}

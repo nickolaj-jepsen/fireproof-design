@@ -1,0 +1,115 @@
+/* The input fills it and brings the frame. The swatch lies on top, at its start. */
+.root {
+  /* As far in as the text would be, and wide enough to hit. */
+  --_room: max(var(--fp-control), calc(var(--fp-space-3) + var(--fp-icon) + var(--fp-space-2)));
+
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  isolation: isolate;
+
+  @media (scripting: none) {
+    --_room: var(--fp-space-3);
+  }
+
+  & > * {
+    grid-area: 1 / 1;
+  }
+  & > input:not(.swatch) {
+    --_start: calc(var(--_room) - var(--fp-hair));
+
+    padding-inline-start: var(--_start);
+
+    /* The square stands where the line starts. */
+    &[data-variant="underline"] {
+      --_start: calc(var(--_room) - var(--fp-space-3));
+    }
+    /* The # stays in front of the code, and the code beside the swatch, which is now at the end of the line. */
+    &:dir(rtl) {
+      padding-inline-end: var(--_start);
+      direction: ltr;
+      text-align: right;
+    }
+  }
+}
+
+/* The browser's own color picker. All of it opens the picker, and only the square in it shows. */
+.swatch {
+  --_edge: var(--fp-rule-control);
+
+  z-index: 1;
+  align-self: center;
+  width: var(--_room);
+  height: var(--fp-control);
+  padding-block: calc((var(--fp-control) - var(--fp-icon)) / 2);
+  padding-inline: var(--fp-space-3) calc(var(--_room) - var(--fp-space-3) - var(--fp-icon));
+  border: 0;
+  background: none;
+  /* The square in it is always light in Chromium, where it would read a role wrong. The color it inherits is right. */
+  color: var(--_edge);
+  appearance: none;
+  cursor: pointer;
+
+  &:has(+ [data-variant="underline"]) {
+    margin-inline-start: calc(-1 * var(--fp-space-3));
+  }
+  &:hover {
+    --_edge: var(--fp-text-soft);
+  }
+  &:focus-visible {
+    --_edge: var(--fp-focus);
+
+    outline: none;
+  }
+  &:disabled {
+    --_edge: var(--fp-rule);
+
+    cursor: not-allowed;
+  }
+  @media (forced-colors: active) {
+    forced-color-adjust: none;
+
+    /* As strong as :hover and :focus-visible above, which would bring back a color of the theme. */
+    &:enabled {
+      --_edge: CanvasText;
+    }
+    &:disabled {
+      --_edge: GrayText;
+    }
+  }
+
+  /* Each part is written twice: a browser drops a whole rule that names a part it does not have. In Firefox the text
+     color of the square is the color it shows. */
+  &::-webkit-color-swatch-wrapper {
+    padding: 0;
+  }
+  &::-webkit-color-swatch {
+    border: var(--fp-hair) solid currentColor;
+    border-radius: calc(var(--fp-radius-control) / 2);
+  }
+  &::-moz-color-swatch {
+    border: var(--fp-hair) solid var(--_edge);
+    border-radius: calc(var(--fp-radius-control) / 2);
+  }
+
+  /* The input has no empty state, and would show black. */
+  &:has(+ :is(:placeholder-shown, :invalid)) {
+    &::-webkit-color-swatch {
+      background: none !important;
+    }
+    &::-moz-color-swatch {
+      background: none !important;
+    }
+  }
+
+  /* The ring goes around the square, which is what shows. */
+  &:focus-visible {
+    &::-webkit-color-swatch {
+      outline: var(--fp-mark) solid currentColor;
+      outline-offset: var(--fp-mark);
+    }
+    &::-moz-color-swatch {
+      outline: var(--fp-mark) solid var(--_edge);
+      outline-offset: var(--fp-mark);
+    }
+  }
+}

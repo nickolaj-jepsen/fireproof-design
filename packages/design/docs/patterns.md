@@ -57,6 +57,7 @@ in [frameworks](frameworks.md#state).
 | 1 of many known values              | [Select](../src/components/select/select.md)                       |
 | Any of a few                        | [Checkbox](../src/components/checkbox/checkbox.md), in a field set |
 | Approximate amount                  | [Slider](../src/components/slider/slider.md)                       |
+| Color                               | [Color input](../src/components/color/color.md)                    |
 
 ## Feedback, waiting and empty
 

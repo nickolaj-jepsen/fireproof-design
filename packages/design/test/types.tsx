@@ -5,6 +5,7 @@ import {
   ChartColumns,
   Checkbox,
   Code,
+  ColorInput,
   CopyButton,
   Dialog,
   Field,
@@ -54,6 +55,7 @@ export const right = [
     </optgroup>
   </Select>,
   <Slider label="Grain" value={3} onValueChange={(n) => n.toFixed()} format={(n) => `${n} of 5`} />,
+  <ColorInput label="Accent" value="#CF6A4C" onValueChange={(code) => code.trim()} />,
   <RadioGroup name="size" label="Size" options={["s", "m"]} value={null} onValueChange={setSize} />,
   <Segmented aria-label="Size" options={["s", "m"]} value={null} onValueChange={setSize} />,
   <Checkbox name="terms" error="Say yes to go on.">
@@ -103,6 +105,8 @@ export const wrong = [
   <Menu>Rename</Menu>,
   // @ts-expect-error nothing would write the words when it moves
   <Slider label="Grain" format={(n) => `${n} of 5`} />,
+  // @ts-expect-error nothing could change it
+  <ColorInput label="Accent" value="#CF6A4C" />,
   // @ts-expect-error how many match?
   <Filter things="parts" value="" onValueChange={act} />,
   // @ts-expect-error a table needs a name

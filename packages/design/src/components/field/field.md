@@ -42,8 +42,8 @@ const [sent, save] = useActionState(savePart, {});
 For a custom control, use `Field`'s render prop to spread id and ARIA attributes onto the focusable element:
 
 ```tsx
-<Field label="Color" hint="The filament that is loaded.">
-  {(control) => <input type="color" name="color" {...control} />}
+<Field label="Model" hint="An STL or a 3MF file.">
+  {(control) => <input type="file" name="model" {...control} />}
 </Field>
 ```
 
@@ -55,7 +55,7 @@ slotted label. A `FieldSet` needs `id`, `name` or `prefix` to wire a hint or err
 For a custom control, wire `aria-describedby` (`<id>-error`, `<id>-hint`) yourself:
 
 ```astro
-<Field id="color" label="Color" hint="The filament that is loaded.">
-  <input type="color" id="color" name="color" aria-describedby="color-hint" />
+<Field id="model" label="Model" hint="An STL or a 3MF file.">
+  <input type="file" id="model" name="model" aria-describedby="model-hint" />
 </Field>
 ```

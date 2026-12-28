@@ -37,11 +37,11 @@ components send their own small script, which starts once. Also [preload the fon
 
 The browser keeps what is typed and chosen, and a form sends it. When your own state holds it:
 
-| Component                                                       | State                                                    |
-| --------------------------------------------------------------- | -------------------------------------------------------- |
-| `Input`, `Textarea`, `Checkbox`, `Switch`, `Radio`              | `value` or `checked`, with `onChange`, as in plain React |
-| `Select`, `Segmented`, `RadioGroup`, `Slider`, `Filter`, `Tabs` | `value` with `onValueChange(value)`                      |
-| [`Dialog`](../src/components/dialog/dialog.md)                  | `open` with `onClose`                                    |
+| Component                                                                     | State                                                    |
+| ----------------------------------------------------------------------------- | -------------------------------------------------------- |
+| `Input`, `Textarea`, `Checkbox`, `Switch`, `Radio`                            | `value` or `checked`, with `onChange`, as in plain React |
+| `Select`, `Segmented`, `RadioGroup`, `Slider`, `Filter`, `Tabs`, `ColorInput` | `value` with `onValueChange(value)`                      |
+| [`Dialog`](../src/components/dialog/dialog.md)                                | `open` with `onClose`                                    |
 
 `className` and `style` go on the outside of a component; `ref` and everything else go on the interactive element (or
 the `<li>` in a list row, file, item or tile). With react-hook-form, `{...register("name")}` works on the first row; the

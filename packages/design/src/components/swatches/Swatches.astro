@@ -1,0 +1,28 @@
+---
+/** A few colors side by side. */
+import type { HTMLAttributes } from "astro/types";
+import { classes } from "../../astro.ts";
+import "./swatches.module.css";
+
+export interface Props extends Omit<HTMLAttributes<"span">, "children" | "role" | "aria-hidden"> {
+  /** Any CSS colors, such as `#CF6A4C` or `var(--fp-accent)`. */
+  colors: readonly string[];
+  /** What it shows, where no words beside it say so. Without it, a screen reader skips the colors. */
+  "aria-label"?: string | undefined;
+  children?: never;
+}
+
+const { colors, slot: _, class: more, ...rest } = Astro.props;
+const named = rest["aria-label"] || rest["aria-labelledby"];
+---
+
+<span
+  {...rest}
+  role={named ? "img" : undefined}
+  aria-hidden={named ? undefined : "true"}
+  class={classes("fp-swatches", more)}
+>
+  {colors.map((color) => (
+    <span class="fp-swatches-color" style={`--fp-swatches-color:${color}`} />
+  ))}
+</span>

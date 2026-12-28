@@ -1,0 +1,54 @@
+---
+import Button from "../button/Button.astro";
+import Fact from "../facts/Fact.astro";
+import Facts from "../facts/Facts.astro";
+import List from "../list/List.astro";
+import ListRow from "../list/ListRow.astro";
+import Row from "../row/Row.astro";
+import Swatches from "./Swatches.astro";
+---
+
+<fp-example name="Beside a name">
+  <p>
+    Ember <Swatches colors={["var(--fp-bg)", "var(--fp-text)", "var(--fp-accent)"]} />
+  </p>
+</fp-example>
+
+<fp-example name="In a button">
+  <Row>
+    <Button aria-pressed="true">
+      <Swatches colors={["#1C1B1A", "#DAD8CE", "#CF6A4C"]} />
+      Ember
+    </Button>
+    <Button aria-pressed="false">
+      <Swatches colors={["#EEF1F2", "#2B3338", "#3E7C93"]} />
+      Fog
+    </Button>
+    <Button aria-pressed="false">
+      <Swatches colors={["#FBF3E4", "#4A3B2A", "#C98A2B"]} />
+      Dunes
+    </Button>
+  </Row>
+</fp-example>
+
+<fp-example name="In a list">
+  <List>
+    <ListRow name="Ember" href="#ember">
+      <Swatches colors={["#1C1B1A", "#DAD8CE", "#CF6A4C"]} />
+    </ListRow>
+    <ListRow name="Fog" href="#fog">
+      <Swatches colors={["#EEF1F2", "#2B3338", "#3E7C93"]} />
+    </ListRow>
+    <ListRow name="Dunes" href="#dunes">
+      <Swatches colors={["#FBF3E4", "#4A3B2A", "#C98A2B"]} />
+    </ListRow>
+  </List>
+</fp-example>
+
+<fp-example name="With a name of its own">
+  <Facts>
+    <Fact label="Filament">
+      <Swatches aria-label="Orange and black" colors={["#CF6A4C", "#282726"]} />
+    </Fact>
+  </Facts>
+</fp-example>

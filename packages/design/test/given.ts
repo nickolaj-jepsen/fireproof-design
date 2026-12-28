@@ -74,6 +74,7 @@ export const given: Record<string, Record<string, unknown>> = {
   Action: { icon: "download", href: "/bag-comb.stl" },
   Checkbox: { id: "shut" },
   Code: { code: "const size = 4;" },
+  ColorInput: { id: "accent" },
   Command: { command: "nix run nixpkgs#ember" },
   Contents: { headings: [{ depth: 2, slug: "why", text: "Why" }] },
   Details: { summary: "All 12 files" },
@@ -122,6 +123,7 @@ export const given: Record<string, Record<string, unknown>> = {
   SegmentedNav: { "aria-label": "Size" },
   Slider: { id: "infill" },
   Step: { name: "bag-comb.scad" },
+  Swatches: { colors: ["#1C1B1A", "var(--fp-accent)"] },
   Tab: { id: "nix", label: "Nix" },
   Tabs: { "aria-label": "Install with" },
   Table: { id: "sizes", caption: "Sizes" },
@@ -129,7 +131,7 @@ export const given: Record<string, Record<string, unknown>> = {
 
 /** These draw no children, or give them another meaning than the words of a page. */
 export const childless = new Set(
-  "Bar ChartColumns ChartLines Code Contents Command Filter FootnoteRef Icon Input Meter MeterBar Pager Plate Progress ProgressBar RunsStrip Slider SplitPart Textarea ThemePicker Trend".split(
+  "Bar ChartColumns ChartLines Code ColorInput Contents Command Filter FootnoteRef Icon Input Meter MeterBar Pager Plate Progress ProgressBar RunsStrip Slider SplitPart Swatches Textarea ThemePicker Trend".split(
     " ",
   ),
 );
@@ -264,6 +266,11 @@ export const others: Record<string, Record<string, unknown>[]> = {
     { label: "Size", hint: "In mm", error: "Too large", unit: " mm", max: 200, step: 0.5 },
     { unit: "%" },
     { unit: "", min: -100, step: 0.25 },
+  ],
+  ColorInput: [
+    { label: "Accent", hint: "Of links", error: "Too dark", required: true },
+    { "aria-label": "Accent", disabled: true, variant: "underline" },
+    { pickLabel: "Choose a color", pattern: "#.{6}", placeholder: "None" },
   ],
   Segmented: [
     { label: "Size", hint: "In mm", error: "Too large", required: true },

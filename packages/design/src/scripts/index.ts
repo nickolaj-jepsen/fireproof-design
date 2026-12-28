@@ -2,6 +2,7 @@
  * The behavior HTML and CSS cannot give. Each script listens on the document, so it works for anything added
  * later and for whatever framework drew it.
  */
+import { color } from "./color.ts";
 import { commands } from "./commands.ts";
 import { contents } from "./contents.ts";
 import { copy } from "./copy.ts";
@@ -16,7 +17,7 @@ import { theme, themeInit, themeInitHash } from "./theme.ts";
 
 /** Starts every script. Calling it again does nothing. */
 export function start(): void {
-  run({ listen, commands, contents, copy, filter, gallery, marks, slider, tabs, theme });
+  run({ listen, color, commands, contents, copy, filter, gallery, marks, slider, tabs, theme });
 }
 
 export { say, themeInit, themeInitHash };

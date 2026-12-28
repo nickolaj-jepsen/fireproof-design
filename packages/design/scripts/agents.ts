@@ -109,10 +109,10 @@ and React write the same HTML. Read the page of a component before you use it.
   script it needs. Text goes in a prop, and markup in the slot with the name of that prop.
 - React: \`import { Button } from "@fireproofed/design/react"\`. What needs script starts it. Elsewhere call \`start()\` from
   \`@fireproofed/design/scripts\` once in the browser.
-- \`Input\`, \`Textarea\`, \`Select\`, \`Slider\`, \`RadioGroup\` and \`Segmented\` take \`label\`, \`hint\` and \`error\`.
-  \`Checkbox\`, \`Switch\` and \`Radio\` take their words as children, with a \`hint\`, and a \`Checkbox\` an \`error\` too. React
-  makes the ids, and in Astro they follow from the \`id\` or the \`name\`. \`Select\`, \`RadioGroup\` and \`Segmented\` take
-  \`options\`.
+- \`Input\`, \`Textarea\`, \`ColorInput\`, \`Select\`, \`Slider\`, \`RadioGroup\` and \`Segmented\` take \`label\`,
+  \`hint\` and \`error\`. \`Checkbox\`, \`Switch\` and \`Radio\` take their words as children, with a \`hint\`, and a
+  \`Checkbox\` an \`error\` too. React makes the ids, and in Astro they follow from the \`id\` or the \`name\`.
+  \`Select\`, \`RadioGroup\` and \`Segmented\` take \`options\`.
 - State, in React only: \`value\` or \`checked\` with \`onChange\` on \`Input\`, \`Textarea\`, \`Checkbox\`, \`Switch\` and
   \`Radio\`, \`value\` with \`onValueChange\` on the others, and \`open\` with \`onClose\` on a \`Dialog\`.
 - Text in Markdown: [markdown](docs/markdown.md). Never write a second renderer.

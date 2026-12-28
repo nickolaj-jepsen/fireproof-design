@@ -1,0 +1,113 @@
+---
+/**
+ * A color as a hex code, typed or picked. `class` and `style` go on the field when it has a `label`, and otherwise on the
+ * element around the input. Everything else goes on the input with the code.
+ */
+import type { HTMLAttributes } from "astro/types";
+import { type LabelledOrSlot, type OnlySlots, classes, read, scope, when } from "../../astro.ts";
+import { unless } from "../../attributes.ts";
+import { HEX, hexOf } from "../../hex.ts";
+import Field from "../field/Field.astro";
+import "../input/input.module.css";
+import "./color.module.css";
+
+interface Own extends Omit<HTMLAttributes<"input">, "type" | "value"> {
+  /** The `name` unless set. Set it when another control on the page has the same name. */
+  id?: string | undefined;
+  /** It is always text. */
+  type?: undefined;
+  /** The hex code it starts with. */
+  value?: string | undefined;
+  /** `underline` on reading pages with few controls. */
+  variant?: "frame" | "underline" | undefined;
+  /** What the swatch is called. "Pick" and the label unless set, or "Pick a color" when that is in the slot. */
+  pickLabel?: string | undefined;
+  children?: OnlySlots;
+}
+export type Props = Own & LabelledOrSlot;
+
+const {
+  label,
+  hint,
+  error,
+  layout,
+  id: given,
+  variant,
+  pickLabel,
+  value,
+  placeholder = "#RRGGBB",
+  pattern = HEX,
+  spellcheck = "false",
+  autocomplete = "off",
+  autocapitalize = "characters",
+  "aria-describedby": about,
+  "aria-invalid": invalid,
+  type: _type,
+  slot: _,
+  class: more,
+  style,
+  ...rest
+} = Astro.props;
+const { slots } = Astro;
+const id = given ?? rest.name;
+const words = { label, hint, error };
+const what = typeof label === "string" ? label : rest["aria-label"];
+---
+
+{/* The compiler of Astro loses a script in markup that a variable holds, so the input is handed to a function. */}
+{when(read(slots, "ColorInput", words, id, about), (said) =>
+  ((input) =>
+    said ? (
+      <Field
+        {...scope(rest, more)}
+        id={id as string}
+        label={said.label}
+        hint={said.hint}
+        error={said.error}
+        layout={layout}
+        class={more}
+        style={style}
+      >
+        {input}
+      </Field>
+    ) : (
+      input
+    ))(
+    <span
+      {...(said ? {} : scope(rest, more))}
+      class={said ? "fp-color" : classes("fp-color", more)}
+      style={said ? undefined : style}
+      data-fp-color=""
+    >
+      <input
+        type="color"
+        class="fp-color-swatch"
+        aria-label={pickLabel ?? (what ? `Pick ${what}` : "Pick a color")}
+        value={hexOf(value)}
+        disabled={rest.disabled || rest.readonly}
+        data-fp-script=""
+      />
+      <input
+        {...rest}
+        id={said ? id : given}
+        type="text"
+        value={value}
+        placeholder={placeholder}
+        pattern={pattern}
+        spellcheck={spellcheck}
+        autocomplete={autocomplete}
+        autocapitalize={autocapitalize}
+        aria-describedby={said ? said.by : about}
+        aria-invalid={invalid ?? (said?.error ? "true" : undefined)}
+        class="fp-input"
+        data-variant={unless("frame", variant)}
+      />
+      <script>
+        import { color } from "../../scripts/color.ts";
+        import { run } from "../../scripts/run.ts";
+
+        run({ color });
+      </script>
+    </span>,
+  ),
+)}

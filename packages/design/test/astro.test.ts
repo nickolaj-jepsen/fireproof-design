@@ -250,13 +250,25 @@ describe.skipIf(only)("what the parity with React does not show", () => {
     expect(wide).toContain('for="wide"');
     expect(wide).toContain('aria-describedby="wide-error wide-hint"');
     expect(await of("select/Select", { ...words, name: "size" })).toContain('for="size"');
-    for (const path of ["input/Input", "input/Textarea", "select/Select", "slider/Slider"])
+    for (const path of [
+      "input/Input",
+      "input/Textarea",
+      "select/Select",
+      "slider/Slider",
+      "color/ColorInput",
+    ])
       await expect(of(path, words)).rejects.toThrow("needs an id or a name with its label");
     await expect(of("input/Input", { id: "size", hint: "In mm" })).rejects.toThrow("needs a label");
   });
 
   test("a control says it has a hint when that is in a slot, and not when the slot is empty", async () => {
-    for (const path of ["input/Input", "input/Textarea", "select/Select", "slider/Slider"]) {
+    for (const path of [
+      "input/Input",
+      "input/Textarea",
+      "select/Select",
+      "slider/Slider",
+      "color/ColorInput",
+    ]) {
       const props = { name: "size", label: "Size" };
       const html = await of(path, props, { hint: "<b>In mm</b>", error: " " });
       expect(html).toContain('aria-describedby="size-hint"');
@@ -273,10 +285,13 @@ describe.skipIf(only)("what the parity with React does not show", () => {
 
   test("a control without a label stands alone, also when a slot for one is empty", async () => {
     const props = { name: "size", "aria-label": "Size", options: ["2K"] };
-    for (const path of ["input/Input", "input/Textarea", "select/Select", "slider/Slider"].concat([
-      "segmented/Segmented",
-      "radio/RadioGroup",
-    ])) {
+    for (const path of [
+      "input/Input",
+      "input/Textarea",
+      "select/Select",
+      "slider/Slider",
+      "color/ColorInput",
+    ].concat(["segmented/Segmented", "radio/RadioGroup"])) {
       const bare = await of(path, props);
       expect(bare).not.toContain("fp-field");
       expect(await of(path, props, { label: " " })).toBe(bare);
@@ -301,6 +316,18 @@ describe.skipIf(only)("what the parity with React does not show", () => {
     expect(await of("slider/Slider", props, { output: " " })).not.toContain("<output");
     expect(await of("slider/Slider", { ...props, output: "" })).toContain("<output");
     expect(await of("slider/Slider", { ...props, output: false })).not.toContain("<output");
+  });
+
+  test("the swatch of a color input shows the code, and can't change one that is only read", async () => {
+    const swatch = async (props: Record<string, unknown>, slots?: Record<string, string>) =>
+      /<input type="color"[^>]*>/.exec(
+        await of("color/ColorInput", { name: "a", ...props }, slots),
+      )?.[0];
+    expect(await swatch({ label: "Ink", value: " abc" })).toContain('value="#AABBCC"');
+    expect(await swatch({ label: "Ink", value: "#abcd" })).not.toContain("value=");
+    expect(await swatch({ label: "Ink" })).not.toContain("disabled");
+    expect(await swatch({ label: "Ink", readonly: true })).toContain("disabled");
+    expect(await swatch({}, { label: "<b>Ink</b>" })).toContain('aria-label="Pick a color"');
   });
 
   test("a table is named by its caption, or else by the label", async () => {
@@ -356,6 +383,7 @@ describe.skipIf(only)("what the parity with React does not show", () => {
     "switch/Switch",
     "select/Select",
     "slider/Slider",
+    "color/ColorInput",
   ])("%s has the mark of a scoped style where its class is", async (path) => {
     const html = await of(path, { id: "a", class: "mine", "data-astro-cid-x": "true" });
     const [outer] = parseFragment(html).childNodes as Element[];
