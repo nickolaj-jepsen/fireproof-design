@@ -95,6 +95,7 @@ Run these in `packages/design`. Browser tests and screenshots need Chromium (`ni
 node scripts/css.ts                                              # regenerate CSS class types after editing .module.css
 FP_ONLY=<name> pnpm exec vitest run components astro             # contract, plus Astro vs React vs HTML
 node scripts/build.ts && pnpm exec vitest run scripts react      # scripts and state (tests dist/, and stops if it is old)
+pnpm exec vitest run gallery layout motion                       # the same for galleries, layout, and what moves
 pnpm exec tsc -p . --runExternalCode                             # flag checks .astro files
 node scripts/shot.ts <name> --out /tmp/shots                     # screenshots in both themes, wide and phone
 node scripts/shot.ts <name> --out /tmp/shots --surface panels --density compact

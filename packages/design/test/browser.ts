@@ -4,6 +4,7 @@ import { extname, join } from "node:path";
 import type { Browser, Page } from "playwright-core";
 import { BROWSER_ENGINE, launchBrowser } from "../scripts/chromium.ts";
 import { sources, STAMP } from "../scripts/sources.ts";
+import type { Example } from "../src/contract.ts";
 import { themeInit } from "../src/scripts/theme.ts";
 
 const ROOT = join(import.meta.dirname, "..");
@@ -13,6 +14,16 @@ const TYPES: Record<string, string> = {
   ".css": "text/css",
   ".js": "text/javascript",
   ".woff2": "font/woff2",
+};
+
+const lists = import.meta.glob<{ default: Example[] }>("../src/components/*/*.examples.tsx");
+
+/** The HTML of a component's example. */
+export const example = async (component: string, name: string): Promise<string> => {
+  const all = await lists[`../src/components/${component}/${component}.examples.tsx`]?.();
+  const found = all?.default.find((e) => e.name === name);
+  if (!found) throw new Error(`${component} has no example named ${name}`);
+  return found.html;
 };
 
 /** Stops when `dist` is older than what it is made from, where the tests would pass or fail for the code of before. */
@@ -92,4 +103,13 @@ export const enlarged = (page: Page): Promise<unknown> =>
     () =>
       document.querySelector("[data-fp-gallery-view]:modal") &&
       !document.documentElement.matches(":active-view-transition"),
+  );
+
+/** Where each of these elements is on the page. */
+export const boxes = (page: Page, selector: string) =>
+  page.locator(selector).evaluateAll((all) =>
+    all.map((e) => {
+      const { left, right, top, bottom } = e.getBoundingClientRect();
+      return { left, right, top, bottom };
+    }),
   );
