@@ -81,6 +81,16 @@ describe.skipIf(!CHROMIUM)("in a browser", () => {
       expect(await found(inside, "comb")).toEqual(["Bag comb"]);
     });
 
+    test("does not search a picture of something, which is inert", async () => {
+      const html = await example("filter", "Above a list");
+      const row = '<li class="fp-list-row">';
+      const page = await open(html.replace(row, `${row}<div inert>Restore defaults</div>`));
+      await page.getByRole("searchbox").fill("restore");
+      expect(await shown(page)).toEqual([]);
+      await page.getByRole("searchbox").fill("bag");
+      expect(await shown(page)).toEqual(["Bag comb"]);
+    });
+
     test("repeats a search without a match, and offers a way out", async () => {
       const page = await open(await example("filter", "Above a list"));
       await page.getByRole("searchbox").fill("fjrod");

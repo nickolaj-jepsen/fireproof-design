@@ -27,8 +27,8 @@ function itemsOf(list: HTMLElement): HTMLElement[] {
   return [...list.children] as HTMLElement[];
 }
 
-/** In an item, but not to be read there: code, and what opens over the page, such as a menu. */
-const ELSEWHERE = "script, style, dialog, [popover]";
+/** In an item, but not to be read there: code, what opens over the page, such as a menu, and what is only a picture. */
+const ELSEWHERE = "script, style, dialog, [popover], [inert]";
 
 /** The text in an item, and the `alt` of its pictures. */
 function textOf(node: Node): string {

@@ -3,8 +3,8 @@ search, use an [input](../input/) in a form.
 
 - **Placement:** directly above the list on the same edge, or in its [section](../section/) head.
 - **Matching:** matches every word in any order, case- and accent-insensitively across item text, image `alt`, and
-  `data-fp-filter-words` (ignoring menus, popovers and dialogs). Opens closed [details](../details/) containing a match
-  until cleared, and inserts the empty message right after the list.
+  `data-fp-filter-words` (ignoring menus, popovers, dialogs and what is `inert`). Opens closed [details](../details/)
+  containing a match until cleared, and inserts the empty message right after the list.
 - **Shortcut `/`:** pass `slash` (`aria-keyshortcuts="/"`) only on pages where searching is the primary task (single-key
   shortcuts interfere with voice control).
 - **URL sync (`url`):** to prevent a flash of the unfiltered list on load, load the filter script in `<head>` with
