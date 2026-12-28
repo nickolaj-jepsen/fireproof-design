@@ -57,6 +57,7 @@ version, and the entry says what to change.
 - `List` has `layout="stack"`, with 2 lines a row, for a list beside what it opens.
 - `Facts` has `layout="columns"`, for 3 to 5 short facts side by side under a title.
 - `NavLink` has `icon`.
+- It installs on Node 22 without a warning. Only work on the package itself needs Node 24.
 
 - **`GUIDE.md`, `docs/panels.md` and `docs/accessibility.md` are gone.** Their unique details now live in `docs/space.md`,
   `docs/color.md`, `docs/frameworks.md` and `docs/components/panels.md`.
