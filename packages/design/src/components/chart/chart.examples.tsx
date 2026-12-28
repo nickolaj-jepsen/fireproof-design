@@ -46,7 +46,7 @@ const days: ChartColumn[] = [
     open: true,
   },
 ];
-const runs = [
+const winterRuns = [
   ["Nov 30", 33, 2],
   ["Dec 1", 38, 3],
   ["Dec 2", 32, 1],
@@ -175,7 +175,7 @@ export default examples([
               </tr>
             </thead>
             <tbody>
-              {runs.map(([day, runs, failed]) => (
+              {winterRuns.map(([day, runs, failed]) => (
                 <tr key={day}>
                   <th scope="row">{day}</th>
                   <td data-align="end">{runs}</td>
