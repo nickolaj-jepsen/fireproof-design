@@ -72,6 +72,7 @@
   "scripts": {
     "build": "node scripts/build.ts",
     "prepack": "node scripts/build.ts",
+    "dev": "node --watch-path=src --watch-path=tokens --watch-path=docs --watch-path=fonts --watch-path=scripts --watch-preserve-output scripts/build.ts",
     "check": "node scripts/build.ts && tsc -p . --runExternalCode && vitest run",
     "test": "vitest run",
     "tokens": "node scripts/tokens.ts",

@@ -55,7 +55,7 @@ You need Node 24 and pnpm, or `nix develop`.
 
 ```bash
 pnpm install
-pnpm dev     # the docs, at localhost:4321/fireproof-design/
+pnpm dev     # the docs, at localhost:4321/fireproof-design/, built again when you save
 pnpm check   # lint, types and tests
 ```
 
