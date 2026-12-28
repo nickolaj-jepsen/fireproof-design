@@ -64,6 +64,7 @@ version, and the entry says what to change.
 - `Checkbox` has `count`, for a list of filters: how many things each one stands for, at the end of the row. The row is
   then as wide as its place, all of it can be pressed, and the counts line up. In HTML, put
   `<span class="fp-checkbox-count">26</span>` after the text. Without a count nothing changes.
+- What a page shows in full screen fills it. There was a black strip where the scrollbar had been.
 - `Steps` is new: what a task did, one step at a time, with a line that fills up while it runs.
 - `List` has `layout="stack"`, with 2 lines a row, for a list beside what it opens.
 - `Facts` has `layout="columns"`, for 3 to 5 short facts side by side under a title.

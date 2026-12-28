@@ -177,6 +177,11 @@
     scrollbar-color: var(--fp-rule-control) transparent;
     /* A page keeps its width when it gets longer, and while a dialog stops it from scrolling. */
     scrollbar-gutter: stable;
+
+    /* What fills the screen has no page beside it, and would leave the room for the scrollbar black. */
+    &:has(:fullscreen) {
+      scrollbar-gutter: auto;
+    }
   }
   /* In a narrow window, what fills it is a page like others. In a page it is an example of one, and fills nothing. */
   @media screen and (min-width: 40rem) {
