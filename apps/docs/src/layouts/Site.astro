@@ -4,6 +4,7 @@ import "@fireproofed/design/css/core.css";
 import "../styles/docs.css";
 import { Footer, Link, Masthead, ThemePicker } from "@fireproofed/design/react";
 import { themeInit } from "@fireproofed/design/scripts/theme";
+import Logo from "../components/Logo.astro";
 import Preload from "../components/Preload.astro";
 import { url } from "../lib/markdown.ts";
 
@@ -31,6 +32,7 @@ const current = (name: Props["section"]) => (name === section ? "true" : undefin
   </head>
   <body>
     <Masthead name="Fireproof" href={url("/")}>
+      <Logo slot="logo" />
       <a href={url("/frameworks/")} aria-current={current("guide")}>
         Guide
       </a>

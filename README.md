@@ -1,3 +1,5 @@
+<img src="apps/docs/public/favicon.svg" width="96" height="96" alt="Fireproof logo: a flame on top of a square and a circle">
+
 # Fireproof
 
 A design system for quiet, readable sites and apps: hairlines, square corners, a serif for reading and a mono for what you
