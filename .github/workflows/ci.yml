@@ -20,26 +20,44 @@ jobs:
   check:
     name: Lint, build and test
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 5
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
       - uses: ./.github/actions/setup
       - run: pnpm check
-      - name: Draw every component and check it
-        run: |
-          pnpm --filter @fireproofed/design shot --check --width 1280,390,320
-          pnpm --filter @fireproofed/design shot --check --density compact --surface panels
-          pnpm --filter @fireproofed/design shot --check --rtl --width 1280,390
-          pnpm --filter @fireproofed/design shot --check --forced-colors --width 1280
-          pnpm --filter @fireproofed/design shot --check --contrast --width 1280
-          pnpm --filter @fireproofed/design shot --check --width 1280 --zoom 200
+
+  pictures:
+    name: Draw every component and check it (${{ matrix.part }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - part: sizes
+            passes: |
+              pnpm --filter @fireproofed/design shot --check --width 1280,390,320
+              pnpm --filter @fireproofed/design shot --check --density compact --surface panels
+          - part: modes
+            passes: |
+              pnpm --filter @fireproofed/design shot --check --rtl --width 1280,390
+              pnpm --filter @fireproofed/design shot --check --forced-colors --width 1280
+              pnpm --filter @fireproofed/design shot --check --contrast --width 1280
+              pnpm --filter @fireproofed/design shot --check --width 1280 --zoom 200
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+      - run: ${{ matrix.passes }}
 
   browsers:
     name: Check components in Firefox and WebKit
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    # Ubuntu's mirror can take 5 minutes for what WebKit needs, and takes 5 seconds most days.
+    timeout-minutes: 10
     strategy:
       fail-fast: false
       matrix:
@@ -59,7 +77,7 @@ jobs:
   consumers:
     name: Install the package in Vite, Astro and Next
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 3
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -70,7 +88,7 @@ jobs:
   nix:
     name: Nix
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 3
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
