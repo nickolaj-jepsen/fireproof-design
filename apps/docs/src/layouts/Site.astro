@@ -3,6 +3,7 @@ import "@fireproofed/design/css/fonts.css";
 import "@fireproofed/design/css/core.css";
 import "../styles/docs.css";
 import { Footer, Link, Masthead, ThemePicker } from "@fireproofed/design/react";
+import { version } from "@fireproofed/design/package.json";
 import { themeInit } from "@fireproofed/design/scripts/theme";
 import Logo from "../components/Logo.astro";
 import Preload from "../components/Preload.astro";
@@ -47,7 +48,10 @@ const current = (name: Props["section"]) => (name === section ? "true" : undefin
     <slot />
     <Footer>
       <Link slot="links" href={url("/llms.txt")}>For agents</Link>
-      GPL-3.0-or-later. The fonts have their own licenses.
+      These pages follow the main branch, which can be ahead of{" "}
+      <a href="https://github.com/nickolaj-jepsen/fireproof-design/blob/main/packages/design/CHANGELOG.md">
+        {version} on npm
+      </a>. GPL-3.0-or-later. The fonts have their own licenses.
       <ThemePicker slot="end" />
     </Footer>
     <script>
