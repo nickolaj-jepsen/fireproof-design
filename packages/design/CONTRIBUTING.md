@@ -116,6 +116,7 @@ small sites to catch missing packed files, lost scripts, or leaked styles.
 ## Releasing
 
 1. Pack into a real consumer site (such as CADastrophe) and compare pages at 1440px and 390px against before.
-2. In `CHANGELOG.md`, turn "Unreleased" into the version, set the same version in `package.json`, and commit both.
+2. In `CHANGELOG.md`, turn "Unreleased" into the version and the date, as in `## 0.0.1, 2026-12-27`. Set the same version
+   in `package.json`, and commit both. `publish.yml` stops when either is missing.
 3. Push tag `v<version>`. `.github/workflows/publish.yml` waits for CI to pass on that commit in `main`, runs checks and
    publishes.

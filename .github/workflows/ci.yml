@@ -8,8 +8,10 @@ on:
 permissions:
   contents: read
 
+# On main each commit has a group of its own. In a shared one, a third push cancels the run that waits, and publish.yml
+# needs a run for the commit that is tagged.
 concurrency:
-  group: ci-${{ github.ref }}
+  group: ci-${{ github.event_name == 'pull_request' && github.ref || github.sha }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 env:
