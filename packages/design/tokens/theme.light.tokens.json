@@ -229,7 +229,7 @@
       }
     },
     "code-text": {
-      "$value": "{color.gray.700}",
+      "$value": "{color.gray.800}",
       "$description": "Code, unless a role below says otherwise.",
       "$extensions": {
         "fireproofed.contrast": {
@@ -249,7 +249,7 @@
       }
     },
     "code-punctuation": {
-      "$value": "{color.gray.700}",
+      "$value": "{color.gray.800}",
       "$description": "Punctuation and operators.",
       "$extensions": {
         "fireproofed.contrast": {
@@ -279,7 +279,7 @@
       }
     },
     "code-function": {
-      "$value": "{color.yellow.on-light}",
+      "$value": "{color.yellow.800}",
       "$description": "Functions.",
       "$extensions": {
         "fireproofed.contrast": {
@@ -289,7 +289,7 @@
       }
     },
     "code-type": {
-      "$value": "{color.yellow.on-light}",
+      "$value": "{color.yellow.800}",
       "$description": "Types.",
       "$extensions": {
         "fireproofed.contrast": {
@@ -319,7 +319,7 @@
       }
     },
     "code-tag": {
-      "$value": "{color.yellow.on-light}",
+      "$value": "{color.yellow.800}",
       "$description": "Tags and decorators.",
       "$extensions": {
         "fireproofed.contrast": {

@@ -160,16 +160,16 @@
       "dangerOnFill": "6C201C"
     },
     "syntax": {
-      "text": "575653",
+      "text": "403E3C",
       "comment": "6A6964",
-      "punctuation": "575653",
+      "punctuation": "403E3C",
       "keyword": "B74D0D",
       "string": "597548",
-      "function": "8A6803",
-      "type": "8A6803",
+      "function": "664D01",
+      "type": "664D01",
       "number": "205EA6",
       "variable": "826093",
-      "tag": "8A6803",
+      "tag": "664D01",
       "invalid": "AF3029"
     },
     "ansi": [
