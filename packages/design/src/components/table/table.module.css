@@ -16,10 +16,7 @@
   @media (min-width: 40rem) {
     &:not([style*="--fp-table-min"]):has(
         tr[aria-current],
-        tbody
-          tr
-          > :first-child
-          > a:first-child:where(:only-child, :has(+ [class~="fp-bar"]:last-child))
+        tbody tr > :first-child > :is(a:only-child, a:first-child + [class~="fp-bar"]:last-child)
       ) {
       --_end: var(--fp-reach);
     }

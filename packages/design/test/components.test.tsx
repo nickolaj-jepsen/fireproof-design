@@ -125,6 +125,19 @@ describe.each(names)("%s", async (name) => {
     expect(Object.keys(module ?? {}).toSorted()).toEqual([...contract.react].toSorted());
   });
 
+  /** Browsers drop such a selector without a word, and in `:is()` only that part of it. */
+  test("has no :has() inside another", () => {
+    const nested = [...(css?.css ?? "").matchAll(/:has\(/g)].flatMap(({ index }) => {
+      let depth = 1;
+      let end = index + 5;
+      for (; depth && end < (css?.css.length ?? 0); end += 1)
+        depth += { "(": 1, ")": -1 }[css?.css[end] ?? ""] ?? 0;
+      const inside = css?.css.slice(index + 5, end) ?? "";
+      return inside.includes(":has(") ? [`:has(${inside}`] : [];
+    });
+    expect(nested).toEqual([]);
+  });
+
   test("takes its values from tokens", () => {
     // The drawings are data, and hold a color that never shows.
     const text = (css?.css ?? "")
