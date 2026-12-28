@@ -64,16 +64,16 @@
       "dangerOnFill": "F89A8A"
     },
     "syntax": {
-      "text": "A9B7C6",
+      "text": "B7B5AC",
       "comment": "908E89",
-      "punctuation": "A9B7C6",
-      "keyword": "CD7933",
+      "punctuation": "B7B5AC",
+      "keyword": "DB712D",
       "string": "799667",
-      "function": "FFC66D",
-      "type": "FFC66D",
-      "number": "6897BB",
+      "function": "ECCB60",
+      "type": "ECCB60",
+      "number": "66A0C8",
       "variable": "A381B6",
-      "tag": "FFC66D",
+      "tag": "ECCB60",
       "invalid": "E96355"
     },
     "ansi": [
@@ -160,16 +160,16 @@
       "dangerOnFill": "6C201C"
     },
     "syntax": {
-      "text": "414D59",
+      "text": "575653",
       "comment": "6A6964",
-      "punctuation": "414D59",
-      "keyword": "A85804",
+      "punctuation": "575653",
+      "keyword": "B74D0D",
       "string": "597548",
-      "function": "936402",
-      "type": "936402",
-      "number": "437194",
+      "function": "8A6803",
+      "type": "8A6803",
+      "number": "205EA6",
       "variable": "826093",
-      "tag": "936402",
+      "tag": "8A6803",
       "invalid": "AF3029"
     },
     "ansi": [

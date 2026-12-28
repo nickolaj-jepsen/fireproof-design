@@ -229,7 +229,7 @@
       }
     },
     "code-text": {
-      "$value": "{color.darcula.steel.base}",
+      "$value": "{color.gray.300}",
       "$description": "Code, unless a role below says otherwise.",
       "$extensions": {
         "fireproofed.contrast": {
@@ -249,7 +249,7 @@
       }
     },
     "code-punctuation": {
-      "$value": "{color.darcula.steel.base}",
+      "$value": "{color.gray.300}",
       "$description": "Punctuation and operators.",
       "$extensions": {
         "fireproofed.contrast": {
@@ -259,7 +259,7 @@
       }
     },
     "code-keyword": {
-      "$value": "{color.darcula.orange.on-dark}",
+      "$value": "{color.orange.on-dark}",
       "$description": "Keywords, and constants such as `true`.",
       "$extensions": {
         "fireproofed.contrast": {
@@ -279,7 +279,7 @@
       }
     },
     "code-function": {
-      "$value": "{color.darcula.yellow.base}",
+      "$value": "{color.yellow.200}",
       "$description": "Functions.",
       "$extensions": {
         "fireproofed.contrast": {
@@ -289,7 +289,7 @@
       }
     },
     "code-type": {
-      "$value": "{color.darcula.yellow.base}",
+      "$value": "{color.yellow.200}",
       "$description": "Types.",
       "$extensions": {
         "fireproofed.contrast": {
@@ -299,7 +299,7 @@
       }
     },
     "code-number": {
-      "$value": "{color.darcula.blue.base}",
+      "$value": "{color.blue.300}",
       "$description": "Numbers.",
       "$extensions": {
         "fireproofed.contrast": {
@@ -319,7 +319,7 @@
       }
     },
     "code-tag": {
-      "$value": "{color.darcula.yellow.base}",
+      "$value": "{color.yellow.200}",
       "$description": "Tags and decorators.",
       "$extensions": {
         "fireproofed.contrast": {

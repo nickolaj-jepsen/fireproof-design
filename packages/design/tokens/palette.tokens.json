@@ -1,7 +1,7 @@
 {
   "color": {
     "$type": "color",
-    "$description": "Every raw color. Flexoki (stephango.com/flexoki, MIT) as published, the accent, which is Fireproof's own, and Darcula for code. Roles point here; nothing else holds a color value.",
+    "$description": "Every raw color. Flexoki (stephango.com/flexoki, MIT) as published, the accent, which is Fireproof's own, and 2 colors of Darcula for code. Roles point here; nothing else holds a color value.",
     "paper": {
       "$value": {
         "colorSpace": "srgb",
@@ -1092,49 +1092,7 @@
       }
     },
     "darcula": {
-      "$description": "The colors of code, from the IntelliJ theme of that name. It is dark only, so the light steps are ours: the same hue, darker.",
-      "steel": {
-        "base": {
-          "$value": {
-            "colorSpace": "srgb",
-            "components": [0.6627, 0.7176, 0.7765],
-            "hex": "#A9B7C6"
-          }
-        },
-        "on-light": {
-          "$value": {
-            "colorSpace": "srgb",
-            "components": [0.2549, 0.302, 0.349],
-            "hex": "#414D59"
-          },
-          "$description": "As far from paper as the original is from the dark page."
-        }
-      },
-      "orange": {
-        "base": {
-          "$value": {
-            "colorSpace": "srgb",
-            "components": [0.8, 0.4706, 0.1961],
-            "hex": "#CC7832"
-          }
-        },
-        "on-dark": {
-          "$value": {
-            "colorSpace": "srgb",
-            "components": [0.8039, 0.4745, 0.2],
-            "hex": "#CD7933"
-          },
-          "$description": "Nudged lighter, only as far as text needs on the dark surfaces."
-        },
-        "on-light": {
-          "$value": {
-            "colorSpace": "srgb",
-            "components": [0.6588, 0.3451, 0.0157],
-            "hex": "#A85804"
-          },
-          "$description": "Nudged darker, only as far as text needs on the light surfaces."
-        }
-      },
+      "$description": "The strings and properties of code, from the IntelliJ theme of that name. Its other colors are close enough to Flexoki's to use those. It is dark only, so the light steps are ours: the same hue, darker.",
       "green": {
         "base": {
           "$value": {
@@ -1156,40 +1114,6 @@
             "colorSpace": "srgb",
             "components": [0.349, 0.4588, 0.2824],
             "hex": "#597548"
-          },
-          "$description": "Nudged darker, only as far as text needs on the light surfaces."
-        }
-      },
-      "yellow": {
-        "base": {
-          "$value": {
-            "colorSpace": "srgb",
-            "components": [1.0, 0.7765, 0.4275],
-            "hex": "#FFC66D"
-          }
-        },
-        "on-light": {
-          "$value": {
-            "colorSpace": "srgb",
-            "components": [0.5765, 0.3922, 0.0078],
-            "hex": "#936402"
-          },
-          "$description": "Nudged darker, only as far as text needs on the light surfaces."
-        }
-      },
-      "blue": {
-        "base": {
-          "$value": {
-            "colorSpace": "srgb",
-            "components": [0.4078, 0.5922, 0.7333],
-            "hex": "#6897BB"
-          }
-        },
-        "on-light": {
-          "$value": {
-            "colorSpace": "srgb",
-            "components": [0.2627, 0.4431, 0.5804],
-            "hex": "#437194"
           },
           "$description": "Nudged darker, only as far as text needs on the light surfaces."
         }
