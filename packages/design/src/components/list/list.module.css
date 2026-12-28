@@ -76,8 +76,6 @@
     line-height: calc(var(--fp-line-ui) - 2 * var(--fp-hair));
   }
 
-  /* Below, a menu or a panel beside the button that opens it is not counted as a cell. */
-
   /* With nothing beside it, a name has the whole row. */
   & > .name:nth-child(1 of :not([popover], dialog)):nth-last-child(1 of :not([popover], dialog)) {
     grid-column: 1 / -1;

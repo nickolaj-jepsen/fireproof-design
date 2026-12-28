@@ -99,7 +99,6 @@
     }
   }
 
-  /* The name of a group of rows. */
   & tbody th[scope="rowgroup"] {
     height: calc(var(--fp-row) + var(--fp-space-3));
     padding-block-start: calc((var(--fp-row) - var(--fp-line-ui)) / 2 + var(--fp-space-3));

@@ -15,7 +15,6 @@ export const CHROMIUM =
   process.env.CHROMIUM ||
   spawnSync("sh", ["-c", "command -v chromium"], { encoding: "utf8" }).stdout.trim();
 
-/** Launches the configured browser engine for tests and screenshots. */
 export async function launchBrowser(): Promise<Browser> {
   if (BROWSER_ENGINE === "firefox")
     return firefox.launch({

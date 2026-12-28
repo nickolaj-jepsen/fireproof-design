@@ -3,11 +3,9 @@ import { rehypeFireproof } from "@fireproofed/design/rehype";
 import { fireproof, highlighter } from "@fireproofed/design/shiki";
 import { createHighlighter } from "shiki";
 
-/** A path on this site, under the base it is served from. */
 export const url = (path: string): string =>
   `${import.meta.env.BASE_URL.replace(/\/$/, "")}${path}`;
 
-/** Gives code the colors of the page. */
 export const highlight = highlighter(
   await createHighlighter({
     themes: [fireproof],

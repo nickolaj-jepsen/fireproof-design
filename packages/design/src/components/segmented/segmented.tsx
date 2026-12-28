@@ -74,7 +74,7 @@ export function Segmented<const O extends Option>({
 
 export type SegmentedNavProps = ComponentProps<"nav"> & Own & Announced;
 
-/** The same, for views that each have an address of their own. */
+/** 2 to 5 linked views side by side, each with an address of its own. */
 export function SegmentedNav({ variant, className, children, ...rest }: SegmentedNavProps) {
   return (
     <nav {...rest} className={cx(styles.root, className)} data-variant={unless("frame", variant)}>

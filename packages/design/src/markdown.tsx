@@ -31,7 +31,6 @@ interface Extra {
     | undefined;
 }
 
-/** What goes on the element. */
 const own = <P extends Extra>(props: P): Omit<P, "node"> => {
   const { node: _, ...rest } = props;
   return rest;

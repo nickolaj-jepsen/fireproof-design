@@ -28,7 +28,6 @@
   }
 }
 
-/* The one gap. What needs more or less of it is at the end of this file. */
 :where(.root) > :where(* + *) {
   margin-block-start: var(--_prose-gap);
 }
@@ -39,7 +38,6 @@
   .root :not([class*="fp-"], .root [class*="fp-"] *),
   .root .root :not([class*="fp-"], .root .root [class*="fp-"] *)
 ) {
-  /* ---- Headings */
   &:where(h1, h2, h3, h4, h5, h6) {
     color: var(--fp-text-strong);
     font-weight: var(--fp-weight-strong);
@@ -109,7 +107,6 @@
     }
   }
 
-  /* ---- Quotes and breaks */
   &:where(blockquote) {
     padding-inline-start: calc(var(--fp-space-4) - var(--fp-hair));
     border-inline-start: var(--fp-hair) solid var(--fp-rule-control);
@@ -139,7 +136,6 @@
     text-decoration-color: currentColor;
   }
 
-  /* ---- What is typed */
   &:where(kbd) {
     padding-inline: 0.35em;
     border: var(--fp-hair) solid var(--fp-rule-control);
@@ -242,7 +238,6 @@
     line-height: calc(var(--fp-line-ui) - 2 * var(--fp-hair));
   }
 
-  /* ---- Terms, and what opens */
   &:where(dt) {
     color: var(--fp-text-strong);
     font-weight: var(--fp-weight-strong);

@@ -1,4 +1,3 @@
-/** The pages: what each is for, how it is written, and the HTML it gives. */
 import { themeInit } from "@fireproofed/design/scripts/theme";
 import type { ComponentType } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -20,7 +19,6 @@ import { url } from "./markdown.ts";
 export interface Template {
   slug: string;
   title: string;
-  /** What it is for, in a sentence. */
   summary: string;
   /** What to keep when it becomes a page of your own. */
   notes: string[];

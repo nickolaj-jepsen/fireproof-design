@@ -1,4 +1,3 @@
-/* What doesn't fit goes to the next line, on the same edge. */
 .root {
   display: flex;
   flex-wrap: wrap;

@@ -57,7 +57,6 @@ export function theme(): void {
   observe((records) => {
     if (records.some((r) => r.type === "childList") && touches(records, "[data-fp-theme]")) mark();
   });
-  // Another tab changed it.
   addEventListener("storage", (event) => {
     if (event.key !== KEY && event.key !== null) return;
     if (!document.querySelector("[data-fp-theme]")) return;

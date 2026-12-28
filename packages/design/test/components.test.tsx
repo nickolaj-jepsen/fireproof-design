@@ -100,7 +100,7 @@ describe.each(names)("%s", async (name) => {
     expect(found, why).toEqual([]);
     const source = (file: string) =>
       readFileSync(join(import.meta.dirname, at(name, file)), "utf8");
-    // `style="` in that file is in the HTML, which is read above.
+    // `style="` in `examples.tsx` is checked via `e.html` in the `list` pass.
     expect(source("examples.tsx"), why).not.toMatch(/\bstyle=\{/);
     expect(source("examples.astro"), why).not.toMatch(/\bstyle=/);
   });

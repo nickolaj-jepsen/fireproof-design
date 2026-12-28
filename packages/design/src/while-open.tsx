@@ -21,7 +21,6 @@ export function WhileOpen({
   children,
 }: {
   open: boolean;
-  /** The id of the dialog. */
   dialog: string;
   children: ReactNode;
 }) {

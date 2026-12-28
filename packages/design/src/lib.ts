@@ -39,7 +39,6 @@ export type Announced = { "aria-label": string } | { "aria-labelledby": string }
 /** What names a control: words inside, or one of these where there is no room for them, such as in a table. */
 export type Named = Announced | { children: ReactNode };
 
-/** Joins class names and leaves out what is not set. */
 export const cx = (...names: (string | false | null | undefined)[]): string =>
   names.filter(Boolean).join(" ");
 

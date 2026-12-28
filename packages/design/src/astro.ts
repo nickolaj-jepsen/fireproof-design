@@ -20,7 +20,6 @@ export type OnlySlots = unknown[] | undefined;
 /** Whether the page gave a slot. By itself `has` also finds what every object has, such as for a heading "Constructor". */
 const has = (slots: Slots, name: string): boolean => Object.hasOwn(slots, name) && slots.has(name);
 
-/** The class of a component, and the ones the page adds. */
 export const classes = (own: string, more: string | null | undefined): string =>
   more ? `${own} ${more}` : own;
 
@@ -193,7 +192,6 @@ export function need(slots: Slots, component: string, name: string, text: unknow
     throw new Error(`${component} needs a ${name}, as the prop or in the slot "${name}".`);
 }
 
-/** The same for what can only be a slot. */
 export function needSlot(slots: Slots, component: string, name: string): void {
   if (!has(slots, name)) throw new Error(`${component} needs something in the slot "${name}".`);
 }

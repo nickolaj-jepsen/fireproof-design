@@ -45,7 +45,6 @@ legend.label {
   }
 }
 
-/* What ends a form. */
 .actions {
   display: flex;
   flex-wrap: wrap;
