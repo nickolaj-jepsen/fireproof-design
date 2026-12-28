@@ -73,7 +73,7 @@
      of the fill, as in a table. */
   &:has(> [class~="fp-bar"]):has(+ .row > .name[aria-current]:not([aria-current="false"])) {
     z-index: 1;
-    border-block-end-color: var(--fp-bg-fill);
+    border-block-end-color: var(--_fill, var(--fp-bg-fill));
   }
 
   /* Serif and mono on one baseline take a pixel more than a line. The mono gives it, so that every row is a
