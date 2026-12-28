@@ -623,6 +623,16 @@ ${row("Export", ">Done", "export")}${row("Upload", ' data-state="failed">Failed'
       return Math.abs(Math.round(new DOMMatrix(transform === "none" ? "" : transform).f));
     });
 
+  test("the masthead gives its space away for an app under it, and not for one inside a page", async () => {
+    const bar = await example("masthead", "Name and links");
+    const app = '<div class="fp-panels" data-surface="panels" data-fill></div>';
+    const bottom = async (under: string) =>
+      (await boxes(await open(`${bar}${under}`), ".fp-masthead"))[0]!.bottom;
+    const usual = await bottom("<main></main>");
+    expect(await bottom(app)).toBeLessThan(usual);
+    expect(await bottom(`<div class="fp-page"><main>${app}</main></div>`)).toBe(usual);
+  });
+
   test("the hairline of the masthead goes under the words when the page scrolls", async () => {
     const bar = await example("masthead", "Name and links");
     const page = await open(`${bar}<main style="height:5000px"></main>`);

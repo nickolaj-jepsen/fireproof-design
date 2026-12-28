@@ -85,7 +85,7 @@
 
   /* Under it is an app as tall as what is left of the window, so it has no space to give away. */
   @media screen and (min-width: 40rem) {
-    html:has([data-fill]) & {
+    html:has([data-fill]:not([class~="fp-page"] *)) & {
       --_air: 0px;
 
       &::after {

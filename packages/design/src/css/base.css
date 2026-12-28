@@ -178,9 +178,9 @@
     /* A page keeps its width when it gets longer, and while a dialog stops it from scrolling. */
     scrollbar-gutter: stable;
   }
-  /* In a narrow window, what fills it is a page like others. */
+  /* In a narrow window, what fills it is a page like others. In a page it is an example of one, and fills nothing. */
   @media screen and (min-width: 40rem) {
-    html:has([data-fill]) {
+    html:has([data-fill]:not([class~="fp-page"] *)) {
       scrollbar-gutter: auto;
     }
   }

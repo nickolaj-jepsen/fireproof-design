@@ -65,6 +65,7 @@ version, and the entry says what to change.
 - In a table, a link in the first cell still makes the whole row the target when a bar stands beside it.
 - A table with a caption now has space between that and the line under the title of its section.
 - The filter leaves out what is `inert`, so a preview in a tile isn't searched.
+- The masthead keeps the space around it when `Panels` with `fill` are inside a `Page`, where they don't fill the window.
 
 - **`GUIDE.md`, `docs/panels.md` and `docs/accessibility.md` are gone.** Their unique details now live in `docs/space.md`,
   `docs/color.md`, `docs/frameworks.md` and `docs/components/panels.md`.
