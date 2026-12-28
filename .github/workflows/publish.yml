@@ -10,7 +10,38 @@ permissions:
   contents: read
 
 jobs:
+  ci:
+    name: CI passed for this commit
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      actions: read
+    steps:
+      # Only a push to main counts. A pull request's run tests its merge with main, which is another commit.
+      - name: Wait for the CI run on main, and stop unless it passed
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          runs="repos/$GITHUB_REPOSITORY/actions/workflows/ci.yml/runs?head_sha=$GITHUB_SHA&event=push&branch=main"
+          for try in {1..80}; do
+            read -r status conclusion url < <(gh api "$runs" \
+              --jq '.workflow_runs[0] // {} | "\(.status // "none") \(.conclusion // "none") \(.html_url // "")"')
+            case "$status $conclusion" in
+              "completed success") echo "CI passed: $url"; exit 0 ;;
+              completed*) echo "::error::CI ended with $conclusion for $GITHUB_SHA. Rerun it, then this job: $url"; exit 1 ;;
+            esac
+            # A tag pushed with its commit can be here before the CI run is.
+            if [ "$status" = none ] && [ "$try" -ge 6 ]; then
+              echo "::error::CI has not run on main for $GITHUB_SHA. Tag the last commit of a push to main."
+              exit 1
+            fi
+            sleep 10
+          done
+          echo "::error::CI is still not done: $url"
+          exit 1
+
   publish:
+    needs: ci
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
