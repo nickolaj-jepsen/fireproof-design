@@ -9,12 +9,12 @@ version, and the entry says what to change.
   functions, types and tags, blue numbers and purple properties. The light theme has the same hues, darker. In the Shiki
   theme, parameters and attributes are plain, and `true` and `null` are keywords. The tokens keep their names.
 - **The masthead has a new look.** The name is in the serif, and the hairline runs from it to the links. When the page
-  scrolls, the hairline goes under the words, and 40px of the masthead stays where it was 80px. On a phone, 3 links or
+  scrolls, the hairline goes under the words, and 48px of the masthead stays where it was 80px. On a phone, 3 links or
   more have a row of their own, which stays without the name.
 - **The bar before the name is gone.** In HTML, take `<span class="fp-masthead-mark"></span>` out. In Astro, take
   `logo={false}` out. The token `--fp-brand` is gone too.
-- `--fp-mast` is 2.5rem in both densities, and 3rem on a touch screen. It was 5rem, and 3rem in compact. It is the part
-  that stays, so at the top of a page the masthead is taller than that.
+- `--fp-mast` is 3rem in both densities. It was 5rem, and 3rem in compact. It is the part that stays, so at the top of a
+  page the masthead is taller than that.
 - **A link to another page of the site fades to it**, and the mark in the masthead moves to the new link. To turn it off,
   put `@view-transition { navigation: none; }` in the CSS of the site.
 - **The mark moves to the new current item** in tabs, segmented choices, contents and a nav, where it used to jump. The

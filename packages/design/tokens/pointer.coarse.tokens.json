@@ -14,13 +14,6 @@
         "value": 3,
         "unit": "rem"
       }
-    },
-    "mast": {
-      "$type": "dimension",
-      "$value": {
-        "value": 3,
-        "unit": "rem"
-      }
     }
   }
 }

@@ -299,7 +299,7 @@
     "mast": {
       "$type": "dimension",
       "$value": {
-        "value": 2.5,
+        "value": 3,
         "unit": "rem"
       },
       "$description": "The part of the masthead that stays at the top."

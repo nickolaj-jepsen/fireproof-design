@@ -1587,19 +1587,19 @@ ${row("Export", ">Done", "export")}${row("Upload", ' data-state="failed">Failed'
     const bar = await example("masthead", "Name and links");
     const page = await open(`${bar}<main style="height:5000px"></main>`);
     const [atRest] = await boxes(page, ".fp-masthead");
-    expect(atRest!.bottom).toBe(64);
-    expect(await lineAbove(page)).toBe(20);
+    expect(atRest!.bottom).toBe(72);
+    expect(await lineAbove(page)).toBe(24);
     await page.evaluate(() => scrollTo(0, 24));
     await expect.poll(() => lineAbove(page)).toBe(0);
     await page.evaluate(() => scrollTo(0, 1500));
     const [stays] = await boxes(page, ".fp-masthead");
-    expect(stays!.bottom).toBe(40);
+    expect(stays!.bottom).toBe(48);
     // On a page that doesn't scroll it is between the words, and so it is in one that scrolls away.
-    expect(await lineAbove(await open(bar))).toBe(20);
+    expect(await lineAbove(await open(bar))).toBe(24);
     const away = bar.replace('class="fp-masthead"', '$& data-position="static"');
     const gone = await open(`${away}<main style="height:5000px"></main>`);
     await gone.evaluate(() => scrollTo(0, 1500));
-    expect(await lineAbove(gone)).toBe(20);
+    expect(await lineAbove(gone)).toBe(24);
     expect((await boxes(gone, ".fp-masthead"))[0]!.bottom).toBeLessThan(0);
   });
 
@@ -1618,7 +1618,7 @@ ${row("Export", ">Done", "export")}${row("Upload", ' data-state="failed">Failed'
       `${await example("masthead", "Name and links")}<main style="height:5000px"></main>`,
       { files: { "/css/all.css": String(css.source) } },
     );
-    expect(await lineAbove(page)).toBe(20);
+    expect(await lineAbove(page)).toBe(24);
     await page.evaluate(() => scrollTo(0, 24));
     await expect.poll(() => lineAbove(page)).toBe(0);
   });
@@ -1633,7 +1633,7 @@ ${row("Export", ">Done", "export")}${row("Upload", ' data-state="failed">Failed'
       const top = async (part: string) =>
         Math.round((await boxes(page, `.fp-masthead-${part}`))[0]!.top);
       expect(await top("nav")).toBe(0);
-      expect(await top("brand")).toBe(-40);
+      expect(await top("brand")).toBe(-48);
       await page.keyboard.press("Tab");
       await page.keyboard.press("Tab");
       expect(await page.evaluate(() => document.activeElement!.className)).toBe(
