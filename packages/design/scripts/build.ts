@@ -3,7 +3,19 @@
  * components.json, which describes every component for the docs, for agents and for other frameworks.
  */
 import { execFileSync } from "node:child_process";
-import { cpSync, globSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import {
+  cpSync,
+  existsSync,
+  globSync,
+  mkdirSync,
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  renameSync,
+  rmSync,
+  utimesSync,
+  writeFileSync,
+} from "node:fs";
 import { registerHooks } from "node:module";
 import { basename, dirname, join, relative } from "node:path";
 import { pathToFileURL } from "node:url";
@@ -16,7 +28,15 @@ import { failures, paletteCss, tokensCss, tokensJson } from "./tokens.ts";
 
 const ROOT = join(import.meta.dirname, "..");
 const SRC = join(ROOT, "src");
-const DIST = join(ROOT, "dist");
+/**
+ * Each build writes to a folder of its own, and moves what changed to dist/ at the end. So a docs server or a test can
+ * read dist/ meanwhile, 2 builds don't meet, and one that fails leaves the last good one. It is in the package, because
+ * the examples it runs import React.
+ */
+mkdirSync(join(ROOT, ".cache"), { recursive: true });
+const DIST = mkdtempSync(join(ROOT, ".cache/dist-"));
+process.on("exit", () => rmSync(DIST, { recursive: true, force: true }));
+for (const signal of ["SIGINT", "SIGTERM"] as const) process.on(signal, () => process.exit(1));
 const { homepage, name: PACKAGE } = JSON.parse(
   readFileSync(join(ROOT, "package.json"), "utf8"),
 ) as { homepage: string; name: string };
@@ -30,8 +50,6 @@ const read = (file: string): string => readFileSync(file, "utf8");
 const failed = failures();
 if (failed.length) throw new Error(`Contrast:\n${failed.join("\n")}`);
 
-rmSync(DIST, { recursive: true, force: true });
-
 // ---- CSS
 const css = (name: string, text: string): void => write(join(DIST, "css", `${name}.css`), text);
 const base = read(join(SRC, "css/base.css"));
@@ -43,7 +61,10 @@ css("base", `${layerLine}\n${base}`);
 
 const classes: Record<string, Record<string, string>> = {};
 const sheets: Record<string, string> = {};
-for (const { name, file, ...out } of await sheet()) {
+const compiled = await sheet();
+// tsc needs them, further down.
+writeTypes(compiled);
+for (const { name, file, ...out } of compiled) {
   classes[name] = out.classes;
   css(name, out.css);
   sheets[name] = out.css.slice(out.css.indexOf("@layer fp.components"));
@@ -53,7 +74,6 @@ for (const { name, file, ...out } of await sheet()) {
     `import "../../css/${name}.css";\nexport default ${JSON.stringify(out.classes, null, 2)};\n`,
   );
 }
-await writeTypes();
 const body = (text: string): string => text.slice(text.indexOf("\n") + 1).trim();
 css("core", `${layerLine}\n${body(tokensCss())}\n\n${base.trim()}\n`);
 // What a component builds on comes before it, as in the imports of the React components.
@@ -75,7 +95,7 @@ for (const name of Object.keys(icons) as IconName[])
   write(join(DIST, "icons", `${name}.svg`), `${iconSvg(name)}\n`);
 
 // ---- JavaScript and types
-execFileSync("node_modules/.bin/tsc", ["-p", "tsconfig.build.json"], {
+execFileSync("node_modules/.bin/tsc", ["-p", "tsconfig.build.json", "--outDir", DIST], {
   cwd: ROOT,
   stdio: "inherit",
 });
@@ -267,34 +287,69 @@ write(join(DIST, "components.json"), `${JSON.stringify(components, null, 2)}\n`)
 write(join(DIST, "tokens.json"), tokensJson());
 
 // ---- For agents, and for reading in an editor
-// The templates are on the site only.
+/** The templates are on the site only. */
+const toSite = (text: string): string =>
+  text.replaceAll(
+    /\]\([./]+\/apps\/docs\/src\/templates\/([\w-]+)\.tsx\)/g,
+    `](${homepage}templates/$1/)`,
+  );
 for (const file of globSync("*.md", { cwd: join(ROOT, "docs") }))
   write(
     join(DIST, "docs", file),
-    read(join(ROOT, "docs", file))
-      .replaceAll(/\]\(\.\.\/src\/components\/[\w-]+\/([\w-]+\.md)\)/g, "](components/$1)")
-      .replaceAll(
-        /\]\([./]+\/apps\/docs\/src\/templates\/([\w-]+)\.tsx\)/g,
-        `](${homepage}templates/$1/)`,
-      ),
-  );
-for (const c of components)
-  write(
-    join(DIST, "docs/components", `${c.name}.md`),
-    componentMd(c).replaceAll(
-      /\]\([./]+\/apps\/docs\/src\/templates\/([\w-]+)\.tsx\)/g,
-      `](${homepage}templates/$1/)`,
+    toSite(read(join(ROOT, "docs", file))).replaceAll(
+      /\]\(\.\.\/src\/components\/[\w-]+\/([\w-]+\.md)\)/g,
+      "](components/$1)",
     ),
   );
+for (const c of components)
+  write(join(DIST, "docs/components", `${c.name}.md`), toSite(componentMd(c)));
 write(join(DIST, "AGENTS.md"), agentsMd(components));
+
+// The links are written for the repository and rewritten above. One that still leaves the package is broken there, even
+// when it leads to a file here.
+const broken = globSync("**/*.md", { cwd: DIST }).flatMap((file) =>
+  [
+    ...read(join(DIST, file))
+      .replaceAll(/^```[\s\S]*?^```$/gm, "")
+      .matchAll(/\]\(([^)#\s]+)/g),
+  ]
+    .map(([, to = ""]) => to)
+    .filter((to) => {
+      const target = join(DIST, dirname(file), to);
+      return !/^[a-z]+:/.test(to) && !(target.startsWith(join(DIST, "/")) && existsSync(target));
+    })
+    .map((to) => `${file}: ${to}`),
+);
+if (broken.length) throw new Error(`Links that lead nowhere in the package:\n${broken.join("\n")}`);
 
 // What only the build needs does not ship.
 for (const file of globSync("{components/*/*.{contract,examples}.*,contract.*}", { cwd: DIST }))
   rmSync(join(DIST, file));
 cpSync(join(ROOT, "../../LICENSE"), join(ROOT, "LICENSE"));
 
+// ---- Over to dist/
+const PUBLIC = join(ROOT, "dist");
+const filesIn = (dir: string): string[] =>
+  readdirSync(dir, { recursive: true, withFileTypes: true })
+    .filter((entry) => entry.isFile())
+    .map((entry) => relative(dir, join(entry.parentPath, entry.name)));
+mkdirSync(PUBLIC, { recursive: true });
+const made = new Set(filesIn(DIST));
+for (const file of made) {
+  const [from, to] = [join(DIST, file), join(PUBLIC, file)];
+  if (existsSync(to) && readFileSync(to).equals(readFileSync(from))) continue;
+  mkdirSync(dirname(to), { recursive: true });
+  renameSync(from, to);
+}
+for (const file of filesIn(PUBLIC))
+  if (!made.has(file)) rmSync(join(PUBLIC, file), { force: true });
+// From when the source was read, for test/browser.ts. A file that stays the same in dist/ keeps its old time.
+const started = new Date(performance.timeOrigin);
+write(join(ROOT, ".cache/built"), "");
+utimesSync(join(ROOT, ".cache/built"), started, started);
+
 const size = (name: string): string =>
-  `${(read(join(DIST, "css", `${name}.css`)).length / 1024).toFixed(1)} kB`;
+  `${(read(join(PUBLIC, "css", `${name}.css`)).length / 1024).toFixed(1)} kB`;
 console.log(
-  `${components.length} components, all.css ${size("all")}, core.css ${size("core")} → ${relative(process.cwd(), DIST) || "."}`,
+  `${components.length} components, all.css ${size("all")}, core.css ${size("core")} → ${relative(process.cwd(), PUBLIC) || "."}`,
 );

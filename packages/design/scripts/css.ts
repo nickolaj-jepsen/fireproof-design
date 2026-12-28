@@ -3,7 +3,7 @@
  * `.fp-button` and `.label` is `.fp-button-label`, so plain HTML, React and any other framework share one
  * stylesheet. `node scripts/css.ts` writes the types of the class names to .types/.
  */
-import { globSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, globSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { basename, dirname, join } from "node:path";
 import { pathToFileURL } from "node:url";
 import postcss, { type AcceptedPlugin } from "postcss";
@@ -85,16 +85,16 @@ export const reactFiles = (): string[] =>
     .toSorted();
 
 /** Types for the CSS Modules, beside src/ in .types/, which tsconfig lays over it. */
-export async function writeTypes(): Promise<void> {
-  for (const { file, classes } of await sheet()) {
+export function writeTypes(sheets: Sheet[]): void {
+  for (const { file, classes } of sheets) {
     const target = join(ROOT, ".types", `${file}.d.ts`);
     const keys = Object.keys(classes).map((k) => `  readonly ${JSON.stringify(k)}: string;`);
+    const text = `declare const classes: {\n${keys.join("\n")}\n};\nexport default classes;\n`;
+    // Another build may be reading them.
+    if (existsSync(target) && readFileSync(target, "utf8") === text) continue;
     mkdirSync(dirname(target), { recursive: true });
-    writeFileSync(
-      target,
-      `declare const classes: {\n${keys.join("\n")}\n};\nexport default classes;\n`,
-    );
+    writeFileSync(target, text);
   }
 }
 
-if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) await writeTypes();
+if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) writeTypes(await sheet());
