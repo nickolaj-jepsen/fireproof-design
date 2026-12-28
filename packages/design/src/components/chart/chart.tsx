@@ -1,5 +1,12 @@
 import type { ComponentProps, CSSProperties, ReactNode } from "react";
-import { type ChartColumn, type ChartSeries, lines, most } from "../../chart.ts";
+import {
+  type Amount,
+  type ChartColumn,
+  type ChartSeries,
+  known,
+  lines,
+  most,
+} from "../../chart.ts";
 import { cx } from "../../lib.ts";
 import { Details } from "../details/details.tsx";
 import styles from "./chart.module.css";
@@ -11,7 +18,7 @@ export interface ChartProps extends Omit<ComponentProps<"figure">, "title"> {
   title: ReactNode;
   /** The level of the title in the page. 3 unless set. */
   level?: 2 | 3 | 4;
-  /** What the drawing shows, in 1 sentence. */
+  /** What the drawing shows, in 1 or 2 short sentences. */
   text: ReactNode;
   /** `ChartColumns` or `ChartLines`. */
   children: ReactNode;
@@ -61,10 +68,10 @@ export interface ChartColumnsProps extends Drawing {
   limit?: { value: number; text: string };
 }
 
-const amount = (value: number | null, part?: number): CSSProperties | undefined =>
-  value === null
-    ? undefined
-    : ({ "--fp-chart-value": value, "--fp-chart-part": part || undefined } as CSSProperties);
+const amount = (value: Amount, part?: number): CSSProperties | undefined =>
+  known(value)
+    ? ({ "--fp-chart-value": value, "--fp-chart-part": part || undefined } as CSSProperties)
+    : undefined;
 
 /** Amounts over time, as needles that can be pointed at. */
 export function ChartColumns({
@@ -92,7 +99,7 @@ export function ChartColumns({
       {columns.map(({ value, part, read, text, date, note, failed, open, apart }, i) => (
         <div
           key={i}
-          data-none={value === null ? "" : undefined}
+          data-none={known(value) ? undefined : ""}
           data-open={open ? "" : undefined}
           data-apart={apart ? "" : undefined}
           style={amount(value, part)}
@@ -109,7 +116,7 @@ export function ChartColumns({
             </p>
           )}
           {text !== undefined && <b>{text}</b>}
-          {date && (
+          {(date || note || failed) && (
             <span>
               {date}
               {note && <small>{note}</small>}

@@ -10,7 +10,7 @@ import "./timeline.module.css";
 export type Props = ComponentProps<typeof Table> & {
   /** How long the run took, or has been going. In seconds, or any other unit that the rest is in as well. */
   max: number;
-  /** The times under the steps: `{ at: 0, text: "0 min" }, { at: 60, text: "1" }`. 3 to 7 of them, evenly apart. */
+  /** The times under the steps: `{ at: 0, text: "0 min" }, { at: 60, text: "1" }`. 3 to 7 of them, from 0 and evenly apart. */
   scale: readonly TimelineTime[];
   /** The word over the names. "Step" unless set. */
   stepHead?: string | undefined;

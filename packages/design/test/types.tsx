@@ -61,6 +61,9 @@ export const right = [
   </Checkbox>,
   <Price name="price" label="Price" />,
   <Named id={undefined} label="Price" />,
+  <Timeline aria-label="Steps" max={90} scale={[]} minWidth="30rem">
+    {null}
+  </Timeline>,
   <Filter list="parts" things="parts" />,
   <Popover label="Install" aria-label="Install spellfix">
     Install it with Nix.

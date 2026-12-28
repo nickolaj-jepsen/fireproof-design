@@ -71,7 +71,6 @@
       text-decoration-line: underline;
       text-decoration-color: transparent;
       text-decoration-thickness: var(--fp-hair);
-      text-underline-offset: 0.25em;
       transition: text-decoration-color var(--fp-fade);
     }
   }
@@ -165,6 +164,8 @@
 /* The times, under the line of the last row. */
 .root .scale {
   position: relative;
+  /* In compact density the words are a pixel taller than this, and the table would scroll by it. */
+  overflow-y: clip;
   height: calc(var(--fp-line-tag) + 2 * var(--fp-mark));
   padding: 0;
   border: 0;

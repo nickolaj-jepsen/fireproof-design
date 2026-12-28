@@ -9,13 +9,15 @@ export interface TimelineTime {
   text: string;
 }
 
-/** How far apart the times are, for the marks on the line of each row. Nothing when that isn't the same everywhere. */
+/** How far apart the times are, for the marks on the line of each row. Nothing when they aren't whole steps from 0. */
 export function every(scale: readonly TimelineTime[]): number | undefined {
   const [first, second] = scale;
   if (!first || !second) return undefined;
-  const step = short(second.at - first.at);
-  // Something else than whole steps from 0 would put the marks beside the times.
-  return step > 0 && scale.every(({ at }) => Number.isInteger(short(at / step))) ? step : undefined;
+  // Rounded only at the end: a third of an hour is no whole step of 0.33.
+  const step = second.at - first.at;
+  return step > 0 && scale.every(({ at }) => Number.isInteger(short(at / step)))
+    ? Math.round(step * 1e6) / 1e6
+    : undefined;
 }
 
 /** The word for a state, unless the page has another one. */

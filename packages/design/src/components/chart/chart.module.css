@@ -6,6 +6,10 @@
   font-size: var(--fp-size-ui);
   line-height: var(--fp-line-ui);
 
+  & > figcaption {
+    break-inside: avoid;
+    break-after: avoid;
+  }
   & > figcaption > :is(h2, h3, h4) {
     color: var(--fp-text-strong);
     font-weight: var(--fp-weight-strong);
@@ -23,6 +27,7 @@
   --_ground: var(--fp-chart-ground, var(--fp-bg));
 
   position: relative;
+  break-inside: avoid;
   /* Over the highest mark is room for its number. */
   padding-block-start: calc(var(--fp-line-tag) + var(--fp-space-3));
   color: var(--fp-text-strong);
@@ -34,6 +39,9 @@
   white-space: nowrap;
   direction: ltr;
 
+  :is(dialog, [popover]) & {
+    --_ground: var(--fp-chart-ground, var(--fp-bg-overlay));
+  }
   & b {
     font-weight: var(--fp-weight-text);
   }
@@ -43,6 +51,8 @@
   & > .limit {
     -webkit-text-stroke: calc(2 * var(--fp-mark)) var(--_ground);
     paint-order: stroke fill;
+    /* On paper without backgrounds the color around it would turn gray. */
+    print-color-adjust: exact;
 
     /* It would get the color of the text, and hide it. */
     @media (forced-colors: active) {
@@ -433,14 +443,20 @@
         stroke: Canvas;
       }
     }
-    & [data-series="2"] > :last-child {
-      stroke-dasharray: 12 3;
+    & [data-series="2"] {
+      --_dash: 12px;
+      --_gap: 3px;
     }
-    & [data-series="3"] > :last-child {
-      stroke-dasharray: 6 4;
+    & [data-series="3"] {
+      --_dash: 6px;
+      --_gap: 4px;
     }
-    & [data-series="4"] > :last-child {
-      stroke-dasharray: 2 2;
+    & [data-series="4"] {
+      --_dash: 2px;
+      --_gap: 2px;
+    }
+    & [data-series] > path:last-child {
+      stroke-dasharray: var(--_dash, none) var(--_gap,);
     }
     & [data-series="rest"] > :last-child {
       stroke-width: var(--fp-hair);
@@ -477,10 +493,17 @@
 
 /* A very small place, or large text on a phone. It is measured in the size of the text. */
 @container (max-width: 17em) {
-  /* The words take 2 lines, and the dates between the first and the last go under those. */
+  /* The words take 2 lines, or 3, and the dates between the first and the last go under those. */
   .columns {
+    --_words: 2;
+
+    @container (max-width: 10em) {
+      --_words: 3;
+    }
     &:has(> div > p) {
-      padding-block-start: calc(var(--fp-line-label) + 2 * var(--fp-line-tag) + var(--fp-space-3));
+      padding-block-start: calc(
+        var(--fp-line-label) + var(--_words) * var(--fp-line-tag) + var(--fp-space-3)
+      );
     }
     &:has(> div:is(:first-of-type, :last-of-type) > span > *) {
       --_dates: calc(2 * var(--fp-line-tag));
@@ -499,9 +522,6 @@
   }
   /* The names stand under the drawing, each after its square. */
   .lines {
-    & > :is(svg, b, i, span) {
-      grid-column-end: -1;
-    }
     & > i {
       border: 0;
     }
@@ -519,6 +539,26 @@
       }
       &::after {
         content: none;
+      }
+      /* A bit of its line instead of the square, because only the dashes tell the lines apart. */
+      @media (forced-colors: active) {
+        --_long: 27px;
+
+        padding-inline-start: calc(var(--_long) + var(--fp-space-2));
+
+        &[data-series]::before {
+          inset-block-start: calc((var(--fp-line-ui) - var(--fp-mark)) / 2);
+          width: var(--_long);
+          border-width: var(--fp-mark) 0 0;
+          mask: repeating-linear-gradient(
+            to right,
+            black 0 var(--_dash, 100%),
+            transparent 0 calc(var(--_dash, 100%) + var(--_gap, 0px))
+          );
+        }
+        &[data-series="rest"]::before {
+          border-width: var(--fp-hair) 0 0;
+        }
       }
     }
   }

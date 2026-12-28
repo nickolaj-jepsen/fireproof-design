@@ -17,6 +17,7 @@
   align-items: baseline;
   justify-content: space-between;
   column-gap: var(--fp-space-4);
+  break-inside: avoid;
   color: var(--fp-text-soft);
   font-size: var(--fp-size-ui);
   line-height: var(--fp-line-ui);
@@ -45,7 +46,6 @@
   /* The number. */
   & > b {
     margin-inline-end: var(--fp-space-1);
-    color: var(--fp-text-strong);
     font-size: var(--fp-size-h1);
     font-variant-numeric: lining-nums proportional-nums;
     font-weight: var(--fp-weight-display);

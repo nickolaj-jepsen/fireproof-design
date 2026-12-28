@@ -3,7 +3,8 @@
 /** A value, or nothing where nobody counted. */
 export type Amount = number | null | undefined;
 
-const known = (value: Amount): value is number => typeof value === "number";
+/** Whether somebody counted. A share of nothing, 0 / 0, isn't known either. */
+export const known = (value: Amount): value is number => Number.isFinite(value);
 
 /** As short as it can be in a path or a custom property: 2 decimals are finer than a pixel. */
 export const short = (value: number): number => Math.round(value * 100) / 100;
@@ -66,7 +67,7 @@ export interface ChartColumn {
   text?: string | number | undefined;
   /** What stands under it. Only the few that need it: the first, the last, and one that something happened on. */
   date?: string | undefined;
-  /** A second line under the date, such as "so far". */
+  /** A line under the date, such as "so far". */
   note?: string | undefined;
   /** The same for what failed, in red, such as "11 failed". */
   failed?: string | undefined;
@@ -86,6 +87,8 @@ export interface ChartSeries {
   text: string | number;
   /** It is there to compare with, such as last week. It is gray. */
   rest?: boolean | undefined;
+  /** Which of the 4 colors it has. Its place in the list, unless set. Set it on all of them when lines come and go. */
+  color?: 1 | 2 | 3 | 4 | undefined;
   /** The number at one more point of it, such as the highest. `at` counts from 0. */
   mark?: { at: number; text: string | number } | undefined;
 }
@@ -154,12 +157,12 @@ export function lines(series: readonly ChartSeries[], limit: number | undefined,
   );
   return {
     max,
-    drawn: series.map(({ name, values, text, rest, mark }, i) => {
+    drawn: series.map(({ name, values, text, rest, color, mark }, i) => {
       const marked = mark && values[mark.at];
       return {
         name,
         text,
-        color: rest ? "rest" : `${i + 1}`,
+        color: rest ? "rest" : `${color ?? i + 1}`,
         // A point with nothing before or after it is a line without a length, or it would not show.
         path: line(
           Array.from({ length: count }, (_, k) => values[k]),

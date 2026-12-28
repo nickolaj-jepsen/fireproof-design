@@ -40,7 +40,7 @@ export function Fact({ label, mono, change, children, ...rest }: FactProps) {
     <div {...rest}>
       <dt>{label}</dt>
       <dd data-mono={mono ? "" : undefined}>{children}</dd>
-      {change && <dd>{change}</dd>}
+      {(change || change === 0) && <dd>{change}</dd>}
     </div>
   );
 }

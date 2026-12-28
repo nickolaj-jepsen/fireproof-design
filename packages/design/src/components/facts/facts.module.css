@@ -105,6 +105,7 @@
       grid-template-rows: repeat(2, minmax(var(--fp-line-ui), auto));
       padding-block: 0;
       border: 0;
+      break-inside: avoid;
 
       &:not(:last-child) {
         padding-block-end: var(--fp-space-5);
@@ -113,7 +114,8 @@
       &::after {
         content: "";
         position: absolute;
-        grid-area: 1 / 2;
+        /* Not in row 1, or Chromium draws it from the top of the page in print. */
+        grid-area: auto / 2;
         inset-block: 0;
         margin-inline-start: calc(-0.5 * var(--fp-space-6));
         border-inline-start: var(--fp-hair) solid var(--fp-rule-strong);
@@ -152,10 +154,9 @@
     }
 
     /* Too narrow for both, such as with large text on a phone: the words go under the number. */
-    @container (max-width: 15.5rem) {
+    @container (max-width: 17rem) {
       & > div {
         grid-template-columns: minmax(0, 1fr);
-        grid-template-rows: none;
 
         &::after {
           content: none;
@@ -166,7 +167,6 @@
       }
       & dt + dd {
         position: static;
-        grid-row: 1;
         margin-block-start: 0;
         line-height: calc(2 * var(--fp-line-ui));
       }

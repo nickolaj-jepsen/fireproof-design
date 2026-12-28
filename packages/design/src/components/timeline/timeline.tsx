@@ -11,7 +11,7 @@ export type { TimelineTime };
 export type TimelineProps = Omit<ComponentProps<"div">, "children"> & {
   /** How long the run took, or has been going. In seconds, or any other unit that the rest is in as well. */
   max: number;
-  /** The times under the steps: `{ at: 0, text: "0 min" }, { at: 60, text: "1" }`. 3 to 7 of them, evenly apart. */
+  /** The times under the steps: `{ at: 0, text: "0 min" }, { at: 60, text: "1" }`. 3 to 7 of them, from 0 and evenly apart. */
   scale: readonly TimelineTime[];
   /** The word over the names. "Step" unless set. */
   stepHead?: ReactNode;
@@ -19,6 +19,8 @@ export type TimelineProps = Omit<ComponentProps<"div">, "children"> & {
   startHead?: ReactNode;
   /** The word over how long they took. "Took" unless set. */
   tookHead?: ReactNode;
+  /** Set for it to scroll inside itself under this width. */
+  minWidth?: string;
   /** A `TimelineStep` for each, in the order they started. */
   children: ReactNode;
 } & (

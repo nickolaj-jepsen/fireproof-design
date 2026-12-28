@@ -47,7 +47,7 @@ export interface MeterProps extends Omit<ComponentProps<"div">, "children">, Amo
   limit?: ReactNode;
   /** How that is, in words: a `State` such as "$3.10 over". */
   status?: ReactNode;
-  /** A second amount over the rule, and its words, such as "Even pace $34.84". */
+  /** A second amount over the rule, and its words, such as "Even pace $33.55". */
   mark?: { at: number; text: string };
   /** The numbers under the rule, from 0 to the limit and the same distance apart. */
   scale?: readonly string[];
@@ -84,9 +84,9 @@ export function Meter({
       <p className={styles.label}>{label}</p>
       <p className={styles.value}>
         <b>{text}</b>
-        {limit && <> {limit}</>}
+        {(limit || limit === 0) && <> {limit}</>}
       </p>
-      {status && <p className={styles.status}>{status}</p>}
+      {(status || status === 0) && <p className={styles.status}>{status}</p>}
       {mark && <p className={styles.mark}>{mark.text}</p>}
       <span className={styles.bar} aria-hidden="true" data-state={stateOf(own)} />
       {numbers && (

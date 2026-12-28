@@ -1,5 +1,6 @@
 import { describe, expect, test } from "vitest";
-import { apart, line, lines, most, short, strokes } from "../src/chart.ts";
+import { apart, line, lines, most, short, strokes, trend } from "../src/chart.ts";
+import { every } from "../src/components/timeline/scale.ts";
 
 describe("what charts are drawn from", () => {
   test("the most is never 0, and leaves out what isn't known", () => {
@@ -21,6 +22,12 @@ describe("what charts are drawn from", () => {
 
   test("what is over the top stays in the drawing", () => {
     expect(line([12, -3], 10)).toBe("M0 0L100 100");
+  });
+
+  test("a share of nothing is not known, and leaves the others as they are", () => {
+    expect(most([10, 0 / 0, 2.5, 1 / 0])).toBe(10);
+    expect(line([3, 0 / 0, 6], 6)).toBe("M0 50M100 0");
+    expect(trend([3, 0 / 0, 6])).toEqual(["M16.67 100V50", "M83.33 100V0"]);
   });
 
   test("a number is no longer than it has to be", () => {
@@ -89,6 +96,11 @@ describe("what lines are drawn from", () => {
     expect(drawn.map(({ end }) => end)).toEqual([100, 100, 100]);
   });
 
+  test("a color of its own wins over the place in the list", () => {
+    const { drawn } = lines([one([1], { color: 3 }), one([1]), one([1], { rest: true })], 1, 7);
+    expect(drawn.map(({ color }) => color)).toEqual(["3", "2", "rest"]);
+  });
+
   test("one that is shorter ends before the others", () => {
     const [short, nulls] = lines([one([1, 2]), one([1, 2, null]), one([1, 2, 3])], 3, 7).drawn;
     expect(short).toMatchObject({ end: 50, value: 2, path: "M0 66.67L50 33.33" });
@@ -124,5 +136,23 @@ describe("what lines are drawn from", () => {
     expect(() => lines(five, undefined, 7)).toThrow(/at most 4 lines, and got 5.*`rest`/);
     expect(() => lines([one([1]), { values: [1], text: 1 }], undefined, 7)).toThrow(/needs a name/);
     expect(lines([{ values: [1], text: 1 }], undefined, 7).drawn).toHaveLength(1);
+  });
+});
+
+describe("the marks on the lines of a timeline", () => {
+  const at = (...times: number[]) => every(times.map((time) => ({ at: time, text: "" })));
+
+  test("are as far apart as the times, in any unit", () => {
+    expect(at(0, 60, 120)).toBe(60);
+    expect(at(0, 1 / 3, 2 / 3, 1)).toBe(0.333_333);
+    expect(at(0, 1 / 12, 2 / 12, 3 / 12)).toBe(0.083_333);
+    expect(at(0, 0.125, 0.25)).toBe(0.125);
+  });
+
+  test("are left out when they would stand beside the times", () => {
+    expect(at(0, 60, 90)).toBeUndefined();
+    expect(at(10, 70, 130)).toBeUndefined();
+    expect(at(0)).toBeUndefined();
+    expect(at()).toBeUndefined();
   });
 });

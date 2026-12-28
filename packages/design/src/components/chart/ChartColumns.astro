@@ -2,7 +2,7 @@
 /** Amounts over time, as needles that can be pointed at. */
 import type { HTMLAttributes } from "astro/types";
 import { classes, styles } from "../../astro.ts";
-import { type ChartColumn, most } from "../../chart.ts";
+import { type Amount, type ChartColumn, known, most } from "../../chart.ts";
 import "./chart.module.css";
 
 export interface Props extends Omit<HTMLAttributes<"div">, "aria-label" | "children"> {
@@ -31,8 +31,8 @@ const {
 } = Astro.props;
 const top = max && max > 0 ? max : most([...columns.map(({ value }) => value), limit?.value]);
 const own = { "--fp-chart-max": `${top}`, "--fp-chart-height": height ? `${height}` : undefined };
-const amount = (value: number | null, part?: number) =>
-  value === null ? undefined : `--fp-chart-value:${value}${part ? `;--fp-chart-part:${part}` : ""}`;
+const amount = (value: Amount, part?: number) =>
+  known(value) ? `--fp-chart-value:${value}${part ? `;--fp-chart-part:${part}` : ""}` : undefined;
 ---
 
 <div {...rest} role={role} class={classes("fp-chart-columns", more)} style={styles(own, style)}>
@@ -43,7 +43,7 @@ const amount = (value: number | null, part?: number) =>
   )}
   {columns.map(({ value, part, read, text, date, note, failed, open, apart }) => (
     <div
-      data-none={value === null ? "" : undefined}
+      data-none={known(value) ? undefined : ""}
       data-open={open ? "" : undefined}
       data-apart={apart ? "" : undefined}
       style={amount(value, part)}
@@ -56,7 +56,7 @@ const amount = (value: number | null, part?: number) =>
         </p>
       )}
       {text !== undefined && <b>{text}</b>}
-      {date && (
+      {(date || note || failed) && (
         <span>
           {date}
           {note && <small>{note}</small>}

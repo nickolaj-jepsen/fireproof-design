@@ -15,7 +15,6 @@
   margin-inline: calc(-1 * var(--fp-hair));
 
   & path {
-    fill: none;
     stroke: var(--fp-rule-control);
     stroke-width: calc(var(--_share) - var(--fp-mark));
     vector-effect: non-scaling-stroke;
