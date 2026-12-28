@@ -10,7 +10,7 @@
     "dev": "pnpm --filter @fireproofed/design build && pnpm --filter @fireproofed/docs dev",
     "fmt": "oxfmt",
     "fmt:check": "oxfmt --check",
-    "lint": "oxlint",
+    "lint": "oxlint --deny-warnings",
     "test": "pnpm -r --workspace-concurrency=1 run test",
     "test:consumers": "node tests/consumers/run.ts"
   },
