@@ -84,7 +84,8 @@ const chunk = first && "output" in first ? first.output[0].code : "";
 const script = chunk.replaceAll("</script", "<\\/script");
 
 /** Where an example stands, as `.docs-stage` in the docs draws it. */
-const PLACES = `[data-place="narrow"]{max-width:calc(22rem + var(--around, 0px))}
+const PLACES = `body:has([data-place="window"]){grid-template-columns:minmax(0,1fr)}
+[data-place="narrow"]{max-width:calc(22rem + var(--around, 0px))}
 [data-place="rail"]{max-width:calc(var(--fp-rail) + var(--around, 0px))}
 [data-place]:has(> [data-box]){--around:32px}
 [data-place="open"] :is(dialog,[popover]){position:static;margin:0;clip-path:none;interactivity:auto}

@@ -1,0 +1,56 @@
+---
+/**
+ * The bar that says how the examples under it are drawn. What is chosen stays chosen on the next page: the look until the
+ * tab is closed, and the language of the code after that too.
+ */
+import { Looks } from "./Look.tsx";
+
+interface Props {
+  without?: string[];
+}
+---
+
+<Looks {...Astro.props} />
+<script is:inline>
+  // Runs while the page is read, and dresses each example as soon as it is there, so that none is drawn in another
+  // look first. What happens after that is in src/client/examples.ts.
+  const docs = {
+    look: {},
+    code: "html",
+    /** Takes what was chosen on another page. */
+    restore() {
+      try {
+        docs.look = JSON.parse(sessionStorage.getItem("docs-look")) ?? {};
+        const code = localStorage.getItem("docs-code");
+        if (["html", "astro", "react"].includes(code)) docs.code = code;
+      } catch {
+        // Storage is blocked, so every page starts with what its bar says.
+      }
+      for (const input of document.querySelectorAll("[data-look] input"))
+        input.checked =
+          input.value === (docs.look[input.closest("[data-look]").dataset.look] ?? "");
+    },
+    dress(example) {
+      const stage = example.querySelector(".docs-stage");
+      const tabs = example.querySelector(":scope > .fp-tabs");
+      for (const name of stage ? ["window", "theme", "density", "surface"] : []) {
+        // An example that is about a density or a surface keeps its own.
+        if (stage.dataset.docsOwn?.split(" ").includes(name)) continue;
+        if (docs.look[name]) stage.dataset[name] = docs.look[name];
+        else delete stage.dataset[name];
+      }
+      if (tabs) tabs.dataset.fpValue = `${example.id}-${docs.code}`;
+    },
+  };
+  docs.restore();
+
+  // The browser can draw an example of which it has read only a part. This runs before it does.
+  const reading = new MutationObserver(() => {
+    for (const example of document.querySelectorAll(".docs-example")) docs.dress(example);
+  });
+  reading.observe(document, { childList: true, subtree: true });
+  addEventListener("DOMContentLoaded", () => reading.disconnect());
+</script>
+<script>
+  import "../client/examples.ts";
+</script>

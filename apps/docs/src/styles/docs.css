@@ -1,8 +1,158 @@
+/* The examples need the room, and the masthead stays where it is from one page to the next. */
+.docs-site {
+  --fp-wide: 90rem;
+}
 .docs-filter {
   margin-block-end: var(--fp-space-8);
 }
 .docs-install {
   max-width: 28rem;
+}
+
+/* ---- A component's page */
+
+/* Nothing but the examples needs the room of the page, and they need all of it. */
+.docs-component {
+  grid-template-columns: minmax(0, 12rem) minmax(0, 1fr);
+
+  & > .fp-page-main {
+    max-width: none;
+  }
+}
+.docs-hint {
+  max-width: var(--fp-measure);
+  color: var(--fp-text-soft);
+  font-size: var(--fp-size-ui);
+  line-height: var(--fp-line-ui);
+  text-wrap: pretty;
+}
+
+.docs-look {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--fp-space-3) var(--fp-space-5);
+  /* What reaches past the text goes under it too. */
+  margin-inline: calc(-1 * var(--fp-reach));
+  padding: 0 var(--fp-reach) var(--fp-space-3);
+  background: var(--fp-bg);
+
+  &::after {
+    content: "";
+    position: absolute;
+    inset-block-end: 0;
+    inset-inline: var(--fp-reach);
+    border-block-end: var(--fp-hair) solid var(--fp-rule);
+  }
+  /* Where it fits on one line it stays while its examples go by, without the names of the choices: those go behind the
+     masthead. On 2 lines it would take too much of the screen. */
+  @media (min-height: 30rem) {
+    @container (width >= 43rem) {
+      position: sticky;
+      z-index: calc(var(--fp-layer-bar) - 1);
+      inset-block-start: calc(var(--fp-mast) - var(--fp-line-ui));
+
+      /* It is in view then, but inside the scroll-padding of the page, so the browser would scroll up for a focus in it. */
+      & input {
+        scroll-margin-block-start: -100vh;
+      }
+    }
+  }
+  /* All of the space that shows above the choices once the names are gone. */
+  & legend {
+    margin-block-end: var(--fp-space-3);
+  }
+  & .fp-icon {
+    margin-inline-end: var(--fp-space-3);
+    vertical-align: -0.15em;
+
+    /* So that it still fits on one line, also where the rail takes a part of the room. On a phone it fits on 2. */
+    @container (width < 57rem) or (67rem <= width < 73rem) {
+      display: none;
+    }
+  }
+  /* The whole site already is on a phone. The same width is in client/examples.ts. */
+  @media (max-width: 40rem) {
+    & > [data-look="window"] {
+      display: none;
+    }
+  }
+}
+.fp-icon {
+  &[data-docs-icon="desktop"] {
+    --fp-icon-shape: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23000' stroke-width='1.4' stroke-linecap='square'%3E%3Cpath d='M2 2.75h12v8H2zM5.5 13.5h5'/%3E%3C/svg%3E");
+  }
+  &[data-docs-icon="phone"] {
+    --fp-icon-shape: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23000' stroke-width='1.4' stroke-linecap='square'%3E%3Cpath d='M4.5 1.75h7v12.5h-7zM7.5 11.75h1'/%3E%3C/svg%3E");
+  }
+  &[data-docs-icon="auto"] {
+    --fp-icon-shape: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23000' stroke-width='1.4' stroke-linecap='square'%3E%3Ccircle cx='8' cy='8' r='5.25'/%3E%3Cpath fill='%23000' stroke='none' d='M8 2.75a5.25 5.25 0 0 1 0 10.5z'/%3E%3C/svg%3E");
+  }
+  &[data-docs-icon="sun"] {
+    --fp-icon-shape: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23000' stroke-width='1.4' stroke-linecap='square'%3E%3Ccircle cx='8' cy='8' r='2.75'/%3E%3Cpath d='M8 1.75v.75M8 13.5v.75M1.75 8h.75M13.5 8h.75M3.6 3.6l.5.5M11.9 11.9l.5.5M3.6 12.4l.5-.5M11.9 4.1l.5-.5'/%3E%3C/svg%3E");
+  }
+  &[data-docs-icon="moon"] {
+    --fp-icon-shape: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23000' stroke-width='1.4' stroke-linecap='square'%3E%3Cpath d='M13.25 9.6A5.6 5.6 0 0 1 6.4 2.75a5.6 5.6 0 1 0 6.85 6.85z'/%3E%3C/svg%3E");
+  }
+  &[data-docs-icon="regular"] {
+    --fp-icon-shape: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23000' stroke-width='1.4' stroke-linecap='square'%3E%3Cpath d='M2.5 3.25h11M2.5 8h11M2.5 12.75h11'/%3E%3C/svg%3E");
+  }
+  &[data-docs-icon="compact"] {
+    --fp-icon-shape: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23000' stroke-width='1.4' stroke-linecap='square'%3E%3Cpath d='M2.5 3h11M2.5 6.33h11M2.5 9.67h11M2.5 13h11'/%3E%3C/svg%3E");
+  }
+  &[data-docs-icon="plain"] {
+    --fp-icon-shape: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23000' stroke-width='1.4' stroke-linecap='square'%3E%3Cpath d='M8 2.5v11M2.5 4.5h2.5M2.5 8h2.5M11 4.5h2.5M11 8h2.5'/%3E%3C/svg%3E");
+  }
+  &[data-docs-icon="panels"] {
+    --fp-icon-shape: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23000' stroke-width='1.4' stroke-linecap='square'%3E%3Cpath d='M2 2.75h4.75v10.5H2zM9.25 2.75H14v10.5H9.25z'/%3E%3C/svg%3E");
+  }
+}
+
+.docs-example {
+  /* Clear of the bar, together with the scroll-padding of the page. */
+  scroll-margin-block-start: var(--fp-space-3);
+  margin-block-start: var(--fp-space-8);
+
+  .docs-look ~ &:nth-child(1 of &) {
+    margin-block-start: var(--fp-space-6);
+  }
+  /* A link to one version shows the row that it is chosen in too. */
+  & > .fp-tabs > .fp-tabs-panel {
+    scroll-margin-block-start: calc(var(--fp-row) + var(--fp-space-3));
+  }
+  & > p {
+    max-width: var(--fp-measure);
+    font-size: var(--fp-size-ui);
+    line-height: var(--fp-line-ui);
+    text-wrap: pretty;
+  }
+}
+.docs-example-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0 var(--fp-space-5);
+  font-size: var(--fp-size-ui);
+  line-height: var(--fp-line-ui);
+
+  & > h3 {
+    color: var(--fp-text-strong);
+    font-size: var(--fp-size-h3);
+    font-weight: var(--fp-weight-strong);
+    line-height: var(--fp-line-h3);
+  }
+}
+.docs-anchor {
+  text-decoration-line: underline;
+  text-decoration-color: transparent;
+  text-decoration-thickness: var(--fp-hair);
+  text-underline-offset: 0.2em;
+  transition: text-decoration-color var(--fp-fade);
+
+  &:hover {
+    text-decoration-color: var(--fp-text-soft);
+  }
 }
 
 /* Where an example is drawn. It has a ground of its own, because its theme can be another than the page's. */
@@ -19,59 +169,283 @@
   &[data-surface="panels"] {
     background: var(--fp-bg-backdrop);
   }
-  /* The box keeps its edge, and what is in it gets as much room as on a phone, or in a rail. */
-  &:is([data-place="narrow"], [data-place="rail"]) {
-    --place: 22rem;
+  /* What isn't made of panels stands in one, because the backdrop is no ground for text. No word moves for it. */
+  &:is([data-surface="panels"], [data-surface="panels"] *):not(
+      :has(.fp-panels, .fp-masthead, .fp-footer)
+    ) {
+    padding: var(--fp-space-2);
 
-    padding-inline-end: max(
-      var(--fp-space-5),
-      100% - var(--place) - var(--fp-space-5) - 2 * var(--fp-hair)
-    );
+    & > .docs-drawn {
+      padding: var(--fp-space-4);
+      border-radius: var(--fp-radius-panel);
+      background: var(--fp-bg);
+    }
+    &[data-place="window"] > .docs-drawn {
+      margin: var(--fp-space-2);
+      padding: 0;
+    }
   }
-  &[data-place="rail"] {
-    --place: var(--fp-rail);
+  &[data-place="window"] {
+    container-type: inline-size;
+    padding: 0;
   }
-  /* A dialog or a popover that shows without its button. */
-  &[data-place="open"] {
-    & :is(dialog, [popover]) {
-      position: static;
-      margin: 0;
-      clip-path: none;
-      interactivity: auto;
+  /* The styles for a phone ask how wide the window is, so client/examples.ts puts a frame here. */
+  @media (min-width: 40.0625rem) {
+    &[data-window="phone"] {
+      position: relative;
+      width: calc(390px + 2 * var(--fp-hair));
+      max-width: 100%;
 
-      &::after {
-        content: none;
+      & > iframe {
+        display: block;
+        width: 100%;
+        border: 0;
+      }
+      /* The example itself stands there until the frame knows how tall it is, so what is under it hardly moves. */
+      &:not(:has(> iframe[style])) {
+        & > iframe {
+          position: absolute;
+          inset-block-start: 0;
+          inset-inline-start: 0;
+          /* A dialog is never taller than the window, so it is measured in one as tall as a phone. */
+          height: 844px;
+          visibility: hidden;
+        }
+        &:has(dialog, [popover]):not([data-place="open"]) {
+          min-height: calc(40rem + 2 * var(--fp-hair));
+        }
+      }
+      &:has(> iframe[style]) {
+        padding: 0;
+
+        & > .docs-drawn {
+          display: none;
+        }
       }
     }
-    & dialog {
-      display: flex;
-      flex-direction: column;
+  }
+}
+/* Laid out for a window of 1200px, and drawn smaller where there is less room. */
+[data-place="window"] > .docs-drawn {
+  @container (min-width: 44rem) {
+    zoom: min(1, calc(100cqi / 75rem));
+  }
+}
+/* The box keeps its edge, and what is in it gets as much room as on a phone, or in a rail. */
+:is([data-place="narrow"], [data-place="rail"]) > .docs-drawn {
+  box-sizing: content-box;
+  max-width: 22rem;
+}
+[data-place="rail"] > .docs-drawn {
+  max-width: var(--fp-rail);
+}
+/* A dialog or a popover that shows without its button. */
+[data-place="open"] {
+  & :is(dialog, [popover]) {
+    position: static;
+    margin: 0;
+    clip-path: none;
+    interactivity: auto;
+
+    &::after {
+      content: none;
     }
-    & [popover] {
-      display: grid;
-      width: min(100%, var(--fp-popover-width, 24rem));
+  }
+  & dialog {
+    display: flex;
+    flex-direction: column;
+  }
+  & [popover] {
+    display: grid;
+    width: min(100%, var(--fp-popover-width, 24rem));
+  }
+}
+
+/* The rest of a long listing. */
+.docs-more {
+  display: flex;
+  align-items: center;
+  gap: var(--fp-space-2);
+  width: 100%;
+  min-height: var(--fp-row);
+  padding: 0 calc(var(--fp-space-4) - var(--fp-hair));
+  border: var(--fp-hair) solid var(--fp-rule);
+  border-block-start: 0;
+  background: var(--fp-bg-raised);
+  color: var(--fp-text-soft);
+  font-family: var(--fp-mono);
+  font-size: var(--fp-size-label);
+  line-height: var(--fp-line-label);
+  text-align: start;
+  cursor: pointer;
+  transition:
+    background-color var(--fp-fade),
+    color var(--fp-fade);
+
+  &:hover {
+    background: var(--fp-bg-fill);
+    color: var(--fp-text-strong);
+  }
+  &[aria-expanded="true"] > .fp-icon {
+    transform: scaleY(-1);
+  }
+  &[aria-expanded="false"] > :last-child,
+  &[aria-expanded="true"] > :nth-last-child(2) {
+    display: none;
+  }
+  @media print {
+    display: none;
+  }
+}
+/* The last line that shows is cut in half, so it looks like there is more. Paper has room for all of them. */
+@media screen and (scripting: enabled) {
+  .docs-source:has(> .docs-more[aria-expanded="false"]) .fp-code-body {
+    max-block-size: calc((var(--docs-lines) + 0.5) * var(--fp-line-code) + var(--fp-space-3));
+    overflow-y: hidden;
+  }
+}
+@media (scripting: enabled) {
+  /* The version that was chosen on another page shows from the start, and not only when the tabs are ready. */
+  .docs-example > .fp-tabs:not(:has(> [role="tablist"])) {
+    &:is([data-fp-value$="-astro"], [data-fp-value$="-react"]) > .fp-tabs-panel {
+      display: none;
+    }
+    &[data-fp-value$="-astro"] > .fp-tabs-panel:nth-of-type(2),
+    &[data-fp-value$="-react"] > .fp-tabs-panel:nth-of-type(3) {
+      display: block;
+      margin-block-start: 0;
+      animation: none;
     }
   }
 }
-.docs-look {
+
+/* An example by itself: what it stands on is the page. */
+.docs-alone > .docs-stage {
+  margin: 0;
+  overflow: visible;
+  isolation: auto;
+  border: 0;
+  background: none;
+
+  & > .docs-drawn {
+    zoom: 1;
+  }
+}
+[data-docs-framed] {
+  scrollbar-gutter: auto;
+  scrollbar-width: none;
+
+  /* What opens over the page needs a page to open over. */
+  & > body:has(:is(dialog, [popover])):not(:has([data-place="open"])) {
+    min-height: 40rem;
+  }
+}
+
+/* ---- The list of all components */
+
+.docs-find {
   margin-block-end: var(--fp-space-8);
 }
-.docs-example {
-  scroll-margin-block-start: calc(var(--fp-mast) + var(--fp-space-5));
+/* While someone searches, the group that a link goes to can be gone. */
+.docs-find:has(input:not(:placeholder-shown)) > .docs-jump {
+  visibility: hidden;
+}
+.docs-jump {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--fp-space-2) var(--fp-space-5);
+  font-size: var(--fp-size-ui);
+  line-height: var(--fp-line-ui);
+}
+.docs-tile {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
 
-  & + & {
-    margin-block-start: var(--fp-space-8);
-  }
-  & > h3 {
-    color: var(--fp-text-strong);
-    font-size: var(--fp-size-h3);
+  & > a {
+    justify-self: start;
     font-weight: var(--fp-weight-strong);
-    line-height: var(--fp-line-h3);
+    text-decoration-color: transparent;
+    text-underline-offset: 0.25em;
+
+    /* The whole tile is the target, and the link still reads as the name alone. */
+    &::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+    }
+    &:focus-visible {
+      outline: none;
+
+      &::after {
+        outline: var(--fp-mark) solid var(--fp-focus);
+        outline-offset: var(--fp-mark);
+      }
+    }
+  }
+  &:hover > a {
+    text-decoration-color: var(--fp-text-soft);
   }
   & > p {
-    font-size: var(--fp-size-ui);
-    line-height: var(--fp-line-ui);
     text-wrap: pretty;
+  }
+  /* On a phone the picture stands beside the name, or 50 of them would be a long way to scroll. */
+  @media (max-width: 40rem) {
+    grid-template-columns: 8rem minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
+    column-gap: var(--fp-space-4);
+
+    & > .docs-picture {
+      grid-row: span 2;
+      align-self: start;
+      margin: 0;
+      padding: var(--fp-space-2);
+    }
+  }
+}
+/* Drawn as wide as `--docs-width` says, and made as small as the tile, so it looks the same in a tile of any size. */
+.docs-picture {
+  /* A bar goes from side to side. */
+  --fp-gutter: 0px;
+
+  container-type: inline-size;
+  aspect-ratio: 3 / 2;
+  margin-block-end: var(--fp-space-2);
+  padding: var(--fp-space-4);
+  overflow: clip;
+  isolation: isolate;
+  border: var(--fp-hair) solid var(--fp-rule);
+  background: var(--fp-bg);
+  color: var(--fp-text);
+  font-size: var(--fp-size-prose);
+  line-height: var(--fp-line-prose);
+
+  & > .docs-drawn {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-content: safe center;
+    height: 100%;
+    zoom: calc(100cqi / var(--docs-width, 24rem));
+  }
+  &[data-place="window"] {
+    --docs-width: 75rem;
+    --fp-gutter: 3rem;
+
+    padding: 0;
+
+    & > .docs-drawn {
+      align-content: start;
+    }
+    & .fp-panels {
+      height: 50rem;
+    }
+  }
+  /* Room for the small pictures under the large one. */
+  & .fp-gallery-picture {
+    aspect-ratio: auto;
+    height: 10rem;
   }
 }
 

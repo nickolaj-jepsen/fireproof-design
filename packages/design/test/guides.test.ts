@@ -24,8 +24,10 @@ describe("guides", () => {
     ...globSync("../../apps/docs/src/**/*.{astro,tsx}", { cwd: ROOT }),
   ])("%s has no style but custom properties", (file) => {
     const text = readFileSync(join(ROOT, file), "utf8");
-    // Only a value the page works out, as in `style={`--swatch:${color}`}`.
-    const others = text.replaceAll(/\sstyle=\{`(?:--[\w-]+:[^;`]+;?)+`\}/g, "");
+    // Only a value the page works out, as in `style={`--swatch:${color}`}`, or in React `style={{ "--swatch": color }}`.
+    const others = text
+      .replaceAll(/\sstyle=\{`(?:--[\w-]+:[^;`]+;?)+`\}/g, "")
+      .replaceAll(/\sstyle=\{\{ "--[\w-]+": \w+ \} as CSSProperties\}/g, "");
     expect(others.match(/\sstyle=.*/g) ?? []).toEqual([]);
   });
 

@@ -12,20 +12,29 @@ import {
   Page,
   PageMain,
   PageRail,
+  Pager,
   Prose,
-  Row,
   Section,
-  Segmented,
   Table,
 } from "@fireproofed/design/react";
 import { Example } from "../../components/Example.tsx";
+import Look from "../../components/Look.astro";
 import Site from "../../layouts/Site.astro";
-import { components, groups, type Component } from "../../lib/content.ts";
+import { type Component, components, groups, ordered } from "../../lib/content.ts";
 import { inline, markdown, url } from "../../lib/markdown.ts";
 
 export const getStaticPaths = () =>
-  components.map((component) => ({ params: { name: component.name }, props: { component } }));
-const { component } = Astro.props as { component: Component };
+  ordered.map((component, i) => ({
+    params: { name: component.name },
+    props: { component, prev: ordered[i - 1], next: ordered[i + 1] },
+  }));
+const { component, prev, next } = Astro.props as {
+  component: Component;
+  prev?: Component;
+  next?: Component;
+};
+const to = (other?: Component) =>
+  other && { href: url(`/components/${other.name}/`), title: other.title };
 
 const guide = await markdown(component.guide);
 const rows = (from: Record<string, string> = {}) =>
@@ -51,42 +60,19 @@ const uses = component.uses ?? [];
 const examples = await Promise.all(
   component.examples.map(async (e) => ({ ...e, about: e.about && (await inline(e.about)) })),
 );
+// Nothing in the bar can change what each example says for itself.
+const without = ["theme", "density", "surface"].filter((look) =>
+  component.examples.every((e) => "frame" in e && e.frame && `data-${look}` in e.frame),
+);
 const element = await inline(component.element);
 // The theme picker is a segmented choice with a script, and has no look of its own.
 const own = "root" in component.classes;
 const scripts = component.scripts ?? [];
-const looks = [
-  {
-    name: "theme",
-    label: "Theme",
-    options: [
-      { value: "", label: "As the page" },
-      { value: "light", label: "Light" },
-      { value: "dark", label: "Dark" },
-    ],
-  },
-  {
-    name: "density",
-    label: "Density",
-    options: [
-      { value: "", label: "Regular" },
-      { value: "compact", label: "Compact" },
-    ],
-  },
-  {
-    name: "surface",
-    label: "Surface",
-    options: [
-      { value: "", label: "Plain" },
-      { value: "panels", label: "Panels" },
-    ],
-  },
-];
 ---
 
 <Site title={component.title} description={component.summary} section="components">
   <link slot="head" rel="stylesheet" href={allCss} />
-  <Page rail="start">
+  <Page rail="start" className="docs-component">
     <PageRail>
       <Details summary="All components">
         <Nav aria-label="Components">
@@ -105,19 +91,26 @@ const looks = [
       </Details>
     </PageRail>
     <PageMain>
-      <Intro title={component.title} lead={component.summary} />
+      <Intro title={component.title} lead={component.summary}>
+        <Fragment slot="actions">
+          <Link href="#guide">When and how</Link>
+          <Link href="#reference">Reference</Link>
+        </Fragment>
+      </Intro>
 
       <Section id="examples" title="Examples" count={component.examples.length}>
-        <Row gap="wide" className="docs-look" data-fp-script>
-          {looks.map((look) => (
-            <Segmented
-              name={`look-${look.name}`}
-              aria-label={look.label}
-              options={look.options}
-              data-look={look.name}
-            />
-          ))}
-        </Row>
+        <p class="docs-hint">
+          What you choose here changes only the examples. A site sets it for a whole page or a part
+          of it. <a href={url("/space/#density")}>Compact</a> fits more on the screen, for tools.
+          {!without.includes("surface") && (
+            <>
+              {" "}
+              <a href={url("/components/panels/#guide")}>Panels</a> is a gray ground, for pages made
+              of panels.
+            </>
+          )}
+        </p>
+        <Look without={without} />
         {examples.map((example) => (
           <Example component={component.name} example={example} />
         ))}
@@ -233,6 +226,7 @@ const looks = [
           <Link href={url(`/docs/components/${component.name}.md`)}>This page as Markdown</Link>
         </p>
       </Section>
+      <Pager aria-label="Previous and next" prev={to(prev)} next={to(next)} />
     </PageMain>
   </Page>
   <script>
@@ -240,19 +234,5 @@ const looks = [
     const here = document.querySelector<HTMLElement>(".fp-page-rail [aria-current]");
     const rail = here?.closest<HTMLElement>(".fp-page-rail");
     if (here && rail) rail.scrollTop = here.offsetTop - rail.clientHeight / 2;
-
-    // An example that is about a density or a surface keeps its own.
-    const stages = document.querySelectorAll<HTMLElement>("[data-docs-stage]");
-    const own = new Map([...stages].map((stage) => [stage, { ...stage.dataset }]));
-    document.addEventListener("change", ({ target }) => {
-      if (!(target instanceof HTMLInputElement)) return;
-      const look = target.closest<HTMLElement>("[data-look]")?.dataset.look;
-      if (!look) return;
-      for (const stage of stages) {
-        if (own.get(stage)?.[look]) continue;
-        if (target.value) stage.dataset[look] = target.value;
-        else delete stage.dataset[look];
-      }
-    });
   </script>
 </Site>

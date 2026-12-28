@@ -14,6 +14,7 @@ export default examples([
   {
     name: "Without a rail",
     about: "The main part is as wide as the page. Text in it keeps its own measure.",
+    frame: { "data-place": "window" },
     react: (
       <Page>
         <PageMain>
@@ -71,6 +72,7 @@ export default examples([
     name: "Facts in a rail",
     about:
       "The rail stays in view while the page scrolls. Where it doesn't fit, it goes below. On a page of its own the id is `main`, which is what `PageMain` sets.",
+    frame: { "data-place": "window" },
     react: (
       <Page>
         <PageMain id="main-facts">
@@ -133,6 +135,7 @@ export default examples([
     name: "Pages in a rail at the start",
     about:
       "First in the markup, so it goes above the main part where it doesn't fit beside it. Here too the id is `main` on a page of its own.",
+    frame: { "data-place": "window" },
     react: (
       <Page rail="start">
         <PageRail>
@@ -179,6 +182,7 @@ export default examples([
     name: "A long nav that folds",
     about:
       "One line above the text, so the page doesn't open with a screen of links. Beside the text the nav is open, and the line is gone.",
+    frame: { "data-place": "window" },
     react: (
       <Page rail="start">
         <PageRail>
@@ -256,6 +260,7 @@ export default examples([
     name: "A title above both",
     about:
       "For facts that should come right after the title on a phone. The page is the `main`, so the title is still in it, and it has the id `main` on a page of its own.",
+    frame: { "data-place": "window" },
     react: (
       <Page as="main" id="main-task">
         <Intro title="Move the settings onto their own page" />

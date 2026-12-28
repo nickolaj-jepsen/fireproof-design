@@ -1,0 +1,60 @@
+---
+/** One example by itself, in a window of its own. The frame that stands for a phone shows it too. */
+import allCss from "@fireproofed/design/css/all.css?url";
+import fonts from "@fireproofed/design/css/fonts.css?url";
+import { themeInit } from "@fireproofed/design/scripts/theme";
+import Preload from "../../../components/Preload.astro";
+import { type Drawn, Stage } from "../../../components/Stage.tsx";
+import { type Component, components, idOf } from "../../../lib/content.ts";
+import { url } from "../../../lib/markdown.ts";
+import "../../../styles/docs.css";
+
+export const getStaticPaths = () =>
+  components.flatMap((component) =>
+    component.examples.map((example) => ({
+      params: { name: component.name, example: idOf(example.name) },
+      props: { component, example },
+    })),
+  );
+const { component, example } = Astro.props as { component: Component; example: Drawn };
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>{`${example.name}, ${component.title} | Fireproof`}</title>
+    <link rel="icon" type="image/svg+xml" href={url("/favicon.svg")} />
+    <script is:inline set:html={themeInit} />
+    <script is:inline>
+      // The look that is chosen above the examples comes along in the address.
+      for (const [name, value] of new URLSearchParams(location.search))
+        if (["theme", "density", "surface"].includes(name))
+          document.documentElement.dataset[name] = value;
+      if (parent !== window) document.documentElement.dataset.docsFramed = "";
+    </script>
+    <Preload />
+    <link rel="stylesheet" href={fonts} />
+    <link rel="stylesheet" href={allCss} />
+  </head>
+  <body class="docs-alone">
+    <Stage component={component.name} example={example} />
+    <script is:inline>
+      // This window is as narrow as a phone, but it has a mouse. What is larger under a finger is so here too.
+      function touch(rules) {
+        for (const { media, cssRules } of rules) {
+          if (media?.mediaText.includes("(pointer: coarse)"))
+            media.mediaText = media.mediaText.replaceAll("(pointer: coarse)", "(min-width: 0px)");
+          if (cssRules) touch(cssRules);
+        }
+      }
+      if (parent !== window) for (const sheet of document.styleSheets) touch(sheet.cssRules);
+    </script>
+    <script>
+      import { start } from "@fireproofed/design/scripts";
+      start();
+    </script>
+  </body>
+</html>

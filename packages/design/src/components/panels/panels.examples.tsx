@@ -15,6 +15,7 @@ export default examples([
   {
     name: "A list beside one of its things",
     about: "In a narrow place the list goes above.",
+    frame: { "data-place": "window", "data-surface": "panels" },
     react: (
       <Panels layout="sidebar">
         <Panel title="Plugins">
@@ -106,6 +107,7 @@ export default examples([
   {
     name: "A grid",
     about: "As many equal columns as there is room for. One panel takes the whole width.",
+    frame: { "data-place": "window", "data-surface": "panels" },
     react: (
       <Panels layout="grid" column="16rem">
         <Panel title="To review">
@@ -193,6 +195,7 @@ export default examples([
     name: "An app that fills the window",
     about:
       "Each panel scrolls on its own, and a hairline shows that something has gone under the head. The area in the second place splits it again. The height is set only to fit this page.",
+    frame: { "data-place": "window", "data-surface": "panels" },
     react: (
       <Panels layout="sidebar" fill height="28rem">
         <Panel title="Wallpapers">
@@ -290,7 +293,8 @@ export default examples([
   {
     name: "An app in panes",
     about:
-      "Where there is room for all 3 panes, the nav is a sidebar. Otherwise it is a menu in a bar across the top, and in a place as narrow as this one, the part you choose takes the place of the list. The height is set only to fit this page.",
+      "Where there is room for all 3 panes, the nav is a sidebar. Otherwise it is a menu in a bar across the top, and on a phone the part you choose takes the place of the list. The height is set only to fit this page.",
+    frame: { "data-place": "window", "data-surface": "plain" },
     react: (
       <Panels variant="panes" layout="sidebar" side="15rem" fill height="26rem">
         <Panel as="div" title="Small parts">
@@ -539,6 +543,6 @@ export default examples([
     </div>
   </section>
 </div>`,
-    frame: { "data-place": "narrow" },
+    frame: { "data-place": "narrow", "data-surface": "plain" },
   },
 ]);

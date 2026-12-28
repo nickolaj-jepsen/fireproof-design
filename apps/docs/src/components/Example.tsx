@@ -1,89 +1,111 @@
-import { Code, Tab, Tabs } from "@fireproofed/design/react";
+import { Code, Link, Tab, Tabs } from "@fireproofed/design/react";
+import type { CSSProperties } from "react";
+import { idOf, withImports } from "../lib/content.ts";
 import { highlight } from "../lib/markdown.ts";
+import { alone, type Drawn, Stage } from "./Stage.tsx";
+
+/** The start of a listing shows this many lines, or else enough of what comes after the imports. */
+const START = 12;
+const AFTER_IMPORTS = 6;
+/** Hiding fewer lines than this isn't worth a button. */
+const REST = 5;
 
 const Source = ({
+  id,
   name,
   label,
   lang,
   text,
 }: {
+  id: string;
   name: string;
   label: string;
   lang: string;
   text: string;
-}) => (
-  <Code
-    name={name}
-    aria-label={label}
-    copy
-    copyLabel={`Copy ${label}`}
-    code={text}
-    lang={lang}
-    highlight={highlight}
-  />
-);
+}) => {
+  const lines = text.split("\n");
+  const markup = lines.findIndex((line) => line.startsWith("<"));
+  const start = Math.max(START, markup + AFTER_IMPORTS);
+  return (
+    <div className="docs-source" style={{ "--docs-lines": start } as CSSProperties}>
+      <Code
+        id={id}
+        name={name}
+        aria-label={label}
+        copy
+        copyLabel={`Copy ${label}`}
+        code={text}
+        lang={lang}
+        highlight={highlight}
+      />
+      {lines.length >= start + REST && (
+        <button
+          type="button"
+          className="docs-more"
+          aria-expanded="false"
+          aria-controls={id}
+          data-fp-script=""
+        >
+          <span className="fp-icon" data-icon="chevron-down" />
+          <span>{`Show all ${lines.length} lines`}</span>
+          <span>Show fewer lines</span>
+        </button>
+      )}
+    </div>
+  );
+};
 
-const NO_SCRIPT = "<noscript>This needs script.</noscript>";
-
-export const idOf = (name: string): string =>
-  name
-    .toLowerCase()
-    .replaceAll(/[^a-z0-9]+/g, "-")
-    .replaceAll(/^-|-$/g, "");
-
-interface Shown {
-  name: string;
+interface Shown extends Drawn {
   about?: string | undefined;
-  /** Attributes for the stage. */
-  frame?: Record<string, string | undefined>;
-  html: string;
   astro: string;
   react: string;
 }
 
 /**
- * One example: drawn from its HTML, which is the contract, with the source of each version under it. `about` is
- * already HTML.
+ * One example, with the source of each version under it. `about` is already HTML. The page holds which version shows, so
+ * that it is the same one in all of them.
  */
 export function Example({ component, example }: { component: string; example: Shown }) {
   const id = `example-${idOf(example.name)}`;
-  // Its outer element is hidden without script, which would leave an empty frame.
-  const needsScript = /^<[^>]*\sdata-fp-script/.test(example.html);
+  const sources = [
+    { key: "html", label: "HTML", file: "html", lang: "html", text: example.html },
+    { key: "astro", label: "Astro", file: "astro", lang: "astro", text: example.astro },
+    { key: "react", label: "React", file: "tsx", lang: "tsx", text: withImports(example.react) },
+  ];
   return (
     <div className="docs-example" id={id}>
-      <h3>{example.name}</h3>
+      <div className="docs-example-head">
+        <h3>
+          <a className="docs-anchor" href={`#${id}`}>
+            {example.name}
+          </a>
+        </h3>
+        {example.frame?.["data-place"] === "window" && (
+          <Link href={alone(component, example.name)} data-docs-alone="">
+            Open by itself
+            <span className="fp-visually-hidden">{`: ${example.name}`}</span>
+          </Link>
+        )}
+      </div>
       {example.about && <p dangerouslySetInnerHTML={{ __html: example.about }} />}
-      <div
-        className="docs-stage"
-        data-docs-stage=""
-        {...example.frame}
-        dangerouslySetInnerHTML={{ __html: example.html + (needsScript ? NO_SCRIPT : "") }}
-      />
-      <Tabs aria-label={`Source of ${example.name}`} variant="underline">
-        <Tab id={`${id}-html`} label="HTML" level={4}>
-          <Source
-            name={`${component}.html`}
-            label={`${example.name}, HTML`}
-            lang="html"
-            text={example.html}
-          />
-        </Tab>
-        <Tab id={`${id}-astro`} label="Astro" level={4}>
-          <Source
-            name={`${component}.astro`}
-            label={`${example.name}, Astro`}
-            lang="astro"
-            text={example.astro}
-          />
-        </Tab>
-        <Tab id={`${id}-react`} label="React" level={4}>
-          <Source
-            name={`${component}.tsx`}
-            label={`${example.name}, React`}
-            lang="tsx"
-            text={example.react}
-          />
-        </Tab>
+      <Stage component={component} example={example} />
+      <Tabs
+        aria-label={`Source of ${example.name}`}
+        variant="underline"
+        value={`${id}-html`}
+        onValueChange={() => {}}
+      >
+        {sources.map(({ key, label, file, lang, text }) => (
+          <Tab key={key} id={`${id}-${key}`} label={label} level={4}>
+            <Source
+              id={`${id}-${key}-code`}
+              name={`${component}.${file}`}
+              label={`${example.name}, ${label}`}
+              lang={lang}
+              text={text}
+            />
+          </Tab>
+        ))}
       </Tabs>
     </div>
   );

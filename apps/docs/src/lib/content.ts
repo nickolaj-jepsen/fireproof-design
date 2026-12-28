@@ -18,6 +18,34 @@ export const groups = [
   { id: "feedback", title: "Feedback" },
 ] as const;
 
+/** In the order of the list beside every component. */
+export const ordered: Component[] = groups.flatMap((group) =>
+  components.filter((c) => c.group === group.id),
+);
+
+/** An example's name as it stands in an address. */
+export const idOf = (name: string): string =>
+  name
+    .toLowerCase()
+    .replaceAll(/[^a-z0-9]+/g, "-")
+    .replaceAll(/^-|-$/g, "");
+
+const exported = new Set(components.flatMap((c) => c.react));
+
+/** The source of a React example, under the imports that the one for Astro already has. */
+export function withImports(source: string): string {
+  const tags = [...source.matchAll(/<([A-Z]\w*)/g)].map(([, tag = ""]) => tag);
+  const names = [...new Set(tags)].filter((tag) => exported.has(tag)).toSorted();
+  const line = `import { ${names.join(", ")} } from "@fireproofed/design/react";`;
+  // As many names on a line as fit, or the start of a long source would be nothing but names.
+  const filled = names.join(", ").replaceAll(/(.{1,96})(?: |$)/g, "  $1\n");
+  const imports = [
+    line.length <= 100 ? line : `import {\n${filled}} from "@fireproofed/design/react";`,
+    source.includes("highlight={highlight}") && 'import { highlight } from "../highlight.ts";',
+  ];
+  return `${imports.filter(Boolean).join("\n")}\n\n${source}`;
+}
+
 export interface Doc {
   slug: string;
   title: string;

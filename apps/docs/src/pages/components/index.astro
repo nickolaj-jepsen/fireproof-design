@@ -1,34 +1,52 @@
 ---
-import { Filter, Intro, List, ListRow, Page, PageMain, Section } from "@fireproofed/design/react";
+import allCss from "@fireproofed/design/css/all.css?url";
+import { Filter, Grid, Intro, Page, PageMain, Row, Section } from "@fireproofed/design/react";
 import Site from "../../layouts/Site.astro";
 import { components, groups } from "../../lib/content.ts";
 import { url } from "../../lib/markdown.ts";
+import { preview } from "../../lib/previews.ts";
 
-const lead = "Each one is HTML with a class, and a React component that writes the same HTML.";
+const lead =
+  "Each one is HTML with a class, and a component for Astro and for React that writes the same HTML.";
 ---
 
 <Site title="Components" description={lead} section="components">
+  <link slot="head" rel="stylesheet" href={allCss} />
   <Page>
     <PageMain>
       <Intro title="Components" lead={`${components.length} of them. ${lead}`} />
-      <div class="docs-filter">
+      <Row gap="wide" className="docs-find">
         <Filter list="components" things="components" url="q" slash />
-      </div>
+        <nav class="docs-jump" aria-label="Groups">
+          {groups.map((group) => (
+            <a href={`#${group.id}`}>{group.title}</a>
+          ))}
+        </nav>
+      </Row>
       <div id="components">
         {groups.map((group) => {
           const items = components.filter((c) => c.group === group.id);
           return (
             <Section id={group.id} title={group.title} count={items.length}>
-              <List columns="10rem minmax(0, 1fr)">
-                {items.map((c) => (
-                  <ListRow
-                    name={c.title}
-                    href={url(`/components/${c.name}/`)}
-                    data-fp-filter-item=""
-                    text={c.summary}
-                  />
-                ))}
-              </List>
+              <Grid>
+                {items.map((c) => {
+                  const { html, attributes } = preview(c);
+                  return (
+                    <li
+                      class="docs-tile"
+                      data-fp-filter-item
+                      data-fp-filter-words={c.react.join(" ")}
+                    >
+                      {/* A picture of it, so there is nothing in it to click, to read out or to find. */}
+                      <div class="docs-picture" inert {...attributes}>
+                        <div class="docs-drawn" set:html={html} />
+                      </div>
+                      <a href={url(`/components/${c.name}/`)}>{c.title}</a>
+                      <p>{c.summary}</p>
+                    </li>
+                  );
+                })}
+              </Grid>
             </Section>
           );
         })}

@@ -31,7 +31,7 @@ const current = (name: Props["section"]) => (name === section ? "true" : undefin
     <Preload />
     <slot name="head" />
   </head>
-  <body>
+  <body class="docs-site">
     <Masthead name="Fireproof" href={url("/")}>
       <Logo slot="logo" />
       <a href={url("/frameworks/")} aria-current={current("guide")}>
