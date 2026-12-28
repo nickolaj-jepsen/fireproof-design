@@ -26,5 +26,11 @@ export async function launchBrowser(): Promise<Browser> {
       ...(process.env.WEBKIT && { executablePath: process.env.WEBKIT }),
       timeout: 30_000,
     });
-  return chromium.launch({ ...(CHROMIUM && { executablePath: CHROMIUM }), timeout: 30_000 });
+  return chromium.launch({
+    ...(CHROMIUM && { executablePath: CHROMIUM }),
+    // Also without a window, Chromium draws at the pace of the X server it finds. With the screen off that is 1 frame in
+    // 3 seconds, and whatever waits for one runs out of time.
+    env: { ...process.env, DISPLAY: undefined },
+    timeout: 30_000,
+  });
 }

@@ -34,7 +34,11 @@ await new Promise<void>((done) => server.listen(0, "127.0.0.1", done));
 const { port } = server.address() as { port: number };
 
 mkdirSync(OUT, { recursive: true });
-const browser = await chromium.launch({ executablePath: process.env.CHROMIUM });
+const browser = await chromium.launch({
+  executablePath: process.env.CHROMIUM,
+  // As in packages/design/scripts/chromium.ts: no frames come from an X server whose screen is off.
+  env: { ...process.env, DISPLAY: undefined },
+});
 const slugs = readdirSync(join(DIST, "templates"), { withFileTypes: true }).filter((f) =>
   f.isDirectory(),
 );
