@@ -59,7 +59,7 @@ version, and the entry says what to change.
 - `NavLink` has `icon`.
 - It installs on Node 22 without a warning. Only work on the package itself needs Node 24.
 - **Charts:** `Bar`, `Meter`, `Trend`, `Chart` with columns or lines, `Runs`, `Split` and `Timeline`, for Astro, React and
-  HTML. None of them has a script. [Charts](docs/charts.md) says which one answers which question.
+  HTML. None of them has a script. [Patterns](docs/patterns.md#charts) says which one answers which question.
 - `Facts` has `size="large"` for the numbers a page is about, and `Fact` has `change` for how a number changed.
 - 4 colors for the series of a chart, `--fp-chart-1` to `--fp-chart-4`. They are in `theme.json` too.
 - In a table, a link in the first cell still makes the whole row the target when a bar stands beside it.

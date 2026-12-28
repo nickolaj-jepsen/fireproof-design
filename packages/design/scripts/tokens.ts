@@ -427,12 +427,12 @@ ${accentBlocks}
 `;
 }
 
-/** `palette.css`: the raw colors, for pictures and charts. Components never use it. */
+/** `palette.css`: the raw colors, for pictures. Components never use it. */
 export function paletteCss(): string {
   const raw = [...scale.values()].filter((t) => t.path.startsWith("color."));
   return `${LAYERS}
 
-/* Generated from tokens/ by scripts/tokens.ts. The raw colors, for pictures and charts. For anything else
+/* Generated from tokens/ by scripts/tokens.ts. The raw colors, for pictures. For anything else
    use a role from tokens.css: a role follows the theme and has been checked for contrast. */
 @layer fp.tokens {
 ${block(

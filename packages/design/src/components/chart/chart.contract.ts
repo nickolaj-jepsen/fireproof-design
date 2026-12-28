@@ -73,7 +73,7 @@ export default contract({
     },
     "--fp-chart-ground": {
       about:
-        "The color behind the drawing, which is also in the gaps where 2 lines cross. `--fp-bg` unless set.",
+        "The color behind the drawing, which is also in the gaps where 2 lines cross. `--fp-bg` unless set, or the ground of the dialog or popover it is in.",
     },
   },
   uses: ["details"],

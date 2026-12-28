@@ -16,7 +16,22 @@ Add a [filter](../src/components/filter/filter.md) above roughly 20 items. Put p
 command) in a [popover](../src/components/popover/popover.md). Put 3 to 5 key facts under a title in
 [facts](../src/components/facts/facts.md) with `layout="columns"`.
 
-For numbers that change over time or make up a whole, see [charts](charts.md).
+## Charts
+
+| Question                              | Component                                                     |
+| ------------------------------------- | ------------------------------------------------------------- |
+| How do things stand?                  | [Facts](../src/components/facts/facts.md) with `size="large"` |
+| Which row is the most?                | [Bar](../src/components/bar/bar.md), in a list or a table     |
+| How much of the limit is used?        | [Meter](../src/components/meter/meter.md)                     |
+| Which way is this number going?       | [Trend](../src/components/trend/trend.md)                     |
+| How much was it each day?             | [Chart](../src/components/chart/chart.md) with columns        |
+| How do up to 4 things change in time? | [Chart](../src/components/chart/chart.md) with lines          |
+| Which of the last runs failed?        | [Runs](../src/components/runs/runs.md)                        |
+| What is the whole made of?            | [Split](../src/components/split/split.md)                     |
+| Where did the time of a run go?       | [Timeline](../src/components/timeline/timeline.md)            |
+
+A sentence or a [table](../src/components/table/table.md) is quicker for anything else. There is no pie, gauge or second
+axis: use a split, a meter, or 2 charts under each other.
 
 ## Actions
 

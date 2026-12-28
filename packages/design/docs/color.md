@@ -4,7 +4,7 @@ the system unless the reader chooses.
 ## Use roles, not colors
 
 Always use semantic role tokens (`--fp-text-soft`, `--fp-rule`, `--fp-warning`) so styles work in both themes. The raw
-[Flexoki](https://stephango.com/flexoki) palette is in `palette.css`, for pictures and charts only. Code follows
+[Flexoki](https://stephango.com/flexoki) palette is in `palette.css`, for pictures only. Code follows
 Darcula, with 2 colors of its own.
 
 | Job                                  | Role           |
@@ -48,6 +48,16 @@ and `[data-theme]`) and keep `--fp-text-on-accent` readable on all 3 fills.
 Success, warning, danger and info each have a foreground token and a tinted fill (`*-fill`, `*-on-fill`). Always pair
 color with words, use yellow (not orange) for warnings so it stays distinct from the accent, and leave healthy rows
 uncolored.
+
+## Charts
+
+The first series, or the only one, is `--fp-chart-1`, the ink of the text. `--fp-chart-2` to `--fp-chart-4` only tell
+series apart: they never mean good or bad. Give a series the same color everywhere, also when another one goes, with
+`color` or `data-series`. What the rest is compared with is `--fp-rule-control`. The colors of the states and the
+accent are never for a series.
+
+The 4 have 3:1 against the page, which is enough for a mark but not for words. In a drawing of your own, make bars out
+of borders: print and forced colors leave backgrounds out.
 
 ## Contrast
 
