@@ -277,6 +277,8 @@ describe.skipIf(!CHROMIUM)("React in a browser", () => {
     const page = await open("/menus");
     const menu = page.locator(".fp-menu:popover-open");
     await page.getByRole("button", { name: "Actions" }).click();
+    // A forced click doesn't wait for the menu to unroll.
+    await settle(page);
     await page.getByRole("button", { name: "Delete" }).click({ force: true });
     expect(await menu.count()).toBe(1);
     await page.getByRole("link", { name: "Log" }).click();
