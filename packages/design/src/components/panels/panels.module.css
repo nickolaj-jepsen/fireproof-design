@@ -229,7 +229,9 @@
     linear-gradient(var(--fp-bg), var(--fp-bg)) 0 0 / 100% var(--fp-hair) no-repeat local,
     linear-gradient(var(--fp-rule), var(--fp-rule)) 0 0 / 100% var(--fp-hair) no-repeat scroll;
 
-  &:first-child {
+  /* The upright line of large facts would run into the one under the head. */
+  &:first-child,
+  &:has(> [class~="fp-facts"][data-size="large"]:first-child) {
     padding-block-start: var(--fp-space-4);
   }
   &[data-flush] {

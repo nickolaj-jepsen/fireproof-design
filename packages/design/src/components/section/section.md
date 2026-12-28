@@ -7,4 +7,4 @@ Use a section for each major part of a page under an `<h2>` and hairline. Headin
 - **Spacing:** hanging-row components ([list](../list/), [files](../files/), [item](../item/), [table](../table/),
   [facts](../facts/), [details](../details/), [steps](../steps/), [changelog](../changelog/), row-layout
   [field](../field/) / [switch](../switch/), and [empty](../empty/)) sit flush against the section hairline; all other
-  children get top spacing automatically.
+  children get top spacing automatically, and so do a table with a `caption` and facts with `size="large"`.

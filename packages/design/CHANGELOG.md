@@ -63,6 +63,7 @@ version, and the entry says what to change.
 - `Facts` has `size="large"` for the numbers a page is about, and `Fact` has `change` for how a number changed.
 - 4 colors for the series of a chart, `--fp-chart-1` to `--fp-chart-4`. They are in `theme.json` too.
 - In a table, a link in the first cell still makes the whole row the target when a bar stands beside it.
+- A table with a caption now has space between that and the line under the title of its section.
 
 - **`GUIDE.md`, `docs/panels.md` and `docs/accessibility.md` are gone.** Their unique details now live in `docs/space.md`,
   `docs/color.md`, `docs/frameworks.md` and `docs/components/panels.md`.
