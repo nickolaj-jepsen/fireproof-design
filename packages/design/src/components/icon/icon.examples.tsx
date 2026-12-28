@@ -1,9 +1,8 @@
 import { examples } from "../../contract.ts";
-import type { IconName } from "../../icons.ts";
 import { Row } from "../row/row.tsx";
 import { Icon } from "./icon.tsx";
 
-const names: IconName[] = [
+const names = [
   "close",
   "copy",
   "download",
@@ -38,7 +37,7 @@ const names: IconName[] = [
   "mark-queued",
   "mark-on",
   "mark-off",
-];
+] as const;
 
 export default examples([
   {

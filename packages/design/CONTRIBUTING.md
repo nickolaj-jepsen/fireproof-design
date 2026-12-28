@@ -111,7 +111,7 @@ After changing how templates look, run `pnpm build` and `pnpm --filter @fireproo
 the updated pictures (no test compares them).
 
 Before finishing, run `pnpm check` and `pnpm test:consumers` in the root. The second packs the tarball and builds 5
-small sites to catch missing packed files, lost scripts, or leaked styles.
+small sites to catch missing packed files, lost scripts, leaked styles, or examples that do not compile when copied.
 
 ## Releasing
 

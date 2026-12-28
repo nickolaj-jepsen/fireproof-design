@@ -158,6 +158,13 @@ function reactSources(file: string): string[] {
 
   const shared = new Map<string, { type: string; source: string }>();
   for (const statement of program.body) {
+    // The drawings that stand for pictures are long. A page has an address there.
+    if (
+      statement.type === "ImportDeclaration" &&
+      statement.source.value.endsWith("/pictures.examples.ts")
+    )
+      for (const { local } of statement.specifiers)
+        shared.set(local.name, { type: "Literal", source: address(local.name) });
     if (statement.type !== "VariableDeclaration") continue;
     for (const { id, init } of statement.declarations) {
       if (id.type !== "Identifier" || !init) continue;
@@ -167,7 +174,8 @@ function reactSources(file: string): string[] {
         .replaceAll(/\s*\n\s*/g, " ")
         .replaceAll(/, }/g, " }")
         .replace(/^\[ (.*), \]$/, "[$1]");
-      shared.set(id.name, { type: value.type, source });
+      const fixed = text.slice(value.end, init.end) === " as const";
+      shared.set(id.name, { type: value.type, source: fixed ? `(${source} as const)` : source });
     }
   }
   /** Where the names of shared things stand, and what to write there. */

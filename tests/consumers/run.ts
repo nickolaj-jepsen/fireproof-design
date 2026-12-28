@@ -11,6 +11,7 @@ import {
   cpSync,
   existsSync,
   globSync,
+  mkdirSync,
   mkdtempSync,
   readFileSync,
   rmSync,
@@ -35,6 +36,8 @@ interface Check {
   from?: string;
   /** Has a page for each Astro example of the docs, as it is shown there. */
   examples?: boolean;
+  /** Has a file for each React example of the docs, for its types. No page imports them. */
+  reactExamples?: boolean;
   /** What was built, from the project's folder. */
   out: string;
   html?: string[];
@@ -45,7 +48,7 @@ interface Check {
 }
 const BUTTON = '<button type="button" class="fp-button" data-variant="primary">Save</button>';
 const projects: Record<string, Check> = {
-  vite: { out: "dist" },
+  vite: { out: "dist", reactExamples: true },
   astro: {
     out: "dist",
     html: [
@@ -117,7 +120,7 @@ function loaded(out: string, page: string): string {
 interface Component {
   name: string;
   scripts?: string[];
-  examples: { astro: string }[];
+  examples: { astro: string; react: string }[];
 }
 const components = (): Component[] =>
   JSON.parse(
@@ -132,10 +135,27 @@ function addExamples(cwd: string): void {
   writeFileSync(config, readFileSync(config, "utf8").replace("/strict", "/strictest"));
 }
 
+function addReactExamples(cwd: string): void {
+  mkdirSync(join(cwd, "src/examples"));
+  for (const { name, examples } of components())
+    for (const [i, { react }] of examples.entries()) {
+      const tags = [...new Set([...react.matchAll(/<([A-Z]\w*)/g)].map(([, tag]) => tag))];
+      // The site makes this one, as the guide for code says.
+      const highlight = react.includes("highlight={highlight}")
+        ? 'import type { highlighter } from "@fireproofed/design/shiki";\ndeclare const highlight: ReturnType<typeof highlighter>;\n'
+        : "";
+      writeFileSync(
+        join(cwd, `src/examples/${name}-${i}.tsx`),
+        `import { ${tags.join(", ")} } from "@fireproofed/design/react";\n${highlight}\nexport default (\n${react}\n);\n`,
+      );
+    }
+}
+
 async function consume(name: string, check: Check, tarball: string): Promise<string[]> {
   const cwd = join(dir, name);
   cpSync(join(HERE, check.from ?? name), cwd, { recursive: true });
   if (check.examples) addExamples(cwd);
+  if (check.reactExamples) addReactExamples(cwd);
   const file = join(cwd, "package.json");
   const pkg = JSON.parse(readFileSync(file, "utf8")) as { dependencies: Record<string, string> };
   pkg.dependencies["@fireproofed/design"] = `file:${tarball}`;
