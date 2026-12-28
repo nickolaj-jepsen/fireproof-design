@@ -1,5 +1,5 @@
 /** What unrolls, slides and moves, in a real browser. */
-import type { Browser, Page } from "playwright-core";
+import type { Browser, Locator, Page } from "playwright-core";
 import { afterAll, beforeAll, describe, expect, test } from "vitest";
 import { CHROMIUM } from "../scripts/chromium.ts";
 import { boxes, enlarged, example, launch, openPage, settle } from "./browser.ts";
@@ -26,9 +26,13 @@ describe.skipIf(!CHROMIUM)("motion in a browser", () => {
       page
         .locator(".fp-gallery-picture > img:visible")
         .evaluateAll((all: HTMLImageElement[]) => all.map((img) => img.alt));
-    /** What is under way on this element and its parts, by the part and the property. */
-    const under = (page: Page, selector: string) =>
-      page.evaluate((selector) => {
+    /**
+     * What is under way on this element and its parts, right after a click on `target`, by the part and the property.
+     * The page does both at once, because on a busy machine a short transition can be over before a second call.
+     */
+    const under = (target: Locator, selector: string) =>
+      target.evaluate((element, selector) => {
+        (element as HTMLElement).click();
         const root = document.querySelector(selector)!;
         return document
           .getAnimations()
@@ -48,8 +52,7 @@ describe.skipIf(!CHROMIUM)("motion in a browser", () => {
         ["Actions", ".fp-menu"],
         ["Install Ember", ".fp-popover"],
       ] as const) {
-        await page.getByRole("button", { name, exact: true }).click();
-        expect(await under(page, root)).toEqual(
+        expect(await under(page.getByRole("button", { name, exact: true }), root)).toEqual(
           expect.arrayContaining(["--_sheet-line", "--_sheet-open"]),
         );
         await settle(page);
@@ -148,8 +151,10 @@ describe.skipIf(!CHROMIUM)("motion in a browser", () => {
       const page = await ready(
         `<div style="height:200vh"></div>${await example("dialog", "A question")}<div style="height:200vh"></div>`,
       );
-      await page.getByRole("button", { name: "Delete 3 recordings" }).click();
-      expect(await under(page, "dialog")).toEqual(
+      const button = page.getByRole("button", { name: "Delete 3 recordings" });
+      await button.scrollIntoViewIfNeeded();
+      expect(await page.evaluate(() => scrollY)).toBeGreaterThan(0);
+      expect(await under(button, "dialog")).toEqual(
         expect.arrayContaining(["::backdrop opacity", "--_sheet-line", "--_sheet-open"]),
       );
       await settle(page);
@@ -235,13 +240,11 @@ describe.skipIf(!CHROMIUM)("motion in a browser", () => {
       const page = await ready(
         `<label class="fp-checkbox"><input type="checkbox">One</label><label class="fp-radio"><input type="radio">Two</label>`,
       );
-      await page.getByRole("checkbox").check();
-      expect(await under(page, ".fp-checkbox")).toContain("::before clip-path");
+      const [checkbox, radio] = [page.getByRole("checkbox"), page.getByRole("radio")];
+      expect(await under(checkbox, ".fp-checkbox")).toContain("::before clip-path");
       await settle(page);
-      await page.getByRole("checkbox").uncheck();
-      expect(await under(page, ".fp-checkbox")).not.toContain("::before clip-path");
-      await page.getByRole("radio").check();
-      expect(await under(page, ".fp-radio")).toContain("::before scale");
+      expect(await under(checkbox, ".fp-checkbox")).not.toContain("::before clip-path");
+      expect(await under(radio, ".fp-radio")).toContain("::before scale");
     });
 
     test("nothing moves for people who ask for less motion", async () => {
