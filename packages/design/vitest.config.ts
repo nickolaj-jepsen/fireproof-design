@@ -17,6 +17,8 @@ export default defineConfig({
     include: ["test/**/*.test.{ts,tsx}"],
     // The first Chrome on a fresh machine takes long to start. Longer than `launch` waits, so its error shows.
     hookTimeout: 40_000,
+    // For a machine that is busy with other things. What a page has to do still has 3 s, in test/browser.ts.
+    testTimeout: 30_000,
     css: { include: [/\.module\.css$/], modules: { classNameStrategy: "scoped" } },
   },
 });

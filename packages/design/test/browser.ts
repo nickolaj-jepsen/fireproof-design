@@ -1,11 +1,13 @@
 /** A page in a real browser, with the stylesheets and scripts of `dist`. */
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync, statSync } from "node:fs";
 import { extname, join } from "node:path";
 import type { Browser, Page } from "playwright-core";
 import { BROWSER_ENGINE, launchBrowser } from "../scripts/chromium.ts";
+import { sources, STAMP } from "../scripts/sources.ts";
 import { themeInit } from "../src/scripts/theme.ts";
 
-const DIST = join(import.meta.dirname, "../dist");
+const ROOT = join(import.meta.dirname, "..");
+const DIST = join(ROOT, "dist");
 export const SITE = "https://fp.test";
 const TYPES: Record<string, string> = {
   ".css": "text/css",
@@ -13,8 +15,21 @@ const TYPES: Record<string, string> = {
   ".woff2": "font/woff2",
 };
 
+/** Stops when `dist` is older than what it is made from, where the tests would pass or fail for the code of before. */
+function expectBuilt(): void {
+  const built = existsSync(DIST) && existsSync(STAMP) ? statSync(STAMP).mtimeMs : 0;
+  const changed =
+    sources().find((file) => statSync(join(ROOT, file)).mtimeMs > built) ??
+    readFileSync(STAMP, "utf8")
+      .split("\n")
+      .find((file) => !existsSync(join(ROOT, file)));
+  if (changed)
+    throw new Error(`dist/ is older than the change in ${changed}. Run: node scripts/build.ts`);
+}
+
 /** A browser that has opened a page before, so the first test doesn't wait for that. */
 export async function launch(): Promise<Browser> {
+  expectBuilt();
   const browser = await launchBrowser();
   const page = await browser.newPage();
   await page.close();

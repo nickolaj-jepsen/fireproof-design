@@ -24,6 +24,7 @@ import type { Contract, Example } from "../src/contract.ts";
 import { iconSvg, icons, type IconName } from "../src/icons.ts";
 import { agentsMd, componentMd, type Component } from "./agents.ts";
 import { reactFiles, sheet, writeTypes } from "./css.ts";
+import { sources, STAMP } from "./sources.ts";
 import { failures, paletteCss, tokensCss, tokensJson } from "./tokens.ts";
 
 const ROOT = join(import.meta.dirname, "..");
@@ -47,6 +48,7 @@ const write = (file: string, text: string): void => {
 };
 const read = (file: string): string => readFileSync(file, "utf8");
 
+const madeFrom = sources();
 const failed = failures();
 if (failed.length) throw new Error(`Contrast:\n${failed.join("\n")}`);
 
@@ -351,10 +353,10 @@ for (const file of made) {
 }
 for (const file of filesIn(PUBLIC))
   if (!made.has(file)) rmSync(join(PUBLIC, file), { force: true });
-// From when the source was read, for test/browser.ts. A file that stays the same in dist/ keeps its old time.
+// For test/browser.ts. A file that stays the same in dist/ keeps its old time, so those can't tell.
 const started = new Date(performance.timeOrigin);
-write(join(ROOT, ".cache/built"), "");
-utimesSync(join(ROOT, ".cache/built"), started, started);
+write(STAMP, madeFrom.join("\n"));
+utimesSync(STAMP, started, started);
 
 const size = (name: string): string =>
   `${(read(join(PUBLIC, "css", `${name}.css`)).length / 1024).toFixed(1)} kB`;
