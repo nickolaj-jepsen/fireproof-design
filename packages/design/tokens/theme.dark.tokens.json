@@ -229,7 +229,7 @@
       }
     },
     "code-text": {
-      "$value": "{color.gray.150}",
+      "$value": "{color.darcula.steel.base}",
       "$description": "Code, unless a role below says otherwise.",
       "$extensions": {
         "fireproofed.contrast": {
@@ -249,7 +249,7 @@
       }
     },
     "code-punctuation": {
-      "$value": "{color.gray.300}",
+      "$value": "{color.darcula.steel.base}",
       "$description": "Punctuation and operators.",
       "$extensions": {
         "fireproofed.contrast": {
@@ -259,8 +259,8 @@
       }
     },
     "code-keyword": {
-      "$value": "{color.green.400}",
-      "$description": "Keywords.",
+      "$value": "{color.darcula.orange.on-dark}",
+      "$description": "Keywords, and constants such as `true`.",
       "$extensions": {
         "fireproofed.contrast": {
           "min": 4.5,
@@ -269,7 +269,7 @@
       }
     },
     "code-string": {
-      "$value": "{color.cyan.400}",
+      "$value": "{color.darcula.green.on-dark}",
       "$description": "Strings.",
       "$extensions": {
         "fireproofed.contrast": {
@@ -279,7 +279,7 @@
       }
     },
     "code-function": {
-      "$value": "{color.orange.on-dark}",
+      "$value": "{color.darcula.yellow.base}",
       "$description": "Functions.",
       "$extensions": {
         "fireproofed.contrast": {
@@ -289,7 +289,7 @@
       }
     },
     "code-type": {
-      "$value": "{color.yellow.400}",
+      "$value": "{color.darcula.yellow.base}",
       "$description": "Types.",
       "$extensions": {
         "fireproofed.contrast": {
@@ -299,8 +299,8 @@
       }
     },
     "code-number": {
-      "$value": "{color.purple.on-dark}",
-      "$description": "Numbers and constants.",
+      "$value": "{color.darcula.blue.base}",
+      "$description": "Numbers.",
       "$extensions": {
         "fireproofed.contrast": {
           "min": 4.5,
@@ -309,8 +309,8 @@
       }
     },
     "code-variable": {
-      "$value": "{color.blue.on-dark}",
-      "$description": "Properties, attributes and variables that stand out.",
+      "$value": "{color.darcula.purple.on-dark}",
+      "$description": "Properties and keys.",
       "$extensions": {
         "fireproofed.contrast": {
           "min": 4.5,
@@ -319,7 +319,7 @@
       }
     },
     "code-tag": {
-      "$value": "{color.magenta.on-dark}",
+      "$value": "{color.darcula.yellow.base}",
       "$description": "Tags and decorators.",
       "$extensions": {
         "fireproofed.contrast": {

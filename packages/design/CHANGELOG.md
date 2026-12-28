@@ -5,6 +5,9 @@ version, and the entry says what to change.
 
 ## Unreleased
 
+- **Code has the colors of Darcula**, the IntelliJ theme: orange keywords, green strings, yellow functions, types and tags,
+  blue numbers and purple properties. The light theme has the same hues, darker. In the Shiki theme, parameters and
+  attributes are plain, and `true` and `null` are keywords. The tokens keep their names.
 - **The masthead has a new look.** The name is in the serif, and the hairline runs from it to the links. When the page
   scrolls, the hairline goes under the words, and 40px of the masthead stays where it was 80px. On a phone, 3 links or
   more have a row of their own, which stays without the name.

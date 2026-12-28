@@ -4,7 +4,7 @@ the system unless the reader chooses.
 ## Use roles, not colors
 
 Always use semantic role tokens (`--fp-text-soft`, `--fp-rule`, `--fp-warning`) so styles work in both themes. The raw
-[Flexoki](https://stephango.com/flexoki) palette is in `palette.css`, for pictures and charts only.
+[Flexoki](https://stephango.com/flexoki) palette is in `palette.css`, for pictures and charts only. Code has colors of its own, from Darcula.
 
 | Job                                  | Role           |
 | ------------------------------------ | -------------- |

@@ -27,7 +27,7 @@ export function read(name: string) {
     </button>
   </div>
   <pre class="fp-code-body" role="group" aria-label="src/theme.ts" tabindex="0"><code data-fp-copy-source><span style="color:var(--fp-code-comment)">/** The colors of a theme, by name. */</span>
-<span style="color:var(--fp-code-keyword)">export function </span><span style="color:var(--fp-code-function)">read</span><span style="color:var(--fp-code-punctuation)">(</span><span style="color:var(--fp-code-tag)">name</span><span style="color:var(--fp-code-punctuation)">: </span><span style="color:var(--fp-code-type)">string</span><span style="color:var(--fp-code-punctuation)">) {</span>
+<span style="color:var(--fp-code-keyword)">export function </span><span style="color:var(--fp-code-function)">read</span><span style="color:var(--fp-code-punctuation)">(</span>name<span style="color:var(--fp-code-punctuation)">: </span><span style="color:var(--fp-code-type)">string</span><span style="color:var(--fp-code-punctuation)">) {</span>
   <span style="color:var(--fp-code-keyword)">return</span> themes<span style="color:var(--fp-code-punctuation)">[</span>name<span style="color:var(--fp-code-punctuation)">] ?? </span><span style="color:var(--fp-code-string)">"ember"</span><span style="color:var(--fp-code-punctuation)">;</span>
 <span style="color:var(--fp-code-punctuation)">}</span></code></pre>
 </div>`,

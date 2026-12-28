@@ -28,7 +28,14 @@ export const fireproof = {
       settings: { foreground: color("punctuation") },
     },
     {
-      scope: ["keyword", "keyword.control", "storage", "storage.type", "variable.language"],
+      scope: [
+        "keyword",
+        "keyword.control",
+        "storage",
+        "storage.type",
+        "variable.language",
+        "constant.language",
+      ],
       settings: { foreground: color("keyword") },
     },
     {
@@ -36,7 +43,7 @@ export const fireproof = {
       settings: { foreground: color("string") },
     },
     {
-      scope: ["constant.numeric", "constant.language", "constant.character", "support.constant"],
+      scope: ["constant.numeric", "constant.character", "support.constant"],
       settings: { foreground: color("number") },
     },
     {
@@ -69,7 +76,7 @@ export const fireproof = {
       settings: { foreground: color("variable") },
     },
     {
-      scope: ["entity.name.tag", "entity.other.attribute-name", "variable.parameter"],
+      scope: ["entity.name.tag"],
       settings: { foreground: color("tag") },
     },
     {
@@ -78,7 +85,7 @@ export const fireproof = {
     },
     { scope: ["markup.italic"], settings: { fontStyle: "italic" } },
     { scope: ["markup.deleted", "invalid"], settings: { foreground: color("invalid") } },
-    { scope: ["markup.inserted"], settings: { foreground: color("keyword") } },
+    { scope: ["markup.inserted"], settings: { foreground: color("string") } },
   ] satisfies Rule[] as Rule[],
 };
 

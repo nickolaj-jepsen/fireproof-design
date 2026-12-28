@@ -64,16 +64,16 @@
       "dangerOnFill": "F89A8A"
     },
     "syntax": {
-      "text": "DAD8CE",
+      "text": "A9B7C6",
       "comment": "908E89",
-      "punctuation": "B7B5AC",
-      "keyword": "879A39",
-      "string": "3AA99F",
-      "function": "DB712D",
-      "type": "D0A215",
-      "number": "9184CE",
-      "variable": "5193CC",
-      "tag": "D967A1",
+      "punctuation": "A9B7C6",
+      "keyword": "CD7933",
+      "string": "799667",
+      "function": "FFC66D",
+      "type": "FFC66D",
+      "number": "6897BB",
+      "variable": "A381B6",
+      "tag": "FFC66D",
       "invalid": "E96355"
     },
     "ansi": [
@@ -160,16 +160,16 @@
       "dangerOnFill": "6C201C"
     },
     "syntax": {
-      "text": "282726",
+      "text": "414D59",
       "comment": "6A6964",
-      "punctuation": "575653",
-      "keyword": "5E7600",
-      "string": "167A73",
-      "function": "B74D0D",
-      "type": "8A6803",
-      "number": "5E409D",
-      "variable": "205EA6",
-      "tag": "A02F6F",
+      "punctuation": "414D59",
+      "keyword": "A85804",
+      "string": "597548",
+      "function": "936402",
+      "type": "936402",
+      "number": "437194",
+      "variable": "826093",
+      "tag": "936402",
       "invalid": "AF3029"
     },
     "ansi": [
